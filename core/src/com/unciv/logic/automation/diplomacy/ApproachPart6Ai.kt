@@ -11,7 +11,7 @@ import com.unciv.models.ruleset.ai.MajorCivApproach
 /**
  *  Part 6 of Vox Populi's SelectBestApproachTowardsMajorCiv (Release-5.4.8; D7), STRATEGIC DIPLOMACY, the war situation: bankruptcy,
  *  the loss of our capital, the wars we fight right now and dangerous neighbours. On our scale: VP's personality bias is ours x 100.
- *  War weariness (BNW has none) counts as none.
+ *  War weariness only takes away the exemption of a war against the enemy we are wearier of ([WarDamageAi.isWarWearinessPenalty], with `approachWarWearinessLikeVp`).
  */
 object ApproachPart6Ai {
     private val WAR = MajorCivApproach.War.ordinal
@@ -73,7 +73,8 @@ object ApproachPart6Ai {
     /**
      *  AT WAR RIGHT NOW: for each other major we fight, friendliness (2 x bias) towards one fighting it too; friendliness and neutrality
      *  (2 x and 1 x bias) when they are our neighbour, and again when the enemy is. WAR STATE: unless we take no new wars, a war going
-     *  better than troubled against an easy target, a player in terrible shape for war, or a phony war is ignored; any other war
+     *  better than troubled against an easy target, a player in terrible shape for war, or a phony war is ignored (not against the enemy we are wearier of when that
+     *  weariness costs 10 unhappiness or more: V:CvDiplomacyAI.cpp:18473-18488); any other war
      *  lowers war and hostility (5 x bias), more when it goes badly: a calm war draws neutrality (2 x bias, war and hostility 1 x less),
      *  a stalemate the same times their attack multiplier ([ApproachAi.attackMultipliers]), a troubled or defensive war friendliness
      *  (2 x), nearly defeated 5 x, and war and hostility less by as much, all times their attack multiplier.
@@ -95,8 +96,8 @@ object ApproachPart6Ai {
                 w[NEUTRAL] += bias(MajorCivApproach.Neutral)
             }
             val state = WarStateAi.warState(civ, enemy)
-            // A stalemate or better (better than VP's troubled)
-            if (!noNewWars && state != null && state > WarState.Troubled) {
+            // A stalemate or better (better than VP's troubled), unless we are weary of this enemy
+            if (!noNewWars && state != null && state > WarState.Troubled && !WarDamageAi.isWarWearinessPenalty(civ, enemy)) {
                 if (WarStateAi.isEasyTarget(civ, enemy) || WarStateAi.isInTerribleShapeForWar(enemy)) continue
                 if (WarIntentAi.isPhonyWar(civ, enemy, ignoreCurrentApproach = true)) continue
             }

@@ -348,6 +348,11 @@ class ModConstants {
      *  raw score still decides the "losing" and "winning" flags. false: the war score stands as it is. Staged like [unitCostWarWearinessLikeVp]: its own switch, no ruleset row flips it */
     var warStateWarWearinessLikeVp = false
 
+    /** VP 5.4.8 CvDiplomacyAI::SelectBestApproachTowardsMajorCiv, AT WAR RIGHT NOW (V:CvDiplomacyAI.cpp:18436-18488): true (with [warWearinessLikeVp]): a war against the enemy the empire is wearier of,
+     *  when that weariness would cost it 10 unhappiness or more, is no longer ignored as a war against an easy target, a player in terrible shape or a phony war, so it lowers the war and hostility
+     *  weights like any other war. false: such a war stays ignored. Staged like [warStateWarWearinessLikeVp]: its own switch, no ruleset row flips it */
+    var approachWarWearinessLikeVp = false
+
     /** The defines of the war weariness (DEF-VP `(2) Vox Populi/Database Changes/DefineChanges.sql`; the same in `ref/db/vp.sqlite` `Defines`) */
     data class WarWearinessConstants(
         /** `WAR_WEARINESS_MINIMUM_TURNS`: a war must be this many turns old before it adds weariness */

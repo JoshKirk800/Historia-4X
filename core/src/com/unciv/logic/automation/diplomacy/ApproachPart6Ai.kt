@@ -117,6 +117,30 @@ object ApproachPart6Ai {
         }
     }
 
+    /** VP SelectBestApproachTowardsMajorCiv (V:CvDiplomacyAI.cpp:19540-19564): bias times unhappiness, doubled when super unhappy,
+     *  unchanged when very unhappy, halved after multiplication when unhappy. Only the wearier enemy is affected. */
+    fun addWarWearinessWeights(civ: Civilization, other: Civilization, w: IntArray) {
+        if (!civ.gameInfo.ruleset.modOptions.constants.approachWeightsWarWearinessLikeVp ||
+            WarDamageAi.highestWarWearinessPlayer(civ) != other) return
+        val weariness = WarDamageAi.unhappinessFromWarWearinessWithTeam(civ, other)
+        if (weariness <= 0) return
+        val severity = when {
+            civ.isEmpireSuperUnhappy() -> 2
+            civ.isEmpireVeryUnhappy() -> 1
+            civ.isEmpireUnhappy() -> 0
+            else -> return
+        }
+        fun change(approach: MajorCivApproach): Int {
+            val base = civ.ai.majorCivApproachBias(approach) * weariness
+            return when (severity) { 2 -> base * 2; 1 -> base; else -> base / 2 }
+        }
+        w[FRIENDLY] += change(MajorCivApproach.Friendly)
+        w[NEUTRAL] += change(MajorCivApproach.Neutral)
+        w[WAR] -= change(MajorCivApproach.War)
+        w[HOSTILE] -= change(MajorCivApproach.Hostile)
+        w[DECEPTIVE] -= change(MajorCivApproach.Deceptive)
+    }
+
     /**
      *  DANGEROUS NEIGHBORS: each major that may threaten us or be our target ([isPotentialMilitaryTargetOrThreat]; [other] too, as in
      *  VP), unless (taking new wars) an easy target, one we are winning against, or one in terrible shape for war, deters war and

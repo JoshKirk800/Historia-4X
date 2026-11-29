@@ -517,6 +517,8 @@ object ApproachAi {
         ExpanderAi.addExpanderWeights(civ, other, deception, w, rules)
         stage("Difficulty and war bonuses (part 7)")
         addWarBonuses(civ, other, closeToConquest, w, rules)
+        stage("War weariness")
+        ApproachPart6Ai.addWarWearinessWeights(civ, other, w)
 
         stage("Agreed to a coop war against them")
         // Agreed to a coop war against them

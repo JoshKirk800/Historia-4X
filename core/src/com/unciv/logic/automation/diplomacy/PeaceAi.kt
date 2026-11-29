@@ -19,7 +19,8 @@ import com.unciv.models.ruleset.tile.ResourceType
  *  Vox Populi's peace willingness towards majors (CvDiplomacyAI::DoUpdatePeaceTreatyWillingness with GetPeaceBlockReason and
  *  DoUpdatePeaceTreatyOffers, Release-5.4.8; D7): whether we want peace with each major we fight and on what terms
  *  ([MajorCivMemory.treatyWillingToOffer], [MajorCivMemory.treatyWillingToAccept], [MajorCivMemory.wantsPeace]). Decided apart
- *  from the approach, after it, as VP's DoTurn does. Without teams, vassals (D3), war weariness (none in BNW), VP's leader traits and
+ *  from the approach, after it, as VP's DoTurn does. War weariness affects willingness only with `peaceWillingnessWarWearinessLikeVp`.
+ *  Without teams, vassals (D3), VP's leader traits and
  *  policies, easy and preferred targets and exposure (CvMilitaryAI): those terms count as none. Peace with city-states stays BNW's
  *  (DiplomacyAutomation). VP 5.4.8 never sets its "all wars are phony" flag (bAllWarsArePhony starts false and is only ever set to
  *  false), so its two phony-war clauses never apply; left out here (`phaseE/vp-approach-plan.md`).
@@ -150,6 +151,16 @@ object PeaceAi {
         return unhappy + shortage
     }
 
+    /** VP's population threshold and separately truncated peace-score terms. */
+    fun isWarWeary(weariness: Int, population: Int): Boolean =
+        weariness > 0 && weariness * 100 / maxOf(1, population) >= 20
+
+    fun wearinessPeaceScore(weariness: Int, warWeary: Boolean, unhappy: Boolean, veryUnhappy: Boolean): Int {
+        var score = weariness / 4
+        if (warWeary || unhappy) score += if (veryUnhappy || (unhappy && warWeary)) weariness / 2 else weariness / 3
+        return score
+    }
+
     /**
      *  Parts 6 to 9 for one enemy (no teams: each enemy is its own team), with the war's duration counted from our last capture of one
      *  of its cities. Refused: while only they are in serious danger (for 40 turns at most); while we have nearly won against a close
@@ -177,13 +188,16 @@ object PeaceAi {
         val nearlyWonNeighbour = !terrible && state == WarState.NearlyWon && DiplomacyTurn.proximity(civ, other) >= DiplomacyTurn.PROXIMITY_CLOSE
         val danger = CityDangerAi.comparativeDanger(civ, other, ourAllies, theirAllies)
         val duration = minOf(WarStateAi.turnsAtWar(civ, other), sinceCapture)
+        val weariness = if (civ.gameInfo.ruleset.modOptions.constants.peaceWillingnessWarWearinessLikeVp &&
+            WarDamageAi.highestWarWearinessPlayer(civ) == other) WarDamageAi.unhappinessFromWarWearinessWithTeam(civ, other) else 0
+        val warWeary = weariness > 0 && isWarWeary(weariness, civ.cities.sumOf { it.population.population })
 
         // Part 6
         if (danger.seriousThem && !danger.seriousUs && duration < 40) return false
         if ((warScore <= -90 && danger.ours > 0) || (warScore <= -50 && (terrible || danger.seriousUs))) return true
         if (danger.seriousUs && !danger.seriousThem) return true
         if (danger.theirCitiesEndangered.isEmpty() || danger.seriousUs || terrible || duration >= 40) {
-            if (memory.warProgress + warProgressPenalties(civ) <= 0) return true
+            if (memory.warProgress + warProgressPenalties(civ) - weariness <= 0) return true
         }
         // Their cities taken from us, near us or endangered (VP's "trying to liberate" has no counterpart here)
         val capturedAnyFromUs = capturedKeyCity || (!terrible && other.cities.any { city ->
@@ -194,7 +208,7 @@ object PeaceAi {
         if (nearlyWonNeighbour && duration < 30) return false
 
         // Part 7
-        if (!(danger.seriousUs || terrible || nonHostileApproach || badWarState || duration >= 30)) return false
+        if (!(danger.seriousUs || terrible || warWeary || nonHostileApproach || badWarState || duration >= 30)) return false
 
         // Part 8
         if (civ.cities.isNotEmpty() && other.cities.isEmpty() &&
@@ -216,6 +230,7 @@ object PeaceAi {
                 else -> penalty * 3
             }
         }
+        if (weariness > 0) score += wearinessPeaceScore(weariness, warWeary, civ.isEmpireUnhappy(), civ.isEmpireVeryUnhappy())
         var ourMultiplier = 1
         var theirMultiplier = 1
         if (!terrible || state == WarState.NearlyWon) {

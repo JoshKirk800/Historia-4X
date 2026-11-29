@@ -313,6 +313,17 @@ object WarDamageAi {
     }
 
     /**
+     *  bWarWearinessPenalty of CvDiplomacyAI::SelectBestApproachTowardsMajorCiv (V:CvDiplomacyAI.cpp:18473): [other] is the enemy [civ] is wearier of ([highestWarWearinessPlayer]) and that
+     *  weariness would cost it 10 unhappiness or more ([unhappinessFromWarWearinessWithTeam]). The approach then no longer ignores a war against [other] as one with an easy target,
+     *  a player in terrible shape or a phony war. false without `approachWarWearinessLikeVp`.
+     */
+    @Readonly
+    fun isWarWearinessPenalty(civ: Civilization, other: Civilization): Boolean {
+        if (!civ.gameInfo.ruleset.modOptions.constants.approachWarWearinessLikeVp) return false
+        return highestWarWearinessPlayer(civ) == other && unhappinessFromWarWearinessWithTeam(civ, other) >= 10
+    }
+
+    /**
      *  CvPlayer::GetUnitCostIncreaseFromWarWeariness (V:CvPlayer.cpp:37106-37109): the highest war weariness percent of [civ] times
      *  [ModConstants.WarWearinessConstants.unitCostPercent] (0 or more) / 100, cut. 0 without `unitCostWarWearinessLikeVp`.
      */

@@ -361,6 +361,10 @@ class ModConstants {
      *  OFF by default; also requires [warWearinessLikeVp]. */
     var peaceWillingnessWarWearinessLikeVp = false
 
+    /** VP DoUpdatePeaceTreatyOffers (V:CvDiplomacyAI.cpp:26358-26391): weariness can worsen a negative score when offering peace.
+     *  OFF by default; also requires [warWearinessLikeVp]. */
+    var peaceOffersWarWearinessLikeVp = false
+
     /** The defines of the war weariness (DEF-VP `(2) Vox Populi/Database Changes/DefineChanges.sql`; the same in `ref/db/vp.sqlite` `Defines`) */
     data class WarWearinessConstants(
         /** `WAR_WEARINESS_MINIMUM_TURNS`: a war must be this many turns old before it adds weariness */

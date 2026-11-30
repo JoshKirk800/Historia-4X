@@ -327,7 +327,10 @@ object PeaceAi {
         val rules = civ.gameInfo.ruleset.ai
         for (other in makePeace) {
             val warScore = WarDamageAi.warScore(civ, other)
-            val offerScore = if (warScore < 0) -warScore else 0
+            val weariness = if (warScore < 0 && civ.gameInfo.ruleset.modOptions.constants.peaceOffersWarWearinessLikeVp &&
+                (civ.isEmpireUnhappy() || WarStateAi.isInTerribleShapeForWar(civ)) && WarDamageAi.highestWarWearinessPlayer(civ) == other)
+                WarDamageAi.unhappinessFromWarWearinessWithTeam(civ, other) else 0
+            val offerScore = if (warScore < 0) -warScore + weariness else 0
             val acceptScore = if (warScore >= 0) warScore else 0
             val memory = civ.ai.diplomacy.memoryOf(other)
             memory.treatyWillingToOffer = OFFER_LEVELS.firstOrNull { offerScore >= rules.define(it.first) }?.second ?: PeaceTreatyType.WhitePeace

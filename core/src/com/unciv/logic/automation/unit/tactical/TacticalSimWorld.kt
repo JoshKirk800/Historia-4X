@@ -490,7 +490,7 @@ class SimWorld(
         ignoreFlanking: Boolean,
     ): Pair<Int, Int> = Companion.damageOnUnit(attacker, attackerTile, attackerHealth, defender, defenderTile, defenderHealth, ignoreFlanking, resolveDeaths = false)
 
-    /** CvTacticalAI GetSimulatedDamageFromAttackOnCity: (damage the city takes, damage the attacker takes) */
+    /** CvTacticalAI GetSimulatedDamageFromAttackOnCity: city damage, attacker damage, uncapped garrison damage. */
     fun damageOnCity(attacker: MapUnit, attackerTile: Tile, attackerHealth: Int, city: City, previousGarrisonDamage: Int): Triple<Int, Int, Int> {
         val attackerCombatant = SimCombatant(attacker, attackerTile, attackerHealth.coerceAtLeast(1))
         val garrison = city.getGarrison()
@@ -502,7 +502,7 @@ class SimWorld(
             garrisonMaxHealth = if (remaining > 0) garrison?.getMaxHealth() ?: 0 else 0)
         val taken = if (attacker.baseUnit.isRanged()) 0
             else BattleDamage.calculateDamageToAttacker(attackerCombatant, cityCombatant, attackerTile, EXPECTED_RANDOMNESS, ignoreFlanking = true)
-        return Triple(dealt, taken, garrisonDamage.coerceAtMost(remaining))
+        return Triple(dealt, taken, garrisonDamage)
     }
 
     /** What the city does to a unit of ours that stands next to it (CvCity::rangeCombatDamage) */

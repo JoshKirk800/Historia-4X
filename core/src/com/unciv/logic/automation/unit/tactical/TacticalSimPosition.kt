@@ -280,8 +280,10 @@ class SimPosition private constructor(val world: SimWorld, val parent: SimPositi
                 moves[unit] = a.remainingMoves
                 attacks[unit]--
                 applyDamage(a)
-                killEnemyAt(a.to)
-                freed.set(a.to)
+                if (a.cityIndex < 0) {
+                    killEnemyAt(a.to)
+                    freed.set(a.to)
+                }
             }
             AssignmentType.MeleeKill, AssignmentType.MeleeKillNoAdvance -> {
                 moves[unit] = a.remainingMoves
@@ -294,11 +296,14 @@ class SimPosition private constructor(val world: SimWorld, val parent: SimPositi
                     newEnemies = reveal[1]
                 }
                 applyDamage(a)
-                cityCaptured = enemyCityAt(a.to) >= 0
-                killEnemyAt(a.to)
-                if (world.hasCamp(a.to) && !clearedCamps[a.to]) { clearedCamps.set(a.to); killedEnemies++ }
-                capturedCivilians.set(a.to)
-                freed.set(a.to)
+                val garrisonKill = a.cityIndex >= 0 && a.type == AssignmentType.MeleeKillNoAdvance
+                if (!garrisonKill) {
+                    cityCaptured = enemyCityAt(a.to) >= 0
+                    killEnemyAt(a.to)
+                    if (world.hasCamp(a.to) && !clearedCamps[a.to]) { clearedCamps.set(a.to); killedEnemies++ }
+                    capturedCivilians.set(a.to)
+                    freed.set(a.to)
+                }
             }
             AssignmentType.Pillage -> {
                 moves[unit] = a.remainingMoves

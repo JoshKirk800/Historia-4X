@@ -156,8 +156,8 @@ class CityTurnManager(val city: City) {
     fun getHealPerTurn(): Int {
         val constants = city.civ.gameInfo.ruleset.modOptions.constants
         if (constants.cityCombatLikeVp) {
-            // VP CvCity::IsBlockadedWaterAndLand tests each passable adjacent plot for this city owner.
-            if (city.getCenterTile().neighbors.filterNot { it.isImpassible() }.all { city.isVpPlotBlockaded(it) }) return 0
+            // VP CvCity::IsBlockaded includes sapping as well as all passable adjacent plots (V:CvCity.cpp:21934-21958).
+            if (city.isVpBlockaded()) return 0
             var buildingDefense = (city.getStrength() * 100).toInt()
             city.civ.forEachMatchingUnique(UniqueType.BetterDefensiveBuildings, city.state) {
                 buildingDefense = (buildingDefense * (1f + it.params[0].toInt() / 100f)).toInt()

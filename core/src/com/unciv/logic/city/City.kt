@@ -338,6 +338,13 @@ class City : IsPartOfGameInfoSerialization, INamed {
         }
     }
 
+    /** VP CvCity::IsBlockaded (V:CvCity.cpp:21934-21958): sapping or every passable adjacent plot blockaded. */
+    @Readonly
+    fun isVpBlockaded(): Boolean {
+        if (getRuleset().modOptions.constants.espionageLikeVp && espionage.getFocusUniques(UniqueType.CitySapped).any()) return true
+        return getCenterTile().neighbors.none { !it.isImpassible() && !isVpPlotBlockaded(it) }
+    }
+
     /** VP CvPlot::isBlockaded(eForPlayer): occupancy first, then native-domain enemy blockade halos. */
     @Readonly internal fun isVpPlotBlockaded(tile: Tile): Boolean {
         if (tile.isCityCenter()) return false

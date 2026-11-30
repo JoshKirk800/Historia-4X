@@ -19,6 +19,7 @@ data class CityCombatConstants(
     var defenseProcesses: HashMap<String, CityDefenseProcess> = HashMap(),
     var landBlockadeRange: Int = 1,
     var navalBlockadeRange: Int = 1,
+    var blockadedCityAttackModifier: Int = 20,
 )
 
 /** VP CvCity::doTurn process defense value, per-turn increase and positive cap. */

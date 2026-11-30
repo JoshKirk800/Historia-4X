@@ -499,9 +499,10 @@ class SimWorld(
         if (attacker.baseUnit.isRanged() && attacker.baseUnit.isWaterUnit && attackerTile.isCityCenter()) return Triple(0, 0, 0)
         val (dealt, garrisonDamage) = BattleDamage.calculateDamageToDefenderAndGarrison(
             attackerCombatant, cityCombatant, attackerTile, EXPECTED_RANDOMNESS, ignoreFlanking = true,
-            garrisonMaxHealth = if (remaining > 0) garrison?.getMaxHealth() ?: 0 else 0)
+            garrisonMaxHealth = if (remaining > 0) garrison?.getMaxHealth() ?: 0 else 0, quickAndDirty = true)
         val taken = if (attacker.baseUnit.isRanged()) 0
-            else BattleDamage.calculateDamageToAttacker(attackerCombatant, cityCombatant, attackerTile, EXPECTED_RANDOMNESS, ignoreFlanking = true)
+            else BattleDamage.calculateDamageToAttacker(attackerCombatant, cityCombatant, attackerTile, EXPECTED_RANDOMNESS,
+                ignoreFlanking = true, quickAndDirty = true)
         return Triple(dealt, taken, garrisonDamage)
     }
 

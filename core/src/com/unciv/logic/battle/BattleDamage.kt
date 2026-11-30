@@ -236,7 +236,8 @@ object BattleDamage {
     fun getAttackModifiers(
         attacker: ICombatant,
         defender: ICombatant, tileToAttackFrom: Tile,
-        ignoreFlanking: Boolean = false
+        ignoreFlanking: Boolean = false,
+        quickAndDirty: Boolean = false,
     ): Counter<String> {
         val modifiers = getGeneralModifiers(attacker, defender, CombatAction.Attack, tileToAttackFrom)
 
@@ -250,6 +251,12 @@ object BattleDamage {
                 modifiers.add(getAirSweepAttackModifiers(attacker))
 
             if (defender is CityCombatant) {
+                val constants = attacker.getCivInfo().gameInfo.ruleset.modOptions.constants
+                if (constants.cityCombatLikeVp && constants.cityBlockadeStrengthLikeVp &&
+                    (!quickAndDirty || attacker.isRanged()) && defender.city.isVpBlockaded()) {
+                    val bonus = constants.cityCombat.blockadedCityAttackModifier.coerceAtLeast(0)
+                    if (bonus > 0) modifiers["Blockaded city"] = bonus
+                }
                 val sapperBonus = getSapperBonus(attacker, defender)
                 if (sapperBonus != 0) modifiers["Sapper"] = sapperBonus
             }
@@ -419,10 +426,11 @@ object BattleDamage {
         attacker: ICombatant,
         defender: ICombatant,
         tileToAttackFrom: Tile,
-        ignoreFlanking: Boolean = false
+        ignoreFlanking: Boolean = false,
+        quickAndDirty: Boolean = false,
     ): Float {
         val modifiers = Counter<String>()
-        modifiers.add(getAttackModifiers(attacker, defender, tileToAttackFrom, ignoreFlanking))
+        modifiers.add(getAttackModifiers(attacker, defender, tileToAttackFrom, ignoreFlanking, quickAndDirty))
         val healthPenalty = vpHealthStrengthPenalty(attacker, false)
         if (healthPenalty != 0) modifiers.add("Wounded", healthPenalty)
         val attackModifier = modifiersToFinalBonus(modifiers)
@@ -507,14 +515,15 @@ object BattleDamage {
         /** Between 0 and 1. */
         randomnessFactor: Float = getRandomness(attacker),
         fullHealthScale: Boolean = isAirStrike(attacker, defender),
-        ignoreFlanking: Boolean = false
+        ignoreFlanking: Boolean = false,
+        quickAndDirty: Boolean = false,
     ): Int {
         if (attacker.isRanged() && !attacker.isAirUnit()) return 0
         val constants = attacker.getCivInfo().gameInfo.ruleset.modOptions.constants
         if (constants.airDefenseLikeVp && attacker is MapUnitCombatant && isAirStrike(attacker, defender))
             return airStrikeDefenseDamage(attacker, defender, randomnessFactor)
         if (defender.isCivilian()) return 0
-        val attackStrength = getAttackingStrength(attacker, defender, tileToAttackFrom, ignoreFlanking)
+        val attackStrength = getAttackingStrength(attacker, defender, tileToAttackFrom, ignoreFlanking, quickAndDirty)
         val defenceStrength = getDefendingStrength(attacker, defender, tileToAttackFrom, ignoreFlanking)
         val minimum = if (defender is CityCombatant && isAirStrike(attacker, defender)) BattleConstants.MIN_CITY_STRIKE_DAMAGE else 1
         if (constants.combatHealthStrengthLikeVp) {
@@ -557,8 +566,9 @@ object BattleDamage {
         fullHealthScale: Boolean = isAirStrike(attacker, defender),
         ignoreFlanking: Boolean = false,
         garrisonMaxHealth: Int? = null,
+        quickAndDirty: Boolean = false,
     ): Pair<Int, Int> {
-        var damage = rawDamageToDefender(attacker, defender, tileToAttackFrom, randomnessFactor, fullHealthScale, ignoreFlanking)
+        var damage = rawDamageToDefender(attacker, defender, tileToAttackFrom, randomnessFactor, fullHealthScale, ignoreFlanking, quickAndDirty)
         if (defender is CityCombatant) damage = (damage - defender.getFlatDamageReduction()).coerceAtLeast(0)
         if (defender !is CityCombatant || !sharesGarrisonDamage(attacker, defender)) return damage to 0
         val maxHealth = garrisonMaxHealth ?: defender.city.getGarrison()?.getMaxHealth() ?: 0
@@ -568,11 +578,11 @@ object BattleDamage {
 
     @Readonly
     private fun rawDamageToDefender(attacker: ICombatant, defender: ICombatant, tileToAttackFrom: Tile,
-        randomnessFactor: Float, fullHealthScale: Boolean, ignoreFlanking: Boolean): Int {
+        randomnessFactor: Float, fullHealthScale: Boolean, ignoreFlanking: Boolean, quickAndDirty: Boolean = false): Int {
         val constants = attacker.getCivInfo().gameInfo.ruleset.modOptions.constants
         if (defender.isCivilian()) return if (constants.combatHealthStrengthLikeVp && attacker.isRanged())
             constants.combatDamage.rangedCivilianDamage else BattleConstants.DAMAGE_TO_CIVILIAN_UNIT
-        val attackStrength = getAttackingStrength(attacker, defender, tileToAttackFrom, ignoreFlanking)
+        val attackStrength = getAttackingStrength(attacker, defender, tileToAttackFrom, ignoreFlanking, quickAndDirty)
         val defenceStrength = getDefendingStrength(attacker, defender, tileToAttackFrom, ignoreFlanking)
         val minimum = if (attacker is CityCombatant) BattleConstants.MIN_CITY_STRIKE_DAMAGE else 1
         if (constants.combatHealthStrengthLikeVp) {

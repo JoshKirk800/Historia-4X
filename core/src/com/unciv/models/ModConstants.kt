@@ -272,6 +272,9 @@ class ModConstants {
     var cityCombatLikeVp = false
     /** VP ScoreAttackDamage (V:CvTacticalAI.cpp:7315-7343, 7491-7507): score garrison damage in city attacks. Requires cityCombatLikeVp. */
     var tacticalGarrisonScoringLikeVp = false
+    /** VP CvUnit::GetMaxAttackStrength (V:CvUnit.cpp:16643-16652) and
+     *  CvUnit::GetMaxRangedCombatStrength (V:CvUnit.cpp:17547-17556): blockaded-city attack strength; requires cityCombatLikeVp. */
+    var cityBlockadeStrengthLikeVp = false
     var cityCombat = CityCombatConstants()
 
     // Formula for city Strength:

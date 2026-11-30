@@ -1,7 +1,10 @@
 package com.unciv.logic.city.managers
 
+import com.unciv.logic.battle.BattleDamage
 import com.unciv.logic.battle.CityCombatant
+import com.unciv.logic.battle.MapUnitCombatant
 import com.unciv.logic.city.City
+import com.unciv.models.ruleset.unique.TemporaryUnique
 import com.unciv.testing.BaseTestRunner
 import com.unciv.testing.TestGame
 import org.junit.Assert.assertEquals
@@ -20,6 +23,48 @@ class VpCityCombatTests {
         game.ruleset.modOptions.constants.cityCombatLikeVp = true
         val civ = game.addCiv()
         city = game.addCity(civ, game.getTile(0, 0), replacePalace = true)
+    }
+
+    @Test fun sappedCityStrengthBonusRespectsSwitchesAndQuickMelee() {
+        val constants = game.ruleset.modOptions.constants
+        val oldBlockade = constants.cityBlockadeStrengthLikeVp
+        val oldEspionage = constants.espionageLikeVp
+        val oldCityCombat = constants.cityCombatLikeVp
+        val oldBonus = constants.cityCombat.blockadedCityAttackModifier
+        try {
+            val enemy = game.addCiv()
+            city.civ.diplomacyFunctions.makeCivilizationsMeet(enemy)
+            city.civ.getDiplomacyManager(enemy)!!.declareWar()
+            val melee = MapUnitCombatant(game.addDefaultMeleeUnitWithUniques(enemy, game.getTile(0, 1)))
+            val ranged = MapUnitCombatant(game.addDefaultRangedUnitWithUniques(enemy, game.getTile(0, 2)))
+            val defender = CityCombatant(city)
+            fun modifier(attacker: MapUnitCombatant, quick: Boolean = false) =
+                BattleDamage.getAttackModifiers(attacker, defender, attacker.getTile(), quickAndDirty = quick)["Blockaded city"]
+            constants.cityBlockadeStrengthLikeVp = true
+            constants.espionageLikeVp = true
+            assertEquals(0, modifier(melee))
+            city.missionEffects.add(TemporaryUnique().apply { unique = "City is sapped"; turnsLeft = 3 })
+            constants.cityBlockadeStrengthLikeVp = false
+            val unboosted = BattleDamage.getAttackingStrength(melee, defender, melee.getTile())
+            constants.cityBlockadeStrengthLikeVp = true
+            assertEquals(unboosted * 1.2f, BattleDamage.getAttackingStrength(melee, defender, melee.getTile()), 0.001f)
+            assertEquals(20, modifier(melee))
+            assertEquals(0, modifier(melee, quick = true))
+            assertEquals(20, modifier(ranged, quick = true))
+            constants.cityBlockadeStrengthLikeVp = false
+            assertEquals(0, modifier(melee))
+            constants.cityBlockadeStrengthLikeVp = true
+            constants.cityCombatLikeVp = false
+            assertEquals(0, modifier(melee))
+            constants.cityCombatLikeVp = true
+            constants.cityCombat.blockadedCityAttackModifier = -20
+            assertEquals(0, modifier(melee))
+        } finally {
+            constants.cityBlockadeStrengthLikeVp = oldBlockade
+            constants.espionageLikeVp = oldEspionage
+            constants.cityCombatLikeVp = oldCityCombat
+            constants.cityCombat.blockadedCityAttackModifier = oldBonus
+        }
     }
 
     @Test fun maximumAndPopulationChangesPreserveDamage() {
@@ -139,6 +184,26 @@ class VpCityCombatTests {
         for (tile in city.getCenterTile().neighbors)
             game.addDefaultMeleeUnitWithUniques(enemy, tile)
         assertEquals(0, CityTurnManager(city).getHealPerTurn())
+    }
+
+    @Test fun surroundedCityGrantsAttackStrength() {
+        val constants = game.ruleset.modOptions.constants
+        val oldBlockade = constants.cityBlockadeStrengthLikeVp
+        try {
+            constants.cityBlockadeStrengthLikeVp = true
+            val enemy = game.addCiv()
+            city.civ.diplomacyFunctions.makeCivilizationsMeet(enemy)
+            city.civ.getDiplomacyManager(enemy)!!.declareWar()
+            val attackers = city.getCenterTile().neighbors.map { game.addDefaultMeleeUnitWithUniques(enemy, it) }.toList()
+            val attacker = MapUnitCombatant(attackers.first())
+            val defender = CityCombatant(city)
+            assertEquals(20, BattleDamage.getAttackModifiers(attacker, defender, attacker.getTile())["Blockaded city"])
+            // Removing the ring opens at least one passable route.
+            for (unit in attackers.drop(1)) unit.destroy()
+            assertEquals(0, BattleDamage.getAttackModifiers(attacker, defender, attacker.getTile())["Blockaded city"])
+        } finally {
+            constants.cityBlockadeStrengthLikeVp = oldBlockade
+        }
     }
 
     @Test fun flatDamageReductionIsLocalAndStagedOff() {

@@ -4,6 +4,7 @@ import com.unciv.logic.automation.civilization.AutomationCache
 import com.unciv.logic.battle.BattleDamage
 import com.unciv.logic.battle.CityCombatant
 import com.unciv.models.metadata.BaseRuleset
+import com.unciv.models.ruleset.unique.TemporaryUnique
 import com.unciv.testing.BaseTestRunner
 import com.unciv.testing.TestGame
 import org.junit.Assert.assertEquals
@@ -172,6 +173,208 @@ class VpCitySimulationTests {
         } finally {
             constants.cityCombatLikeVp = oldCity
             constants.tacticalGarrisonScoringLikeVp = oldScoring
+        }
+    }
+
+    @Test fun blockadeScoringUsesRealOrHypotheticalBlockadeAndIndependentIntegerScaling() {
+        val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
+        game.makeHexagonalMap(6)
+        val us = game.addCiv()
+        val them = game.addCiv()
+        us.diplomacyFunctions.makeCivilizationsMeet(them)
+        us.getDiplomacyManager(them)!!.declareWar()
+        val constants = game.ruleset.modOptions.constants
+        val oldCity = constants.cityCombatLikeVp
+        val oldScoring = constants.tacticalBlockadeScoringLikeVp
+        val oldGarrison = constants.tacticalGarrisonScoringLikeVp
+        val oldStrength = constants.cityBlockadeStrengthLikeVp
+        val oldEspionage = constants.espionageLikeVp
+        val oldModifier = constants.cityCombat.blockadedCityAttackModifier
+        val oldRange = constants.cityCombat.landBlockadeRange
+        try {
+            constants.cityCombatLikeVp = true
+            constants.tacticalBlockadeScoringLikeVp = true
+            constants.tacticalGarrisonScoringLikeVp = true
+            constants.cityBlockadeStrengthLikeVp = false
+            constants.espionageLikeVp = true
+            constants.cityCombat.landBlockadeRange = 0
+            constants.cityCombat.blockadedCityAttackModifier = 25
+            val city = game.addCity(them, game.getTile(0, 0))
+            val garrison = game.addUnit("Warrior", them, city.getCenterTile())
+            val attacker = game.addUnit("Archer", us, game.getTile(0, 1))
+            val others = city.getCenterTile().getTilesInDistance(2)
+                .filter { it.aerialDistanceTo(city.getCenterTile()) == 2 }.take(5)
+                .map { game.addUnit("Warrior", us, it) }.toList()
+            val units = listOf(attacker) + others
+            us.viewableTiles = game.tileMap.values.toSet()
+            us.ai.invalidateTurnCaches()
+            val map = us.ai.tactical.map
+            val ctx = TacticalContext(us, map, us.ai.plotDanger, AutomationCache(), units, TacticalTargets.find(us, map))
+            val world = SimWorld(ctx, city.getCenterTile(), units, AggressionLevel.Medium, false, false, 0f)
+            val scoring = SimScoring(world)
+            val position = SimPosition.root(world)
+            position.startUnits(scoring)
+            val from = world.plotOf(attacker.getTile())
+            val target = world.plotOf(city.getCenterTile())
+            val cityIndex = position.enemyCityAt(target)
+            // Seed the raw cache to isolate the solver multiplier from combat-strength calculations.
+            world.cachedAttack(0, from, -1, cityIndex, 0, 0, 0) { intArrayOf(23, 0, 17) }
+            fun attack(): SimAssignment {
+                val result = SimAssignment(AssignmentType.RangeAttack, 0, from, target, 0f, MoveStrategy.FirstLine, 0)
+                scoring.scoreAttackDamage(position, position.stats(0), from, target, result, position.damage)
+                return result
+            }
+            fun expect(cityDamage: Int, garrisonDamage: Int) {
+                val result = attack()
+                assertEquals(cityDamage, result.cityDamage)
+                assertEquals(garrisonDamage, result.garrisonDamage)
+            }
+            expect(23, 17) // neither actual nor simulated blockade
+            city.missionEffects.add(TemporaryUnique().apply { unique = "City is sapped"; turnsLeft = 3 })
+            assertTrue(city.isVpBlockaded())
+            // 23 * 125 / 100 = 28; 17 * 125 / 100 = 21, separately truncated.
+            expect(28, 21)
+            garrison.health = 10
+            val overkill = attack()
+            assertEquals(21, overkill.garrisonDamage)
+            assertEquals(AssignmentType.RangeKill, overkill.type)
+            // Kill bonus 15, overkill capped at 10, focus capped by 28 + 10 actual damage.
+            assertEquals(15 + 10 + 30, overkill.bonusScore)
+            garrison.health = 100
+            constants.tacticalGarrisonScoringLikeVp = false
+            position.garrisonDamage[cityIndex] = 90
+            world.cachedAttack(0, from, -1, cityIndex, 0, 90, 0) { intArrayOf(23, 0, 17) }
+            // Ten HP remain: 17 * 125 / 100 = 21, then cap to 10.
+            expect(28, 10)
+            constants.cityCombat.blockadedCityAttackModifier = -60
+            // 17 * 40 / 100 = 6, rather than scaling the pre-capped 10 to 4.
+            expect(9, 6)
+            constants.tacticalBlockadeScoringLikeVp = false
+            expect(23, 10)
+            constants.tacticalBlockadeScoringLikeVp = true
+            constants.tacticalGarrisonScoringLikeVp = true
+            constants.cityCombat.blockadedCityAttackModifier = 25
+            position.garrisonDamage[cityIndex] = 0
+            constants.tacticalBlockadeScoringLikeVp = false
+            expect(23, 17)
+            constants.tacticalBlockadeScoringLikeVp = true
+            constants.cityCombatLikeVp = false
+            expect(23, 17) // legacy projection retains its capped garrison damage
+            constants.cityCombatLikeVp = true
+            constants.cityCombat.blockadedCityAttackModifier = -20
+            expect(18, 13) // 23 * 80 / 100 and 17 * 80 / 100
+            constants.cityCombat.blockadedCityAttackModifier = -150
+            expect(0, 0)
+            constants.cityCombat.blockadedCityAttackModifier = 25
+            constants.espionageLikeVp = false
+            assertTrue(!city.isVpBlockaded())
+            val neighbors = city.getCenterTile().neighbors.filter { !it.isImpassible() && it != attacker.getTile() }.toList()
+            for (i in others.indices) position.plot[i + 1] = world.plotOf(neighbors[i])
+            assertEquals(world.passableNeighbors(target), position.adjacentFriendlies(target, SimDomain.Both, -1))
+            expect(28, 21) // hypothetical surround, without a real blockade
+            constants.tacticalBlockadeScoringLikeVp = false
+            expect(23, 17)
+        } finally {
+            constants.cityCombatLikeVp = oldCity
+            constants.tacticalBlockadeScoringLikeVp = oldScoring
+            constants.tacticalGarrisonScoringLikeVp = oldGarrison
+            constants.cityBlockadeStrengthLikeVp = oldStrength
+            constants.espionageLikeVp = oldEspionage
+            constants.cityCombat.blockadedCityAttackModifier = oldModifier
+            constants.cityCombat.landBlockadeRange = oldRange
+        }
+    }
+
+    @Test fun rangedBlockadeScoringStacksWithActualStrengthBonus() {
+        val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
+        game.makeHexagonalMap(6)
+        val us = game.addCiv()
+        val them = game.addCiv()
+        us.diplomacyFunctions.makeCivilizationsMeet(them)
+        us.getDiplomacyManager(them)!!.declareWar()
+        val constants = game.ruleset.modOptions.constants
+        val oldCity = constants.cityCombatLikeVp
+        val oldScoring = constants.tacticalBlockadeScoringLikeVp
+        val oldStrength = constants.cityBlockadeStrengthLikeVp
+        val oldEspionage = constants.espionageLikeVp
+        val oldModifier = constants.cityCombat.blockadedCityAttackModifier
+        try {
+            constants.cityCombatLikeVp = true
+            constants.tacticalBlockadeScoringLikeVp = true
+            constants.espionageLikeVp = true
+            constants.cityCombat.blockadedCityAttackModifier = 20
+            val city = game.addCity(them, game.getTile(0, 0))
+            city.missionEffects.add(TemporaryUnique().apply { unique = "City is sapped"; turnsLeft = 3 })
+            val attacker = game.addUnit("Archer", us, game.getTile(0, 1))
+            us.viewableTiles = game.tileMap.values.toSet()
+            us.ai.invalidateTurnCaches()
+            val map = us.ai.tactical.map
+            val ctx = TacticalContext(us, map, us.ai.plotDanger, AutomationCache(), listOf(attacker), TacticalTargets.find(us, map))
+            val world = SimWorld(ctx, city.getCenterTile(), listOf(attacker), AggressionLevel.Medium, false, false, 0f)
+            constants.cityBlockadeStrengthLikeVp = false
+            val unboosted = world.damageOnCity(attacker, attacker.getTile(), attacker.health, city, 0).first
+            constants.cityBlockadeStrengthLikeVp = true
+            val boosted = world.damageOnCity(attacker, attacker.getTile(), attacker.health, city, 0).first
+            assertTrue(boosted > unboosted)
+            val scoring = SimScoring(world)
+            val position = SimPosition.root(world)
+            position.startUnits(scoring)
+            val from = world.plotOf(attacker.getTile())
+            val target = world.plotOf(city.getCenterTile())
+            val result = SimAssignment(AssignmentType.RangeAttack, 0, from, target, 0f, MoveStrategy.FirstLine, 0)
+            scoring.scoreAttackDamage(position, position.stats(0), from, target, result, position.damage)
+            assertEquals(boosted * 120 / 100, result.cityDamage)
+        } finally {
+            constants.cityCombatLikeVp = oldCity
+            constants.tacticalBlockadeScoringLikeVp = oldScoring
+            constants.cityBlockadeStrengthLikeVp = oldStrength
+            constants.espionageLikeVp = oldEspionage
+            constants.cityCombat.blockadedCityAttackModifier = oldModifier
+        }
+    }
+
+    @Test fun blockadeMultiplierDoesNotChangeMeleeEarlySurvivalGate() {
+        val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
+        game.makeHexagonalMap(6)
+        val us = game.addCiv()
+        val them = game.addCiv()
+        us.diplomacyFunctions.makeCivilizationsMeet(them)
+        us.getDiplomacyManager(them)!!.declareWar()
+        val constants = game.ruleset.modOptions.constants
+        val oldCity = constants.cityCombatLikeVp
+        val oldScoring = constants.tacticalBlockadeScoringLikeVp
+        val oldEspionage = constants.espionageLikeVp
+        val oldModifier = constants.cityCombat.blockadedCityAttackModifier
+        try {
+            constants.cityCombatLikeVp = true
+            constants.tacticalBlockadeScoringLikeVp = true
+            constants.espionageLikeVp = true
+            constants.cityCombat.blockadedCityAttackModifier = 1900
+            val city = game.addCity(them, game.getTile(0, 0))
+            city.missionEffects.add(TemporaryUnique().apply { unique = "City is sapped"; turnsLeft = 3 })
+            val attacker = game.addUnit("Warrior", us, game.getTile(0, 1))
+            attacker.health = 20
+            us.viewableTiles = game.tileMap.values.toSet()
+            us.ai.invalidateTurnCaches()
+            val map = us.ai.tactical.map
+            val ctx = TacticalContext(us, map, us.ai.plotDanger, AutomationCache(), listOf(attacker), TacticalTargets.find(us, map))
+            val world = SimWorld(ctx, city.getCenterTile(), listOf(attacker), AggressionLevel.Medium, false, false, 0f)
+            val scoring = SimScoring(world)
+            val position = SimPosition.root(world)
+            position.startUnits(scoring)
+            val from = world.plotOf(attacker.getTile())
+            val target = world.plotOf(city.getCenterTile())
+            val cityIndex = position.enemyCityAt(target)
+            world.cachedAttack(0, from, -1, cityIndex, 0, 0, 0) { intArrayOf(23, 40, 0) }
+            val result = SimAssignment(AssignmentType.MeleeAttack, 0, from, target, 0f, MoveStrategy.FirstLine, 0)
+            // Raw 23 cannot capture; 23 * 2000 / 100 = 460 would capture if scaled before the gate.
+            scoring.scoreAttackDamage(position, position.stats(0), from, target, result, position.damage)
+            assertTrue(!result.isAcceptable)
+        } finally {
+            constants.cityCombatLikeVp = oldCity
+            constants.tacticalBlockadeScoringLikeVp = oldScoring
+            constants.espionageLikeVp = oldEspionage
+            constants.cityCombat.blockadedCityAttackModifier = oldModifier
         }
     }
 

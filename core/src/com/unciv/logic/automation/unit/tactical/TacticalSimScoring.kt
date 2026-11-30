@@ -94,7 +94,9 @@ class SimScoring(private val w: SimWorld) {
             result.garrisonDamage = if (scoreGarrison) key[2] else key[2].coerceAtMost(remainingGarrisonHitPoints)
             previousCityHitPoints = (sim.health - previousCityDamage).coerceAtLeast(1)
             // A city that is surrounded cannot heal
-            val blockaded = pos.adjacentFriendlies(enemyPlot, SimDomain.Both, -1) == w.passableNeighbors(enemyPlot)
+            val scoreBlockade = constants.cityCombatLikeVp && constants.tacticalBlockadeScoringLikeVp
+            val blockaded = pos.adjacentFriendlies(enemyPlot, SimDomain.Both, -1) == w.passableNeighbors(enemyPlot) ||
+                (scoreBlockade && city.isVpBlockaded())
 
             // But we do not want our melee units to die: take into account self damage and counterattacks
             if (!ranged) {
@@ -122,6 +124,13 @@ class SimScoring(private val w: SimWorld) {
                         return false
                     }
                 }
+            }
+            // V:CvTacticalAI.cpp:7350-7358 scales each cached raw damage after the melee survival decision.
+            if (scoreBlockade && blockaded) {
+                val multiplier = (100 + constants.cityCombat.blockadedCityAttackModifier).coerceAtLeast(0)
+                cityDamageDealt = cityDamageDealt * multiplier / 100
+                result.garrisonDamage = if (scoreGarrison) result.garrisonDamage * multiplier / 100
+                    else (key[2] * multiplier / 100).coerceAtMost(remainingGarrisonHitPoints)
             }
         } else if (enemyIndex >= 0) {
             val enemy = w.enemies[enemyIndex].unit

@@ -353,6 +353,18 @@ class ModConstants {
      *  weights like any other war. false: such a war stays ignored. Staged like [warStateWarWearinessLikeVp]: its own switch, no ruleset row flips it */
     var approachWarWearinessLikeVp = false
 
+    /** VP SelectBestApproachTowardsMajorCiv (V:CvDiplomacyAI.cpp:19540-19564): adjust approach weights toward the wearier enemy when unhappy.
+     *  OFF by default; also requires [warWearinessLikeVp]. */
+    var approachWeightsWarWearinessLikeVp = false
+
+    /** VP DoUpdatePeaceTreatyWillingness (V:CvDiplomacyAI.cpp:25695-25701, 25872-25883, 25978-25990): account for the wearier enemy's unhappiness in war progress and peace decisions.
+     *  OFF by default; also requires [warWearinessLikeVp]. */
+    var peaceWillingnessWarWearinessLikeVp = false
+
+    /** VP DoUpdatePeaceTreatyOffers (V:CvDiplomacyAI.cpp:26358-26391): weariness can worsen a negative score when offering peace.
+     *  OFF by default; also requires [warWearinessLikeVp]. */
+    var peaceOffersWarWearinessLikeVp = false
+
     /** The defines of the war weariness (DEF-VP `(2) Vox Populi/Database Changes/DefineChanges.sql`; the same in `ref/db/vp.sqlite` `Defines`) */
     data class WarWearinessConstants(
         /** `WAR_WEARINESS_MINIMUM_TURNS`: a war must be this many turns old before it adds weariness */

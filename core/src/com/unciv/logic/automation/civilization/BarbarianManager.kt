@@ -275,12 +275,10 @@ class BarbarianManager : IsPartOfGameInfoSerialization {
         val barbarianTech = gameInfo.getBarbarianCivilization().tech
         val majors = gameInfo.civilizations.filter { it.isMajorCiv && !it.isDefeated() }
         val needed = max(1, majors.size * BARBARIAN_TECH_PERCENT / 100)
-        for (tech in gameInfo.ruleset.technologies.values) {
-            if (barbarianTech.isResearched(tech.name) || majors.count { it.tech.isResearched(tech.name) } < needed) continue
-            barbarianTech.techsResearched.add(tech.name)
-            barbarianTech.researchedTechnologies.add(tech)
+        val gainedTechs = gameInfo.ruleset.technologies.values.filter { tech ->
+            !barbarianTech.isResearched(tech.name) && majors.count { it.tech.isResearched(tech.name) } >= needed
         }
-        barbarianTech.updateEra()
+        barbarianTech.grantTechnologiesWithoutResearch(gainedTechs)
     }
 
     @Readonly

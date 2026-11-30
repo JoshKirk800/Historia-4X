@@ -50,6 +50,7 @@ class SimScoring(private val w: SimWorld) {
     /**
      *  ScoreAttackDamage: how good it is for [unit], standing on plot [from] with what it has done so far, to attack the enemy on [enemyPlot];
      *  fills in [result] (type, damages, score). Not acceptable if the unit would take more than the aggression level allows.
+     *  With tacticalGarrisonScoringLikeVp, garrisons count in city attack scoring (V:CvTacticalAI.cpp:7315-7343, 7491-7507).
      *  @return whether the attack kills (a unit, or takes a city)
      */
     fun scoreAttackDamage(pos: SimPosition, unit: SimUnitStats, from: Int, enemyPlot: Int, result: SimAssignment, overlay: DamageOverlay): Boolean {
@@ -67,6 +68,9 @@ class SimScoring(private val w: SimWorld) {
         var damageReceived = 0
         var bonus = 0
         var previousCityHitPoints = 0
+        var previousGarrisonHitPoints = 0
+        val constants = civ.gameInfo.ruleset.modOptions.constants
+        val scoreGarrison = constants.cityCombatLikeVp && constants.tacticalGarrisonScoringLikeVp
         var scoreReduction = false
         val canCapture = !mu.hasUnique(UniqueType.CannotCaptureCities, checkCivInfoUniques = true)
 
@@ -78,32 +82,41 @@ class SimScoring(private val w: SimWorld) {
             val previousCityDamage = overlay.city[cityIndex]
             result.cityIndex = cityIndex
             val previousGarrisonDamage = overlay.garrison[cityIndex]
+            val garrison = city.getGarrison()
+            val remainingGarrisonHitPoints = ((garrison?.health ?: 0) - previousGarrisonDamage).coerceAtLeast(0)
+            if (scoreGarrison) previousGarrisonHitPoints = remainingGarrisonHitPoints
             val key = w.cachedAttack(unit.index, from, -1, cityIndex, unit.selfDamage, previousGarrisonDamage, previousCityDamage) {
                 val (dealt, taken, garrison) = w.damageOnCity(mu, attackerTile, attackerHealth, city, previousGarrisonDamage)
                 intArrayOf(dealt, taken, garrison)
             }
             cityDamageDealt = key[0]
             damageReceived = key[1]
-            result.garrisonDamage = key[2]
+            result.garrisonDamage = if (scoreGarrison) key[2] else key[2].coerceAtMost(remainingGarrisonHitPoints)
             previousCityHitPoints = (sim.health - previousCityDamage).coerceAtLeast(1)
             // A city that is surrounded cannot heal
             val blockaded = pos.adjacentFriendlies(enemyPlot, SimDomain.Both, -1) == w.passableNeighbors(enemyPlot)
 
             // But we do not want our melee units to die: take into account self damage and counterattacks
             if (!ranged) {
-                if (cityDamageDealt >= previousCityHitPoints) {
-                    // The unit that takes the city survives it with 1 HP (Battle.takeDamage)
-                    damageReceived = min(damageReceived, attackerHealth - 1).coerceAtLeast(0)
+                if (cityDamageDealt >= previousCityHitPoints - if (scoreGarrison) 1 else 0) {
+                    if (previousGarrisonHitPoints > 0) result.garrisonDamage = previousGarrisonHitPoints
+                    // Only an actual city capture protects the attacker in Battle.takeDamage.
+                    if (cityDamageDealt >= previousCityHitPoints)
+                        damageReceived = min(damageReceived, attackerHealth - 1).coerceAtLeast(0)
                 } else {
                     // With several units around the city take the damage of last turn into account: ideally ranged units start and melee joins in later
                     var remainingTurnsOnCity = previousCityHitPoints / (max(cityDamageDealt * aggressionBias, city.damageTakenLastTurn.toFloat()) + 1)
+                    if (previousGarrisonHitPoints > 0 && garrison != null)
+                        remainingTurnsOnCity = min(remainingTurnsOnCity, previousGarrisonHitPoints /
+                            (max(result.garrisonDamage + aggressionBias, garrison.damageTakenLastTurn.toFloat()) + 1))
                     if (blockaded) remainingTurnsOnCity = max(0f, remainingTurnsOnCity - 1)
                     // Other units around can soak damage
                     val counterattack = if (city.canBombard()) w.cityStrike(city, mu, attackerTile, attackerHealth) else 0
                     val scaledCounterattack = counterattack / aggressionBias
                     val remainingTurnsOnAttacker = attackerHealth / (damageReceived + scaledCounterattack + 1)
                     // No attack if it is too early yet
-                    val goodFirstAttack = mu.getMaxHealth() - mu.health < 13 && cityDamageDealt > damageReceived && damageReceived < 23
+                    val goodFirstAttack = mu.getMaxHealth() - mu.health < 13 &&
+                        cityDamageDealt + (if (scoreGarrison) result.garrisonDamage else 0) > damageReceived && damageReceived < 23
                     if (remainingTurnsOnAttacker < remainingTurnsOnCity && !goodFirstAttack) {
                         result.setImpossible()
                         return false
@@ -178,6 +191,20 @@ class SimScoring(private val w: SimWorld) {
             }
         }
 
+        if (scoreGarrison && previousGarrisonHitPoints > 0) {
+            val dealt = result.garrisonDamage
+            if (dealt > previousGarrisonHitPoints) bonus += min(dealt - previousGarrisonHitPoints, 10)
+            totalUnitDamageDealt += dealt
+            totalActualUnitDamageDealt += min(previousGarrisonHitPoints, dealt)
+            if (dealt >= previousGarrisonHitPoints) {
+                unitKill = true
+                scoreReduction = false
+                var heal = 0
+                mu.forEachMatchingUnique(UniqueType.HealsAfterKilling, checkCivInfoUniques = true) { heal += it.params[0].toInt() }
+                if (heal > 0) damageReceived = max(damageReceived - heal, -(mu.getMaxHealth() - mu.health))
+            }
+        }
+
         result.type = when {
             cityKill -> AssignmentType.MeleeKill
             unitKill -> if (ranged) AssignmentType.RangeKill
@@ -230,13 +257,14 @@ class SimScoring(private val w: SimWorld) {
         if (totalActualDamage > 0) {
             val previousHitPoints = if (enemyIndex >= 0) previousUnitHitPoints.getValue(enemyIndex) else 0
             var hitPointsAfter = if (previousHitPoints > 0) previousHitPoints - actualDamageDealt.getValue(enemyIndex) else -1
+            if (previousGarrisonHitPoints > 0) hitPointsAfter = previousGarrisonHitPoints - min(previousGarrisonHitPoints, result.garrisonDamage)
             if (hitPointsAfter == -1 || hitPointsAfter > previousCityHitPoints - actualCityDamage) hitPointsAfter = previousCityHitPoints - actualCityDamage
             bonus += min(max(30 - hitPointsAfter, 0), totalActualDamage)
         }
         if (scoreReduction) bonus -= 10
         if (cityKill) bonus += 100 else if (unitKill) bonus += 15
 
-        result.setScore(0, bonus, actualCityDamage + totalActualUnitDamageDealt + result.garrisonDamage - actualDamageTaken)
+        result.setScore(0, bonus, actualCityDamage + totalActualUnitDamageDealt + (if (scoreGarrison) 0 else result.garrisonDamage) - actualDamageTaken)
         return cityKill || unitKill
     }
     //endregion

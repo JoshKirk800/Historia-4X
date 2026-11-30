@@ -270,6 +270,8 @@ class ModConstants {
 
     /** Staged city model; its values are only used when enabled. */
     var cityCombatLikeVp = false
+    /** VP ScoreAttackDamage (V:CvTacticalAI.cpp:7315-7343, 7491-7507): score garrison damage in city attacks. Requires cityCombatLikeVp. */
+    var tacticalGarrisonScoringLikeVp = false
     var cityCombat = CityCombatConstants()
 
     // Formula for city Strength:

@@ -160,8 +160,9 @@ object TacticalSimulation {
                     pre = unit.getTile() == from && hostileAtTarget
                     val option = if (pre) TacticalAttacks.bestOption(TacticalAttacks.attackOptions(unit, to, true), from) else null
                     if (option != null) Battle.moveAndAttack(MapUnitCombatant(unit), option) else pre = false
-                    post = if (step.type == AssignmentType.RangeKill) !isEnemyTile(civ, to)
-                        else (!cityBefore || isEnemyTile(civ, to)) && (defenderBefore == null || !defenderBefore.isDefeated() && isEnemyTile(civ, to))
+                    post = if (step.type == AssignmentType.RangeKill) {
+                        if (cityBefore) isEnemyTile(civ, to) && to.getCity()?.getGarrison() == null else !isEnemyTile(civ, to)
+                    } else (!cityBefore || isEnemyTile(civ, to)) && (defenderBefore == null || !defenderBefore.isDefeated() && isEnemyTile(civ, to))
                 }
                 AssignmentType.MeleeAttack -> {
                     pre = unit.getTile() == from && hostileAtTarget
@@ -174,8 +175,10 @@ object TacticalSimulation {
                     val option = if (pre) TacticalAttacks.bestOption(TacticalAttacks.attackOptions(unit, to!!, true), from) else null
                     if (option != null) Battle.moveAndAttack(MapUnitCombatant(unit), option) else pre = false
                     // Because of the randomness in the combat it may happen that the defender is not killed
-                    post = !unit.isDestroyed && !isEnemyTile(civ, to!!) &&
-                        if (step.type == AssignmentType.MeleeKill) unit.getTile() == to else unit.getTile() == from
+                    val garrisonKill = step.cityIndex >= 0 && step.type == AssignmentType.MeleeKillNoAdvance
+                    post = !unit.isDestroyed && if (garrisonKill)
+                        unit.getTile() == from && isEnemyTile(civ, to!!) && to.getCity()?.getGarrison() == null
+                    else !isEnemyTile(civ, to!!) && if (step.type == AssignmentType.MeleeKill) unit.getTile() == to else unit.getTile() == from
                 }
                 AssignmentType.Pillage -> {
                     pre = unit.getTile() == from && UnitActionsPillage.canPillage(unit, unit.getTile())

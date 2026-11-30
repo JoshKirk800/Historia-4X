@@ -1,6 +1,8 @@
 package com.unciv.logic.automation.civilization
 
+import com.unciv.Constants
 import com.unciv.models.metadata.BaseRuleset
+import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.testing.BaseTestRunner
 import com.unciv.testing.TestGame
 import org.junit.Assert.assertEquals
@@ -66,6 +68,49 @@ class BarbarianTechTests {
         game.gameInfo.civilizations.filter { it.isMajorCiv }.forEach { it.tech.techsResearched.remove(tech) }
         game.gameInfo.barbarians.updateBarbarianTech()
         assertTrue(barbariansKnow())
+    }
+
+    @Test
+    fun `bulk grants immediately update movement and do not duplicate techs or uniques`() {
+        majorsKnowing(known = 0, of = 4)
+        val majors = game.gameInfo.civilizations.filter { it.isMajorCiv }
+        val barbarians = game.gameInfo.getBarbarianCivilization()
+        val techManager = barbarians.tech
+        val alerts = barbarians.popupAlerts.size
+        val unit = game.addUnit("Warrior", barbarians, game.tileMap.values.elementAt(8))
+        val coast = game.tileMap.values.elementAt(9).apply { baseTerrain = Constants.coast; setTransients() }
+        val ocean = game.tileMap.values.elementAt(10).apply { baseTerrain = Constants.ocean; setTransients() }
+
+        assertFalse(techManager.unitsCanEmbark)
+        assertFalse(techManager.embarkedUnitsCanEnterOcean)
+        assertFalse(unit.movement.canPassThrough(coast))
+        majors.take(3).forEach { it.tech.addTechnology("Fishing", showNotification = false) }
+        game.gameInfo.barbarians.updateBarbarianTech()
+        assertTrue(techManager.isResearched("Fishing"))
+        assertTrue(techManager.unitsCanEmbark)
+        assertTrue(unit.movement.canPassThrough(coast))
+        assertFalse(unit.movement.canPassThrough(ocean))
+
+        majors.take(3).forEach { it.tech.addTechnology("Astronomy", showNotification = false) }
+        game.gameInfo.barbarians.updateBarbarianTech()
+        assertTrue(techManager.isResearched("Astronomy"))
+        assertTrue(techManager.embarkedUnitsCanEnterOcean)
+        assertTrue(unit.movement.canPassThrough(ocean))
+        assertEquals(game.ruleset.technologies.getValue("Astronomy").era(), barbarians.getEra().name)
+        val embarkUniques = barbarians.getMatchingUniques(UniqueType.LandUnitEmbarkation).count()
+        val oceanUniques = barbarians.getMatchingUniques(UniqueType.UnitsMayEnterOcean).count()
+        assertEquals(1, embarkUniques)
+        assertEquals(1, oceanUniques)
+        val researchedCount = techManager.researchedTechnologies.size
+        assertEquals(alerts, barbarians.popupAlerts.size)
+
+        game.gameInfo.barbarians.updateBarbarianTech()
+        assertEquals(researchedCount, techManager.researchedTechnologies.size)
+        assertEquals(1, techManager.researchedTechnologies.count { it.name == "Fishing" })
+        assertEquals(1, techManager.researchedTechnologies.count { it.name == "Astronomy" })
+        assertEquals(embarkUniques, barbarians.getMatchingUniques(UniqueType.LandUnitEmbarkation).count())
+        assertEquals(oceanUniques, barbarians.getMatchingUniques(UniqueType.UnitsMayEnterOcean).count())
+        assertEquals(alerts, barbarians.popupAlerts.size)
     }
 
     @Test

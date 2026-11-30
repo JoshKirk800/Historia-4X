@@ -321,17 +321,18 @@ object PeaceAi {
     /**
      *  CvDiplomacyAI::DoUpdatePeaceTreatyOffers for [makePeace] (one enemy each: VP's proximity weighting cancels out): a negative war
      *  score is what we would give up, a positive one what we ask, as treaty levels by the PEACE_WILLINGNESS thresholds, white peace
-     *  below them; in a [critical] state we accept white peace. We then want peace with them.
+     *  below them; qualified war weariness increases concessions on a loss or reduces acceptance to at least zero otherwise
+     *  (V:CvDiplomacyAI.cpp:26353-26495). In a [critical] state we accept white peace. We then want peace with them.
      */
     private fun updateOffers(civ: Civilization, makePeace: List<Civilization>, critical: Boolean) {
         val rules = civ.gameInfo.ruleset.ai
         for (other in makePeace) {
             val warScore = WarDamageAi.warScore(civ, other)
-            val weariness = if (warScore < 0 && civ.gameInfo.ruleset.modOptions.constants.peaceOffersWarWearinessLikeVp &&
+            val weariness = if (civ.gameInfo.ruleset.modOptions.constants.peaceOffersWarWearinessLikeVp &&
                 (civ.isEmpireUnhappy() || WarStateAi.isInTerribleShapeForWar(civ)) && WarDamageAi.highestWarWearinessPlayer(civ) == other)
                 WarDamageAi.unhappinessFromWarWearinessWithTeam(civ, other) else 0
             val offerScore = if (warScore < 0) -warScore + weariness else 0
-            val acceptScore = if (warScore >= 0) warScore else 0
+            val acceptScore = if (warScore >= 0) maxOf(warScore - weariness, 0) else 0
             val memory = civ.ai.diplomacy.memoryOf(other)
             memory.treatyWillingToOffer = OFFER_LEVELS.firstOrNull { offerScore >= rules.define(it.first) }?.second ?: PeaceTreatyType.WhitePeace
             memory.treatyWillingToAccept = if (critical) PeaceTreatyType.WhitePeace

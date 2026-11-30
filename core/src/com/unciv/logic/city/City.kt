@@ -31,6 +31,7 @@ import com.unciv.models.ruleset.unique.GameContext
 import com.unciv.models.ruleset.unique.TemporaryUnique
 import com.unciv.models.ruleset.unique.Unique
 import com.unciv.models.ruleset.unique.UniqueType
+import com.unciv.models.ruleset.unique.getMatchingTagUniques
 import com.unciv.models.ruleset.unit.BaseUnit
 import com.unciv.models.stats.GameResource
 import com.unciv.models.stats.INamed
@@ -341,7 +342,7 @@ class City : IsPartOfGameInfoSerialization, INamed {
     /** VP CvCity::IsBlockaded (V:CvCity.cpp:21934-21958): sapping or every passable adjacent plot blockaded. */
     @Readonly
     fun isVpBlockaded(): Boolean {
-        if (getRuleset().modOptions.constants.espionageLikeVp && espionage.getFocusUniques(UniqueType.CitySapped).any()) return true
+        if (getRuleset().modOptions.constants.espionageLikeVp && missionEffects.getMatchingTagUniques(UniqueType.CitySapped, state).any()) return true
         return getCenterTile().neighbors.none { !it.isImpassible() && !isVpPlotBlockaded(it) }
     }
 

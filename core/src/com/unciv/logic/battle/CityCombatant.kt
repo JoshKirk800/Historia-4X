@@ -33,7 +33,8 @@ class CityCombatant(val city: City, private val ignoreGarrison: Boolean = false)
 
     override fun takeDamage(damage: Int) {
         city.health -= damage
-        city.damageTakenThisTurn += damage  // CvCity::addDamageReceivedThisTurn (Vox Populi)
+        if (!city.civ.gameInfo.ruleset.modOptions.constants.cityDamageTrackingLikeVp)
+            city.damageTakenThisTurn += damage
         if (city.health < 1) city.health = 1  // min health is 1
     }
 

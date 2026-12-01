@@ -27,14 +27,17 @@ class ExpendedGreatPeopleSupplyTests {
     @After
     fun restoreTable() = SupplyTable.restore(ruleset)
 
-    private fun setup(switchOn: Boolean): Civilization {
+    private fun setup(switchOn: Boolean, loadable: Boolean = false): Civilization {
         SupplyTable.communityPatch(ruleset)
         val constants = ruleset.modOptions.constants
         constants.unitSupplyLikeVp = true
         constants.unitSupplyExpendedGreatPeopleLikeVp = switchOn
         game.makeHexagonalMap(4, Constants.grassland)
         game.setTileTerrain(HexCoord(0, 3), Constants.ocean) // a Great Admiral can not stand on land
-        val civ = game.addCiv()
+        val civ = if (loadable) {
+            game.gameInfo.gameParameters.baseRuleset = BaseRuleset.Civ_V_BNW.fullName
+            game.addCiv(ruleset.nations.getValue("Rome"), isPlayer = true)
+        } else game.addCiv()
         game.addCity(civ, game.getTile(HexCoord(0, 0)), initialPopulation = 1)
         return civ
     }
@@ -109,6 +112,33 @@ class ExpendedGreatPeopleSupplyTests {
         expend(civ, modded.name)
         assertEquals(5, civ.unitSupplyFromExpendedGreatPeople)
         assertEquals(5, civ.stats.getUnitSupplyBreakdown().greatPeople)
+    }
+
+    @Test
+    fun `game clones preserve earned supply with the switch on or off`() {
+        val civ = setup(switchOn = true, loadable = true)
+        expend(civ, "Great General")
+        val originalSubtotal = civ.stats.getUnitSupplyBreakdown().subtotal
+
+        val onGame = game.gameInfo.clone()
+        onGame.setTransients()
+        val onCopy = onGame.getCivilization(civ.civName)
+        assertEquals(1, onCopy.unitSupplyFromExpendedGreatPeople)
+        assertEquals(1, onCopy.stats.getUnitSupplyBreakdown().greatPeople)
+        assertEquals(originalSubtotal, onCopy.stats.getUnitSupplyBreakdown().subtotal)
+        onCopy.unitSupplyFromExpendedGreatPeople = 2
+        assertEquals(1, civ.unitSupplyFromExpendedGreatPeople)
+        assertEquals(originalSubtotal, civ.stats.getUnitSupplyBreakdown().subtotal)
+
+        ruleset.modOptions.constants.unitSupplyExpendedGreatPeopleLikeVp = false
+        val offGame = game.gameInfo.clone()
+        offGame.setTransients()
+        offGame.ruleset.modOptions.constants.unitSupplyExpendedGreatPeopleLikeVp = false
+        val offCopy = offGame.getCivilization(civ.civName)
+        assertEquals(1, offCopy.unitSupplyFromExpendedGreatPeople)
+        assertEquals(0, offCopy.stats.getUnitSupplyBreakdown().greatPeople)
+        assertEquals(civ.stats.getUnitSupplyBreakdown().subtotal, offCopy.stats.getUnitSupplyBreakdown().subtotal)
+        assertEquals(1, civ.unitSupplyFromExpendedGreatPeople)
     }
 
     @Test

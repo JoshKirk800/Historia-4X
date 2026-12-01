@@ -566,6 +566,20 @@ class TechManager : IsPartOfGameInfoSerialization {
         else minEra
     }
 
+    /** Grants knowledge without research events, keeping the live caches in sync. */
+    fun grantTechnologiesWithoutResearch(technologies: Iterable<Technology>) {
+        var changed = false
+        for (tech in technologies) {
+            if (!techsResearched.add(tech.name)) continue
+            researchedTechnologies.add(tech)
+            addTechToTransients(tech)
+            changed = true
+        }
+        if (!changed) return
+        updateEra()
+        updateTransientBooleans()
+    }
+
     private fun addTechToTransients(tech: Technology) {
         techUniques.addUniques(tech.uniqueObjects)
     }

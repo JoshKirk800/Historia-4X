@@ -20,8 +20,9 @@ import kotlin.math.max
 import kotlin.math.pow
 import kotlin.random.Random
 
-/** GC.getBARBARIAN_TECH_PERCENT: the share of the living majors that must know a tech for the barbarians to learn it */
-private const val BARBARIAN_TECH_PERCENT = 75
+/** Shares of living majors required for the barbarians to learn a technology. */
+private const val LEGACY_BARBARIAN_TECH_PERCENT = 75
+private const val VP_BARBARIAN_TECH_PERCENT = 80
 
 class BarbarianManager : IsPartOfGameInfoSerialization {
 
@@ -267,14 +268,15 @@ class BarbarianManager : IsPartOfGameInfoSerialization {
     }
 
     /**
-     *  CvTeam::DoBarbarianTech, run every turn: the barbarians learn every tech that 75% (BARBARIAN_TECH_PERCENT, rounded down, at least one)
-     *  of the living majors know, city-states and the barbarians themselves not counted; a tech once learned is never lost. The barbarians'
+     *  CvTeam::DoBarbarianTech, run every turn: the barbarians learn every tech known by 75% of majors, or 80% with barbarianTechLikeVp
+     *  (rounded down, at least one); only living majors count, not city-states or barbarians. A tech once learned is never lost. The barbarians'
      *  era follows from it, and with it the average era of the game ([com.unciv.logic.automation.diplomacy.DiplomacyTurn.gameEraName]).
      */
     fun updateBarbarianTech() {
         val barbarianTech = gameInfo.getBarbarianCivilization().tech
         val majors = gameInfo.civilizations.filter { it.isMajorCiv && !it.isDefeated() }
-        val needed = max(1, majors.size * BARBARIAN_TECH_PERCENT / 100)
+        val percent = if (gameInfo.ruleset.modOptions.constants.barbarianTechLikeVp) VP_BARBARIAN_TECH_PERCENT else LEGACY_BARBARIAN_TECH_PERCENT
+        val needed = max(1, majors.size * percent / 100)
         val gainedTechs = gameInfo.ruleset.technologies.values.filter { tech ->
             !barbarianTech.isResearched(tech.name) && majors.count { it.tech.isResearched(tech.name) } >= needed
         }

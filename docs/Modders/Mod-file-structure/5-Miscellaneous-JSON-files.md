@@ -280,6 +280,7 @@ and city distance in another. In case of conflicts, there is no guarantee which 
 | Attribute                                | Type   | Default                       | Notes |
 |------------------------------------------|--------|-------------------------------|-------|
 | maxXPfromBarbarians                      | Int    | 30                            | [^A]  |
+| barbarianTechLikeVp                      | Boolean | false                        | Use 80% rather than 75% of living majors for barbarian technology, independent of barbarian camps. |
 | cityStrengthBase                         | Float  | 8.0                           | [^B]  |
 | cityStrengthPerPop                       | Float  | 0.4                           | [^B]  |
 | cityStrengthFromTechsMultiplier          | Float  | 5.5                           | [^B]  |

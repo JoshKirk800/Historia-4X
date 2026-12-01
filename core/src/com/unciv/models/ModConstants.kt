@@ -93,6 +93,10 @@ class ModConstants {
      *  false: the Brave New World model of [com.unciv.logic.automation.civilization.BarbarianManager] (a camp target from the fog, a roll each turn, 8 to 12 turns between spawns). */
     var barbariansLikeVp = false
 
+    /** VP 5.4.8 CvTeam::DoBarbarianTech (V:CvTeam.cpp:860-919) and Vox Populi DefineChanges.sql:352:
+     *  use 80% instead of 75% of living majors for barbarian technology, independently of [barbariansLikeVp]. */
+    var barbarianTechLikeVp = false
+
     /** The GlobalDefines BARBARIAN_* and MAX_BARBARIANS_FROM_* of Vox Populi, read only with [barbariansLikeVp] (can only be modded all-or-nothing, a data class so the Json serializer
      *  can omit it when default). Values of Vox Populi 5.4.8 after the Community Patch and Vox Populi DefineChanges; the original game's CHILL option does not exist in
      *  Unciv, so only the RAGING variants are modelled. Percentages and the `CampFirstTurnPercent*` are as in the source: the initial camp count is

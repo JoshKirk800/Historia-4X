@@ -15,6 +15,99 @@ class VpMilitaryShapesTests {
             .invoke(game.ruleset.modOptions.constants, value)
     }
 
+    private class TrackerBattle {
+        val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
+        val attacker: com.unciv.logic.civilization.Civilization
+        val defender: com.unciv.logic.civilization.Civilization
+        val city: com.unciv.logic.city.City
+
+        init {
+            game.makeHexagonalMap(6)
+            attacker = game.addCiv(isPlayer = true)
+            defender = game.addCiv(isPlayer = true)
+            attacker.diplomacyFunctions.makeCivilizationsMeet(defender)
+            attacker.getDiplomacyManager(defender)!!.declareWar()
+            game.addCity(attacker, game.getTile(-5, 0))
+            city = game.addCity(defender, game.getTile(0, 0))
+            game.addCity(defender, game.getTile(0, 5))
+        }
+    }
+
+    @Test
+    fun `city tracker caps melee at prehit health including capture at one health`() {
+        for (health in listOf(1, 2)) {
+            val e = TrackerBattle()
+            e.game.ruleset.modOptions.constants.cityDamageTrackingLikeVp = true
+            e.city.health = health
+            e.city.damageTakenThisTurn = 7
+            val unit = e.game.addUnit("Warrior", e.attacker, e.game.getTile(1, 0))
+            Battle.attack(MapUnitCombatant(unit), CityCombatant(e.city))
+            assertEquals(7 + health, e.city.damageTakenThisTurn)
+            assertEquals(e.attacker, e.city.civ)
+        }
+    }
+
+    @Test
+    fun `city tracker caps ranged and air attacks one short of prehit health`() {
+        for (air in listOf(false, true)) for (health in listOf(1, 2)) {
+            val e = TrackerBattle()
+            e.game.ruleset.modOptions.constants.cityDamageTrackingLikeVp = true
+            e.city.health = health
+            e.city.damageTakenThisTurn = 7
+            val unit = if (air) e.game.addUnit("Great War Bomber", e.attacker, e.game.getTile(-5, 0))
+                else e.game.addUnit("Archer", e.attacker, e.game.getTile(1, 0))
+            Battle.attack(MapUnitCombatant(unit), CityCombatant(e.city))
+            assertEquals(7 + health - 1, e.city.damageTakenThisTurn)
+            assertEquals(1, e.city.health)
+            assertEquals(e.defender, e.city.civ)
+        }
+    }
+
+    @Test
+    fun `city tracker records only the city share of garrison combat`() {
+        val e = TrackerBattle()
+        e.game.ruleset.modOptions.constants.cityDamageTrackingLikeVp = true
+        e.game.ruleset.modOptions.constants.cityCombatLikeVp = true
+        val garrison = e.game.addUnit("Warrior", e.defender, e.city.getCenterTile())
+        val unit = e.game.addUnit("Warrior", e.attacker, e.game.getTile(1, 0))
+        val before = e.city.health
+        e.city.damageTakenThisTurn = 7
+        Battle.attack(MapUnitCombatant(unit), CityCombatant(e.city))
+        org.junit.Assert.assertTrue(garrison.health < 100)
+        org.junit.Assert.assertTrue(e.city.health < before)
+        assertEquals(7 + before - e.city.health, e.city.damageTakenThisTurn)
+    }
+
+    @Test
+    fun `legacy city tracker retains raw ranged overkill when switch is off`() {
+        val e = TrackerBattle()
+        assertEquals(false, e.game.ruleset.modOptions.constants.cityDamageTrackingLikeVp)
+        e.city.health = 2
+        e.city.damageTakenThisTurn = 7
+        val unit = e.game.addUnit("Archer", e.attacker, e.game.getTile(1, 0))
+        val attacker = MapUnitCombatant(unit)
+        val defender = CityCombatant(e.city)
+        val rawDamage = BattleDamage.calculateDamageToDefender(attacker, defender)
+        org.junit.Assert.assertTrue("attack must exceed the ranged damage cap", rawDamage > e.city.health - 1)
+        Battle.attack(attacker, defender)
+        assertEquals(7 + rawDamage, e.city.damageTakenThisTurn)
+        assertEquals(1, e.city.health)
+    }
+
+    @Test
+    fun `nuclear city damage does not enter enabled combat tracker`() {
+        for (enabled in listOf(false, true)) {
+            val e = TrackerBattle()
+            e.game.ruleset.modOptions.constants.cityDamageTrackingLikeVp = enabled
+            e.city.damageTakenThisTurn = 7
+            val before = e.city.health
+            val bomb = e.game.addUnit("Atomic Bomb", e.attacker, e.game.getTile(-5, 0))
+            Nuke.NUKE(MapUnitCombatant(bomb), e.city.getCenterTile())
+            org.junit.Assert.assertTrue(e.city.health < before)
+            assertEquals(7 + if (enabled) 0 else before - e.city.health, e.city.damageTakenThisTurn)
+        }
+    }
+
     private fun setInt(game: TestGame, name: String, value: Int) {
         game.ruleset.modOptions.constants.javaClass.getMethod("set" + name.replaceFirstChar { it.uppercase() }, Int::class.javaPrimitiveType)
             .invoke(game.ruleset.modOptions.constants, value)

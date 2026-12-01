@@ -198,6 +198,42 @@ class SpyMissionEffectTests {
         assertFalse(bCity.getMatchingUniques(UniqueType.CitySapped).any())
     }
 
+    @Test
+    fun `sapping prevents VP end turn healing until it expires`() {
+        val constants = game.ruleset.modOptions.constants
+        val oldCityCombat = constants.cityCombatLikeVp
+        val oldEspionage = constants.espionageLikeVp
+        try {
+            constants.cityCombatLikeVp = true
+            bCity.health = com.unciv.logic.battle.CityCombatant(bCity).getMaxHealth() / 2
+            val damagedHealth = bCity.health
+            val turn = com.unciv.logic.city.managers.CityTurnManager(bCity)
+            SpyMissionResolver.perform(spy, mission("Sabotage", 5, 1, "City is sapped <for [5] turns>"))
+
+            assertTrue(bCity.getMatchingUniques(UniqueType.CitySapped).any())
+            // A real sap does not block legacy healing when the city-combat switch is off.
+            constants.cityCombatLikeVp = false
+            turn.endTurn()
+            assertTrue("legacy healing ignores sapping", bCity.health > damagedHealth)
+            game.gameInfo.turns++
+
+            constants.cityCombatLikeVp = true
+            bCity.health = damagedHealth
+            repeat(4) {
+                assertTrue(bCity.getMatchingUniques(UniqueType.CitySapped).any())
+                turn.endTurn()
+                assertEquals("no healing while the sap is active", damagedHealth, bCity.health)
+                game.gameInfo.turns++
+            }
+            assertFalse(bCity.getMatchingUniques(UniqueType.CitySapped).any())
+            turn.endTurn()
+            assertTrue("healing resumes after expiry", bCity.health > damagedHealth)
+        } finally {
+            constants.cityCombatLikeVp = oldCityCombat
+            constants.espionageLikeVp = oldEspionage
+        }
+    }
+
     // endregion
 
     // region Pillage (V:CvCity.cpp:7047-7122)

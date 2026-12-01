@@ -450,6 +450,7 @@ class Civilization : IsPartOfGameInfoSerialization {
         toReturn.numMinorCivsAttacked = numMinorCivsAttacked
         toReturn.killedBy = killedBy
         toReturn.uprisingCounter = uprisingCounter
+        toReturn.unitSupplyFromExpendedGreatPeople = unitSupplyFromExpendedGreatPeople
         toReturn.totalCultureForContests = totalCultureForContests
         toReturn.totalCultureRemainder = totalCultureRemainder
         toReturn.totalFaithForContests = totalFaithForContests

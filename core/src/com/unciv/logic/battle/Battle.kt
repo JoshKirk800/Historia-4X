@@ -438,6 +438,13 @@ object Battle {
         val defenderHealthBefore = defender.getHealth()
         var cityFell = false
 
+        // VP ResolveRangedUnitVsCombat, ResolveCityMeleeCombat and ResolveAirUnitVsCombat
+        // (V:CvUnitCombat.cpp:1012, 1185, 1834): track the resolved city share, capped before capture.
+        if (defender is CityCombatant && defender.getCivInfo().gameInfo.ruleset.modOptions.constants.cityDamageTrackingLikeVp) {
+            val limit = defenderHealthBefore - if (attacker.isMelee()) 0 else 1
+            defender.city.damageTakenThisTurn += potentialDamageToDefender.coerceAtMost(limit).coerceAtLeast(0)
+        }
+
         if (defender is MapUnitCombatant && defender.unit.isCivilian() && attacker.isMelee()) {
             BattleUnitCapture.captureCivilianUnit(attacker, defender)
         } else if (attacker.isRanged() && !attacker.isAirUnit()) {  // Air Units are Ranged, but take damage as well

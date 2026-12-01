@@ -270,6 +270,8 @@ class ModConstants {
 
     /** Staged city model; its values are only used when enabled. */
     var cityCombatLikeVp = false
+    /** Track capped combat damage to cities rather than raw damage, excluding nuclear damage. */
+    var cityDamageTrackingLikeVp = false
     /** VP ScoreAttackDamage (V:CvTacticalAI.cpp:7315-7343, 7491-7507): score garrison damage in city attacks. Requires cityCombatLikeVp. */
     var tacticalGarrisonScoringLikeVp = false
     /** VP ScoreAttackDamage (V:CvTacticalAI.cpp:7310-7358): score blockaded city attacks. Requires cityCombatLikeVp. */

@@ -287,6 +287,7 @@ and city distance in another. In case of conflicts, there is no guarantee which 
 | captureOrderingLikeVp                    | Boolean | false                        | Award city attack XP before acquisition, including modded ranged capturers, and account for a surviving military garrison killed by melee capture. Noncapture bystander rewards and civilian capture ordering are unchanged. |
 | unitSupplyDeadPlayerLikeVp               | Boolean | false                        | With `unitSupplyLikeVp`, defeated civilizations have zero supply; barbarians remain unlimited. The legacy component getters are unchanged. |
 | airCasualtyEventsLikeVp                  | Boolean | false                        | Record air interception, simultaneous bombing, sweep and air-strike garrison casualties for diplomacy, attributed as in VP. Suicide cleanup is not a casualty. |
+| tacticalSwapReadinessLikeVp              | Boolean | false                        | Check ordinary tactical swap blockers for real movement and automation instead of requiring no previous simulated assignment. Multiple queued missions and VP busy timers/combat are not represented; real swap execution retains its own checks. |
 | cityStrengthBase                         | Float  | 8.0                           | [^B]  |
 | cityStrengthPerPop                       | Float  | 0.4                           | [^B]  |
 | cityStrengthFromTechsMultiplier          | Float  | 5.5                           | [^B]  |

@@ -288,6 +288,8 @@ class ModConstants {
     var tacticalGarrisonScoringLikeVp = false
     /** VP ScoreAttackDamage (V:CvTacticalAI.cpp:7310-7358): score blockaded city attacks. Requires cityCombatLikeVp. */
     var tacticalBlockadeScoringLikeVp = false
+    /** VP makeNextAssignments and ReadyToSwap (V:CvTacticalAI.cpp:9390-9494, V:CvUnit.cpp:30007-30037): check blocker readiness. */
+    var tacticalSwapReadinessLikeVp = false
     /** VP CvUnit::GetMaxAttackStrength (V:CvUnit.cpp:16643-16652) and
      *  CvUnit::GetMaxRangedCombatStrength (V:CvUnit.cpp:17547-17556): blockaded-city attack strength; requires cityCombatLikeVp. */
     var cityBlockadeStrengthLikeVp = false

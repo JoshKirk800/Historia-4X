@@ -10,6 +10,7 @@ import com.unciv.logic.civilization.managers.InfluenceLevel
 import com.unciv.logic.map.HexCoord
 import com.unciv.models.ModConstants
 import com.unciv.models.metadata.BaseRuleset
+import com.unciv.models.ruleset.GreatWorkInstance
 import com.unciv.testing.BaseTestRunner
 import com.unciv.testing.TestGame
 import org.junit.Assert.assertEquals
@@ -292,6 +293,193 @@ class VpStageConquestTests {
         val left = city.cityConstructions.getBuiltBuildings().map { it.name }.toSet()
         assertFalse("40 buildings survive 34% removal each only with a chance of 1 in 10 million", buildings.all { it in left })
         assertTrue(buildings.any { it in left })
+    }
+
+    @Test
+    fun `recipient nation and policy keep eligible buildings only with the switch`() {
+        for (enabled in listOf(false, true)) for (policy in listOf(false, true)) {
+            val game = newGame()
+            val constants = game.ruleset.modOptions.constants
+            val previous = constants.keepConqueredBuildingsLikeVp
+            try {
+                constants.keepConqueredBuildingsLikeVp = enabled
+                val defender = game.addCiv()
+                val attacker = if (policy) game.addCiv() else game.addCiv("Conquered cities keep their buildings")
+                if (policy) attacker.policies.adopt(game.createPolicy("Conquered cities keep their buildings"), true)
+                val city = cityWithSpare(game, defender, 4)
+                val building = addBuildings(game, city, 1, survives.format(0)).single()
+                conquer(city, attacker)
+                assertEquals(enabled, city.cityConstructions.getBuiltBuildings().any { it.name == building })
+            } finally {
+                constants.keepConqueredBuildingsLikeVp = previous
+            }
+        }
+    }
+
+    @Test
+    fun `without keep the recipient rolls and explicit destruction wins over keep`() {
+        for (keep in listOf(false, true)) {
+            val game = newGame()
+            val constants = game.ruleset.modOptions.constants
+            val previous = constants.keepConqueredBuildingsLikeVp
+            try {
+                constants.keepConqueredBuildingsLikeVp = true
+                val defender = game.addCiv()
+                val attacker = if (keep) game.addCiv("Conquered cities keep their buildings") else game.addCiv()
+                val city = cityWithSpare(game, defender, 4)
+                val doomed = addBuildings(game, city, 1, survives.format(0)).single()
+                val explicit = addBuildings(game, city, 1, "Destroyed when the city is captured").single()
+                val protected = addBuildings(game, city, 1, "Never destroyed when the city is captured").single()
+                conquer(city, attacker)
+                val left = city.cityConstructions.getBuiltBuildings().map { it.name }.toSet()
+                assertEquals(keep, doomed in left)
+                assertFalse(explicit in left)
+                assertTrue(protected in left)
+            } finally {
+                constants.keepConqueredBuildingsLikeVp = previous
+            }
+        }
+    }
+
+    @Test
+    fun `liberation uses founder not conqueror for retention`() {
+        for (founderKeeps in listOf(false, true)) {
+            val game = newGame()
+            val constants = game.ruleset.modOptions.constants
+            val previous = constants.keepConqueredBuildingsLikeVp
+            try {
+                constants.keepConqueredBuildingsLikeVp = true
+                val founder = if (founderKeeps) game.addCiv("Conquered cities keep their buildings") else game.addCiv()
+                val liberator = if (founderKeeps) game.addCiv() else game.addCiv("Conquered cities keep their buildings")
+                val occupier = game.addCiv()
+                val city = cityWithSpare(game, founder, 4)
+                CityConquestFunctions(city).moveToCiv(occupier)
+                val building = addBuildings(game, city, 1, survives.format(0)).single()
+                CityConquestFunctions(city).liberateCity(liberator)
+                assertEquals(founder, city.civ)
+                assertEquals(founderKeeps, city.cityConstructions.getBuiltBuildings().any { it.name == building })
+            } finally {
+                constants.keepConqueredBuildingsLikeVp = previous
+            }
+        }
+    }
+
+    @Test
+    fun `recipient equivalent supplies the survival chance and mandatory limit`() {
+        for (maxed in listOf(false, true)) {
+            val game = newGame()
+            val constants = game.ruleset.modOptions.constants
+            val previous = constants.keepConqueredBuildingsLikeVp
+            try {
+                constants.keepConqueredBuildingsLikeVp = true
+                val defender = game.addCiv()
+                val attacker = game.addCiv()
+                val city = cityWithSpare(game, defender, 4)
+                val original = game.createBuilding(survives.format(0))
+                val equivalent = if (maxed) game.createBuilding(survives.format(100), "Limited to [0] per Civilization")
+                    else game.createBuilding(survives.format(100))
+                equivalent.replaces = original.name
+                attacker.cache.uniqueBuildings.add(equivalent)
+                city.cityConstructions.addBuilding(original)
+                conquer(city, attacker)
+                assertEquals(!maxed, city.cityConstructions.getBuiltBuildings().any { it.name == equivalent.name })
+            } finally {
+                constants.keepConqueredBuildingsLikeVp = previous
+            }
+        }
+    }
+
+    @Test
+    fun `trade does not roll conquest survival`() {
+        val game = newGame()
+        val constants = game.ruleset.modOptions.constants
+        val previous = constants.keepConqueredBuildingsLikeVp
+        try {
+            constants.keepConqueredBuildingsLikeVp = true
+            val city = cityWithSpare(game, game.addCiv(), 4)
+            val building = addBuildings(game, city, 1, survives.format(0)).single()
+            CityConquestFunctions(city).moveToCiv(game.addCiv())
+            assertTrue(city.cityConstructions.getBuiltBuildings().any { it.name == building })
+        } finally {
+            constants.keepConqueredBuildingsLikeVp = previous
+        }
+    }
+
+    @Test
+    fun `national wonders are excluded but world wonders and palaces survive`() {
+        val game = newGame()
+        val constants = game.ruleset.modOptions.constants
+        val previous = constants.keepConqueredBuildingsLikeVp
+        try {
+            constants.keepConqueredBuildingsLikeVp = true
+            val defender = game.addCiv()
+            val attacker = game.addCiv("Conquered cities keep their buildings")
+            val city = cityWithSpare(game, defender, 4)
+            val national = game.createBuilding("Never destroyed when the city is captured").apply { isNationalWonder = true }
+            val world = game.createWonder(survives.format(0))
+            city.cityConstructions.addBuilding(national)
+            city.cityConstructions.addBuilding(world)
+            conquer(city, attacker)
+            val left = city.cityConstructions.getBuiltBuildings().map { it.name }.toSet()
+            assertFalse(national.name in left)
+            assertTrue(world.name in left)
+            assertTrue(defender.getCapital() != null)
+            assertTrue(attacker.getCapital() != null)
+        } finally {
+            constants.keepConqueredBuildingsLikeVp = previous
+        }
+    }
+
+    @Test
+    fun `old free grants are removed and recipient grants are applied`() {
+        val game = newGame()
+        val constants = game.ruleset.modOptions.constants
+        val previous = constants.keepConqueredBuildingsLikeVp
+        try {
+            constants.keepConqueredBuildingsLikeVp = true
+            val defender = game.addCiv()
+            val attacker = game.addCiv("Conquered cities keep their buildings")
+            val city = cityWithSpare(game, defender, 4)
+            val oldGrant = game.createBuilding(survives.format(100))
+            val newGrant = game.createBuilding(survives.format(0))
+            defender.civConstructions.addFreeBuildings(oldGrant, 1)
+            attacker.policies.adopt(game.createPolicy("Gain a free [${newGrant.name}] [in all cities]"), true)
+            assertTrue(city.cityConstructions.getBuiltBuildings().any { it.name == oldGrant.name })
+            conquer(city, attacker)
+            val left = city.cityConstructions.getBuiltBuildings().map { it.name }.toSet()
+            assertFalse(oldGrant.name in left)
+            assertTrue(newGrant.name in left)
+        } finally {
+            constants.keepConqueredBuildingsLikeVp = previous
+        }
+    }
+
+    @Test
+    fun `capture gold uses buildings before removal and works are rehomed`() {
+        val game = newGame()
+        val constants = game.ruleset.modOptions.constants
+        val previous = constants.keepConqueredBuildingsLikeVp
+        try {
+            constants.keepConqueredBuildingsLikeVp = true
+            val defender = game.addCiv()
+            val attacker = game.addCiv()
+            val city = cityWithSpare(game, defender, 4)
+            val destination = game.addCity(attacker, game.getTile(HexCoord(0, 6)))
+            destination.cityConstructions.addBuilding(game.createBuilding("Has [1] [Art/Artifact] Great Work slots"))
+            city.hasJustBeenConquered = true
+            game.gameInfo.turns = 50
+            val gallery = game.createBuilding("Has [1] [Art/Artifact] Great Work slots", "[-100]% Gold given to enemy if city is captured", survives.format(0))
+            city.cityConstructions.addBuilding(gallery)
+            val work = game.createGreatWork()
+            city.greatWorks.place(GreatWorkInstance(work.name, defender.civName, "Ancient era", 1), GreatWorkSlot(city, gallery, 0))
+            val before = attacker.gold
+            conquer(city, attacker)
+            assertEquals(before, attacker.gold)
+            assertFalse(city.cityConstructions.getBuiltBuildings().any { it.name == gallery.name })
+            assertTrue(destination.greatWorks.getSlots().any { it.getWork()?.work == work.name })
+        } finally {
+            constants.keepConqueredBuildingsLikeVp = previous
+        }
     }
 
     //endregion

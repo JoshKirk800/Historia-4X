@@ -321,6 +321,10 @@ class ModConstants {
      *  per unit over the supply (at most -70%), no growth penalty, and the unique is not read. */
     var unitSupplyLikeVp = false
 
+    /** VP 5.4.8 CvPlayer::GetUnitSupplyBreakdown (V:CvPlayer.cpp:16972-16986): with [unitSupplyLikeVp], defeated civilizations have zero supply; barbarians remain unlimited.
+     *  false: the breakdown still calculates supply for defeated civilizations. The public legacy component getters retain their original calculations under either setting. */
+    var unitSupplyDeadPlayerLikeVp = false
+
     /** VP 5.4.8 CvCity::processBuilding (CitySupplyFlat, CitySupplyModifier), CvCity::getCitySupplyFlat/getCitySupplyModifier, read by CvPlayer::GetNumUnitsSuppliedByCities and
      *  GetNumUnitsSuppliedByPopulation. true (and [unitSupplyLikeVp]): the uniques `[amount] Unit Supply in this city` and `[amount]% Unit Supply from the citizens of this city`
      *  of a city's buildings add to what that city gives. false: they are not read. Staged with the Vox Populi difficulty table and the building rows (decision D26): the three flip together. */

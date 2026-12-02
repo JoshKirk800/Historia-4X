@@ -281,6 +281,7 @@ and city distance in another. In case of conflicts, there is no guarantee which 
 |------------------------------------------|--------|-------------------------------|-------|
 | maxXPfromBarbarians                      | Int    | 30                            | [^A]  |
 | barbarianTechLikeVp                      | Boolean | false                        | Use 80% rather than 75% of living majors for barbarian technology, independent of barbarian camps. |
+| ignoreZocPromotionMappingLikeVp          | Boolean | false                        | Enables `Ignores Zone of Control from VP promotion`, the generated VP promotion flag. The existing `Ignores Zone of Control` unique is unaffected. |
 | unitSupplyDeadPlayerLikeVp               | Boolean | false                        | With `unitSupplyLikeVp`, defeated civilizations have zero supply; barbarians remain unlimited. The legacy component getters are unchanged. |
 | cityStrengthBase                         | Float  | 8.0                           | [^B]  |
 | cityStrengthPerPop                       | Float  | 0.4                           | [^B]  |

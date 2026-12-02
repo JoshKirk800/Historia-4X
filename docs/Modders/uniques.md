@@ -4180,6 +4180,13 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
 	Applicable to: Global, Unit
 
+??? example  "Ignores Zone of Control from VP promotion"
+	VP 5.4.8 CvUnit::IsIgnoreZOC applies the IgnoreZOC promotion flag. Only with the ModConstants `ignoreZocPromotionMappingLikeVp`.
+
+	Due to performance considerations, this unique is cached, thus conditionals that may change within a turn may not work.
+
+	Applicable to: Unit
+
 ??? example  "Rough terrain penalty"
 	Due to performance considerations, this unique is cached, thus conditionals that may change within a turn may not work.
 

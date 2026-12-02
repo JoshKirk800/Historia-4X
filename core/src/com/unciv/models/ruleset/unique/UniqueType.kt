@@ -1163,6 +1163,8 @@ enum class UniqueType(
     CanPassImpassable("Can pass through impassable tiles", UniqueTarget.Unit),
     IgnoresTerrainCost("Ignores terrain cost", UniqueTarget.Unit),
     IgnoresZOC("Ignores Zone of Control", UniqueTarget.Unit, UniqueTarget.Global),
+    IgnoresZocVpPromotion("Ignores Zone of Control from VP promotion", UniqueTarget.Unit,
+        docDescription = "VP 5.4.8 CvUnit::IsIgnoreZOC applies the IgnoreZOC promotion flag. Only with the ModConstants `ignoreZocPromotionMappingLikeVp`."),
     RoughTerrainPenalty("Rough terrain penalty", UniqueTarget.Unit),
     CanEnterIceTiles("Can enter ice tiles", UniqueTarget.Unit),
     CannotEmbark("Cannot embark", UniqueTarget.Unit),

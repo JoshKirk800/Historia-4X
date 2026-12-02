@@ -445,7 +445,9 @@ class SimScoring(private val w: SimWorld) {
         if (result.type == AssignmentType.FinishTemp) {
             if (unit.moves >= simUnit.maxMoves - SimPosition.EPSILON) {
                 if (mu.getMaxHealth() - mu.health + unit.selfDamage > 0 && !mu.hasUnique(UniqueType.HealOnlyByPillaging, checkCivInfoUniques = true) && !mu.isEmbarked()) {
-                    var healRate = mu.healingAmountForTile(tile, noTerrainDamage = true)
+                    var healRate = if (mu.civ.gameInfo.ruleset.modOptions.constants.flatHealingLikeVp)
+                        mu.actualVpHealRate(tile, moved = false)
+                    else mu.healingAmountForTile(tile, noTerrainDamage = true)
                     if (healRate > 0) {
                         healRate = min(healRate, mu.getMaxHealth() - mu.health + unit.selfDamage)
                         damageDelta += healRate
@@ -454,6 +456,12 @@ class SimScoring(private val w: SimWorld) {
                     }
                 }
                 if (mu.canFortify(ignoreAlreadyFortified = true) && unit.strategy == MoveStrategy.FirstLine) plotScore += 1
+            }
+            if (mu.civ.gameInfo.ruleset.modOptions.constants.flatHealingLikeVp &&
+                unit.moves < simUnit.maxMoves - SimPosition.EPSILON) {
+                val healRate = min(mu.actualVpHealRate(tile, moved = true),
+                    max(0, mu.getMaxHealth() - mu.health + unit.selfDamage))
+                selfDamage -= healRate
             }
             val citadelDamage = w.adjacentImprovementDamage(testPlot)
             if (citadelDamage > 0) {

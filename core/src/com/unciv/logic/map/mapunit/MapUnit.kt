@@ -641,6 +641,29 @@ class MapUnit : IsPartOfGameInfoSerialization {
         else -> healingAmountForTile(getTile(), noTerrainDamage = true)
     }
 
+    /** VP CvUnit::ActualHealRate: movement excludes normal healing but not the accumulated promotion flat rate. */
+    @Readonly
+    fun actualVpHealRate(tile: Tile, moved: Boolean): Int {
+        if (isDestroyed || isEmbarkedAt(tile) || ResourceShortage.cannotHeal(this) ||
+            hasUnique(UniqueType.HealOnlyByPillaging, checkCivInfoUniques = true) ||
+            (tile.isCityCenter() && tile.getCity()?.isVpBlockaded() == true)) return 0
+        val normal = healingAmountForTile(tile, noTerrainDamage = true)
+        if (normal <= 0) return 0
+        if (moved && !hasUnique(UniqueType.HealsEvenAfterAction))
+            return getMatchingUniques(UniqueType.FlatHealingVpPromotion).sumOf { it.params[0].toInt() }.coerceAtLeast(0)
+        var result = normal * if (hasUnique(UniqueType.HealingEffectsDoubled, checkCivInfoUniques = true)) 2 else 1
+        var terrainDoubled = false
+        var featureDoubled = false
+        val feature = tile.terrainFeatures.lastOrNull()
+        for (unique in getMatchingUniques(UniqueType.DoubleHealingVpTerrain)) {
+            if (unique.params[0] == tile.baseTerrain) terrainDoubled = true
+            if (unique.params[0] == feature) featureDoubled = true
+        }
+        if (terrainDoubled) result *= 2
+        if (featureDoubled) result *= 2
+        return result
+    }
+
     @Readonly fun canHealInCurrentTile() = getHealAmountForCurrentTile() > 0
 
     /** Returns the health points [MapUnit] will receive if healing on [tile] */
@@ -677,6 +700,8 @@ class MapUnit : IsPartOfGameInfoSerialization {
         if (!mayHeal) return healing
 
         healing += getMatchingUniques(UniqueType.Heal, checkCivInfoUniques = true).sumOf { it.params[0].toInt() }
+        if (constants.flatHealingLikeVp)
+            healing += getMatchingUniques(UniqueType.FlatHealingVpPromotion).sumOf { it.params[0].toInt() }
 
         // CvUnit::healRate: a city in resistance (occupied, not being razed) gives the unit on its tile only the enemy base rate
         // and the territory extras, not the city's own heal rate
@@ -1183,9 +1208,9 @@ class MapUnit : IsPartOfGameInfoSerialization {
         if (isExploring()) UnitAutomation.automatedExplore(GameView(civ.gameInfo, civ).getMapUnitView(this))
     }
 
-    fun healBy(amount: Int) {
+    fun healBy(amount: Int, applyHealingMultiplier: Boolean = true) {
         health += amount *
-                if (hasUnique(UniqueType.HealingEffectsDoubled, checkCivInfoUniques = true)) 2
+                if (applyHealingMultiplier && hasUnique(UniqueType.HealingEffectsDoubled, checkCivInfoUniques = true)) 2
                 else 1
         if (health > getMaxHealth()) health = getMaxHealth() // CvUnit::setDamage: range(damage, 0, GetMaxHitPoints())
         cache.updateUniques()

@@ -211,6 +211,8 @@ class ModConstants {
      *  (GetHealFriendlyTerritoryFromNearbyUnit, ...Neutral..., ...Enemy...) apply only on tiles of their own kind, and a city in resistance
      *  that is not being razed gives its unit the enemy base rate without the heal rate of the city's own buildings. */
     var unitHealingLikeVp = false
+    /** VP CvUnit::ActualHealRate and healRate: promotion flat healing survives movement when otherwise eligible. */
+    var flatHealingLikeVp = false
     /** VP 5.4.8 CvUnit::healRate with MOD_BALANCE_VP: beliefs heal on own tiles for a civilization with a capital: those of the state religion
      *  (CvPlayerReligions::UpdateStateReligion, [com.unciv.logic.civilization.managers.ReligionManager.getStateReligion]) that CvReligionBeliefs::IsBeliefValid
      *  accepts, the pantheon belief of the second religion of the capital, and the civilization's own pantheon belief that it keeps for good

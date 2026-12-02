@@ -3952,6 +3952,20 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 ??? example  "Unit will heal every turn, even if it performs an action"
 	Applicable to: Unit
 
+??? example  "[amount] HP healed per turn from VP promotion"
+	VP CvUnit::ActualHealRate and healRate: flat promotion healing also works after movement if otherwise eligible. Only with the ModConstants switch `flatHealingLikeVp`.
+
+	Example: "[3] HP healed per turn from VP promotion"
+
+	Applicable to: Unit
+
+??? example  "Double healing in [terrainFilter] from VP promotion"
+	VP CvUnit::healRate doubles normal healing on the matching terrain or feature. Only with `flatHealingLikeVp`.
+
+	Example: "Double healing in [Grassland] from VP promotion"
+
+	Applicable to: Unit
+
 ??? example  "All adjacent units heal [amount] HP when healing"
 	Example: "All adjacent units heal [3] HP when healing"
 

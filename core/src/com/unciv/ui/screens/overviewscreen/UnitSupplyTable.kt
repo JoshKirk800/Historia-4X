@@ -68,13 +68,13 @@ internal object UnitSupplyTable {
                 it.addLabeledValue("Total Supply", presentation.total)
                 it.addLabeledValue("In Use", presentation.inUse)
                 it.addSeparator()
+                it.addLabeledValue(presentation.status.label, presentation.status.value)
                 if (deficit > 0) {
-                    it.addLabeledValue("Supply Deficit", deficit)
                     val penalties = constants.unitSupplyConstants
                     val penalty = -minOf(deficit * maxOf(penalties.productionPenaltyPerUnit, 0).toFloat(),
                         maxOf(penalties.maxProductionPenalty, 0).toFloat()).toInt()
                     it.addLabeledValue("Production Penalty", "$penalty%")
-                } else it.addLabeledValue("Supply Remaining", presentation.remaining)
+                }
             }
             if (deficit > 0) {
                 val penaltyLabel = "Increase your supply or reduce the amount of units to remove the production penalty"

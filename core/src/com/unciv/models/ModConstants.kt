@@ -321,6 +321,9 @@ class ModConstants {
      *  per unit over the supply (at most -70%), no growth penalty, and the unique is not read. */
     var unitSupplyLikeVp = false
 
+    /** VP 5.4.8 MilitaryOverview.lua, Supply Details (lines 135-165): show the supply breakdown stages when this and [unitSupplyLikeVp] are true. */
+    var unitSupplyOverviewLikeVp = false
+
     /** VP 5.4.8 CvPlayer::GetUnitSupplyBreakdown (V:CvPlayer.cpp:16972-16986): with [unitSupplyLikeVp], defeated civilizations have zero supply; barbarians remain unlimited.
      *  false: the breakdown still calculates supply for defeated civilizations. The public legacy component getters retain their original calculations under either setting. */
     var unitSupplyDeadPlayerLikeVp = false

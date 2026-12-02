@@ -360,6 +360,7 @@ and city distance in another. In case of conflicts, there is no guarantee which 
 | ancientRuinsLikeCivV                    | Boolean | false                        | [^CivVRuins] |
 | tilesPerAncientRuinLikeCivV              | Int     | 40                           | Land tiles per ancient ruin when `ancientRuinsLikeCivV` is set |
 | unitSupplyPerPopulation                  | Float  | 0.5                           | [^C]  |
+| unitSupplyOverviewLikeVp                 | Boolean | false                        | Show gross supply and stage adjustments in the unit overview; requires `unitSupplyLikeVp`. |
 | unitMaintenanceFreeUnits                 | Int    | 3                             | [^U]  |
 | unitMaintenanceGameMultiplier            | Float  | 1.0                           | [^U]  |
 | unitMaintenanceExponentDivisor           | Float  | 3.0                           | [^U]  |

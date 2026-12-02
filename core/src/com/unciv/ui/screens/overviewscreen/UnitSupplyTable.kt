@@ -23,7 +23,10 @@ internal object UnitSupplyTable {
         supplyTableWidth: Float
     ): ExpanderTab {
         val stats = viewingPlayer.stats
-        val deficit = stats.getUnitSupplyDeficit()
+        val constants = viewingPlayer.gameInfo.ruleset.modOptions.constants
+        val presentation = unitSupplyPresentation(constants.unitSupplyOverviewLikeVp, constants.unitSupplyLikeVp,
+            viewingPlayer.units.getNumUnitsToSupply()) { stats.getUnitSupplyBreakdown() }
+        val deficit = presentation?.deficit ?: stats.getUnitSupplyDeficit()
         val icon = if (deficit <= 0) null else NonTransformGroup().apply {
             setSize(36f, 36f)
             val image = ImageGetter.getImage("OtherIcons/ExclamationMark")
@@ -49,15 +52,30 @@ internal object UnitSupplyTable {
                 "OverviewScreen/UnitOverviewTab/UnitSupplyTable",
                 tintColor = BaseScreen.skinStrings.skinConfig.baseColor.darken(0.6f)
             )
-            it.addLabeledValue("Base Supply", stats.getBaseUnitSupply())
-            it.addLabeledValue("Cities", stats.getUnitSupplyFromCities())
-            it.addLabeledValue("Population", stats.getUnitSupplyFromPop())
-            it.addSeparator()
-            it.addLabeledValue("Total Supply", stats.getUnitSupply())
-            it.addLabeledValue("In Use", viewingPlayer.units.getNumUnitsToSupply())
-            it.addSeparator()
-            it.addLabeledValue("Supply Deficit", deficit)
-            it.addLabeledValue("Production Penalty", "${stats.getUnitSupplyProductionPenalty().toInt()}%")
+            if (presentation == null) {
+                it.addLabeledValue("Base Supply", stats.getBaseUnitSupply())
+                it.addLabeledValue("Cities", stats.getUnitSupplyFromCities())
+                it.addLabeledValue("Population", stats.getUnitSupplyFromPop())
+                it.addSeparator()
+                it.addLabeledValue("Total Supply", stats.getUnitSupply())
+                it.addLabeledValue("In Use", viewingPlayer.units.getNumUnitsToSupply())
+                it.addSeparator()
+                it.addLabeledValue("Supply Deficit", deficit)
+                it.addLabeledValue("Production Penalty", "${stats.getUnitSupplyProductionPenalty().toInt()}%")
+            } else {
+                for (row in presentation.components) it.addLabeledValue(row.label, row.value)
+                it.addSeparator()
+                it.addLabeledValue("Total Supply", presentation.total)
+                it.addLabeledValue("In Use", presentation.inUse)
+                it.addSeparator()
+                it.addLabeledValue(presentation.status.label, presentation.status.value)
+                if (deficit > 0) {
+                    val penalties = constants.unitSupplyConstants
+                    val penalty = -minOf(deficit * maxOf(penalties.productionPenaltyPerUnit, 0).toFloat(),
+                        maxOf(penalties.maxProductionPenalty, 0).toFloat()).toInt()
+                    it.addLabeledValue("Production Penalty", "$penalty%")
+                }
+            }
             if (deficit > 0) {
                 val penaltyLabel = "Increase your supply or reduce the amount of units to remove the production penalty"
                     .toLabel(Color.FIREBRICK)

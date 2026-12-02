@@ -485,6 +485,11 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
     Uniques that apply globally. Civs gain the abilities of these uniques from nation uniques, reached eras, researched techs, adopted policies, built buildings, religion 'founder' uniques, owned resources, and ruleset-wide global uniques.
 
+??? example  "Conquered cities keep their buildings"
+	The recipient keeps eligible buildings without a survival roll (V:CvPlayer.cpp:4627-4649). Only read with the ModConstants `keepConqueredBuildingsLikeVp`.
+
+	Applicable to: Global
+
 ??? example  "[stats]"
 	Example: "[+1 Gold, +2 Production]"
 

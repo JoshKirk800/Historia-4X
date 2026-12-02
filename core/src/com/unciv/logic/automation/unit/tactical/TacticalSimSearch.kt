@@ -339,8 +339,13 @@ object TacticalSimSearch {
                     if ((index < j || other.type == AssignmentType.MoveDouble) && assignment.from == other.to) {
                         // Do not swap out a unit that was just swapped in
                         if (pos.latestAssignment(other.unit)?.type == AssignmentType.MoveSwap) continue
-                        // Only units that have done nothing yet are ready to swap
-                        if (pos.last[other.unit] != AssignmentType.Initial) continue
+                        // VP ReadyToSwap checks the real blocker; simulated availability and reach are already required above.
+                        // Multiple queued missions and VP's mission timer/in-combat busy state are not represented here.
+                        // Real execution (TacticalSimulation.canUnitSwapTo and UnitMovement) retains its own checks.
+                        if (w.civ.gameInfo.ruleset.modOptions.constants.tacticalSwapReadinessLikeVp) {
+                            val blockerUnit = w.units[other.unit].unit
+                            if (!blockerUnit.hasMovement() || blockerUnit.isAutomated()) continue
+                        } else if (pos.last[other.unit] != AssignmentType.Initial) continue
                         val combo = Combo(assignment.copy(AssignmentType.MoveSwap))
                         combo.add(other.copy(AssignmentType.MoveSwapReverse))
                         combos.add(combo)

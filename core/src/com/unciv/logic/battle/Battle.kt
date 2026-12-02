@@ -171,9 +171,10 @@ object Battle {
                 || (attackedTile.isCityCenter() && defender.getCivInfo().gameInfo.ruleset.modOptions.constants.barbariansLikeVp)))
             defender.getCivInfo().gameInfo.barbarians.campAttacked(attackedTile.position)
 
-        // VP resolves city melee XP against the original owner before the advancing unit acquires the city.
-        val earlyCityXp = defender is CityCombatant && attacker is MapUnitCombatant && attacker.isMelee() &&
-            attacker.getCivInfo().gameInfo.ruleset.modOptions.constants.captureOrderingLikeVp
+        // Resolve city-attack XP against the original owner before acquisition, including modded ranged capturers.
+        val earlyCityXp = defender is CityCombatant && attacker is MapUnitCombatant &&
+            attacker.getCivInfo().gameInfo.ruleset.modOptions.constants.captureOrderingLikeVp &&
+            (attacker.isMelee() || attacker.unit.hasUnique(UniqueType.CanDestroyCities, checkCivInfoUniques = true))
         if (earlyCityXp && (!isAlreadyDefeatedCity || attacker.isMelee()))
             postBattleAddXp(attacker, defender, attackedTile, killedByExtraRangedAttack, attackNotYetCounted = true)
 

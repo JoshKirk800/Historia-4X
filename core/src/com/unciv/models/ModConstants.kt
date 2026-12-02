@@ -65,6 +65,9 @@ class ModConstants {
      *  `[amount] extra movement cost in [tileFilter] tiles` change the cost of entering a tile, in every movement cost, path search and reach calculation. */
     var terrainMovementPromotionsLikeVp = false
 
+    /** VP 5.4.8 CvUnit::IsIgnoreZOC: promotion IgnoreZOC bypasses enemy zones of control. */
+    var ignoreZocPromotionMappingLikeVp = false
+
     /** VP 5.4.8 CvPlot::setRevealed (counts the tiles a unit reveals, weighted by BALANCE_SCOUT_XP_RANDOM_VALUE) and CvUnit::setXY (awards BALANCE_SCOUT_XP_DENOMINATOR points per XP):
      *  the unique `Gains XP from scouting`. */
     var scoutingXpLikeVp = false

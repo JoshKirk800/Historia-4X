@@ -31,7 +31,13 @@ class UnitTurnManager(val unit: MapUnit) {
         if (!unit.isFortified() && !unit.isGuarding())
             unit.turnsFortified = 0
 
-        if ((!unit.hasUnitMovedThisTurn() && unit.attacksThisTurn == 0) || unit.hasUnique(UniqueType.HealsEvenAfterAction))
+        if (unit.civ.gameInfo.ruleset.modOptions.constants.flatHealingLikeVp) {
+            if (unit.health < unit.getMaxHealth()) {
+                val moved = unit.hasUnitMovedThisTurn() || unit.attacksThisTurn > 0
+                val amount = unit.actualVpHealRate(unit.getTile(), moved)
+                if (amount > 0) unit.healBy(amount, applyHealingMultiplier = false)
+            }
+        } else if ((!unit.hasUnitMovedThisTurn() && unit.attacksThisTurn == 0) || unit.hasUnique(UniqueType.HealsEvenAfterAction))
             healUnit()
 
         if (unit.isPreparingParadrop() || unit.isPreparingAirlift() || unit.isPreparingAirSweep())

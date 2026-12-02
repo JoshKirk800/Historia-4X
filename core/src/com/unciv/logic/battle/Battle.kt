@@ -171,6 +171,13 @@ object Battle {
                 || (attackedTile.isCityCenter() && defender.getCivInfo().gameInfo.ruleset.modOptions.constants.barbariansLikeVp)))
             defender.getCivInfo().gameInfo.barbarians.campAttacked(attackedTile.position)
 
+        // Resolve city-attack XP against the original owner before acquisition, including modded ranged capturers.
+        val earlyCityXp = defender is CityCombatant && attacker is MapUnitCombatant &&
+            attacker.getCivInfo().gameInfo.ruleset.modOptions.constants.captureOrderingLikeVp &&
+            (attacker.isMelee() || attacker.unit.hasUnique(UniqueType.CanDestroyCities, checkCivInfoUniques = true))
+        if (earlyCityXp && (!isAlreadyDefeatedCity || attacker.isMelee()))
+            postBattleAddXp(attacker, defender, attackedTile, killedByExtraRangedAttack, attackNotYetCounted = true)
+
         // This needs to come BEFORE the move-to-tile, because if we haven't conquered it we can't move there =)
         handleCityDefeated(defender, attacker, damageDealt.cityFell)
 
@@ -205,7 +212,7 @@ object Battle {
         reduceAttackerMovementPointsAndAttacks(attacker, defender, attackedTile)
 
         // Melee attackers get the XP for a city that was already at its minimum health too (CvUnitCombat::GenerateMeleeCombatInfo)
-        if (!isAlreadyDefeatedCity || attacker.isMelee()) postBattleAddXp(attacker, defender, attackedTile, killedByExtraRangedAttack)
+        if (!earlyCityXp && (!isAlreadyDefeatedCity || attacker.isMelee())) postBattleAddXp(attacker, defender, attackedTile, killedByExtraRangedAttack)
 
         if (attacker is CityCombatant) {
             val cityCanBombardNotification = attacker.getCivInfo().notifications
@@ -681,7 +688,8 @@ object Battle {
         attacker.unit.mostRecentMoveType = UnitMovementMemoryType.UnitAttacked
     }
 
-    private fun postBattleAddXp(attacker: ICombatant, defender: ICombatant, attackedTile: Tile, killedByExtraRangedAttack: Boolean) {
+    private fun postBattleAddXp(attacker: ICombatant, defender: ICombatant, attackedTile: Tile, killedByExtraRangedAttack: Boolean,
+                                attackNotYetCounted: Boolean = false) {
         // CvUnitCombat::Generate*CombatInfo setInBorders, quirks included: in a melee attack on a unit each side is "in borders" when the
         // tile is its own civilization's, but in a melee attack on a city, a ranged attack or an air attack the attacker counts as in
         // borders when the tile is the defender's, and the defender when it is the attacker's
@@ -696,7 +704,7 @@ object Battle {
             // VP 5.4.8 CvUnitCombat::ResolveMeleeCombat / ResolveCityMeleeCombat:
             // the counter has already been incremented, and defence is not restricted.
             val firstAttackOnly = attacker.getCivInfo().gameInfo.ruleset.modOptions.constants.combatXpFirstAttackOnly
-            if (!firstAttackOnly || attacker !is MapUnitCombatant || attacker.unit.attacksThisTurn <= 1)
+            if (!firstAttackOnly || attacker !is MapUnitCombatant || attacker.unit.attacksThisTurn <= if (attackNotYetCounted) 0 else 1)
                 addXp(attacker, attackerXp, defender, attackerInBorders)
             addXp(defender, defenderXp, attacker, defenderInBorders)
         }
@@ -704,7 +712,7 @@ object Battle {
         // CvUnitCombat::GenerateAirSweepCombatInfo: a sweep against an air unit gives EXPERIENCE_ATTACKING_AIR_SWEEP (5) to the attacker and
         // EXPERIENCE_DEFENDING_AIR_SWEEP_AIR (5) to the defender; a bombing mission (GenerateAirCombatInfo) 4 and 2
         if (killedByExtraRangedAttack && attacker.getCivInfo().gameInfo.ruleset.modOptions.constants.combatXpFirstAttackOnly) {
-            if (attacker is MapUnitCombatant && attacker.unit.attacksThisTurn <= 1)
+            if (attacker is MapUnitCombatant && attacker.unit.attacksThisTurn <= if (attackNotYetCounted) 0 else 1)
                 addXp(attacker, 2, defender, attackerInBorders)
         } else if (attacker.isAirUnit() && defender.isAirUnit()) addXp(5, 5)
         else if (attacker.isAirUnit()) addXp(4, 2)
@@ -847,6 +855,15 @@ object Battle {
 
         city.hasJustBeenConquered = true
         city.getCenterTile().apply {
+            if (attacker.isMelee() && attackerCiv.gameInfo.ruleset.modOptions.constants.captureOrderingLikeVp) {
+                val garrison = militaryUnit
+                if (garrison != null && !garrison.isCivilian() && !garrison.baseUnit.isAirUnit()) {
+                    val defeated = MapUnitCombatant(garrison)
+                    DiplomacyEvents.onUnitKilled(garrison.civ, attackerCiv, garrison.baseUnit)
+                    tryEarnFromKilling(attacker, defeated)
+                    tryHealAfterKilling(attacker, defeated)
+                }
+            }
             if (militaryUnit != null) militaryUnit!!.destroy()
             if (civilianUnit != null) BattleUnitCapture.captureCivilianUnit(attacker, MapUnitCombatant(civilianUnit!!), checkDefeat = false)
             for (airUnit in airUnits.toList()) airUnit.destroy()

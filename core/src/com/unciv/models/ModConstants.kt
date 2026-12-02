@@ -272,6 +272,9 @@ class ModConstants {
     var neutralUnitHeal = 10
     var enemyUnitHeal = 10
 
+    /** VP CvUnitCombat::ApplyNuclearExplosionDamage (V:CvUnitCombat.cpp:2627-2656): integer population loss for surviving level 1/2 nuclear attacks.
+     *  Other strengths retain the custom-strength behavior; city health remains at least 1 because CityCombatant treats exactly 1 as defeated. */
+    var nukePopulationLossLikeVp = false
     /** Staged city model; its values are only used when enabled. */
     var cityCombatLikeVp = false
     /** Track capped combat damage to cities rather than raw damage, excluding nuclear damage. */

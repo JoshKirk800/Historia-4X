@@ -281,6 +281,7 @@ and city distance in another. In case of conflicts, there is no guarantee which 
 |------------------------------------------|--------|-------------------------------|-------|
 | maxXPfromBarbarians                      | Int    | 30                            | [^A]  |
 | barbarianTechLikeVp                      | Boolean | false                        | Use 80% rather than 75% of living majors for barbarian technology, independent of barbarian camps. |
+| unitSupplyDeadPlayerLikeVp               | Boolean | false                        | With `unitSupplyLikeVp`, defeated civilizations have zero supply; barbarians remain unlimited. The legacy component getters are unchanged. |
 | cityStrengthBase                         | Float  | 8.0                           | [^B]  |
 | cityStrengthPerPop                       | Float  | 0.4                           | [^B]  |
 | cityStrengthFromTechsMultiplier          | Float  | 5.5                           | [^B]  |

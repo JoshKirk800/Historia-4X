@@ -65,6 +65,9 @@ class ModConstants {
      *  `[amount] extra movement cost in [tileFilter] tiles` change the cost of entering a tile, in every movement cost, path search and reach calculation. */
     var terrainMovementPromotionsLikeVp = false
 
+    /** VP 5.4.8 CvUnit::IsIgnoreZOC: promotion IgnoreZOC bypasses enemy zones of control. */
+    var ignoreZocPromotionMappingLikeVp = false
+
     /** VP 5.4.8 CvPlot::setRevealed (counts the tiles a unit reveals, weighted by BALANCE_SCOUT_XP_RANDOM_VALUE) and CvUnit::setXY (awards BALANCE_SCOUT_XP_DENOMINATOR points per XP):
      *  the unique `Gains XP from scouting`. */
     var scoutingXpLikeVp = false
@@ -320,6 +323,10 @@ class ModConstants {
 
     /** VP 5.4.8 MilitaryOverview.lua, Supply Details (lines 135-165): show the supply breakdown stages when this and [unitSupplyLikeVp] are true. */
     var unitSupplyOverviewLikeVp = false
+
+    /** VP 5.4.8 CvPlayer::GetUnitSupplyBreakdown (V:CvPlayer.cpp:16972-16986): with [unitSupplyLikeVp], defeated civilizations have zero supply; barbarians remain unlimited.
+     *  false: the breakdown still calculates supply for defeated civilizations. The public legacy component getters retain their original calculations under either setting. */
+    var unitSupplyDeadPlayerLikeVp = false
 
     /** VP 5.4.8 CvCity::processBuilding (CitySupplyFlat, CitySupplyModifier), CvCity::getCitySupplyFlat/getCitySupplyModifier, read by CvPlayer::GetNumUnitsSuppliedByCities and
      *  GetNumUnitsSuppliedByPopulation. true (and [unitSupplyLikeVp]): the uniques `[amount] Unit Supply in this city` and `[amount]% Unit Supply from the citizens of this city`

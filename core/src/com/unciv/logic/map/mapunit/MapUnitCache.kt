@@ -96,7 +96,9 @@ class MapUnitCache(private val mapUnit: MapUnit) {
         allTilesCosts1 = mapUnit.hasUnique(UniqueType.AllTilesCost1Move)
         canPassThroughImpassableTiles = mapUnit.hasUnique(UniqueType.CanPassImpassable)
         ignoresTerrainCost = mapUnit.hasUnique(UniqueType.IgnoresTerrainCost)
-        ignoresZoneOfControl = mapUnit.hasUnique(UniqueType.IgnoresZOC, checkCivInfoUniques = true)
+        ignoresZoneOfControl = mapUnit.hasUnique(UniqueType.IgnoresZOC, checkCivInfoUniques = true) ||
+            (mapUnit.civ.gameInfo.ruleset.modOptions.constants.ignoreZocPromotionMappingLikeVp &&
+                mapUnit.hasUnique(UniqueType.IgnoresZocVpPromotion))
         roughTerrainPenalty = mapUnit.hasUnique(UniqueType.RoughTerrainPenalty)
         cannotMove = mapUnit.hasUnique(UniqueType.CannotMove) || mapUnit.baseUnit.movement == 0
         canMoveOnWater = mapUnit.hasUnique(UniqueType.CanMoveOnWater)
@@ -164,6 +166,7 @@ class MapUnitCache(private val mapUnit: MapUnit) {
             UniqueType.CanPassImpassable,
             UniqueType.IgnoresTerrainCost,
             UniqueType.IgnoresZOC,
+            UniqueType.IgnoresZocVpPromotion,
             UniqueType.RoughTerrainPenalty,
             UniqueType.CannotMove,
             UniqueType.CanMoveOnWater,

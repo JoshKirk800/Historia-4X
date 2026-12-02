@@ -384,6 +384,8 @@ class CivInfoStatsForNextTurn(val civInfo: Civilization) {
     fun getUnitSupplyBreakdown(includeGross: Boolean = true): UnitSupplyBreakdown {
         if (civInfo.isBarbarian) return UnitSupplyBreakdown(total = Int.MAX_VALUE)
         val constants = civInfo.gameInfo.ruleset.modOptions.constants
+        if (constants.unitSupplyLikeVp && constants.unitSupplyDeadPlayerLikeVp && civInfo.isDefeated())
+            return UnitSupplyBreakdown(citiesTechDivisorPercent = 0, populationTechDivisorPercent = 0, empireSizeDivisorPercent = 0, difficultyModifierPercent = 0)
         val difficultyNet = getVpUnitSupplyFromDifficulty(false)
         val citiesNet = getVpUnitSupplyFromCities(false)
         val populationNet = getVpUnitSupplyFromPopulation(false)

@@ -36,6 +36,10 @@ enum class UniqueType(
 
     //////////////////////////////////////// region 01 GLOBAL UNIQUES ////////////////////////////////////////
 
+    KeepConqueredBuildings("Conquered cities keep their buildings", UniqueTarget.Global,
+        docDescription = "The recipient keeps eligible buildings without a survival roll (V:CvPlayer.cpp:4627-4649). " +
+            "Only read with the ModConstants `keepConqueredBuildingsLikeVp`."),
+
     // region Stat providing uniques
 
     // Used for *global* bonuses and improvement/terrain bonuses

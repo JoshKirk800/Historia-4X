@@ -542,6 +542,11 @@ class ModConstants {
      *  chance, the interceptor is rolled by its chance, the damage is multiplied by `Damage when intercepting` and by the product of the reductions, and the attack goes on. */
     var airInterceptionLikeVp = false
 
+    /** VP air combat attributes lethal damage to the target owner, sweep damage to the opposing unit owner,
+     *  and garrison damage to the attacker (V:CvUnitCombat.cpp:1644-1652, 1824-1835, 2069-2077, 2515-2519).
+     *  Suicide cleanup has no credited killer (V:CvUnitCombat.cpp:1903-1910). */
+    var airCasualtyEventsLikeVp = false
+
     /** The extras of the Civ V resource placement (see CivVResourceExtras): a bonus at the third ring of each start, more bonuses in hills regions,
      *  small coal, oil or aluminum at the city states, top-ups of iron, horses, coal, oil, aluminum and uranium per civ, and no sugar on jungle.
      *  Replaces Unciv's own versions of these. It names the resources of Civ V. */

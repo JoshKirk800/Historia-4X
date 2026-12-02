@@ -130,7 +130,11 @@ object Battle {
         val interceptDamage: DamageDealt
         if (attacker is MapUnitCombatant && attacker.unit.baseUnit.isAirUnit()) {
             interceptDamage = AirInterception.tryInterceptAirAttack(attacker, attackedTile, defender.getCivInfo(), defender)
-            if (attacker.isDefeated()) return interceptDamage
+            if (attacker.isDefeated()) {
+                if (attacker.getCivInfo().gameInfo.ruleset.modOptions.constants.airCasualtyEventsLikeVp && !attacker.unit.isCivilian())
+                    DiplomacyEvents.onUnitKilled(attacker.getCivInfo(), defender.getCivInfo(), attacker.unit.baseUnit)
+                return interceptDamage
+            }
             // CvUnitCombat::GenerateAirCombatInfo: "attack is aborted after successful interception" - the target takes and does nothing, the attack is spent,
             // and a suicide attacker (a missile) is lost all the same (ResolveAirUnitVsCombat)
             if (interceptDamage.defenderDealt > 0 && attacker.getCivInfo().gameInfo.ruleset.modOptions.constants.airInterceptionLikeVp) {
@@ -220,6 +224,9 @@ object Battle {
         if (defender.isDefeated() && defender is MapUnitCombatant && !defender.unit.isCivilian()) {
             // CvUnit::kill: the war damage the diplomacy AIs note
             DiplomacyEvents.onUnitKilled(defender.getCivInfo(), attacker.getCivInfo(), defender.unit.baseUnit)
+            if (attacker is MapUnitCombatant && attacker.unit.baseUnit.isAirUnit() && attacker.isDefeated() && !attacker.unit.isCivilian()
+                && attacker.getCivInfo().gameInfo.ruleset.modOptions.constants.airCasualtyEventsLikeVp)
+                DiplomacyEvents.onUnitKilled(attacker.getCivInfo(), defender.getCivInfo(), attacker.unit.baseUnit)
             tryEarnFromKilling(attacker, defender)
             tryHealAfterKilling(attacker, defender)
 
@@ -431,8 +438,13 @@ object Battle {
             val key = attacker.getCivInfo().civName
             defender.unit.timesAttackedBy[key] = defender.unit.getTimesAttackedBy(key) + 1
         }
-        if (garrison != null && cityDamage != null && cityDamage.second > 0)
+        if (garrison != null && cityDamage != null && cityDamage.second > 0) {
+            val wasAlive = garrison.health > 0
             MapUnitCombatant(garrison).takeDamage(cityDamage.second)
+            if (wasAlive && garrison.health <= 0 && !garrison.isCivilian() && attacker.isAirUnit()
+                && attacker.getCivInfo().gameInfo.ruleset.modOptions.constants.airCasualtyEventsLikeVp)
+                DiplomacyEvents.onUnitKilled(garrison.civ, attacker.getCivInfo(), garrison.baseUnit)
+        }
 
         val attackerHealthBefore = attacker.getHealth()
         val defenderHealthBefore = defender.getHealth()

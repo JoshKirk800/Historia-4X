@@ -438,6 +438,9 @@ class ModConstants {
      *  false: a city loses 1 + population / 4 citizens less the influence share, has half of its maximum hit points, buildings are destroyed with 34% chance, captured units have 50% health and no moves. */
     var conquestLikeVp = false
 
+    /** Resolve captured buildings for the recipient and honor its keep flag (V:CvPlayer.cpp:4162-4188, 4627-4649). */
+    var keepConqueredBuildingsLikeVp = false
+
     /** The numbers of VP's conquest, read only with [conquestLikeVp] (all-or-nothing, a data class so the Json serializer can omit it when default). `DEF-VP` is `(2) Vox Populi/Database Changes/DefineChanges.sql:105-115`. */
     data class ConquestConstants(
         /** Percent of the citizens a conquered city keeps (`CITY_CAPTURE_POPULATION_PERCENT`, 50 in CP, 75 in VP; used up to 100) */

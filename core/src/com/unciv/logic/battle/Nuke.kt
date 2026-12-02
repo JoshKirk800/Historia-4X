@@ -16,6 +16,9 @@ import kotlin.random.Random
 
 object Nuke {
 
+    internal fun vpPopulationLoss(population: Int, percent: Int, modifier: Int, damageLevel: Int): Int =
+        (population * percent / 100f * (100 + modifier) / 100f).toInt().coerceAtMost(population - 1)
+
 
     /**
      *  Checks whether [nuke] is allowed to nuke [targetTile]

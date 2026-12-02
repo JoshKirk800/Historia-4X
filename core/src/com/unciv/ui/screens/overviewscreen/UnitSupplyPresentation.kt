@@ -10,7 +10,9 @@ internal data class UnitSupplyPresentation(
     val inUse: Int,
     val deficit: Int,
     val remaining: Int,
-)
+) {
+    val status: SupplyRow get() = if (deficit > 0) SupplyRow("Supply Deficit", deficit) else SupplyRow("Supply Remaining", remaining)
+}
 
 /** MilitaryOverview.lua Supply Details (VP 5.4.8): differences between the reported stages explain the total. */
 internal fun unitSupplyPresentation(

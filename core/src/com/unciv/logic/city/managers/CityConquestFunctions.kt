@@ -172,10 +172,9 @@ class CityConquestFunctions(val city: City) {
         city.unitToPromotions = HashMap<String, UnitPromotions>()
     }
 
-    private fun removeBuildingsOnMoveToCiv(oldCiv: Civilization) {
+    private fun removeBuildingsOnMoveToCiv(oldFreeBuildings: Set<String>?) {
         // The compatibility path retains its historical recipient-based cleanup.
-        val freeBuildingOwner = if (city.civ.gameInfo.ruleset.modOptions.constants.keepConqueredBuildingsLikeVp) oldCiv else city.civ
-        for (building in freeBuildingOwner.civConstructions.getFreeBuildingNames(city)) {
+        for (building in oldFreeBuildings ?: city.civ.civConstructions.getFreeBuildingNames(city)) {
             city.cityConstructions.removeBuilding(building)
         }
         city.cityConstructions.freeBuildingsProvidedFromThisCity.clear()
@@ -490,6 +489,8 @@ class CityConquestFunctions(val city: City) {
 
     fun moveToCiv(newCiv: Civilization) {
         val oldCiv = city.civ
+        val oldFreeBuildings = if (oldCiv.gameInfo.ruleset.modOptions.constants.keepConqueredBuildingsLikeVp)
+            oldCiv.civConstructions.getFreeBuildingNames(city) else null
 
         // Routes from and to a city that changes hands end
         oldCiv.tradeRoutes.clearRoutesOfCity(city)
@@ -527,7 +528,7 @@ class CityConquestFunctions(val city: City) {
         city.resetWLTKD()
 
         // Remove their free buildings from this city and remove free buildings provided by the city from their cities
-        removeBuildingsOnMoveToCiv(oldCiv)
+        removeBuildingsOnMoveToCiv(oldFreeBuildings)
 
         // Remove auto promotion from city that is being moved
         removeAutoPromotion()

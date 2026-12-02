@@ -16,6 +16,11 @@ import kotlin.random.Random
 
 object Nuke {
 
+    /** VP CvUnitCombat::ApplyNuclearExplosionDamage (V:CvUnitCombat.cpp:2627-2656): truncate before and after the modifier. */
+    internal fun vpPopulationLoss(population: Int, percent: Int, modifier: Int, damageLevel: Int): Int =
+        ((population * percent / 100) * (100 + modifier).coerceAtLeast(0) / 100)
+            .coerceAtLeast(damageLevel).coerceAtMost(population - 1)
+
 
     /**
      *  Checks whether [nuke] is allowed to nuke [targetTile]
@@ -294,6 +299,26 @@ object Nuke {
 
         val cityCombatant = CityCombatant(targetedCity)
         val rng = context.stateBasedRandom("Nuke.doNukeExplosionDamageToCity")
+        val constants = targetedCity.civ.gameInfo.ruleset.modOptions.constants
+        if (constants.nukePopulationLossLikeVp && nukeStrength in 1..2) {
+            // VP snapshots absolute damage before changing population (V:CvUnitCombat.cpp:2647-2656, 2864-2881).
+            val damage = (cityCombatant.getHealth() * 0.5f * damageModifierFromMissingResource).toInt()
+            val absoluteDamage = cityCombatant.getMaxHealth() - cityCombatant.getHealth() + damage
+            val percent = if (nukeStrength == 1) 30 + rng.nextInt(20) + rng.nextInt(20)
+                else 60 + rng.nextInt(10) + rng.nextInt(10)
+            // VP accumulates building modifiers additively (CvCity::changeNukeModifier, V:CvCity.cpp:19120-19124).
+            var modifier = 0
+            targetedCity.forEachMatchingUnique(UniqueType.PopulationLossFromNukes, GameContext.EmptyState) { unique ->
+                if (targetedCity.matchesFilter(unique.params[1])) modifier += unique.params[0].toInt()
+            }
+            val loss = vpPopulationLoss(targetedCity.population.population, percent, modifier, nukeStrength)
+            targetedCity.population.addPopulation(-loss)
+            // VP can end at zero HP after max HP shrinks. Historia's isDefeated checks exactly 1,
+            // so preserve its >=1 invariant instead of leaving a zero-HP city uncapturable.
+            targetedCity.health = (targetedCity.getMaxHealth() - absoluteDamage).coerceAtLeast(1)
+            if (!constants.cityDamageTrackingLikeVp) targetedCity.damageTakenThisTurn += damage
+            return
+        }
         cityCombatant.takeDamage((cityCombatant.getHealth() * 0.5f * damageModifierFromMissingResource).toInt())
 
         // Difference to original: Civ5 rounds population loss down twice - before and after bomb shelters

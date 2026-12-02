@@ -322,6 +322,7 @@ and city distance in another. In case of conflicts, there is no guarantee which 
 | annexedCityCitizenUnhappinessFactor      | Float   | 2                            | [^Annexed] |
 | annexedCityFlatUnhappiness               | Float   | 2                            | [^Annexed] |
 | nukeCivilianDeathDamage                  | Int     | 60                           | [^NukeCivilians] |
+| nukePopulationLossLikeVp                 | Boolean | false                        | Surviving cities hit by level 1 or 2 nukes use VP's integer population loss and additive protection; other strengths are unchanged. City health remains at least 1. |
 | disbandRefundPercent                     | Int     | 0                            | [^Disband] |
 | featureOnHillsExtraMovement              | Int     | 0                            | [^HillFeature] |
 | buildingSaleDivisor                      | Int     | 10                           | [^SaleDivisor] |

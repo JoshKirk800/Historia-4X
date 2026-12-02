@@ -652,9 +652,15 @@ class MapUnit : IsPartOfGameInfoSerialization {
         if (moved && !hasUnique(UniqueType.HealsEvenAfterAction))
             return getMatchingUniques(UniqueType.FlatHealingVpPromotion).sumOf { it.params[0].toInt() }.coerceAtLeast(0)
         var result = normal * if (hasUnique(UniqueType.HealingEffectsDoubled, checkCivInfoUniques = true)) 2 else 1
-        val doubled = getMatchingUniques(UniqueType.DoubleHealingVpTerrain).map { it.params[0] }.toSet()
-        if (tile.baseTerrain in doubled) result *= 2
-        if (tile.terrainFeatures.lastOrNull() in doubled) result *= 2
+        var terrainDoubled = false
+        var featureDoubled = false
+        val feature = tile.terrainFeatures.lastOrNull()
+        for (unique in getMatchingUniques(UniqueType.DoubleHealingVpTerrain)) {
+            if (unique.params[0] == tile.baseTerrain) terrainDoubled = true
+            if (unique.params[0] == feature) featureDoubled = true
+        }
+        if (terrainDoubled) result *= 2
+        if (featureDoubled) result *= 2
         return result
     }
 

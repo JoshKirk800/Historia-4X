@@ -283,6 +283,7 @@ and city distance in another. In case of conflicts, there is no guarantee which 
 | barbarianTechLikeVp                      | Boolean | false                        | Use 80% rather than 75% of living majors for barbarian technology, independent of barbarian camps. |
 | ignoreZocPromotionMappingLikeVp          | Boolean | false                        | Enables `Ignores Zone of Control from VP promotion`, the generated VP promotion flag. The existing `Ignores Zone of Control` unique is unaffected. |
 | flatHealingLikeVp                        | Boolean | false                        | Enables flat promotion healing, including after movement when otherwise eligible. |
+| keepConqueredBuildingsLikeVp             | Boolean | false                        | Resolve captured buildings for the recipient, exclude national wonders and maxed buildings, and honor `Conquered cities keep their buildings` before rolling survival. VP's NeverCapture column and conquest event veto are not represented. |
 | unitSupplyDeadPlayerLikeVp               | Boolean | false                        | With `unitSupplyLikeVp`, defeated civilizations have zero supply; barbarians remain unlimited. The legacy component getters are unchanged. |
 | airCasualtyEventsLikeVp                  | Boolean | false                        | Record air interception, simultaneous bombing, sweep and air-strike garrison casualties for diplomacy, attributed as in VP. Suicide cleanup is not a casualty. |
 | cityStrengthBase                         | Float  | 8.0                           | [^B]  |

@@ -1,5 +1,6 @@
 package com.unciv.logic.battle
 
+import com.unciv.logic.automation.diplomacy.DiplomacyEvents
 import com.unciv.logic.civilization.Civilization
 import com.unciv.logic.civilization.LocationAction
 import com.unciv.logic.civilization.NotificationCategory
@@ -80,6 +81,9 @@ object AirInterception {
                     damage = (interceptionDamageLikeVp(interceptor, attacker, attackedTile, BattleDamage.getRandomness(attacker)) *
                         (100 + AIR_SWEEP_INTERCEPTION_DAMAGE_MOD) / 100).coerceAtMost(attacker.unit.health)
                     attacker.takeDamage(damage)
+                    if (attacker.isDefeated() && !attacker.unit.isCivilian()
+                        && attacker.getCivInfo().gameInfo.ruleset.modOptions.constants.airCasualtyEventsLikeVp)
+                        DiplomacyEvents.onUnitKilled(attacker.getCivInfo(), interceptor.civ, attacker.unit.baseUnit)
                     Battle.addXp(MapUnitCombatant(interceptor), 2, attacker)
                 }
                 val attackerText =
@@ -100,6 +104,12 @@ object AirInterception {
 
             // Damage if Air v Air should work similar to Melee
             val damageDealt: Battle.DamageDealt = Battle.takeDamage(attacker, MapUnitCombatant(interceptor))
+            if (attacker.getCivInfo().gameInfo.ruleset.modOptions.constants.airCasualtyEventsLikeVp) {
+                if (attacker.isDefeated() && !attacker.unit.isCivilian())
+                    DiplomacyEvents.onUnitKilled(attacker.getCivInfo(), interceptor.civ, attacker.unit.baseUnit)
+                if (interceptor.health <= 0 && !interceptor.isCivilian())
+                    DiplomacyEvents.onUnitKilled(interceptor.civ, attacker.getCivInfo(), interceptor.baseUnit)
+            }
 
             // 5 XP to both
             Battle.addXp(MapUnitCombatant(interceptor), 5, attacker)

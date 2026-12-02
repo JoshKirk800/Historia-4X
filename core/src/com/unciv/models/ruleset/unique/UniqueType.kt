@@ -1081,6 +1081,8 @@ enum class UniqueType(
     FlatHealingVpPromotion("[amount] HP healed per turn from VP promotion", UniqueTarget.Unit,
         docDescription = "VP CvUnit::ActualHealRate and healRate: flat promotion healing also works after movement if otherwise eligible. " +
             "Only with the ModConstants switch `flatHealingLikeVp`."),
+    DoubleHealingVpTerrain("Double healing in [terrainFilter] from VP promotion", UniqueTarget.Unit,
+        docDescription = "VP CvUnit::healRate doubles normal healing on the matching terrain or feature. Only with `flatHealingLikeVp`."),
     HealAdjacentUnits("All adjacent units heal [amount] HP when healing", UniqueTarget.Unit),
     /** VP 5.4.8 CvUnit::healRate takes the best same-tile or same-domain adjacent unit heal. */
     HealSameTileUnits("Units on this tile heal [amount] HP when healing", UniqueTarget.Unit),

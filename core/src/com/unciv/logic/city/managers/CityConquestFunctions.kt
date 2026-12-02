@@ -117,6 +117,34 @@ class CityConquestFunctions(val city: City) {
         return goldPlundered.toInt()
     }
 
+    /** VP resolves the recipient's class equivalent before checking eligibility and survival (V:CvPlayer.cpp:4162-4188, 4627-4649).
+     * NeverCapture and the conquest event veto have no corresponding engine data. Explicit capture uniques remain mod rules. */
+    private fun destroyBuildingsOnCaptureLikeVp(recipient: Civilization) {
+        val constants = city.civ.gameInfo.ruleset.modOptions.constants.conquestConstants
+        val keep = recipient.hasUnique(UniqueType.KeepConqueredBuildings)
+        for (building in city.cityConstructions.getBuiltBuildings()) {
+            if (building.hasUnique(UniqueType.IndicatesCapital, city.state) ||
+                building.hasUnique(UniqueType.MovesToNewCapital, city.state)) continue
+            val equivalent = recipient.getEquivalentBuilding(building)
+            val maxed = equivalent.getMatchingUniques(UniqueType.MaxNumberBuildable, GameContext.EmptyState).any { unique ->
+                recipient.cities.count {
+                    it.cityConstructions.containsBuildingOrEquivalent(equivalent.name) ||
+                        it.cityConstructions.isBeingConstructedOrEnqueued(equivalent.name)
+                } >= unique.params[0].toInt()
+            }
+            if (equivalent.isNationalWonder || maxed || building.hasUnique(UniqueType.DestroyedWhenCityCaptured) ||
+                equivalent.hasUnique(UniqueType.DestroyedWhenCityCaptured)) {
+                city.cityConstructions.removeBuilding(building)
+                continue
+            }
+            if (equivalent.isWonder || building.hasUnique(UniqueType.NotDestroyedWhenCityCaptured) ||
+                equivalent.hasUnique(UniqueType.NotDestroyedWhenCityCaptured) || keep) continue
+            val survival = equivalent.getMatchingUniques(UniqueType.SurvivesCityCaptureChance, GameContext.IgnoreConditionals)
+                .firstOrNull()?.let { it.params[0].toInt() } ?: constants.buildingSurvivalPercent
+            if (tileBasedRandom.nextInt(100) >= survival) city.cityConstructions.removeBuilding(building)
+        }
+    }
+
     private fun destroyBuildingsOnCapture() {
         val conquest = city.civ.gameInfo.ruleset.modOptions.constants.takeIf { it.conquestLikeVp }?.conquestConstants
         // Possibly remove other buildings
@@ -144,10 +172,10 @@ class CityConquestFunctions(val city: City) {
         city.unitToPromotions = HashMap<String, UnitPromotions>()
     }
 
-    private fun removeBuildingsOnMoveToCiv() {
-        // Remove all buildings provided for free to this city
-        // At this point, the city has *not* yet moved to the new civ
-        for (building in city.civ.civConstructions.getFreeBuildingNames(city)) {
+    private fun removeBuildingsOnMoveToCiv(oldCiv: Civilization) {
+        // The compatibility path retains its historical recipient-based cleanup.
+        val freeBuildingOwner = if (city.civ.gameInfo.ruleset.modOptions.constants.keepConqueredBuildingsLikeVp) oldCiv else city.civ
+        for (building in freeBuildingOwner.civConstructions.getFreeBuildingNames(city)) {
             city.cityConstructions.removeBuilding(building)
         }
         city.cityConstructions.freeBuildingsProvidedFromThisCity.clear()
@@ -225,7 +253,8 @@ class CityConquestFunctions(val city: City) {
         }
 
 
-        destroyBuildingsOnCapture()
+        if (constants.keepConqueredBuildingsLikeVp) destroyBuildingsOnCaptureLikeVp(receivingCiv)
+        else destroyBuildingsOnCapture()
 
         city.moveToCiv(receivingCiv)
         // CvPlayer::acquireCity: the old owner is "killed" when this was its last city, whatever becomes of its units
@@ -498,7 +527,7 @@ class CityConquestFunctions(val city: City) {
         city.resetWLTKD()
 
         // Remove their free buildings from this city and remove free buildings provided by the city from their cities
-        removeBuildingsOnMoveToCiv()
+        removeBuildingsOnMoveToCiv(oldCiv)
 
         // Remove auto promotion from city that is being moved
         removeAutoPromotion()

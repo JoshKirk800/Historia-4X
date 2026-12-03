@@ -44,7 +44,7 @@ class ResourcePlacementLikeCivVTests {
     fun `a generated map has no archaeological sites and a horse for every civ and then some`() {
         RulesetCache.loadRulesets(noMods = true)
         val ruleset = RulesetCache[BaseRuleset.Civ_V_BNW.fullName]!!
-        val gameInfo = GameInfo()
+        val gameInfo = GameInfo().apply { gameId = "00000000-0000-0000-0000-000000000000" }
         gameInfo.ruleset = ruleset
         for (nation in ruleset.nations.values.filter { it.isMajorCiv }.take(6) + ruleset.nations.values.filter { it.isCityState }.take(12)) {
             val civ = Civilization(nation)
@@ -70,6 +70,8 @@ class ResourcePlacementLikeCivVTests {
         // Bonus resources were 1.5 to 4 times too many because every bonus resource was also placed by the fallback rule for rulesets without frequencies
         val land = map.values.count { it.isLand }
         val bonuses = map.values.count { it.resource != null && ruleset.tileResources[it.resource!!]!!.resourceType == ResourceType.Bonus && it.isLand }
+        assertEquals(6, map.startingLocations.count { ruleset.nations[it.nation]!!.isMajorCiv })
+        assertEquals(12, map.startingLocations.count { ruleset.nations[it.nation]!!.isCityState })
         assertTrue("$bonuses bonus resources on $land land tiles", bonuses < land / 10)
     }
 

@@ -19,7 +19,7 @@ class CivVResourceExtrasTests {
     private fun hugeMap(seed: Long, civs: Int = 12): Pair<TileMap, com.unciv.models.ruleset.Ruleset> {
         RulesetCache.loadRulesets(noMods = true)
         val ruleset = RulesetCache[BaseRuleset.Civ_V_BNW.fullName]!!
-        val gameInfo = GameInfo()
+        val gameInfo = GameInfo().apply { gameId = "00000000-0000-0000-0000-000000000000" }
         gameInfo.ruleset = ruleset
         for (n in ruleset.nations.values.filter { it.isMajorCiv }.take(civs) + ruleset.nations.values.filter { it.isCityState }.take(24)) {
             val civ = Civilization(n); civ.gameInfo = gameInfo; gameInfo.civilizations.add(civ)
@@ -58,7 +58,7 @@ class CivVResourceExtrasTests {
     }
 
     @Test
-    fun `about three in four city states have a deposit of coal, oil or aluminum near`() {
+    fun `fixed maps have nearby strategic deposits at least half of city state starts`() {
         var withDeposit = 0
         var total = 0
         for (seed in 71L..73L) {
@@ -68,6 +68,8 @@ class CivVResourceExtrasTests {
                 if (start.getTilesInDistanceRange(1..3).any { it.resource in setOf("Coal", "Oil", "Aluminum") }) withDeposit++
             }
         }
+        assertEquals(72, total)
+        // Fixed sample: 41 of 72, five above the regression bound; this is not a probability guarantee.
         assertTrue("$withDeposit of $total", withDeposit >= total / 2)
     }
 }

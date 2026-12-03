@@ -217,6 +217,37 @@ class VoxPopuliStrategicsTests {
     }
 
     @Test
+    fun `city state placement obeys each roll and searches the third ring at most once`() {
+        for ((roll, expected) in listOf(0 to null, 1 to null, 2 to "Coal", 3 to "Oil", 4 to "Aluminum")) {
+            val map = land(9, 9, "Mountain")
+            val start = map[4, 4]
+            val terrain = if (roll == 3) "Desert" else "Plains"
+            for (tile in start.getTilesAtDistance(3)) game.setTileTerrainAndFeatures(tile.position, terrain)
+            if (roll != 3) game.setTileTerrainAndFeatures(start.getTilesAtDistance(3).first().position, "Plains", "Hill")
+            map.addStartingLocation(game.ruleset.nations.values.first { it.isCityState }.name, start)
+            val seed = (0..100).first { Random(it).nextInt(5) == roll }
+            placement(map, seed = seed).placeCityStateDeposits()
+            val deposits = map.values.filter { it.resource != null }
+            assertEquals("roll $roll", if (expected == null) 0 else 1, deposits.size)
+            if (expected != null) {
+                assertEquals(expected, deposits.single().resource)
+                assertEquals(3, start.aerialDistanceTo(deposits.single()))
+            }
+        }
+    }
+
+    @Test
+    fun `selected city state resource without a fitting tile places nothing`() {
+        for (roll in 2..4) {
+            val map = land(9, 9, "Mountain")
+            map.addStartingLocation(game.ruleset.nations.values.first { it.isCityState }.name, map[4, 4])
+            val seed = (0..100).first { Random(it).nextInt(5) == roll }
+            placement(map, seed = seed).placeCityStateDeposits()
+            assertTrue("roll $roll", map.values.none { it.resource != null })
+        }
+    }
+
+    @Test
     fun `2 in 5 city states get no strategic, on plains the other 3 in 5 get coal or aluminum`() {
         val cityState = game.ruleset.nations.values.first { it.isCityState }.name
         var withDeposit = 0

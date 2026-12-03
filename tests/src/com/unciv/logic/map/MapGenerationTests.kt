@@ -44,7 +44,7 @@ class MapGenerationTests {
         val mapParameters = MapParameters()
 
         val majorNations = ruleSet.nations.values.filter { it.isMajorCiv }.take(4)
-        val gameInfo = GameInfo()
+        val gameInfo = GameInfo().apply { gameId = "00000000-0000-0000-0000-000000000000" }
         gameInfo.ruleset = ruleSet
         for (nation in majorNations) {
             val civ = Civilization(nation)
@@ -52,6 +52,7 @@ class MapGenerationTests {
             gameInfo.civilizations.add(civ)
         }
 
+        mapParameters.seed = 1
         mapParameters.mapSize = MapSize(MapSize.auto)
         //mapParameters.mapSize = MapSize(MapSize.custom)
         //mapParameters.mapSize.radius = 52
@@ -62,6 +63,7 @@ class MapGenerationTests {
             val tileMap = mapGenerator.generateMap(mapParameters, gameInfo = gameInfo)
 
             val startingCoords = tileMap.startingLocations.map { it.position }
+            Assert.assertEquals("starts on map $it", 4, startingCoords.size)
             val minDistances = startingCoords.map { pos ->
                 startingCoords.filter { it != pos }
                     .minOf { otherPos -> getDistance(pos,otherPos) }
@@ -69,6 +71,7 @@ class MapGenerationTests {
             val avgMinDistance = minDistances.average()
             results+=avgMinDistance
         }
+        Assert.assertEquals(10, results.size)
         assertApproximately((results.sum()/results.size).toInt(), 13,1.25)
         //java.io.File("map_gen_distances_average.txt").writeText((results.sum()/results.size.toDouble()).toString())
     }

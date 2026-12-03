@@ -1,5 +1,6 @@
 package com.unciv.logic.automation.diplomacy
 
+import com.unciv.logic.automation.P6Counters
 import com.unciv.logic.automation.strategy.StrengthLevel
 import com.unciv.logic.automation.strategy.WarStateAi
 import com.unciv.logic.city.City
@@ -54,6 +55,7 @@ object WarDamageAi {
             }
             // V:CvPlayer.cpp:36688-36690, with or without the rating and the common foe: the winner is weary by half the damage, the loser by all of it
             if (winner.gameInfo.ruleset.modOptions.constants.warWearinessLikeVp) {
+                if (P6Counters.enabled) P6Counters.hit(P6Counters.WAR_DAMAGE_UPDATES)
                 changeWarWeariness(winner, loser, amount / 2)
                 changeWarWeariness(loser, winner, amount * (100 + enemyWarWearinessModifier(winner)) / 100)
             }
@@ -205,7 +207,16 @@ object WarDamageAi {
     /** CvPlayer::SetWarWeariness: not below 0, and not between two civilizations of the same team (the engine has no teams) */
     private fun setWarWeariness(civ: Civilization, other: Civilization, value: Int) {
         if (!civ.isMajorCiv || !other.isMajorCiv || civ == other) return
-        civ.ai.diplomacy.memoryOf(other).warWeariness = maxOf(value, 0)
+        val memory = civ.ai.diplomacy.memoryOf(other)
+        val next = maxOf(value, 0)
+        if (P6Counters.enabled && civ.gameInfo.ruleset.modOptions.constants.warWearinessLikeVp) {
+            val delta = next.toLong() - memory.warWeariness
+            if (delta != 0L) {
+                P6Counters.hit(P6Counters.WAR_CHANGES)
+                P6Counters.add(P6Counters.WAR_CHANGE_SUM, delta)
+            }
+        }
+        memory.warWeariness = next
     }
 
     private fun changeWarWeariness(civ: Civilization, other: Civilization, change: Int) =
@@ -258,6 +269,7 @@ object WarDamageAi {
     fun warWearinessPercent(civ: Civilization, other: Civilization): Int {
         if (!civ.gameInfo.ruleset.modOptions.constants.warWearinessLikeVp || !civ.isMajorCiv) return 0
         if (other == civ || !other.isMajorCiv || !civ.knows(other)) return 0
+        if (P6Counters.enabled) P6Counters.hit(P6Counters.WAR_TEAM_READS)
         val weariness = warWeariness(civ, other)
         return if (weariness == 0) 0 else scaledWarWearinessPercent(civ, weariness)
     }
@@ -272,6 +284,7 @@ object WarDamageAi {
     @Readonly
     fun highestWarWearinessPlayer(civ: Civilization): Civilization? {
         if (!civ.gameInfo.ruleset.modOptions.constants.warWearinessLikeVp || !civ.isMajorCiv) return null
+        if (P6Counters.enabled) P6Counters.hit(P6Counters.WAR_READS)
         var player: Civilization? = null
         var highest = 0
         for (other in metMajors(civ)) {
@@ -308,8 +321,11 @@ object WarDamageAi {
     @Readonly
     fun warStateScore(civ: Civilization, other: Civilization, warScore: Int): Int {
         if (!civ.gameInfo.ruleset.modOptions.constants.warStateWarWearinessLikeVp) return warScore
+        if (P6Counters.enabled) P6Counters.hit(P6Counters.WAR_STATE_EVALUATIONS)
         if (highestWarWearinessPlayer(civ) != other || unhappinessFromWarWearinessWithTeam(civ, other) <= 0 || !civ.isEmpireVeryUnhappy()) return warScore
-        return if (warScore < 0) warScore * 2 else warScore * 75 / 100
+        val result = if (warScore < 0) warScore * 2 else warScore * 75 / 100
+        if (P6Counters.enabled && result != warScore) P6Counters.hit(P6Counters.WAR_STATE_CHANGED)
+        return result
     }
 
     /**
@@ -320,7 +336,12 @@ object WarDamageAi {
     @Readonly
     fun isWarWearinessPenalty(civ: Civilization, other: Civilization): Boolean {
         if (!civ.gameInfo.ruleset.modOptions.constants.approachWarWearinessLikeVp) return false
-        return highestWarWearinessPlayer(civ) == other && unhappinessFromWarWearinessWithTeam(civ, other) >= 10
+        val result = highestWarWearinessPlayer(civ) == other && unhappinessFromWarWearinessWithTeam(civ, other) >= 10
+        if (P6Counters.enabled) {
+            P6Counters.hit(P6Counters.APPROACH_EVALUATIONS)
+            if (result) P6Counters.hit(P6Counters.APPROACH_PENALTIES)
+        }
+        return result
     }
 
     /**
@@ -331,7 +352,12 @@ object WarDamageAi {
     fun unitCostIncreasePercent(civ: Civilization): Int {
         val constants = civ.gameInfo.ruleset.modOptions.constants
         if (!constants.unitCostWarWearinessLikeVp) return 0
-        return highestWarWearinessPercent(civ) * maxOf(constants.warWeariness.unitCostPercent, 0) / 100
+        val result = highestWarWearinessPercent(civ) * maxOf(constants.warWeariness.unitCostPercent, 0) / 100
+        if (P6Counters.enabled) {
+            P6Counters.hit(P6Counters.UNIT_COST_QUOTES)
+            if (result != 0) P6Counters.hit(P6Counters.UNIT_COST_NONZERO)
+        }
+        return result
     }
 
     @Readonly
@@ -351,6 +377,7 @@ object WarDamageAi {
     private fun doWarWearinessTurn(civ: Civilization) {
         val constants = civ.gameInfo.ruleset.modOptions.constants
         if (!constants.warWearinessLikeVp || !civ.isMajorCiv) return
+        if (P6Counters.enabled) P6Counters.hit(P6Counters.WAR_TURN_UPDATES)
         val currentValue = empireWarValue(civ)
         for (other in metMajors(civ)) {
             if (!other.isAlive()) {

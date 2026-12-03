@@ -1,5 +1,6 @@
 package com.unciv.models.ruleset.unit
 
+import com.unciv.logic.automation.P6Counters
 import com.unciv.logic.automation.diplomacy.WarDamageAi
 import com.unciv.logic.city.City
 import com.unciv.logic.city.PurchaseRules
@@ -108,6 +109,7 @@ class BaseUnitCost(val baseUnit: BaseUnit) {
         }
 
         // CvCity::GetPurchaseCost (V:CvCity.cpp:11874-11883), GetFaithPurchaseCost (12175-12184): a combat unit costs more by the war weariness (the combat test is CvCity's bCombat)
+        val beforeWeariness = cost
         if ((stat == Stat.Gold || stat == Stat.Faith) && baseUnit.isCombatForVp()) {
             val increase = WarDamageAi.unitCostIncreasePercent(city.civ)
             // multiply first: 200 x 1.15 is 229.99999999999997 as a double and would be cut to 229, the source's 200 x 115 / 100 is 230
@@ -116,7 +118,10 @@ class BaseUnitCost(val baseUnit: BaseUnit) {
 
         // GOLD_PURCHASE_VISIBLE_DIVISOR
         val divisor = PurchaseRules.visibleDivisor(city.civ.gameInfo.ruleset.modOptions.constants)
-        return (cost / divisor).toInt() * divisor
+        val price = (cost / divisor).toInt() * divisor
+        if (P6Counters.enabled && cost != beforeWeariness && price != (beforeWeariness / divisor).toInt() * divisor)
+            P6Counters.hit(P6Counters.UNIT_COST_PRICE_CHANGED)
+        return price
     }
 
 

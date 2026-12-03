@@ -1,5 +1,6 @@
 package com.unciv.logic.civilization
 
+import com.unciv.logic.automation.P6Counters
 import com.unciv.logic.automation.diplomacy.WarDamageAi
 import com.unciv.logic.city.CityNeeds
 import com.unciv.models.ruleset.unique.UniqueType
@@ -58,7 +59,13 @@ class CivNeeds(private val civ: Civilization) {
         val modConstants = civ.gameInfo.ruleset.modOptions.constants
         if (!modConstants.needsWarWearinessLikeVp) return 0
         val citizens = civ.cities.sumOf { it.population.population }
-        return WarDamageAi.highestWarWearinessPercent(civ) * citizens * max(modConstants.warWeariness.populationPercentCap, 0) / 10000
+        val result = WarDamageAi.highestWarWearinessPercent(civ) * citizens * max(modConstants.warWeariness.populationPercentCap, 0) / 10000
+        if (P6Counters.enabled) {
+            P6Counters.hit(P6Counters.NEEDS_EVALUATIONS)
+            if (result != 0) P6Counters.hit(P6Counters.NEEDS_NONZERO)
+            P6Counters.add(P6Counters.NEEDS_UNHAPPINESS, result.toLong())
+        }
+        return result
     }
 
     //region Thresholds and effects

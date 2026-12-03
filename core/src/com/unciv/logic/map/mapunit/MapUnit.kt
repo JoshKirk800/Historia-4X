@@ -5,6 +5,7 @@ import com.unciv.Constants
 import com.unciv.UncivGame
 import com.unciv.logic.IsPartOfGameInfoSerialization
 import com.unciv.logic.MultiFilter
+import com.unciv.logic.automation.P6Counters
 import com.unciv.logic.automation.unit.GreatPeopleDirective
 import com.unciv.logic.automation.unit.UnitAutomation
 import com.unciv.logic.battle.BattleUnitCapture
@@ -649,8 +650,11 @@ class MapUnit : IsPartOfGameInfoSerialization {
             (tile.isCityCenter() && tile.getCity()?.isVpBlockaded() == true)) return 0
         val normal = healingAmountForTile(tile, noTerrainDamage = true)
         if (normal <= 0) return 0
-        if (moved && !hasUnique(UniqueType.HealsEvenAfterAction))
-            return getMatchingUniques(UniqueType.FlatHealingVpPromotion).sumOf { it.params[0].toInt() }.coerceAtLeast(0)
+        if (moved && !hasUnique(UniqueType.HealsEvenAfterAction)) {
+            val flat = getMatchingUniques(UniqueType.FlatHealingVpPromotion).sumOf { it.params[0].toInt() }.coerceAtLeast(0)
+            if (P6Counters.enabled && flat > 0) P6Counters.hit(P6Counters.HEAL_CHANGED_ELIGIBILITY)
+            return flat
+        }
         var result = normal * if (hasUnique(UniqueType.HealingEffectsDoubled, checkCivInfoUniques = true)) 2 else 1
         var terrainDoubled = false
         var featureDoubled = false
@@ -700,8 +704,14 @@ class MapUnit : IsPartOfGameInfoSerialization {
         if (!mayHeal) return healing
 
         healing += getMatchingUniques(UniqueType.Heal, checkCivInfoUniques = true).sumOf { it.params[0].toInt() }
-        if (constants.flatHealingLikeVp)
-            healing += getMatchingUniques(UniqueType.FlatHealingVpPromotion).sumOf { it.params[0].toInt() }
+        if (constants.flatHealingLikeVp) {
+            val flat = getMatchingUniques(UniqueType.FlatHealingVpPromotion).sumOf { it.params[0].toInt() }
+            healing += flat
+            if (P6Counters.enabled && flat != 0) {
+                P6Counters.hit(P6Counters.HEAL_FLAT_ADDITIONS)
+                P6Counters.add(P6Counters.HEAL_FLAT_SUM, flat.toLong())
+            }
+        }
 
         // CvUnit::healRate: a city in resistance (occupied, not being razed) gives the unit on its tile only the enemy base rate
         // and the territory extras, not the city's own heal rate

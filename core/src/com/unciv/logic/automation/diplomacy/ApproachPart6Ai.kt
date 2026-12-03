@@ -1,5 +1,6 @@
 package com.unciv.logic.automation.diplomacy
 
+import com.unciv.logic.automation.P6Counters
 import com.unciv.logic.automation.strategy.StrengthLevel
 import com.unciv.logic.automation.strategy.WarAlliesAi
 import com.unciv.logic.automation.strategy.WarState
@@ -122,6 +123,7 @@ object ApproachPart6Ai {
     fun addWarWearinessWeights(civ: Civilization, other: Civilization, w: IntArray) {
         if (!civ.gameInfo.ruleset.modOptions.constants.approachWeightsWarWearinessLikeVp ||
             WarDamageAi.highestWarWearinessPlayer(civ) != other) return
+        if (P6Counters.enabled) P6Counters.hit(P6Counters.WEIGHTS_CALLS)
         val weariness = WarDamageAi.unhappinessFromWarWearinessWithTeam(civ, other)
         if (weariness <= 0) return
         val severity = when {
@@ -134,11 +136,20 @@ object ApproachPart6Ai {
             val base = civ.ai.majorCivApproachBias(approach) * weariness
             return when (severity) { 2 -> base * 2; 1 -> base; else -> base / 2 }
         }
-        w[FRIENDLY] += change(MajorCivApproach.Friendly)
-        w[NEUTRAL] += change(MajorCivApproach.Neutral)
-        w[WAR] -= change(MajorCivApproach.War)
-        w[HOSTILE] -= change(MajorCivApproach.Hostile)
-        w[DECEPTIVE] -= change(MajorCivApproach.Deceptive)
+        val friendly = change(MajorCivApproach.Friendly)
+        val neutral = change(MajorCivApproach.Neutral)
+        val war = change(MajorCivApproach.War)
+        val hostile = change(MajorCivApproach.Hostile)
+        val deceptive = change(MajorCivApproach.Deceptive)
+        w[FRIENDLY] += friendly
+        w[NEUTRAL] += neutral
+        w[WAR] -= war
+        w[HOSTILE] -= hostile
+        w[DECEPTIVE] -= deceptive
+        if (P6Counters.enabled) {
+            if (friendly != 0 || neutral != 0 || war != 0 || hostile != 0 || deceptive != 0) P6Counters.hit(P6Counters.WEIGHTS_NONZERO)
+            P6Counters.add(P6Counters.WEIGHTS_DELTA_SUM, friendly.toLong() + neutral - war - hostile - deceptive)
+        }
     }
 
     /**

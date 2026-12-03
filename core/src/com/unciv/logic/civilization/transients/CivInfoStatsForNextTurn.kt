@@ -1,6 +1,7 @@
 package com.unciv.logic.civilization.transients
 
 import com.unciv.Constants
+import com.unciv.logic.automation.P6Counters
 import com.unciv.logic.automation.Timers.Companion.timeThis
 import com.unciv.logic.automation.diplomacy.WarDamageAi
 import com.unciv.logic.city.City
@@ -384,8 +385,10 @@ class CivInfoStatsForNextTurn(val civInfo: Civilization) {
     fun getUnitSupplyBreakdown(includeGross: Boolean = true): UnitSupplyBreakdown {
         if (civInfo.isBarbarian) return UnitSupplyBreakdown(total = Int.MAX_VALUE)
         val constants = civInfo.gameInfo.ruleset.modOptions.constants
-        if (constants.unitSupplyLikeVp && constants.unitSupplyDeadPlayerLikeVp && civInfo.isDefeated())
+        if (constants.unitSupplyLikeVp && constants.unitSupplyDeadPlayerLikeVp && civInfo.isDefeated()) {
+            if (P6Counters.enabled) P6Counters.hit(P6Counters.SUPPLY_DEAD)
             return UnitSupplyBreakdown(citiesTechDivisorPercent = 0, populationTechDivisorPercent = 0, empireSizeDivisorPercent = 0, difficultyModifierPercent = 0)
+        }
         val difficultyNet = getVpUnitSupplyFromDifficulty(false)
         val citiesNet = getVpUnitSupplyFromCities(false)
         val populationNet = getVpUnitSupplyFromPopulation(false)
@@ -405,6 +408,13 @@ class CivInfoStatsForNextTurn(val civInfo: Civilization) {
         // CvPlayer::GetUnitSupplyBreakdown (V:CvPlayer.cpp:17089-17099): the supply before the weariness, then a major's reduction, each step cut
         val beforeWarWeariness = max(0, afterEmpireSize * modifier / 100)
         val warWearinessPercent = if (constants.unitSupplyWarWearinessLikeVp && civInfo.isMajorCiv) getSupplyReductionFromWarWeariness() else 0
+        val total = max(0, beforeWarWeariness * (100 - warWearinessPercent) / 100)
+        if (P6Counters.enabled && constants.unitSupplyWarWearinessLikeVp && civInfo.isMajorCiv) {
+            P6Counters.hit(P6Counters.SUPPLY_EVALUATIONS)
+            if (warWearinessPercent != 0) P6Counters.hit(P6Counters.SUPPLY_NONZERO)
+            if (total < beforeWarWeariness) P6Counters.hit(P6Counters.SUPPLY_LOWER)
+            P6Counters.add(P6Counters.SUPPLY_SLOTS_REMOVED, (beforeWarWeariness - total).toLong())
+        }
         return UnitSupplyBreakdown(
             techProgressPercent = getUnitSupplyTechProgress(),
             citiesTechDivisorPercent = getUnitSupplyTechDivisorPercent(constants.unitSupplyConstants.citiesTechReductionMultiplier),
@@ -423,7 +433,7 @@ class CivInfoStatsForNextTurn(val civInfo: Civilization) {
             difficultyModifierPercent = modifier,
             beforeWarWeariness = beforeWarWeariness,
             warWearinessPercent = warWearinessPercent,
-            total = max(0, beforeWarWeariness * (100 - warWearinessPercent) / 100)
+            total = total
         )
     }
 

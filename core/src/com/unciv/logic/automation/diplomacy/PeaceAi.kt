@@ -1,5 +1,6 @@
 package com.unciv.logic.automation.diplomacy
 
+import com.unciv.logic.automation.P6Counters
 import com.unciv.logic.automation.strategy.CityDangerAi
 import com.unciv.logic.automation.strategy.StateAllWars
 import com.unciv.logic.automation.strategy.StrengthLevel
@@ -190,6 +191,10 @@ object PeaceAi {
         val duration = minOf(WarStateAi.turnsAtWar(civ, other), sinceCapture)
         val weariness = if (civ.gameInfo.ruleset.modOptions.constants.peaceWillingnessWarWearinessLikeVp &&
             WarDamageAi.highestWarWearinessPlayer(civ) == other) WarDamageAi.unhappinessFromWarWearinessWithTeam(civ, other) else 0
+        if (P6Counters.enabled && civ.gameInfo.ruleset.modOptions.constants.peaceWillingnessWarWearinessLikeVp) {
+            P6Counters.hit(P6Counters.PEACE_WILLINGNESS_EVALUATIONS)
+            if (weariness != 0) P6Counters.hit(P6Counters.PEACE_WILLINGNESS_NONZERO)
+        }
         val warWeary = weariness > 0 && isWarWeary(weariness, civ.cities.sumOf { it.population.population })
 
         // Part 6
@@ -333,6 +338,12 @@ object PeaceAi {
                 WarDamageAi.unhappinessFromWarWearinessWithTeam(civ, other) else 0
             val offerScore = if (warScore < 0) -warScore + weariness else 0
             val acceptScore = if (warScore >= 0) maxOf(warScore - weariness, 0) else 0
+            if (P6Counters.enabled && civ.gameInfo.ruleset.modOptions.constants.peaceOffersWarWearinessLikeVp) {
+                P6Counters.hit(P6Counters.PEACE_OFFERS_EVALUATIONS)
+                if (weariness != 0) P6Counters.hit(P6Counters.PEACE_OFFERS_NONZERO)
+                if (offerScore != (if (warScore < 0) -warScore else 0) || acceptScore != maxOf(warScore, 0))
+                    P6Counters.hit(P6Counters.PEACE_OFFERS_SCORE_CHANGED)
+            }
             val memory = civ.ai.diplomacy.memoryOf(other)
             memory.treatyWillingToOffer = OFFER_LEVELS.firstOrNull { offerScore >= rules.define(it.first) }?.second ?: PeaceTreatyType.WhitePeace
             memory.treatyWillingToAccept = if (critical) PeaceTreatyType.WhitePeace

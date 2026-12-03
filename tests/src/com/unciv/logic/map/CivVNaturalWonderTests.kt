@@ -17,7 +17,7 @@ class CivVNaturalWonderTests {
     private fun wonders(seed: Long, width: Int, height: Int, civs: Int): List<String> {
         RulesetCache.loadRulesets(noMods = true)
         val ruleset = RulesetCache[BaseRuleset.Civ_V_BNW.fullName]!!
-        val gameInfo = GameInfo()
+        val gameInfo = GameInfo().apply { gameId = "00000000-0000-0000-0000-000000000000" }
         gameInfo.ruleset = ruleset
         for (n in ruleset.nations.values.filter { it.isMajorCiv }.take(civs) + ruleset.nations.values.filter { it.isCityState }.take(civs * 2)) {
             val civ = Civilization(n); civ.gameInfo = gameInfo; gameInfo.civilizations.add(civ)
@@ -26,6 +26,9 @@ class CivVNaturalWonderTests {
             this.seed = seed; type = MapType.continentsLikeCivV; mapSize = MapSize(width, height); worldWrap = true; shape = MapShape.rectangular
         }
         val map = MapGenerator(ruleset).generateMap(params, GameParameters(), gameInfo)
+        val starts = map.startingLocations
+        assertEquals("seed $seed width $width major starts", civs, starts.count { ruleset.nations[it.nation]?.isMajorCiv == true })
+        assertEquals("seed $seed width $width city-state starts", civs * 2, starts.count { ruleset.nations[it.nation]?.isCityState == true })
         return map.values.mapNotNull { it.naturalWonder }
     }
 

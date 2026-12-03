@@ -4,6 +4,8 @@ import com.badlogic.gdx.Gdx
 import com.unciv.UncivGame
 import com.unciv.logic.GameInfo
 import com.unciv.logic.GameStarter
+import com.unciv.logic.automation.P6Counters
+import com.unciv.logic.automation.diplomacy.WarDamageAi
 import com.unciv.logic.automation.strategy.FlavorManager
 import com.unciv.logic.civilization.Civilization
 import com.unciv.logic.civilization.PlayerType
@@ -77,6 +79,9 @@ import java.util.UUID
  */
 @RunWith(GdxTestRunner::class)
 class FullGameSim {
+    // Per living major: sampled civ-turns, sum of supply caps, sum of weariness percentages.
+    private val p6Samples = linkedMapOf<String, LongArray>()
+
     companion object {
         @BeforeClass @JvmStatic
         fun setup() {
@@ -291,6 +296,12 @@ class FullGameSim {
         embarkedStats?.let { text.append(it.report()).appendLine() }
         espionageStats?.let { text.append(it.report()).appendLine() }
         performance?.let { text.append(it.report()).appendLine() }
+        text.append(P6Counters.report())
+        text.appendLine("Sampled living-major civ-turns after gameplay; sums are separate from getter evaluation counters.")
+        text.appendLine("Sampling calls existing getters and therefore contributes to getter evaluation counters; getters may use caches.")
+        for ((civ, sample) in p6Samples)
+            text.appendLine("- $civ: sampled civ-turns=${sample[0]}, supply cap sum=${sample[1]}, war-weariness percent sum=${sample[2]}")
+        text.appendLine()
         text.appendLine("## Snapshots")
         text.append(out)
         File(System.getenv("FULL_SIM_OUT")!!).writeText(text.toString())
@@ -305,7 +316,16 @@ class FullGameSim {
         if (!startFile.isFile) startFile.writeText(UncivFiles.gameInfoToString(startGame(), forceZip = true))
         val game = UncivFiles.gameInfoFromString(startFile.readText())
         UncivGame.Current.gameInfo = game
+        P6Counters.reset()
+        P6Counters.enabled = System.getenv("FULL_SIM_P6_COUNTERS") != "0"
+        try {
+            playMeasured(game, maxTurns, wallLimitMillis, playOn)
+        } finally {
+            P6Counters.enabled = false
+        }
+    }
 
+    private fun playMeasured(game: GameInfo, maxTurns: Int, wallLimitMillis: Long, playOn: Boolean) {
         // Identity hash codes of objects are handed out in the order they are first asked for, and which codes the objects get differs
         // between runs. A game whose course depends on them (iterating a hash set of objects that do not define hashCode) is not
         // reproducible; with this the checker asks for a number of them first, to see whether the course changes.
@@ -381,6 +401,13 @@ class FullGameSim {
                 ex.stackTrace.take(25).forEach { events.add("    at $it") }
                 ended = "exception on turn $turn"
                 break
+            }
+            for (civ in players(game)) {
+                if (civ.isDefeated()) continue
+                val sample = p6Samples.getOrPut(civ.civName) { LongArray(3) }
+                sample[0]++
+                sample[1] += civ.stats.getUnitSupply().toLong()
+                sample[2] += WarDamageAi.highestWarWearinessPercent(civ).toLong()
             }
             checkInvariants(game, turn)
             trace.afterTurn()

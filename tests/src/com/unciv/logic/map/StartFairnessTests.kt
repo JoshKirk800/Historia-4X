@@ -102,7 +102,7 @@ class StartFairnessTests {
     fun `balanced starts leave fewer maps with an unbalanced start`() {
         val ruleset = game.ruleset
         fun generate(seed: Long, balanced: Boolean): Pair<StartFairness.Verdict, Int> {
-            val gameInfo = GameInfo()
+            val gameInfo = GameInfo().apply { gameId = "00000000-0000-0000-0000-000000000000" }
             gameInfo.ruleset = ruleset
             for (nation in ruleset.nations.values.filter { it.isMajorCiv }.take(4) + ruleset.nations.values.filter { it.isCityState }.take(4)) {
                 val civ = Civilization(nation)
@@ -117,13 +117,18 @@ class StartFairnessTests {
             }
             val generator = MapGenerator(ruleset)
             val map = generator.generateMap(parameters, gameInfo = gameInfo)
+            Assert.assertEquals("major starts", 4, map.startingLocations.count { it.nation in majors })
+            Assert.assertEquals("city-state starts", 4, map.startingLocations.count { it.nation in cityStates })
             map.assignContinents(TileMap.AssignContinentsMode.Reassign)
             return Pair(StartFairness(map, ruleset).evaluate(), generator.startFairnessAttempts)
         }
         val seeds = (1L..14L)
-        val unbalanced = seeds.count { !generate(it, false).first.passes }
+        val unbalancedRuns = seeds.map { generate(it, false) }
+        val unbalanced = unbalancedRuns.count { !it.first.passes }
         val balancedRuns = seeds.map { generate(it, true) }
         val balanced = balancedRuns.count { !it.first.passes }
+        Assert.assertEquals(14, unbalancedRuns.size)
+        Assert.assertEquals(14, balancedRuns.size)
         Assert.assertTrue("the unbalanced Tiny Continent and Islands maps are not all fair: $unbalanced of ${seeds.count()} fail", unbalanced > 0)
         Assert.assertTrue("balanced $balanced against unbalanced $unbalanced failing maps", balanced < unbalanced)
         // a balanced map is either fair or the best of all the attempts

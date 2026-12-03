@@ -1,5 +1,7 @@
 package com.unciv.logic.battle
 
+import com.unciv.logic.automation.P6Counters
+
 import com.unciv.logic.automation.diplomacy.DiplomacyEvents
 import com.unciv.logic.city.City
 import com.unciv.logic.civilization.*
@@ -316,7 +318,13 @@ object Nuke {
             // VP can end at zero HP after max HP shrinks. Historia's isDefeated checks exactly 1,
             // so preserve its >=1 invariant instead of leaving a zero-HP city uncapturable.
             targetedCity.health = (targetedCity.getMaxHealth() - absoluteDamage).coerceAtLeast(1)
+            if (P6Counters.enabled) {
+                P6Counters.hit(P6Counters.NUKE_HITS)
+                P6Counters.add(P6Counters.NUKE_POPULATION_LOST, loss.toLong())
+                P6Counters.add(P6Counters.NUKE_RESULTING_HP, targetedCity.health.toLong())
+            }
             if (!constants.cityDamageTrackingLikeVp) targetedCity.damageTakenThisTurn += damage
+            else if (P6Counters.enabled) P6Counters.hit(P6Counters.NUKE_EXCLUDED)
             return
         }
         cityCombatant.takeDamage((cityCombatant.getHealth() * 0.5f * damageModifierFromMissingResource).toInt())

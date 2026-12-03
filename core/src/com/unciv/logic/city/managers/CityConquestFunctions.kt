@@ -1,5 +1,7 @@
 package com.unciv.logic.city.managers
 
+import com.unciv.logic.automation.P6Counters
+
 import com.unciv.Constants
 import com.unciv.GUI
 import com.unciv.logic.automation.diplomacy.DiplomacyEvents
@@ -123,8 +125,12 @@ class CityConquestFunctions(val city: City) {
         val constants = city.civ.gameInfo.ruleset.modOptions.constants.conquestConstants
         val keep = recipient.hasUnique(UniqueType.KeepConqueredBuildings)
         for (building in city.cityConstructions.getBuiltBuildings()) {
+            if (P6Counters.enabled) P6Counters.hit(P6Counters.CONQUEST_INSPECTED)
             if (building.hasUnique(UniqueType.IndicatesCapital, city.state) ||
-                building.hasUnique(UniqueType.MovesToNewCapital, city.state)) continue
+                building.hasUnique(UniqueType.MovesToNewCapital, city.state)) {
+                if (P6Counters.enabled) P6Counters.hit(P6Counters.CONQUEST_RETAINED)
+                continue
+            }
             val equivalent = recipient.getEquivalentBuilding(building)
             val maxed = equivalent.getMatchingUniques(UniqueType.MaxNumberBuildable, GameContext.EmptyState).any { unique ->
                 recipient.cities.count {
@@ -134,14 +140,21 @@ class CityConquestFunctions(val city: City) {
             }
             if (equivalent.isNationalWonder || maxed || building.hasUnique(UniqueType.DestroyedWhenCityCaptured) ||
                 equivalent.hasUnique(UniqueType.DestroyedWhenCityCaptured)) {
+                if (P6Counters.enabled) P6Counters.hit(P6Counters.CONQUEST_REMOVED)
                 city.cityConstructions.removeBuilding(building)
                 continue
             }
             if (equivalent.isWonder || building.hasUnique(UniqueType.NotDestroyedWhenCityCaptured) ||
-                equivalent.hasUnique(UniqueType.NotDestroyedWhenCityCaptured) || keep) continue
+                equivalent.hasUnique(UniqueType.NotDestroyedWhenCityCaptured) || keep) {
+                if (P6Counters.enabled) P6Counters.hit(P6Counters.CONQUEST_RETAINED)
+                continue
+            }
             val survival = equivalent.getMatchingUniques(UniqueType.SurvivesCityCaptureChance, GameContext.IgnoreConditionals)
                 .firstOrNull()?.let { it.params[0].toInt() } ?: constants.buildingSurvivalPercent
-            if (tileBasedRandom.nextInt(100) >= survival) city.cityConstructions.removeBuilding(building)
+            if (tileBasedRandom.nextInt(100) >= survival) {
+                if (P6Counters.enabled) P6Counters.hit(P6Counters.CONQUEST_REMOVED)
+                city.cityConstructions.removeBuilding(building)
+            } else if (P6Counters.enabled) P6Counters.hit(P6Counters.CONQUEST_RETAINED)
         }
     }
 
@@ -252,8 +265,10 @@ class CityConquestFunctions(val city: City) {
         }
 
 
-        if (constants.keepConqueredBuildingsLikeVp) destroyBuildingsOnCaptureLikeVp(receivingCiv)
-        else destroyBuildingsOnCapture()
+        if (constants.keepConqueredBuildingsLikeVp) {
+            if (P6Counters.enabled) P6Counters.hit(P6Counters.CONQUEST_ENTRIES)
+            destroyBuildingsOnCaptureLikeVp(receivingCiv)
+        } else destroyBuildingsOnCapture()
 
         city.moveToCiv(receivingCiv)
         // CvPlayer::acquireCity: the old owner is "killed" when this was its last city, whatever becomes of its units
@@ -489,8 +504,10 @@ class CityConquestFunctions(val city: City) {
 
     fun moveToCiv(newCiv: Civilization) {
         val oldCiv = city.civ
-        val oldFreeBuildings = if (oldCiv.gameInfo.ruleset.modOptions.constants.keepConqueredBuildingsLikeVp)
-            oldCiv.civConstructions.getFreeBuildingNames(city) else null
+        val oldFreeBuildings = if (oldCiv.gameInfo.ruleset.modOptions.constants.keepConqueredBuildingsLikeVp) {
+            if (P6Counters.enabled) P6Counters.hit(P6Counters.CONQUEST_FREE_SNAPSHOTS)
+            oldCiv.civConstructions.getFreeBuildingNames(city)
+        } else null
 
         // Routes from and to a city that changes hands end
         oldCiv.tradeRoutes.clearRoutesOfCity(city)
@@ -549,6 +566,7 @@ class CityConquestFunctions(val city: City) {
         for (building in city.cityConstructions.getBuiltBuildings()) {
             val civEquivalentBuilding = newCiv.getEquivalentBuilding(building)
             if (building != civEquivalentBuilding) {
+                if (oldFreeBuildings != null && P6Counters.enabled) P6Counters.hit(P6Counters.CONQUEST_EQUIVALENTS)
                 city.cityConstructions.removeBuilding(building)
                 city.cityConstructions.addBuilding(civEquivalentBuilding)
             }

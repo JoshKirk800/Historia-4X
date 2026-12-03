@@ -37,7 +37,38 @@ object P6Counters {
     const val PEACE_OFFERS_SCORE_CHANGED = 27
     const val WAR_TEAM_READS = 28
 
-    private val counts = AtomicLongArray(29)
+    const val AIR_INTERCEPT_ATTACKER = 29
+    const val AIR_MUTUAL_ATTACKER = 30
+    const val AIR_GARRISON = 31
+    const val AIR_SWEEP_GROUND = 32
+    const val AIR_SWEEP_ENTRY = 33
+    const val AIR_SWEEP_ATTACKER = 34
+    const val AIR_SWEEP_INTERCEPTOR = 35
+    const val CAPTURE_EARLY_XP = 36
+    const val CAPTURE_GARRISON = 37
+    const val BLOCKADE_EVALUATIONS = 38
+    const val BLOCKADE_POSITIVE = 39
+    const val BLOCKADE_BONUS_SUM = 40
+    const val CITY_DAMAGE_RECORDS = 41
+    const val CITY_DAMAGE_DELTA = 42
+    const val CITY_DAMAGE_EXCLUDED = 43
+    const val NUKE_EXCLUDED = 44
+    const val NUKE_HITS = 45
+    const val NUKE_POPULATION_LOST = 46
+    const val NUKE_RESULTING_HP = 47
+    const val CONQUEST_ENTRIES = 48
+    const val CONQUEST_INSPECTED = 49
+    const val CONQUEST_REMOVED = 50
+    const val CONQUEST_RETAINED = 51
+    const val CONQUEST_EQUIVALENTS = 52
+    const val CONQUEST_FREE_SNAPSHOTS = 53
+
+    const val AIR_INTERCEPT_ENTRY = 54
+    const val AIR_MUTUAL_ENTRY = 55
+    const val AIR_GARRISON_ENTRY = 56
+    const val AIR_SWEEP_GROUND_ENTRY = 57
+
+    private val counts = AtomicLongArray(58)
     @Pure @Suppress("purity") // Like logging, telemetry is external to game state.
     fun hit(id: Int) { if (enabled) counts.incrementAndGet(id) }
     @Pure @Suppress("purity") // The counter cannot affect the result observed by game code.
@@ -53,16 +84,45 @@ object P6Counters {
         fun metric(id: Int, name: String) { out.appendLine("  - $name: ${values[id]}") }
         fun group(name: String) { out.appendLine("- $name:") }
         out.appendLine("- ignoreZocPromotionMappingLikeVp: zero by construction in shipped BNW")
-        pending("airCasualtyEventsLikeVp")
+        group("airCasualtyEventsLikeVp")
+        metric(AIR_INTERCEPT_ENTRY, "intercepted attack gate entries")
+        metric(AIR_MUTUAL_ENTRY, "mutual combat gate entries")
+        metric(AIR_GARRISON_ENTRY, "air strike garrison gate entries")
+        metric(AIR_SWEEP_GROUND_ENTRY, "ground sweep gate entries")
+        metric(AIR_INTERCEPT_ATTACKER, "intercepted attack attacker kills")
+        metric(AIR_MUTUAL_ATTACKER, "mutual combat attacker kills")
+        metric(AIR_GARRISON, "air strike garrison kills")
+        metric(AIR_SWEEP_GROUND, "ground sweep attacker kills")
+        metric(AIR_SWEEP_ENTRY, "air sweep combat entries")
+        metric(AIR_SWEEP_ATTACKER, "air sweep attacker kills")
+        metric(AIR_SWEEP_INTERCEPTOR, "air sweep interceptor kills")
         pending("flatHealingLikeVp")
-        pending("keepConqueredBuildingsLikeVp")
-        pending("captureOrderingLikeVp")
+        group("keepConqueredBuildingsLikeVp")
+        metric(CONQUEST_ENTRIES, "capture branch entries")
+        metric(CONQUEST_INSPECTED, "buildings inspected")
+        metric(CONQUEST_REMOVED, "buildings removed")
+        metric(CONQUEST_RETAINED, "buildings retained")
+        metric(CONQUEST_EQUIVALENTS, "equivalent substitutions")
+        metric(CONQUEST_FREE_SNAPSHOTS, "free-building snapshot entries")
+        group("captureOrderingLikeVp")
+        metric(CAPTURE_EARLY_XP, "early XP calls")
+        metric(CAPTURE_GARRISON, "captured garrison kill calls")
         pending("tacticalSwapReadinessLikeVp")
         pending("tacticalGarrisonScoringLikeVp")
         pending("tacticalBlockadeScoringLikeVp")
-        pending("cityBlockadeStrengthLikeVp")
-        pending("cityDamageTrackingLikeVp")
-        pending("nukePopulationLossLikeVp")
+        group("cityBlockadeStrengthLikeVp")
+        metric(BLOCKADE_EVALUATIONS, "blockaded attack modifier evaluations including projections")
+        metric(BLOCKADE_POSITIVE, "positive bonuses")
+        metric(BLOCKADE_BONUS_SUM, "bonus percentage points sum")
+        group("cityDamageTrackingLikeVp")
+        metric(CITY_DAMAGE_RECORDS, "combat damage records")
+        metric(CITY_DAMAGE_DELTA, "capped minus raw combat damage sum")
+        metric(CITY_DAMAGE_EXCLUDED, "direct city damage exclusions")
+        metric(NUKE_EXCLUDED, "nuclear damage exclusions")
+        group("nukePopulationLossLikeVp")
+        metric(NUKE_HITS, "surviving city hits")
+        metric(NUKE_POPULATION_LOST, "population lost sum")
+        metric(NUKE_RESULTING_HP, "resulting city HP sum")
         out.appendLine("- unitSupplyOverviewLikeVp: UI-only, not observable in the headless sim")
         group("unitSupplyDeadPlayerLikeVp")
         metric(SUPPLY_DEAD, "defeated supply getter evaluations")

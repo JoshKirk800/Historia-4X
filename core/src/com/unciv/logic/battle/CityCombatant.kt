@@ -1,5 +1,7 @@
 package com.unciv.logic.battle
 
+import com.unciv.logic.automation.P6Counters
+
 import com.unciv.Constants
 import com.unciv.logic.MultiFilter
 import com.unciv.logic.city.City
@@ -35,6 +37,7 @@ class CityCombatant(val city: City, private val ignoreGarrison: Boolean = false)
         city.health -= damage
         if (!city.civ.gameInfo.ruleset.modOptions.constants.cityDamageTrackingLikeVp)
             city.damageTakenThisTurn += damage
+        else if (P6Counters.enabled) P6Counters.hit(P6Counters.CITY_DAMAGE_EXCLUDED)
         if (city.health < 1) city.health = 1  // min health is 1
     }
 

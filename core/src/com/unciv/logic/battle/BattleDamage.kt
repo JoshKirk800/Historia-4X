@@ -1,5 +1,7 @@
 package com.unciv.logic.battle
 
+import com.unciv.logic.automation.P6Counters
+
 import com.unciv.logic.civilization.Civilization
 import com.unciv.logic.map.tile.Tile
 import com.unciv.models.Counter
@@ -255,6 +257,13 @@ object BattleDamage {
                 if (constants.cityCombatLikeVp && constants.cityBlockadeStrengthLikeVp &&
                     (!quickAndDirty || attacker.isRanged()) && defender.city.isVpBlockaded()) {
                     val bonus = constants.cityCombat.blockadedCityAttackModifier.coerceAtLeast(0)
+                    if (P6Counters.enabled) {
+                        P6Counters.hit(P6Counters.BLOCKADE_EVALUATIONS)
+                        if (bonus > 0) {
+                            P6Counters.hit(P6Counters.BLOCKADE_POSITIVE)
+                            P6Counters.add(P6Counters.BLOCKADE_BONUS_SUM, bonus.toLong())
+                        }
+                    }
                     if (bonus > 0) modifiers["Blockaded city"] = bonus
                 }
                 val sapperBonus = getSapperBonus(attacker, defender)

@@ -1,5 +1,7 @@
 package com.unciv.logic.battle
 
+import com.unciv.logic.automation.P6Counters
+
 import com.unciv.logic.automation.diplomacy.DiplomacyEvents
 import com.unciv.models.metadata.GameSettings
 import com.unciv.Constants
@@ -131,8 +133,13 @@ object Battle {
         if (attacker is MapUnitCombatant && attacker.unit.baseUnit.isAirUnit()) {
             interceptDamage = AirInterception.tryInterceptAirAttack(attacker, attackedTile, defender.getCivInfo(), defender)
             if (attacker.isDefeated()) {
-                if (attacker.getCivInfo().gameInfo.ruleset.modOptions.constants.airCasualtyEventsLikeVp && !attacker.unit.isCivilian())
-                    DiplomacyEvents.onUnitKilled(attacker.getCivInfo(), defender.getCivInfo(), attacker.unit.baseUnit)
+                if (attacker.getCivInfo().gameInfo.ruleset.modOptions.constants.airCasualtyEventsLikeVp) {
+                    if (P6Counters.enabled) P6Counters.hit(P6Counters.AIR_INTERCEPT_ENTRY)
+                    if (!attacker.unit.isCivilian()) {
+                        if (P6Counters.enabled) P6Counters.hit(P6Counters.AIR_INTERCEPT_ATTACKER)
+                        DiplomacyEvents.onUnitKilled(attacker.getCivInfo(), defender.getCivInfo(), attacker.unit.baseUnit)
+                    }
+                }
                 return interceptDamage
             }
             // CvUnitCombat::GenerateAirCombatInfo: "attack is aborted after successful interception" - the target takes and does nothing, the attack is spent,
@@ -175,8 +182,10 @@ object Battle {
         val earlyCityXp = defender is CityCombatant && attacker is MapUnitCombatant &&
             attacker.getCivInfo().gameInfo.ruleset.modOptions.constants.captureOrderingLikeVp &&
             (attacker.isMelee() || attacker.unit.hasUnique(UniqueType.CanDestroyCities, checkCivInfoUniques = true))
-        if (earlyCityXp && (!isAlreadyDefeatedCity || attacker.isMelee()))
+        if (earlyCityXp && (!isAlreadyDefeatedCity || attacker.isMelee())) {
+            if (P6Counters.enabled) P6Counters.hit(P6Counters.CAPTURE_EARLY_XP)
             postBattleAddXp(attacker, defender, attackedTile, killedByExtraRangedAttack, attackNotYetCounted = true)
+        }
 
         // This needs to come BEFORE the move-to-tile, because if we haven't conquered it we can't move there =)
         handleCityDefeated(defender, attacker, damageDealt.cityFell)
@@ -232,8 +241,13 @@ object Battle {
             // CvUnit::kill: the war damage the diplomacy AIs note
             DiplomacyEvents.onUnitKilled(defender.getCivInfo(), attacker.getCivInfo(), defender.unit.baseUnit)
             if (attacker is MapUnitCombatant && attacker.unit.baseUnit.isAirUnit() && attacker.isDefeated() && !attacker.unit.isCivilian()
-                && attacker.getCivInfo().gameInfo.ruleset.modOptions.constants.airCasualtyEventsLikeVp)
+                && attacker.getCivInfo().gameInfo.ruleset.modOptions.constants.airCasualtyEventsLikeVp) {
+                if (P6Counters.enabled) {
+                    P6Counters.hit(P6Counters.AIR_MUTUAL_ENTRY)
+                    P6Counters.hit(P6Counters.AIR_MUTUAL_ATTACKER)
+                }
                 DiplomacyEvents.onUnitKilled(attacker.getCivInfo(), defender.getCivInfo(), attacker.unit.baseUnit)
+            }
             tryEarnFromKilling(attacker, defender)
             tryHealAfterKilling(attacker, defender)
 
@@ -449,8 +463,13 @@ object Battle {
             val wasAlive = garrison.health > 0
             MapUnitCombatant(garrison).takeDamage(cityDamage.second)
             if (wasAlive && garrison.health <= 0 && !garrison.isCivilian() && attacker.isAirUnit()
-                && attacker.getCivInfo().gameInfo.ruleset.modOptions.constants.airCasualtyEventsLikeVp)
+                && attacker.getCivInfo().gameInfo.ruleset.modOptions.constants.airCasualtyEventsLikeVp) {
+                if (P6Counters.enabled) {
+                    P6Counters.hit(P6Counters.AIR_GARRISON_ENTRY)
+                    P6Counters.hit(P6Counters.AIR_GARRISON)
+                }
                 DiplomacyEvents.onUnitKilled(garrison.civ, attacker.getCivInfo(), garrison.baseUnit)
+            }
         }
 
         val attackerHealthBefore = attacker.getHealth()
@@ -461,7 +480,12 @@ object Battle {
         // (V:CvUnitCombat.cpp:1012, 1185, 1834): track the resolved city share, capped before capture.
         if (defender is CityCombatant && defender.getCivInfo().gameInfo.ruleset.modOptions.constants.cityDamageTrackingLikeVp) {
             val limit = defenderHealthBefore - if (attacker.isMelee()) 0 else 1
-            defender.city.damageTakenThisTurn += potentialDamageToDefender.coerceAtMost(limit).coerceAtLeast(0)
+            val cappedDamage = potentialDamageToDefender.coerceAtMost(limit).coerceAtLeast(0)
+            if (P6Counters.enabled) {
+                P6Counters.hit(P6Counters.CITY_DAMAGE_RECORDS)
+                P6Counters.add(P6Counters.CITY_DAMAGE_DELTA, cappedDamage.toLong() - potentialDamageToDefender)
+            }
+            defender.city.damageTakenThisTurn += cappedDamage
         }
 
         if (defender is MapUnitCombatant && defender.unit.isCivilian() && attacker.isMelee()) {
@@ -859,6 +883,7 @@ object Battle {
                 val garrison = militaryUnit
                 if (garrison != null && !garrison.isCivilian() && !garrison.baseUnit.isAirUnit()) {
                     val defeated = MapUnitCombatant(garrison)
+                    if (P6Counters.enabled) P6Counters.hit(P6Counters.CAPTURE_GARRISON)
                     DiplomacyEvents.onUnitKilled(garrison.civ, attackerCiv, garrison.baseUnit)
                     tryEarnFromKilling(attacker, defeated)
                     tryHealAfterKilling(attacker, defeated)

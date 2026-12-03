@@ -1,5 +1,7 @@
 package com.unciv.logic.battle
 
+import com.unciv.logic.automation.P6Counters
+
 import com.unciv.logic.automation.diplomacy.DiplomacyEvents
 import com.unciv.logic.civilization.Civilization
 import com.unciv.logic.civilization.LocationAction
@@ -82,8 +84,13 @@ object AirInterception {
                         (100 + AIR_SWEEP_INTERCEPTION_DAMAGE_MOD) / 100).coerceAtMost(attacker.unit.health)
                     attacker.takeDamage(damage)
                     if (attacker.isDefeated() && !attacker.unit.isCivilian()
-                        && attacker.getCivInfo().gameInfo.ruleset.modOptions.constants.airCasualtyEventsLikeVp)
+                        && attacker.getCivInfo().gameInfo.ruleset.modOptions.constants.airCasualtyEventsLikeVp) {
+                        if (P6Counters.enabled) {
+                            P6Counters.hit(P6Counters.AIR_SWEEP_GROUND_ENTRY)
+                            P6Counters.hit(P6Counters.AIR_SWEEP_GROUND)
+                        }
                         DiplomacyEvents.onUnitKilled(attacker.getCivInfo(), interceptor.civ, attacker.unit.baseUnit)
+                    }
                     Battle.addXp(MapUnitCombatant(interceptor), 2, attacker)
                 }
                 val attackerText =
@@ -105,10 +112,15 @@ object AirInterception {
             // Damage if Air v Air should work similar to Melee
             val damageDealt: Battle.DamageDealt = Battle.takeDamage(attacker, MapUnitCombatant(interceptor))
             if (attacker.getCivInfo().gameInfo.ruleset.modOptions.constants.airCasualtyEventsLikeVp) {
-                if (attacker.isDefeated() && !attacker.unit.isCivilian())
+                if (P6Counters.enabled) P6Counters.hit(P6Counters.AIR_SWEEP_ENTRY)
+                if (attacker.isDefeated() && !attacker.unit.isCivilian()) {
+                    if (P6Counters.enabled) P6Counters.hit(P6Counters.AIR_SWEEP_ATTACKER)
                     DiplomacyEvents.onUnitKilled(attacker.getCivInfo(), interceptor.civ, attacker.unit.baseUnit)
-                if (interceptor.health <= 0 && !interceptor.isCivilian())
+                }
+                if (interceptor.health <= 0 && !interceptor.isCivilian()) {
+                    if (P6Counters.enabled) P6Counters.hit(P6Counters.AIR_SWEEP_INTERCEPTOR)
                     DiplomacyEvents.onUnitKilled(interceptor.civ, attacker.getCivInfo(), interceptor.baseUnit)
+                }
             }
 
             // 5 XP to both

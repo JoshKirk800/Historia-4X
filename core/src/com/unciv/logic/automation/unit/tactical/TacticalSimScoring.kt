@@ -1,5 +1,6 @@
 package com.unciv.logic.automation.unit.tactical
 
+import com.unciv.logic.automation.P6Counters
 import com.unciv.logic.automation.strategy.UnitAiType
 import com.unciv.logic.automation.strategy.UnitAiTypes
 import com.unciv.logic.map.mapunit.MapUnit
@@ -92,11 +93,19 @@ class SimScoring(private val w: SimWorld) {
             cityDamageDealt = key[0]
             damageReceived = key[1]
             result.garrisonDamage = if (scoreGarrison) key[2] else key[2].coerceAtMost(remainingGarrisonHitPoints)
+            if (P6Counters.enabled && scoreGarrison && garrison != null) {
+                P6Counters.hit(P6Counters.GARRISON_EVALUATIONS)
+                if (result.garrisonDamage != 0) P6Counters.hit(P6Counters.GARRISON_NONZERO)
+            }
             previousCityHitPoints = (sim.health - previousCityDamage).coerceAtLeast(1)
             // A city that is surrounded cannot heal
             val scoreBlockade = constants.cityCombatLikeVp && constants.tacticalBlockadeScoringLikeVp
-            val blockaded = pos.adjacentFriendlies(enemyPlot, SimDomain.Both, -1) == w.passableNeighbors(enemyPlot) ||
-                (scoreBlockade && city.isVpBlockaded())
+            val adjacentBlockade = pos.adjacentFriendlies(enemyPlot, SimDomain.Both, -1) == w.passableNeighbors(enemyPlot)
+            val blockaded = adjacentBlockade || (scoreBlockade && city.isVpBlockaded())
+            if (P6Counters.enabled && scoreBlockade) {
+                P6Counters.hit(P6Counters.TACTICAL_BLOCKADE_EVALUATIONS)
+                if (!adjacentBlockade && blockaded) P6Counters.hit(P6Counters.TACTICAL_BLOCKADE_CHANGED)
+            }
 
             // But we do not want our melee units to die: take into account self damage and counterattacks
             if (!ranged) {
@@ -445,9 +454,10 @@ class SimScoring(private val w: SimWorld) {
         if (result.type == AssignmentType.FinishTemp) {
             if (unit.moves >= simUnit.maxMoves - SimPosition.EPSILON) {
                 if (mu.getMaxHealth() - mu.health + unit.selfDamage > 0 && !mu.hasUnique(UniqueType.HealOnlyByPillaging, checkCivInfoUniques = true) && !mu.isEmbarked()) {
-                    var healRate = if (mu.civ.gameInfo.ruleset.modOptions.constants.flatHealingLikeVp)
+                    var healRate = if (mu.civ.gameInfo.ruleset.modOptions.constants.flatHealingLikeVp) {
+                        if (P6Counters.enabled) P6Counters.hit(P6Counters.HEAL_PROJECTIONS)
                         mu.actualVpHealRate(tile, moved = false)
-                    else mu.healingAmountForTile(tile, noTerrainDamage = true)
+                    } else mu.healingAmountForTile(tile, noTerrainDamage = true)
                     if (healRate > 0) {
                         healRate = min(healRate, mu.getMaxHealth() - mu.health + unit.selfDamage)
                         damageDelta += healRate
@@ -459,6 +469,7 @@ class SimScoring(private val w: SimWorld) {
             }
             if (mu.civ.gameInfo.ruleset.modOptions.constants.flatHealingLikeVp &&
                 unit.moves < simUnit.maxMoves - SimPosition.EPSILON) {
+                if (P6Counters.enabled) P6Counters.hit(P6Counters.HEAL_PROJECTIONS)
                 val healRate = min(mu.actualVpHealRate(tile, moved = true),
                     max(0, mu.getMaxHealth() - mu.health + unit.selfDamage))
                 selfDamage -= healRate

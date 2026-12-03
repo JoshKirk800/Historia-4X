@@ -68,7 +68,24 @@ object P6Counters {
     const val AIR_GARRISON_ENTRY = 56
     const val AIR_SWEEP_GROUND_ENTRY = 57
 
-    private val counts = AtomicLongArray(58)
+    const val SWAP_EVALUATIONS = 58
+    const val SWAP_CHANGED = 59
+    const val GARRISON_EVALUATIONS = 60
+    const val GARRISON_NONZERO = 61
+    const val TACTICAL_BLOCKADE_EVALUATIONS = 62
+    const val TACTICAL_BLOCKADE_CHANGED = 63
+    const val HEAL_TURN_ENTRIES = 64
+    const val HEAL_TURN_HP = 65
+    const val HEAL_MOVED_ELIGIBLE = 66
+    const val HEAL_PROJECTIONS = 67
+    const val HEAL_FLAT_ADDITIONS = 68
+    const val HEAL_FLAT_SUM = 69
+    const val BARBARIAN_UPDATES = 70
+    const val BARBARIAN_THRESHOLD_CHANGED = 71
+    const val BARBARIAN_WITHHELD = 72
+    const val HEAL_CHANGED_ELIGIBILITY = 73
+
+    private val counts = AtomicLongArray(74)
     @Pure @Suppress("purity") // Like logging, telemetry is external to game state.
     fun hit(id: Int) { if (enabled) counts.incrementAndGet(id) }
     @Pure @Suppress("purity") // The counter cannot affect the result observed by game code.
@@ -80,7 +97,6 @@ object P6Counters {
     fun report(): String {
         val values = snapshot()
         val out = StringBuilder("## P6 switch counters\n")
-        fun pending(name: String) { out.appendLine("- $name: not instrumented yet") }
         fun metric(id: Int, name: String) { out.appendLine("  - $name: ${values[id]}") }
         fun group(name: String) { out.appendLine("- $name:") }
         out.appendLine("- ignoreZocPromotionMappingLikeVp: zero by construction in shipped BNW")
@@ -96,7 +112,14 @@ object P6Counters {
         metric(AIR_SWEEP_ENTRY, "air sweep combat entries")
         metric(AIR_SWEEP_ATTACKER, "air sweep attacker kills")
         metric(AIR_SWEEP_INTERCEPTOR, "air sweep interceptor kills")
-        pending("flatHealingLikeVp")
+        group("flatHealingLikeVp")
+        metric(HEAL_TURN_ENTRIES, "actual turn-healing entries")
+        metric(HEAL_TURN_HP, "actual HP granted sum")
+        metric(HEAL_MOVED_ELIGIBLE, "moved units receiving healing")
+        metric(HEAL_CHANGED_ELIGIBILITY, "moved flat-healing eligibility evaluations including projections")
+        metric(HEAL_PROJECTIONS, "AI healing projections")
+        metric(HEAL_FLAT_ADDITIONS, "nonzero flat-unique additions including projections")
+        metric(HEAL_FLAT_SUM, "flat-unique addition sum including projections")
         group("keepConqueredBuildingsLikeVp")
         metric(CONQUEST_ENTRIES, "capture branch entries")
         metric(CONQUEST_INSPECTED, "buildings inspected")
@@ -107,9 +130,15 @@ object P6Counters {
         group("captureOrderingLikeVp")
         metric(CAPTURE_EARLY_XP, "early XP calls")
         metric(CAPTURE_GARRISON, "captured garrison kill calls")
-        pending("tacticalSwapReadinessLikeVp")
-        pending("tacticalGarrisonScoringLikeVp")
-        pending("tacticalBlockadeScoringLikeVp")
+        group("tacticalSwapReadinessLikeVp")
+        metric(SWAP_EVALUATIONS, "eligible swap search evaluations")
+        metric(SWAP_CHANGED, "readiness decisions differing from legacy")
+        group("tacticalGarrisonScoringLikeVp")
+        metric(GARRISON_EVALUATIONS, "garrisoned-city attack evaluations")
+        metric(GARRISON_NONZERO, "nonzero garrison damage contributions")
+        group("tacticalBlockadeScoringLikeVp")
+        metric(TACTICAL_BLOCKADE_EVALUATIONS, "city attack evaluations")
+        metric(TACTICAL_BLOCKADE_CHANGED, "VP blockade beyond adjacency")
         group("cityBlockadeStrengthLikeVp")
         metric(BLOCKADE_EVALUATIONS, "blockaded attack modifier evaluations including projections")
         metric(BLOCKADE_POSITIVE, "positive bonuses")
@@ -126,7 +155,10 @@ object P6Counters {
         out.appendLine("- unitSupplyOverviewLikeVp: UI-only, not observable in the headless sim")
         group("unitSupplyDeadPlayerLikeVp")
         metric(SUPPLY_DEAD, "defeated supply getter evaluations")
-        pending("barbarianTechLikeVp")
+        group("barbarianTechLikeVp")
+        metric(BARBARIAN_UPDATES, "technology updates")
+        metric(BARBARIAN_THRESHOLD_CHANGED, "updates with different threshold")
+        metric(BARBARIAN_WITHHELD, "unresearched technologies between thresholds")
         group("warWearinessLikeVp")
         metric(WAR_DAMAGE_UPDATES, "damage-update entries")
         metric(WAR_TURN_UPDATES, "turn-update entries")

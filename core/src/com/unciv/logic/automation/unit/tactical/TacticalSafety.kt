@@ -1,6 +1,7 @@
 package com.unciv.logic.automation.unit.tactical
 
 import com.unciv.logic.automation.AiDecisionLog
+import com.unciv.logic.automation.P6Counters
 import com.unciv.logic.battle.BattleDamage
 import com.unciv.logic.battle.MapUnitCombatant
 import com.unciv.logic.civilization.Civilization
@@ -30,8 +31,10 @@ object TacticalSafety {
      */
     @Readonly
     fun actualHealRate(unit: MapUnit, tile: Tile = unit.getTile(), checkMovement: Boolean = true): Int {
-        if (unit.civ.gameInfo.ruleset.modOptions.constants.flatHealingLikeVp)
+        if (unit.civ.gameInfo.ruleset.modOptions.constants.flatHealingLikeVp) {
+            if (P6Counters.enabled) P6Counters.hit(P6Counters.HEAL_PROJECTIONS)
             return unit.actualVpHealRate(tile, checkMovement && (unit.hasUnitMovedThisTurn() || unit.attacksThisTurn > 0))
+        }
         if (unit.isDestroyed || unit.isEmbarkedAt(tile) || unit.hasUnique(UniqueType.HealOnlyByPillaging, checkCivInfoUniques = true)) return 0
         if (checkMovement && unit.hasUnitMovedThisTurn() && !unit.hasUnique(UniqueType.HealsEvenAfterAction)) return 0
         return maxOf(unit.healingAmountForTile(tile, noTerrainDamage = true), 0)

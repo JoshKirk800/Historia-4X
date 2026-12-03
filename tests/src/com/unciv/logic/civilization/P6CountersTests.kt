@@ -1,6 +1,10 @@
 package com.unciv.logic.civilization
 
 import com.unciv.logic.automation.P6Counters
+import com.unciv.logic.automation.unit.tactical.*
+import com.unciv.logic.automation.civilization.AutomationCache
+import com.unciv.logic.map.mapunit.UnitTurnManager
+import com.unciv.models.ruleset.unit.Promotion
 import com.unciv.logic.battle.CityCombatant
 import com.unciv.logic.battle.Battle
 import com.unciv.logic.battle.BattleDamage
@@ -15,6 +19,7 @@ import com.unciv.logic.automation.diplomacy.WarDamageAi
 import com.unciv.logic.automation.strategy.WarState
 import com.unciv.logic.map.HexCoord
 import com.unciv.models.ModConstants
+import com.unciv.models.metadata.BaseRuleset
 import com.unciv.models.ruleset.ai.MajorCivApproach
 import com.unciv.models.stats.Stat
 import com.unciv.testing.BaseTestRunner
@@ -562,13 +567,294 @@ class P6CountersTests {
         }
     }
 
+    @Test fun `healing observations distinguish turns from projections`() {
+        val constants = game.ruleset.modOptions.constants
+        val old = constants.flatHealingLikeVp
+        val name = "Counter flat healing"
+        try {
+            val unit = game.addUnit("Warrior", civ, game.getTile(1, 0))
+            game.ruleset.unitPromotions[name] = Promotion().apply {
+                this.name = name
+                unitTypes = listOf(unit.type.name)
+                uniques = arrayListOf("[10] HP healed per turn from VP promotion")
+            }
+            unit.promotions.addPromotion(name, isFree = true)
+            for (switched in listOf(false, true)) {
+                constants.flatHealingLikeVp = switched
+                fun projection(enabled: Boolean): Pair<Int, LongArray> {
+                    P6Counters.enabled = enabled
+                    P6Counters.reset()
+                    return TacticalSafety.actualHealRate(unit) to P6Counters.snapshot()
+                }
+                val plain = projection(false)
+                val observed = projection(true)
+                assertEquals(plain.first, observed.first)
+                assertTrue(plain.second.all { it == 0L })
+                assertEquals(if (switched) 1L else 0L, observed.second[P6Counters.HEAL_PROJECTIONS])
+                assertEquals(0L, observed.second[P6Counters.HEAL_TURN_ENTRIES])
+                assertEquals(if (switched) 1L else 0L, observed.second[P6Counters.HEAL_FLAT_ADDITIONS])
+                assertEquals(if (switched) 10L else 0L, observed.second[P6Counters.HEAL_FLAT_SUM])
+                fun turn(enabled: Boolean): Pair<Int, LongArray> {
+                    unit.health = 50
+                    P6Counters.enabled = enabled
+                    P6Counters.reset()
+                    UnitTurnManager(unit).endTurn()
+                    return unit.health to P6Counters.snapshot()
+                }
+                val plainTurn = turn(false)
+                val countedTurn = turn(true)
+                assertEquals(plainTurn.first, countedTurn.first)
+                assertTrue(plainTurn.second.all { it == 0L })
+                assertEquals(if (switched) 1L else 0L, countedTurn.second[P6Counters.HEAL_TURN_ENTRIES])
+                assertEquals(if (switched) (countedTurn.first - 50).toLong() else 0L, countedTurn.second[P6Counters.HEAL_TURN_HP])
+                assertEquals(0L, countedTurn.second[P6Counters.HEAL_PROJECTIONS])
+            }
+            constants.flatHealingLikeVp = true
+            unit.attacksThisTurn = 1
+            unit.health = 50
+            P6Counters.enabled = false
+            UnitTurnManager(unit).endTurn()
+            val plainMovedHp = unit.health
+            unit.health = 50
+            P6Counters.enabled = true
+            P6Counters.reset()
+            UnitTurnManager(unit).endTurn()
+            assertEquals(plainMovedHp, unit.health)
+            val movedCounts = P6Counters.snapshot()
+            assertEquals(1L, movedCounts[P6Counters.HEAL_TURN_ENTRIES])
+            assertEquals(1L, movedCounts[P6Counters.HEAL_MOVED_ELIGIBLE])
+            assertEquals(1L, movedCounts[P6Counters.HEAL_CHANGED_ELIGIBILITY])
+            assertEquals(10L, movedCounts[P6Counters.HEAL_TURN_HP])
+        } finally {
+            P6Counters.enabled = false
+            constants.flatHealingLikeVp = old
+            game.ruleset.unitPromotions.remove(name)
+        }
+    }
+
+    @Test fun `barbarian observations preserve grants and distinguish thresholds`() {
+        fun run(switched: Boolean, enabled: Boolean, living: Int): Pair<Boolean, LongArray> {
+            val fixture = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
+            fixture.makeHexagonalMap(4)
+            fixture.addBarbarianCiv().setTransients()
+            fixture.gameInfo.barbarians.setTransients(fixture.gameInfo)
+            val constants = fixture.ruleset.modOptions.constants
+            val old = constants.barbarianTechLikeVp
+            try {
+                constants.barbarianTechLikeVp = switched
+                repeat(living) { index ->
+                    val major = fixture.addCiv()
+                    fixture.addUnit("Warrior", major, fixture.tileMap.values.elementAt(index))
+                    if (index < 3) major.tech.addTechnology("Pottery", showNotification = false)
+                }
+                P6Counters.enabled = enabled
+                P6Counters.reset()
+                fixture.gameInfo.barbarians.updateBarbarianTech()
+                return fixture.gameInfo.getBarbarianCivilization().tech.isResearched("Pottery") to P6Counters.snapshot()
+            } finally {
+                P6Counters.enabled = false
+                constants.barbarianTechLikeVp = old
+            }
+        }
+        for (living in listOf(4, 5)) for (switched in listOf(false, true)) {
+            val plain = run(switched, false, living)
+            val counted = run(switched, true, living)
+            assertEquals(plain.first, counted.first)
+            assertTrue(plain.second.all { it == 0L })
+            assertEquals(if (switched) 1L else 0L, counted.second[P6Counters.BARBARIAN_UPDATES])
+            assertEquals(if (switched && living == 5) 1L else 0L, counted.second[P6Counters.BARBARIAN_THRESHOLD_CHANGED])
+            assertEquals(if (switched && living == 5) 1L else 0L, counted.second[P6Counters.BARBARIAN_WITHHELD])
+        }
+    }
+
+    @Test fun `swap counter observes changed readiness without changing search`() {
+        val fixture = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
+        fixture.makeHexagonalMap(8)
+        val us = fixture.addCiv("Provides [100] [Horses]")
+        val them = fixture.addCiv()
+        us.diplomacyFunctions.makeCivilizationsMeet(them)
+        us.getDiplomacyManager(them)!!.declareWar()
+        for (tile in fixture.tileMap.values) tile.setExplored(us, true)
+        val a = fixture.getTile(0, 0)
+        val b = fixture.getTile(0, 1)
+        for (tile in (a.neighbors + b.neighbors).toSet()) {
+            if (tile == a || tile == b) continue
+            tile.baseTerrain = "Mountain"
+            tile.setTransients()
+        }
+        val first = fixture.addUnit("Camel Archer", us, a)
+        val second = fixture.addUnit("Camel Archer", us, b)
+        val units = listOf(first, second)
+        us.viewableTiles = fixture.tileMap.values.toSet()
+        us.ai.invalidateTurnCaches()
+        val map = us.ai.tactical.map
+        val ctx = TacticalContext(us, map, us.ai.plotDanger, AutomationCache(), units, TacticalTargets.find(us, map))
+        val world = SimWorld(ctx, a, units, AggressionLevel.Braveheart, false, false, 0f)
+        val scoring = SimScoring(world)
+        val pos = SimPosition.root(world)
+        pos.startUnits(scoring)
+        val cls = Class.forName("com.unciv.logic.automation.unit.tactical.TacticalSimSearch\$Search")
+        val constructor = cls.getDeclaredConstructor(SimWorld::class.java, SimScoring::class.java).apply { isAccessible = true }
+        val search = constructor.newInstance(world, scoring)
+        val method = cls.getDeclaredMethod("makeNextAssignments", SimPosition::class.java, Int::class.javaPrimitiveType,
+            Int::class.javaPrimitiveType, Boolean::class.javaPrimitiveType, java.util.PriorityQueue::class.java, MutableList::class.java)
+        method.isAccessible = true
+        fun run(enabled: Boolean): Pair<List<List<AssignmentType>>, LongArray> {
+            P6Counters.enabled = enabled
+            P6Counters.reset()
+            pos.children.clear()
+            val open = java.util.PriorityQueue<SimPosition>(compareBy { it.id })
+            method.invoke(search, pos, 100, 100, false, open, arrayListOf<SimPosition>())
+            return pos.children.map { it.assignments.map { assignment -> assignment.type } } to P6Counters.snapshot()
+        }
+        val c = fixture.ruleset.modOptions.constants
+        val old = c.tacticalSwapReadinessLikeVp
+        try {
+            for (switched in listOf(false, true)) {
+                c.tacticalSwapReadinessLikeVp = switched
+                pos.last[0] = AssignmentType.RangeAttack
+                pos.last[1] = AssignmentType.RangeAttack
+                val plain = run(false)
+                val counted = run(true)
+                assertEquals(plain.first, counted.first)
+                assertTrue(plain.second.all { it == 0L })
+                if (switched) {
+                    assertTrue(counted.second[P6Counters.SWAP_EVALUATIONS] > 0)
+                    assertTrue(counted.second[P6Counters.SWAP_CHANGED] > 0)
+                } else assertEquals(0L, counted.second[P6Counters.SWAP_EVALUATIONS])
+                assertEquals(0L, counted.second[P6Counters.GARRISON_EVALUATIONS])
+                assertEquals(0L, counted.second[P6Counters.TACTICAL_BLOCKADE_EVALUATIONS])
+            }
+        } finally { P6Counters.enabled = false; c.tacticalSwapReadinessLikeVp = old }
+    }
+
+    private fun assignmentSnapshot(a: SimAssignment): List<Any> = listOf(
+        a.type, a.unit, a.from, a.to, a.remainingMoves, a.moveType, a.oldPlotScore,
+        a.unitDamage.toMap(), a.cityIndex, a.cityDamage, a.garrisonDamage, a.selfDamage,
+        a.plotScore, a.bonusScore, a.damageDelta, a.totalScore, a.isAcceptable,
+    )
+
+    /** The search does not expose its aggregate plan score; equal selected assignments and per-assignment scores are the proxy. */
+    @Test fun `selected swap plans and assignment scores are independent of counters`() {
+        val fixture = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
+        fixture.makeHexagonalMap(8)
+        val us = fixture.addCiv("Provides [100] [Horses]")
+        val them = fixture.addCiv()
+        us.diplomacyFunctions.makeCivilizationsMeet(them)
+        us.getDiplomacyManager(them)!!.declareWar()
+        for (tile in fixture.tileMap.values) tile.setExplored(us, true)
+        val a = fixture.getTile(0, 0)
+        val b = fixture.getTile(0, 1)
+        val enemyTile = fixture.getTile(0, -1)
+        for (tile in (a.neighbors + b.neighbors).toSet()) {
+            if (tile == a || tile == b || tile == enemyTile) continue
+            tile.baseTerrain = "Mountain"
+            tile.setTransients()
+        }
+        fixture.addCity(us, a)
+        val first = fixture.addUnit("Camel Archer", us, a)
+        val second = fixture.addUnit("Great War Infantry", us, b)
+        fixture.addUnit("Warrior", them, enemyTile)
+        val units = listOf(first, second)
+        us.viewableTiles = fixture.tileMap.values.toSet()
+        us.ai.invalidateTurnCaches()
+        val map = us.ai.tactical.map
+        val ctx = TacticalContext(us, map, us.ai.plotDanger, AutomationCache(), units, TacticalTargets.find(us, map))
+        val c = fixture.ruleset.modOptions.constants
+        val old = c.tacticalSwapReadinessLikeVp
+        try {
+            val plans = ArrayList<List<List<Any>>>()
+            for (switched in listOf(false, true)) {
+                c.tacticalSwapReadinessLikeVp = switched
+                fun chosen(enabled: Boolean): Pair<List<List<Any>>, LongArray> {
+                    P6Counters.enabled = enabled
+                    P6Counters.reset()
+                    val selected = TacticalSimSearch.findBestUnitAssignments(ctx, units, a, AggressionLevel.Braveheart,
+                        targetDistanceRelevant = false)
+                    return selected.assignments.map(::assignmentSnapshot) to P6Counters.snapshot()
+                }
+                val plain = chosen(false)
+                val counted = chosen(true)
+                assertTrue("search must choose a nonempty plan", plain.first.isNotEmpty())
+                assertEquals("switch=$switched selected plan and each score", plain.first, counted.first)
+                assertTrue(plain.second.all { it == 0L })
+                if (switched) assertTrue(counted.second[P6Counters.SWAP_EVALUATIONS] > 0)
+                else assertEquals(0L, counted.second[P6Counters.SWAP_EVALUATIONS])
+                plans.add(plain.first)
+            }
+            assertTrue("fixture must expose distinct achievable chosen plans", plans[0] != plans[1])
+            assertTrue("VP plan must actually contain a swap", plans[1].any { it[0] == AssignmentType.MoveSwap })
+        } finally { P6Counters.enabled = false; c.tacticalSwapReadinessLikeVp = old }
+    }
+
+    @Test fun `city scoring counters isolate garrison and blockade`() {
+        val fixture = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
+        fixture.makeHexagonalMap(6)
+        val us = fixture.addCiv()
+        val them = fixture.addCiv()
+        us.diplomacyFunctions.makeCivilizationsMeet(them)
+        us.getDiplomacyManager(them)!!.declareWar()
+        val c = fixture.ruleset.modOptions.constants
+        val oldCity = c.cityCombatLikeVp
+        val oldGarrison = c.tacticalGarrisonScoringLikeVp
+        val oldBlockade = c.tacticalBlockadeScoringLikeVp
+        val oldEspionage = c.espionageLikeVp
+        try {
+            c.cityCombatLikeVp = true
+            c.espionageLikeVp = true
+            val city = fixture.addCity(them, fixture.getTile(0, 0))
+            fixture.addUnit("Warrior", them, city.getCenterTile())
+            val attacker = fixture.addUnit("Archer", us, fixture.getTile(0, 1))
+            city.missionEffects.add(TemporaryUnique().apply { unique = "City is sapped"; turnsLeft = 3 })
+            us.viewableTiles = fixture.tileMap.values.toSet()
+            us.ai.invalidateTurnCaches()
+            val map = us.ai.tactical.map
+            val ctx = TacticalContext(us, map, us.ai.plotDanger, AutomationCache(), listOf(attacker), TacticalTargets.find(us, map))
+            val world = SimWorld(ctx, city.getCenterTile(), listOf(attacker), AggressionLevel.Medium, false, false, 0f)
+            val scoring = SimScoring(world)
+            val pos = SimPosition.root(world)
+            pos.startUnits(scoring)
+            val from = world.plotOf(attacker.getTile())
+            val target = world.plotOf(city.getCenterTile())
+            world.cachedAttack(0, from, -1, pos.enemyCityAt(target), 0, 0, 0) { intArrayOf(23, 0, 17) }
+            fun attack(enabled: Boolean): Pair<List<Any>, LongArray> {
+                P6Counters.enabled = enabled
+                P6Counters.reset()
+                val result = SimAssignment(AssignmentType.RangeAttack, 0, from, target, 0f, MoveStrategy.FirstLine, 0)
+                scoring.scoreAttackDamage(pos, pos.stats(0), from, target, result, pos.damage)
+                return assignmentSnapshot(result) to P6Counters.snapshot()
+            }
+            for (kind in 0..1) for (switched in listOf(false, true)) {
+                c.tacticalGarrisonScoringLikeVp = kind == 0 && switched
+                c.tacticalBlockadeScoringLikeVp = kind == 1 && switched
+                val plain = attack(false)
+                val observed = attack(true)
+                assertEquals(plain.first, observed.first)
+                assertTrue(plain.second.all { it == 0L })
+                assertEquals(if (kind == 0 && switched) 1L else 0L, observed.second[P6Counters.GARRISON_EVALUATIONS])
+                assertEquals(if (kind == 0 && switched) 1L else 0L, observed.second[P6Counters.GARRISON_NONZERO])
+                assertEquals(if (kind == 1 && switched) 1L else 0L, observed.second[P6Counters.TACTICAL_BLOCKADE_EVALUATIONS])
+                assertEquals(if (kind == 1 && switched) 1L else 0L, observed.second[P6Counters.TACTICAL_BLOCKADE_CHANGED])
+                assertEquals(0L, observed.second[P6Counters.SWAP_EVALUATIONS])
+            }
+        } finally {
+            P6Counters.enabled = false
+            c.cityCombatLikeVp = oldCity
+            c.tacticalGarrisonScoringLikeVp = oldGarrison
+            c.tacticalBlockadeScoringLikeVp = oldBlockade
+            c.espionageLikeVp = oldEspionage
+        }
+    }
+
     @Test fun `report has fixed names and order`() {
         val report = P6Counters.report()
         assertTrue(report.startsWith("## P6 switch counters\n"))
         assertTrue(report.indexOf("unitSupplyDeadPlayerLikeVp") < report.indexOf("warWearinessLikeVp"))
         assertTrue(report.indexOf("warWearinessLikeVp") < report.indexOf("peaceOffersWarWearinessLikeVp"))
         assertTrue(report.contains("not observable in the headless sim"))
-        assertTrue(report.contains("not instrumented yet"))
+        assertTrue(!report.contains("not instrumented yet"))
+        for (name in listOf("flatHealingLikeVp", "tacticalSwapReadinessLikeVp", "tacticalGarrisonScoringLikeVp",
+                "tacticalBlockadeScoringLikeVp", "barbarianTechLikeVp")) assertTrue(report.contains("- $name:\n"))
         assertTrue(report.contains("supply-cap slots removed sum: 0"))
         val groups = listOf("airCasualtyEventsLikeVp", "keepConqueredBuildingsLikeVp", "captureOrderingLikeVp",
             "cityBlockadeStrengthLikeVp", "cityDamageTrackingLikeVp", "nukePopulationLossLikeVp")

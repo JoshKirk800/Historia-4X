@@ -362,7 +362,7 @@ class VoxPopuliStrategicsTests {
         RulesetCache.loadRulesets(noMods = true)
         val ruleset = RulesetCache[BaseRuleset.Civ_V_BNW.fullName]!!
         for (seed in 1L..4L) {
-            val gameInfo = GameInfo()
+            val gameInfo = GameInfo().apply { gameId = "00000000-0000-0000-0000-000000000000" }
             gameInfo.ruleset = ruleset
             for (n in ruleset.nations.values.filter { it.isMajorCiv }.take(2) + ruleset.nations.values.filter { it.isCityState }.take(4)) {
                 val civ = Civilization(n); civ.gameInfo = gameInfo; gameInfo.civilizations.add(civ)
@@ -373,6 +373,8 @@ class VoxPopuliStrategicsTests {
             val map = MapGenerator(ruleset).generateMap(params, GameParameters(), gameInfo)
             val tiles = map.values.filter { it.tileResource?.resourceType == ResourceType.Strategic }
             val perResource = tiles.groupingBy { it.resource!! }.eachCount()
+            assertEquals("major starts for seed $seed", 2, map.startingLocations.count { ruleset.nations[it.nation]!!.isMajorCiv })
+            assertEquals("city states for seed $seed", 4, map.startingLocations.count { ruleset.nations[it.nation]!!.isCityState })
             // The real maps have 45 to 54: 27 and fewer were the deposits per terrain
             assertTrue("seed $seed: ${tiles.size} $perResource", tiles.size in 36..60)
             for (name in listOf("Iron", "Horses", "Coal", "Oil", "Aluminum", "Uranium"))

@@ -1,8 +1,15 @@
 package com.unciv.logic.map
 
+import com.badlogic.gdx.math.Rectangle
 import com.unciv.logic.GameInfo
+import com.unciv.logic.map.mapgenerator.mapregions.Region
 import com.unciv.logic.civilization.Civilization
 import com.unciv.logic.map.mapgenerator.MapGenerator
+import com.unciv.logic.map.mapgenerator.mapregions.MapGenTileData
+import com.unciv.logic.map.mapgenerator.mapregions.TileDataMap
+import com.unciv.logic.map.mapgenerator.resourceplacement.CivVLuxuryPlacement
+import com.unciv.testing.TestGame
+import kotlin.random.Random
 import com.unciv.models.metadata.BaseRuleset
 import com.unciv.models.metadata.GameParameters
 import com.unciv.models.ruleset.RulesetCache
@@ -17,10 +24,88 @@ import org.junit.runner.RunWith
 @RunWith(GdxTestRunner::class)
 class CivVLuxuryPlacementTests {
 
+    @Test
+    fun `city state luxury attempt uses a free fitting tile in the first two rings`() {
+        for (case in 0..2) {
+            val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
+            game.makeRectangularMap(newHeight = 9, newWidth = 9, baseTerrain = "Mountain")
+            val map = game.tileMap
+            for (tile in map.values) game.setTileTerrainAndFeatures(tile.position, "Mountain")
+            val start = map[4, 4]
+            val candidate = start.getTilesAtDistance(if (case == 2) 3 else 2).first()
+            game.setTileTerrainAndFeatures(candidate.position, "Plains")
+            if (case == 0) for (tile in start.getTilesAtDistance(2)) game.setTileTerrainAndFeatures(tile.position, "Plains")
+            val ruleset = game.ruleset.clone()
+            ruleset.tileResources.values.removeAll { it.resourceType == ResourceType.Luxury && it.name != "Coffee" }
+            if (case == 1) candidate.setTileResource(ruleset.tileResources["Wheat"]!!, majorDeposit = true)
+            map.addStartingLocation(ruleset.nations.values.first { it.isCityState }.name, start)
+            val data = TileDataMap(map.values.size)
+            for (tile in map.values) data[tile] = MapGenTileData(tile, null, ruleset)
+            val placement = CivVLuxuryPlacement(emptyList(), map, data, ruleset, Random(7))
+            placement.assignRoles()
+            placement.placeLuxuries()
+            assertEquals(if (case == 0) 1 else 0, map.values.count { it.resource == "Coffee" })
+            if (case == 1) assertEquals("Wheat", candidate.resource)
+            if (case == 0) assertEquals(2, start.aerialDistanceTo(map.values.first { it.resource == "Coffee" }))
+        }
+    }
+
+    @Test
+    fun `city state attempts can choose either eligible luxury`() {
+        val selected = mutableSetOf<String>()
+        for (seed in 1..12) {
+            val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
+            game.makeRectangularMap(newHeight = 9, newWidth = 9, baseTerrain = "Mountain")
+            val map = game.tileMap
+            for (tile in map.values) game.setTileTerrainAndFeatures(tile.position, "Mountain")
+            val start = map[4, 4]
+            for (tile in start.getTilesAtDistance(2)) game.setTileTerrainAndFeatures(tile.position, "Plains")
+            val ruleset = game.ruleset.clone()
+            ruleset.tileResources.values.removeAll { it.resourceType == ResourceType.Luxury && it.name !in setOf("Coffee", "Olives") }
+            map.addStartingLocation(ruleset.nations.values.first { it.isCityState }.name, start)
+            val data = TileDataMap(map.values.size)
+            for (tile in map.values) data[tile] = MapGenTileData(tile, null, ruleset)
+            val placement = CivVLuxuryPlacement(emptyList(), map, data, ruleset, Random(seed))
+            placement.assignRoles()
+            placement.placeLuxuries()
+            val resources = map.values.mapNotNull { it.resource }
+            assertEquals("seed $seed", 1, resources.size)
+            selected.add(resources.single())
+        }
+        assertEquals(setOf("Coffee", "Olives"), selected)
+    }
+
+    @Test
+    fun `an eligible regional luxury can be placed near its city state`() {
+        val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
+        game.makeRectangularMap(newHeight = 15, newWidth = 15, baseTerrain = "Mountain")
+        val map = game.tileMap
+        for (tile in map.values) game.setTileTerrainAndFeatures(tile.position, "Mountain")
+        val cityStateStart = map[5, 5]
+        val majorStart = map.values.first { it.aerialDistanceTo(cityStateStart) >= 7 }
+        val candidate = cityStateStart.getTilesAtDistance(2).first { it.aerialDistanceTo(majorStart) > 3 }
+        game.setTileTerrainAndFeatures(candidate.position, "Plains")
+        val ruleset = game.ruleset.clone()
+        ruleset.tileResources.values.removeAll { it.resourceType == ResourceType.Luxury && it.name != "Coffee" }
+        val nation = ruleset.nations.values.first { it.isCityState }
+        map.addStartingLocation(nation.name, cityStateStart)
+        val region = Region(map, Rectangle()).apply {
+            startPosition = majorStart.position
+            assignedMinorCivs.add(Civilization(nation))
+        }
+        val data = TileDataMap(map.values.size)
+        for (tile in map.values) data[tile] = MapGenTileData(tile, null, ruleset)
+        val placement = CivVLuxuryPlacement(listOf(region), map, data, ruleset, Random(7))
+        placement.assignRoles()
+        assertEquals("Coffee", region.luxury)
+        placement.placeLuxuries()
+        assertEquals("Coffee", candidate.resource)
+    }
+
     private fun hugeMap(seed: Long): Pair<TileMap, com.unciv.models.ruleset.Ruleset> {
         RulesetCache.loadRulesets(noMods = true)
         val ruleset = RulesetCache[BaseRuleset.Civ_V_BNW.fullName]!!
-        val gameInfo = GameInfo()
+        val gameInfo = GameInfo().apply { gameId = "00000000-0000-0000-0000-000000000000" }
         gameInfo.ruleset = ruleset
         for (n in ruleset.nations.values.filter { it.isMajorCiv }.take(12) + ruleset.nations.values.filter { it.isCityState }.take(24)) {
             val civ = Civilization(n); civ.gameInfo = gameInfo; gameInfo.civilizations.add(civ)
@@ -50,7 +135,7 @@ class CivVLuxuryPlacementTests {
             ruleset = ruleset.clone()
             ruleset.tileResources.values.removeAll { it.resourceType == ResourceType.Luxury && it.name != onlyKind && it.name != "Marble" && it.name != "Ivory" }
         }
-        val gameInfo = GameInfo()
+        val gameInfo = GameInfo().apply { gameId = "00000000-0000-0000-0000-000000000000" }
         gameInfo.ruleset = ruleset
         for (n in ruleset.nations.values.filter { it.isMajorCiv }.take(8) + ruleset.nations.values.filter { it.isCityState }.take(16)) {
             val civ = Civilization(n); civ.gameInfo = gameInfo; gameInfo.civilizations.add(civ)
@@ -141,7 +226,7 @@ class CivVLuxuryPlacementTests {
     }
 
     @Test
-    fun `most luxury kinds are on the map, marble is topped up to 3 in 4 civs and every start and city state has one near`() {
+    fun `most luxury kinds are on the map and starts usually have one near`() {
         for (seed in 61L..63L) {
             val (map, ruleset) = hugeMap(seed)
             val luxuries = map.values.filter { it.resource != null && ruleset.tileResources[it.resource!!]!!.resourceType == ResourceType.Luxury }
@@ -153,6 +238,7 @@ class CivVLuxuryPlacementTests {
             val starts = map.startingLocationsByNation.filterKeys { ruleset.nations[it]!!.isMajorCiv }.values.map { it.first() }
             val citySates = map.startingLocationsByNation.filterKeys { ruleset.nations[it]!!.isCityState }.values.map { it.first() }
             assertEquals(12, starts.size)
+            assertEquals("seed $seed: city states", 24, citySates.size)
             for (start in starts) assertTrue("seed $seed: no luxury within 3 of a start",
                 start.getTilesInDistanceRange(1..3).any { it.resource != null && ruleset.tileResources[it.resource!!]!!.resourceType == ResourceType.Luxury })
             val withLuxury = citySates.count { cs -> cs.getTilesInDistanceRange(1..2).any { it.resource != null && ruleset.tileResources[it.resource!!]!!.resourceType == ResourceType.Luxury } }

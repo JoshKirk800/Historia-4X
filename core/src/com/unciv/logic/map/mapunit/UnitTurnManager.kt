@@ -1,5 +1,6 @@
 package com.unciv.logic.map.mapunit
 
+import com.unciv.logic.automation.P6Counters
 import com.unciv.logic.automation.Timers.Companion.timeThis
 import com.unciv.logic.automation.unit.WorkerAutomation
 import com.unciv.logic.civilization.*
@@ -32,10 +33,18 @@ class UnitTurnManager(val unit: MapUnit) {
             unit.turnsFortified = 0
 
         if (unit.civ.gameInfo.ruleset.modOptions.constants.flatHealingLikeVp) {
-            if (unit.health < unit.getMaxHealth()) {
+            val maxHealth = unit.getMaxHealth()
+            if (unit.health < maxHealth) {
+                if (P6Counters.enabled) P6Counters.hit(P6Counters.HEAL_TURN_ENTRIES)
                 val moved = unit.hasUnitMovedThisTurn() || unit.attacksThisTurn > 0
                 val amount = unit.actualVpHealRate(unit.getTile(), moved)
-                if (amount > 0) unit.healBy(amount, applyHealingMultiplier = false)
+                if (amount > 0) {
+                    if (P6Counters.enabled) {
+                        P6Counters.add(P6Counters.HEAL_TURN_HP, minOf(amount, maxHealth - unit.health).toLong())
+                        if (moved) P6Counters.hit(P6Counters.HEAL_MOVED_ELIGIBLE)
+                    }
+                    unit.healBy(amount, applyHealingMultiplier = false)
+                }
             }
         } else if ((!unit.hasUnitMovedThisTurn() && unit.attacksThisTurn == 0) || unit.hasUnique(UniqueType.HealsEvenAfterAction))
             healUnit()

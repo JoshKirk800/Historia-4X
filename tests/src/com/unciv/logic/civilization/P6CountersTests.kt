@@ -1,6 +1,14 @@
 package com.unciv.logic.civilization
 
 import com.unciv.logic.automation.P6Counters
+import com.unciv.logic.battle.CityCombatant
+import com.unciv.logic.battle.Battle
+import com.unciv.logic.battle.BattleDamage
+import com.unciv.logic.battle.AirInterception
+import com.unciv.logic.battle.MapUnitCombatant
+import com.unciv.logic.battle.Nuke
+import com.unciv.logic.city.managers.CityConquestFunctions
+import com.unciv.models.ruleset.unique.TemporaryUnique
 import com.unciv.logic.automation.diplomacy.ApproachPart6Ai
 import com.unciv.logic.automation.diplomacy.PeaceAi
 import com.unciv.logic.automation.diplomacy.WarDamageAi
@@ -177,6 +185,383 @@ class P6CountersTests {
         assertEquals(1L, P6Counters.snapshot()[P6Counters.SUPPLY_DEAD])
     }
 
+    @Test fun `city damage exclusion is observational and switch gated`() {
+        val constants = game.ruleset.modOptions.constants
+        val original = constants.cityDamageTrackingLikeVp
+        val city = civ.cities.first()
+        val combatant = CityCombatant(city)
+        val health = city.health
+        try {
+            constants.cityDamageTrackingLikeVp = true
+            P6Counters.enabled = false
+            combatant.takeDamage(7)
+            val uncountedHealth = city.health
+            assertEquals(0L, P6Counters.snapshot()[P6Counters.CITY_DAMAGE_EXCLUDED])
+            city.health = health
+            P6Counters.enabled = true
+            combatant.takeDamage(7)
+            assertEquals(uncountedHealth, city.health)
+            assertEquals(1L, P6Counters.snapshot()[P6Counters.CITY_DAMAGE_EXCLUDED])
+            constants.cityDamageTrackingLikeVp = false
+            combatant.takeDamage(7)
+            assertEquals(1L, P6Counters.snapshot()[P6Counters.CITY_DAMAGE_EXCLUDED])
+        } finally {
+            constants.cityDamageTrackingLikeVp = original
+        }
+    }
+
+    @Test fun `blockade modifier observations include projections`() {
+        val constants = game.ruleset.modOptions.constants
+        val oldCombat = constants.cityCombatLikeVp
+        val oldBlockade = constants.cityBlockadeStrengthLikeVp
+        val oldEspionage = constants.espionageLikeVp
+        val oldBonus = constants.cityCombat.blockadedCityAttackModifier
+        try {
+            constants.cityCombatLikeVp = true
+            constants.cityBlockadeStrengthLikeVp = true
+            constants.espionageLikeVp = true
+            constants.cityCombat.blockadedCityAttackModifier = 20
+            val city = enemy.cities.first()
+            city.missionEffects.add(TemporaryUnique().apply { unique = "City is sapped"; turnsLeft = 3 })
+            val attacker = MapUnitCombatant(game.addDefaultRangedUnitWithUniques(civ, game.getTile(5, 0)))
+            val defender = CityCombatant(city)
+            fun modifier() = BattleDamage.getAttackModifiers(attacker, defender, attacker.getTile(), quickAndDirty = true)["Blockaded city"]
+            P6Counters.enabled = false
+            assertEquals(20, modifier())
+            assertEquals(0L, P6Counters.snapshot()[P6Counters.BLOCKADE_EVALUATIONS])
+            P6Counters.enabled = true
+            assertEquals(20, modifier())
+            val counts = P6Counters.snapshot()
+            assertEquals(1L, counts[P6Counters.BLOCKADE_EVALUATIONS])
+            assertEquals(1L, counts[P6Counters.BLOCKADE_POSITIVE])
+            assertEquals(20L, counts[P6Counters.BLOCKADE_BONUS_SUM])
+            constants.cityBlockadeStrengthLikeVp = false
+            assertEquals(0, modifier())
+            assertEquals(1L, P6Counters.snapshot()[P6Counters.BLOCKADE_EVALUATIONS])
+        } finally {
+            constants.cityCombatLikeVp = oldCombat
+            constants.cityBlockadeStrengthLikeVp = oldBlockade
+            constants.espionageLikeVp = oldEspionage
+            constants.cityCombat.blockadedCityAttackModifier = oldBonus
+        }
+    }
+
+    @Test fun `air casualty sites are counted independently`() {
+        val c = game.ruleset.modOptions.constants
+        val oldCasualty = c.airCasualtyEventsLikeVp
+        val oldInterception = c.airInterceptionLikeVp
+        val oldDefense = c.airDefenseLikeVp
+        val oldCityCombat = c.cityCombatLikeVp
+        val ids = intArrayOf(P6Counters.AIR_INTERCEPT_ATTACKER, P6Counters.AIR_MUTUAL_ATTACKER,
+            P6Counters.AIR_GARRISON, P6Counters.AIR_SWEEP_GROUND, P6Counters.AIR_SWEEP_ATTACKER,
+            P6Counters.AIR_SWEEP_INTERCEPTOR)
+        try {
+            c.airCasualtyEventsLikeVp = true
+            c.airInterceptionLikeVp = true
+            c.airDefenseLikeVp = true
+            c.cityCombatLikeVp = true
+            val baseline = mutableMapOf<Pair<Int, Boolean>, List<Int>>()
+            for (site in ids) for (switched in listOf(false, true)) for (counted in listOf(false, true)) {
+                val g = TestGame()
+                g.ruleset.modOptions.constants.apply {
+                    airCasualtyEventsLikeVp = switched
+                    airInterceptionLikeVp = true
+                    airDefenseLikeVp = true
+                    cityCombatLikeVp = true
+                }
+                g.makeHexagonalMap(8)
+                val a = g.addCiv()
+                val b = g.addCiv()
+                g.addCity(a, g.getTile(0, 0))
+                val targetCity = g.addCity(b, g.getTile(3, 0))
+                a.diplomacyFunctions.makeCivilizationsMeet(b)
+                a.getDiplomacyManager(b)!!.declareWar()
+                val bomberBase = g.createBaseUnit("Bomber")
+                bomberBase.strength = 45
+                bomberBase.rangedStrength = 45
+                bomberBase.range = 8
+                bomberBase.movement = 2
+                val bomber = g.addUnit(bomberBase.name, a, g.getTile(0, 0))
+                if (site in intArrayOf(P6Counters.AIR_INTERCEPT_ATTACKER, P6Counters.AIR_MUTUAL_ATTACKER,
+                        P6Counters.AIR_SWEEP_GROUND, P6Counters.AIR_SWEEP_ATTACKER)) bomber.health = 1
+                if (site == P6Counters.AIR_INTERCEPT_ATTACKER || site == P6Counters.AIR_SWEEP_ATTACKER ||
+                    site == P6Counters.AIR_SWEEP_INTERCEPTOR) {
+                    val fighter = g.createBaseUnit("Fighter", "[100]% chance to intercept air attacks")
+                    fighter.strength = 100
+                    fighter.rangedStrength = 100
+                    fighter.interceptRange = 8
+                    val unit = g.addUnit(fighter.name, b, g.getTile(3, 0))
+                    if (site == P6Counters.AIR_SWEEP_INTERCEPTOR) unit.health = 1
+                } else if (site == P6Counters.AIR_SWEEP_GROUND || site == P6Counters.AIR_MUTUAL_ATTACKER) {
+                    val guard = if (site == P6Counters.AIR_SWEEP_GROUND)
+                        g.createBaseUnit("Sword", "[100]% chance to intercept air attacks")
+                    else g.createBaseUnit("Sword", "[50] air defense")
+                    guard.strength = 45
+                    guard.interceptRange = 8
+                    val unit = g.addUnit(guard.name, b, g.getTile(2, 0))
+                    if (site == P6Counters.AIR_MUTUAL_ATTACKER) unit.health = 1
+                } else if (site == P6Counters.AIR_GARRISON) {
+                    g.addUnit("Warrior", b, targetCity.getCenterTile()).health = 1
+                }
+                P6Counters.reset()
+                P6Counters.enabled = counted
+                when (site) {
+                    P6Counters.AIR_SWEEP_GROUND, P6Counters.AIR_SWEEP_ATTACKER, P6Counters.AIR_SWEEP_INTERCEPTOR ->
+                        AirInterception.airSweep(MapUnitCombatant(bomber), g.getTile(2, 0))
+                    P6Counters.AIR_MUTUAL_ATTACKER -> Battle.attack(MapUnitCombatant(bomber), MapUnitCombatant(g.getTile(2, 0).militaryUnit!!))
+                    else -> Battle.attack(MapUnitCombatant(bomber), CityCombatant(targetCity))
+                }
+                val counts = P6Counters.snapshot()
+                val outcome = listOf(bomber.health, bomber.promotions.XP, targetCity.health,
+                    b.units.getCivUnits().count(), a.ai.diplomacy.memoryOf(b).warValueLost, b.ai.diplomacy.memoryOf(a).warValueLost)
+                val key = site to switched
+                if (!counted) baseline[key] = outcome else assertEquals("air site $site switch=$switched", baseline[key], outcome)
+                for (id in ids) assertEquals("air site $site recorded as $id", if (counted && switched && id == site) 1L else 0L, counts[id])
+                if (!switched || !counted) for (id in intArrayOf(P6Counters.AIR_INTERCEPT_ENTRY, P6Counters.AIR_MUTUAL_ENTRY,
+                        P6Counters.AIR_GARRISON_ENTRY, P6Counters.AIR_SWEEP_GROUND_ENTRY, P6Counters.AIR_SWEEP_ENTRY))
+                    assertEquals("disabled air entry $id", 0L, counts[id])
+            }
+        } finally {
+            c.airCasualtyEventsLikeVp = oldCasualty
+            c.airInterceptionLikeVp = oldInterception
+            c.airDefenseLikeVp = oldDefense
+            c.cityCombatLikeVp = oldCityCombat
+        }
+    }
+
+    @Test fun `mutual air casualty counts the switch gated attacker kill`() {
+        val constants = game.ruleset.modOptions.constants
+        val oldAir = constants.airCasualtyEventsLikeVp
+        val oldDefense = constants.airDefenseLikeVp
+        try {
+            constants.airCasualtyEventsLikeVp = true
+            constants.airDefenseLikeVp = true
+            val bomberBase = game.createBaseUnit("Bomber")
+            bomberBase.strength = 45
+            bomberBase.rangedStrength = 45
+            bomberBase.range = 8
+            val bomber = game.addUnit(bomberBase.name, civ, civ.cities.first().getCenterTile())
+            bomber.health = 1
+            val targetBase = game.createBaseUnit("Sword", "[50] air defense")
+            targetBase.strength = 45
+            val target = game.addUnit(targetBase.name, enemy, game.getTile(5, 0))
+            target.health = 1
+            P6Counters.enabled = true
+            Battle.attack(MapUnitCombatant(bomber), MapUnitCombatant(target))
+            assertEquals(1L, P6Counters.snapshot()[P6Counters.AIR_MUTUAL_ENTRY])
+            assertEquals(1L, P6Counters.snapshot()[P6Counters.AIR_MUTUAL_ATTACKER])
+        } finally {
+            constants.airCasualtyEventsLikeVp = oldAir
+            constants.airDefenseLikeVp = oldDefense
+        }
+    }
+
+    @Test fun `capture counts early experience and garrison kill once`() {
+        val constants = game.ruleset.modOptions.constants
+        val old = constants.captureOrderingLikeVp
+        val oldCombat = constants.cityCombatLikeVp
+        try {
+            constants.captureOrderingLikeVp = true
+            constants.cityCombatLikeVp = false
+            game.gameInfo.currentPlayerCiv = enemy
+            game.gameInfo.currentPlayer = enemy.civID
+            game.addCity(enemy, game.getTile(0, 6))
+            val city = enemy.cities.first()
+            city.health = 1
+            game.addUnit("Warrior", enemy, city.getCenterTile())
+            val unit = game.addUnit("Warrior", civ, game.getTile(5, 0))
+            P6Counters.enabled = true
+            Battle.attack(MapUnitCombatant(unit), CityCombatant(city))
+            val counts = P6Counters.snapshot()
+            assertEquals(1L, counts[P6Counters.CAPTURE_EARLY_XP])
+            assertEquals(1L, counts[P6Counters.CAPTURE_GARRISON])
+            assertEquals(civ, city.civ)
+        } finally {
+            constants.captureOrderingLikeVp = old
+            constants.cityCombatLikeVp = oldCombat
+        }
+    }
+
+    @Test fun `city combat damage records capped delta once`() {
+        val constants = game.ruleset.modOptions.constants
+        val old = constants.cityDamageTrackingLikeVp
+        try {
+            constants.cityDamageTrackingLikeVp = true
+            val city = enemy.cities.first()
+            city.health = 2
+            val unit = game.addDefaultRangedUnitWithUniques(civ, game.getTile(5, 0))
+            val attacker = MapUnitCombatant(unit)
+            val defender = CityCombatant(city)
+            val raw = BattleDamage.calculateDamageToDefender(attacker, defender)
+            P6Counters.enabled = true
+            Battle.attack(attacker, defender)
+            val counts = P6Counters.snapshot()
+            assertEquals(1L, counts[P6Counters.CITY_DAMAGE_RECORDS])
+            assertEquals(1L - raw, counts[P6Counters.CITY_DAMAGE_DELTA])
+            assertEquals(1, city.damageTakenThisTurn)
+        } finally {
+            constants.cityDamageTrackingLikeVp = old
+        }
+    }
+
+    @Test fun `conquest counts inspected retained and removed buildings`() {
+        val constants = game.ruleset.modOptions.constants
+        val old = constants.keepConqueredBuildingsLikeVp
+        val oldNeeds = constants.cityNeedsLikeVp
+        try {
+            constants.keepConqueredBuildingsLikeVp = true
+            constants.cityNeedsLikeVp = false
+            game.gameInfo.currentPlayerCiv = civ
+            game.gameInfo.currentPlayer = civ.civID
+            game.addCity(enemy, game.getTile(0, 6))
+            val city = enemy.cities.first()
+            val protected = game.createBuilding("Never destroyed when the city is captured")
+            val doomed = game.createBuilding("Destroyed when the city is captured")
+            val keptEquivalent = game.createBuilding().apply { replaces = protected.name }
+            val removedEquivalent = game.createBuilding().apply { replaces = doomed.name }
+            civ.cache.uniqueBuildings.add(keptEquivalent)
+            civ.cache.uniqueBuildings.add(removedEquivalent)
+            city.cityConstructions.addBuilding(protected.name)
+            city.cityConstructions.addBuilding(doomed.name)
+            P6Counters.enabled = true
+            CityConquestFunctions(city).puppetCity(civ)
+            val counts = P6Counters.snapshot()
+            assertEquals(1L, counts[P6Counters.CONQUEST_ENTRIES])
+            assertEquals(counts[P6Counters.CONQUEST_INSPECTED], counts[P6Counters.CONQUEST_REMOVED] + counts[P6Counters.CONQUEST_RETAINED])
+            assertTrue(counts[P6Counters.CONQUEST_REMOVED] >= 1)
+            assertTrue(counts[P6Counters.CONQUEST_RETAINED] >= 1)
+            assertEquals(1L, counts[P6Counters.CONQUEST_EQUIVALENTS])
+            assertTrue(city.cityConstructions.getBuiltBuildings().any { it.name == keptEquivalent.name })
+            assertTrue(city.cityConstructions.getBuiltBuildings().none { it.name == removedEquivalent.name })
+        } finally {
+            constants.keepConqueredBuildingsLikeVp = old
+            constants.cityNeedsLikeVp = oldNeeds
+        }
+    }
+
+    @Test fun `nuclear surviving city counters do not change outcome`() {
+        val constants = game.ruleset.modOptions.constants
+        val oldPopulation = constants.nukePopulationLossLikeVp
+        val oldTracking = constants.cityDamageTrackingLikeVp
+        try {
+            constants.nukePopulationLossLikeVp = true
+            constants.cityDamageTrackingLikeVp = true
+            val city = enemy.cities.first()
+            val bomb = game.addUnit("Atomic Bomb", civ, civ.cities.first().getCenterTile())
+            P6Counters.enabled = true
+            val before = city.population.population
+            Nuke.NUKE(MapUnitCombatant(bomb), city.getCenterTile())
+            val counts = P6Counters.snapshot()
+            assertEquals(1L, counts[P6Counters.NUKE_HITS])
+            assertEquals((before - city.population.population).toLong(), counts[P6Counters.NUKE_POPULATION_LOST])
+            assertEquals(city.health.toLong(), counts[P6Counters.NUKE_RESULTING_HP])
+            assertEquals(1L, counts[P6Counters.NUKE_EXCLUDED])
+            assertTrue(city.population.population > 0)
+        } finally {
+            constants.nukePopulationLossLikeVp = oldPopulation
+            constants.cityDamageTrackingLikeVp = oldTracking
+        }
+    }
+
+    @Test fun `combat and conquest outcomes do not depend on telemetry`() {
+        val allIds = intArrayOf(P6Counters.NUKE_HITS, P6Counters.CONQUEST_ENTRIES, P6Counters.CAPTURE_EARLY_XP,
+            P6Counters.CITY_DAMAGE_RECORDS, P6Counters.BLOCKADE_EVALUATIONS)
+        val groups = arrayOf(
+            intArrayOf(P6Counters.NUKE_HITS, P6Counters.NUKE_POPULATION_LOST, P6Counters.NUKE_RESULTING_HP),
+            intArrayOf(P6Counters.CONQUEST_ENTRIES, P6Counters.CONQUEST_INSPECTED, P6Counters.CONQUEST_REMOVED,
+                P6Counters.CONQUEST_RETAINED, P6Counters.CONQUEST_EQUIVALENTS, P6Counters.CONQUEST_FREE_SNAPSHOTS),
+            intArrayOf(P6Counters.CAPTURE_EARLY_XP, P6Counters.CAPTURE_GARRISON),
+            intArrayOf(P6Counters.CITY_DAMAGE_RECORDS, P6Counters.CITY_DAMAGE_DELTA, P6Counters.CITY_DAMAGE_EXCLUDED, P6Counters.NUKE_EXCLUDED),
+            intArrayOf(P6Counters.BLOCKADE_EVALUATIONS, P6Counters.BLOCKADE_POSITIVE, P6Counters.BLOCKADE_BONUS_SUM))
+        fun run(kind: Int, switched: Boolean, counted: Boolean): Pair<List<Any>, LongArray> {
+            val g = TestGame()
+            g.makeHexagonalMap(8)
+            val c = g.ruleset.modOptions.constants
+            c.nukePopulationLossLikeVp = kind == 0 && switched
+            c.keepConqueredBuildingsLikeVp = kind == 1 && switched
+            c.captureOrderingLikeVp = kind == 2 && switched
+            c.cityDamageTrackingLikeVp = kind == 3 && switched
+            c.cityBlockadeStrengthLikeVp = kind == 4 && switched
+            c.cityCombatLikeVp = kind == 4
+            c.espionageLikeVp = kind == 4
+            c.cityNeedsLikeVp = false
+            val a = g.addCiv()
+            val b = g.addCiv()
+            val home = g.addCity(a, g.getTile(0, 0))
+            val city = g.addCity(b, g.getTile(3, 0), initialPopulation = 10)
+            g.addCity(b, g.getTile(0, 6))
+            a.diplomacyFunctions.makeCivilizationsMeet(b)
+            a.getDiplomacyManager(b)!!.declareWar()
+            g.gameInfo.currentPlayerCiv = b
+            g.gameInfo.currentPlayer = b.civID
+            val result: List<Any>
+            when (kind) {
+                0 -> {
+                    val shelter = g.createBuilding("Population loss from nuclear attacks [-50]% [in this city]")
+                    city.cityConstructions.addBuilding(shelter.name)
+                    val bomb = g.addUnit("Atomic Bomb", a, home.getCenterTile())
+                    P6Counters.reset(); P6Counters.enabled = counted
+                    Nuke.NUKE(MapUnitCombatant(bomb), city.getCenterTile())
+                    result = listOf(city.population.population, city.health, city.damageTakenThisTurn)
+                }
+                1 -> {
+                    val kept = g.createBuilding("Never destroyed when the city is captured")
+                    val removed = g.createBuilding("Destroyed when the city is captured")
+                    city.cityConstructions.addBuilding(kept.name)
+                    city.cityConstructions.addBuilding(removed.name)
+                    P6Counters.reset(); P6Counters.enabled = counted
+                    CityConquestFunctions(city).puppetCity(a)
+                    result = listOf(city.cityConstructions.containsBuildingOrEquivalent(kept.name),
+                        city.cityConstructions.containsBuildingOrEquivalent(removed.name), city.population.population, city.health)
+                }
+                2 -> {
+                    city.health = 1
+                    g.addUnit("Warrior", b, city.getCenterTile())
+                    val unit = g.addUnit("Warrior", a, g.getTile(2, 0))
+                    P6Counters.reset(); P6Counters.enabled = counted
+                    Battle.attack(MapUnitCombatant(unit), CityCombatant(city))
+                    result = listOf(unit.promotions.XP, unit.health, city.health, city.civ == a)
+                }
+                3 -> {
+                    city.health = 2
+                    val unit = g.addDefaultRangedUnitWithUniques(a, g.getTile(2, 0))
+                    P6Counters.reset(); P6Counters.enabled = counted
+                    Battle.attack(MapUnitCombatant(unit), CityCombatant(city))
+                    result = listOf(city.health, city.damageTakenThisTurn, unit.health)
+                }
+                else -> {
+                    city.missionEffects.add(TemporaryUnique().apply { unique = "City is sapped"; turnsLeft = 3 })
+                    val unit = MapUnitCombatant(g.addDefaultRangedUnitWithUniques(a, g.getTile(2, 0)))
+                    P6Counters.reset(); P6Counters.enabled = counted
+                    result = listOf(BattleDamage.getAttackModifiers(unit, CityCombatant(city), unit.getTile())["Blockaded city"])
+                }
+            }
+            return result to P6Counters.snapshot()
+        }
+        val c = game.ruleset.modOptions.constants
+        val old = listOf(c.nukePopulationLossLikeVp, c.keepConqueredBuildingsLikeVp, c.captureOrderingLikeVp,
+            c.cityDamageTrackingLikeVp, c.cityBlockadeStrengthLikeVp, c.cityCombatLikeVp, c.espionageLikeVp, c.cityNeedsLikeVp)
+        try {
+            for (kind in allIds.indices) for (switched in listOf(false, true)) {
+                val uncounted = run(kind, switched, false)
+                val counted = run(kind, switched, true)
+                assertEquals("kind=$kind switch=$switched", uncounted.first, counted.first)
+                assertTrue(uncounted.second.all { it == 0L })
+                if (!switched) for (id in groups[kind]) assertEquals("kind=$kind counter=$id", 0L, counted.second[id])
+                assertEquals("kind=$kind switch=$switched", if (switched) 1L else 0L, counted.second[allIds[kind]])
+            }
+        } finally {
+            c.nukePopulationLossLikeVp = old[0]
+            c.keepConqueredBuildingsLikeVp = old[1]
+            c.captureOrderingLikeVp = old[2]
+            c.cityDamageTrackingLikeVp = old[3]
+            c.cityBlockadeStrengthLikeVp = old[4]
+            c.cityCombatLikeVp = old[5]
+            c.espionageLikeVp = old[6]
+            c.cityNeedsLikeVp = old[7]
+        }
+    }
+
     @Test fun `report has fixed names and order`() {
         val report = P6Counters.report()
         assertTrue(report.startsWith("## P6 switch counters\n"))
@@ -185,5 +570,12 @@ class P6CountersTests {
         assertTrue(report.contains("not observable in the headless sim"))
         assertTrue(report.contains("not instrumented yet"))
         assertTrue(report.contains("supply-cap slots removed sum: 0"))
+        val groups = listOf("airCasualtyEventsLikeVp", "keepConqueredBuildingsLikeVp", "captureOrderingLikeVp",
+            "cityBlockadeStrengthLikeVp", "cityDamageTrackingLikeVp", "nukePopulationLossLikeVp")
+        assertTrue(groups.zipWithNext().all { (a, b) -> report.indexOf("- $a:") < report.indexOf("- $b:") })
+        for (group in groups) assertTrue(report.contains("- $group:\n"))
+        for (label in listOf("intercepted attack gate entries", "air sweep interceptor kills", "equivalent substitutions",
+                "early XP calls", "bonus percentage points sum", "capped minus raw combat damage sum", "population lost sum"))
+            assertTrue(report.contains("  - $label: 0"))
     }
 }

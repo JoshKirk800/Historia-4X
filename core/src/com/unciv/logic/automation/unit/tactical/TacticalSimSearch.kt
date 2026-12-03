@@ -1,5 +1,6 @@
 package com.unciv.logic.automation.unit.tactical
 
+import com.unciv.logic.automation.P6Counters
 import com.unciv.logic.map.mapunit.MapUnit
 import com.unciv.logic.map.tile.Tile
 import java.util.PriorityQueue
@@ -344,7 +345,12 @@ object TacticalSimSearch {
                         // Real execution (TacticalSimulation.canUnitSwapTo and UnitMovement) retains its own checks.
                         if (w.civ.gameInfo.ruleset.modOptions.constants.tacticalSwapReadinessLikeVp) {
                             val blockerUnit = w.units[other.unit].unit
-                            if (!blockerUnit.hasMovement() || blockerUnit.isAutomated()) continue
+                            val ready = blockerUnit.hasMovement() && !blockerUnit.isAutomated()
+                            if (P6Counters.enabled) {
+                                P6Counters.hit(P6Counters.SWAP_EVALUATIONS)
+                                if (ready != (pos.last[other.unit] == AssignmentType.Initial)) P6Counters.hit(P6Counters.SWAP_CHANGED)
+                            }
+                            if (!ready) continue
                         } else if (pos.last[other.unit] != AssignmentType.Initial) continue
                         val combo = Combo(assignment.copy(AssignmentType.MoveSwap))
                         combo.add(other.copy(AssignmentType.MoveSwapReverse))

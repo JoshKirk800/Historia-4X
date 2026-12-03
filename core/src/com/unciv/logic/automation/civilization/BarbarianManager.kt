@@ -3,6 +3,7 @@ package com.unciv.logic.automation.civilization
 import com.unciv.Constants
 import com.unciv.logic.GameInfo
 import com.unciv.logic.IsPartOfGameInfoSerialization
+import com.unciv.logic.automation.P6Counters
 import com.unciv.logic.civilization.Civilization
 import com.unciv.logic.civilization.NotificationCategory
 import com.unciv.logic.civilization.NotificationIcon
@@ -277,8 +278,18 @@ class BarbarianManager : IsPartOfGameInfoSerialization {
         val majors = gameInfo.civilizations.filter { it.isMajorCiv && !it.isDefeated() }
         val percent = if (gameInfo.ruleset.modOptions.constants.barbarianTechLikeVp) VP_BARBARIAN_TECH_PERCENT else LEGACY_BARBARIAN_TECH_PERCENT
         val needed = max(1, majors.size * percent / 100)
+        val observing = P6Counters.enabled && percent == VP_BARBARIAN_TECH_PERCENT
+        val legacyNeeded = if (observing) max(1, majors.size * LEGACY_BARBARIAN_TECH_PERCENT / 100) else needed
+        if (observing) {
+            P6Counters.hit(P6Counters.BARBARIAN_UPDATES)
+            if (needed != legacyNeeded) P6Counters.hit(P6Counters.BARBARIAN_THRESHOLD_CHANGED)
+        }
         val gainedTechs = gameInfo.ruleset.technologies.values.filter { tech ->
-            !barbarianTech.isResearched(tech.name) && majors.count { it.tech.isResearched(tech.name) } >= needed
+            if (barbarianTech.isResearched(tech.name)) false else {
+                val known = majors.count { it.tech.isResearched(tech.name) }
+                if (observing && known >= legacyNeeded && known < needed) P6Counters.hit(P6Counters.BARBARIAN_WITHHELD)
+                known >= needed
+            }
         }
         barbarianTech.grantTechnologiesWithoutResearch(gainedTechs)
     }

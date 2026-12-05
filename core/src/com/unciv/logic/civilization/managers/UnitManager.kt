@@ -156,8 +156,8 @@ class UnitManager(val civInfo: Civilization) {
     @Readonly fun getCivUnitsSize(): Int = unitList.size
 
     /**
-     *  CvPlayer::GetNumUnitsToSupply (CvPlayer::getNumMilitaryUnits less the supply-free units, which we have none of): the units that
-     *  use supply, those the original gives the MilitarySupport flag ([MapUnit.usesUnitSupply]). Not the workers, settlers, Great People
+     *  CvPlayer::GetNumUnitsToSupply: units using supply ([MapUnit.usesUnitSupply]); with `unitSupplyLikeVp`, supply-free promotions
+     *  can exempt a unit. Not the workers, settlers, Great People
      *  and religious units, which [getCivUnitsSize] counts.
      */
     @Readonly fun getNumUnitsToSupply(): Int {

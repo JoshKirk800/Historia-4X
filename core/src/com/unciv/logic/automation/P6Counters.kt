@@ -94,7 +94,12 @@ object P6Counters {
     const val EMERGENCY_RANGED_ATTEMPTS = 80
     const val EMERGENCY_DEFENSE_ATTEMPTS = 81
 
-    private val counts = AtomicLongArray(82)
+    const val UPGRADE_SUPPLY_EVALUATIONS = 82
+    const val UPGRADE_SUPPLY_BLOCKED = 83
+    const val UPGRADE_SUPPLY_USING = 84
+    const val UPGRADE_SUPPLY_UNDER = 85
+
+    private val counts = AtomicLongArray(86)
     @Pure @Suppress("purity") // Like logging, telemetry is external to game state.
     fun hit(id: Int) { if (enabled) counts.incrementAndGet(id) }
     @Pure @Suppress("purity") // The counter cannot affect the result observed by game code.
@@ -148,6 +153,11 @@ object P6Counters {
         metric(EMERGENCY_BUILDING_ATTEMPTS, "building purchase attempts")
         metric(EMERGENCY_RANGED_ATTEMPTS, "ranged unit purchase attempts")
         metric(EMERGENCY_DEFENSE_ATTEMPTS, "defense unit purchase attempts")
+        group("tacticalUpgradeSupplyLikeVp")
+        metric(UPGRADE_SUPPLY_EVALUATIONS, "eligible tactical upgrade guard evaluations")
+        metric(UPGRADE_SUPPLY_BLOCKED, "upgrades blocked at or above limit")
+        metric(UPGRADE_SUPPLY_USING, "upgrades allowed for supply-using units at or above limit")
+        metric(UPGRADE_SUPPLY_UNDER, "upgrades allowed below limit")
         group("tacticalSwapReadinessLikeVp")
         metric(SWAP_EVALUATIONS, "eligible swap search evaluations")
         metric(SWAP_CHANGED, "readiness decisions differing from legacy")

@@ -29,8 +29,7 @@ object Nuke {
      *  - Not if we would need to declare war on someone we can't.
      *  - Disallow nuking the tile the nuke is in, as per Civ5 (but not nuking your own tiles/units otherwise)
      *
-     *  [BattleTable.simulateNuke] checks range, and the AI sets nukes off in [com.unciv.logic.automation.strategy.NavalOperationLogic.nukeInPosition]
-     *  once the operation's army is in position, so that check is omitted here.
+     *  Range is checked here as well as in [BattleTable.simulateNuke]; the AI launches once its operation's army is in position.
      */
     @Readonly
     fun mayUseNuke(nuke: MapUnitCombatant, targetTile: Tile): Boolean {

@@ -334,8 +334,8 @@ object TacticalSimulation {
     }
 
     /**
-     *  CvTacticalAI::ExecuteAirAttack: aircraft first, whatever else is going on: each of them with more than 30 health strikes as often as it
-     *  can at the best target near [target] in its range (damage, a kill, and what it takes in return; cities only if [target] is one).
+     *  CvTacticalAI::ExecuteAirAttack: ready aircraft (more than half health) strike while above 30 health, as often as they can at the best
+     *  nearby target in range. Missiles get a kill bonus; others weigh damage against distance and retaliation. Cities require a city [target].
      */
     private fun executeAirAttack(ctx: TacticalContext, target: Tile, aircraft: List<MapUnit>) {
         val civ = ctx.civ

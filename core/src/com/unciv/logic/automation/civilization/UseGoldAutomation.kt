@@ -1,6 +1,7 @@
 package com.unciv.logic.automation.civilization
 
 import com.unciv.logic.automation.AiDecisionLog
+import com.unciv.logic.automation.P6Counters
 import com.unciv.logic.automation.city.HurryChoice
 import com.unciv.logic.automation.diplomacy.DiplomacyTurn
 import com.unciv.logic.automation.diplomacy.DisputeLevel
@@ -104,14 +105,29 @@ object UseGoldAutomation {
     }
 
     /**
-     *  CvUnit::DoUpgrade for CvTacticalAI's garrison, guard and bastion moves: [unit] upgrades to its normal upgrade now if the tech, the
-     *  resources, the gold, its movement and its tile (our land) allow it; [free] (the barbarians' camp defenders) needs only the tech and resources.
-     *  The supply check of the original is not made.
+     *  With tacticalUpgradeSupplyLikeVp, apply VP's current-unit supply guard to eligible non-free tactical upgrades; the guard matches VP,
+     *  but the surrounding upgrade eligibility and supply calculations are Historia's and are not fully VP-equivalent.
+     *  CvTacticalAI::UnitProcessed (V:CvTacticalAI.cpp:5452-5483) tests used < cap OR current unit is not NoSupply, after readiness and health.
+     *  Used maps to UnitManager.getNumUnitsToSupply, cap to CivInfoStatsForNextTurn.getUnitSupply, and NoSupply to MapUnit.isNoSupply
+     *  (unit or promotion). Their supply behavior depends on unitSupplyLikeVp. Tactical callers check health; homeland upgrades use their own loop.
+     *  [free] is the separate barbarian camp defender path and does not use this guard. Otherwise tech, resources, gold, movement and own land apply.
      *  @return the upgraded unit (a new instance on the same tile), null if it did not upgrade
      */
     fun upgradeNow(unit: MapUnit, free: Boolean = false): MapUnit? {
         val upgrade = upgradeFor(unit) ?: return null
         if (!unit.upgrade.canPerformUpgrade(upgrade, isFree = free)) return null
+        if (!free && unit.civ.gameInfo.ruleset.modOptions.constants.tacticalUpgradeSupplyLikeVp) {
+            P6Counters.hit(P6Counters.UPGRADE_SUPPLY_EVALUATIONS)
+            val civ = unit.civ
+            if (civ.units.getNumUnitsToSupply() < civ.stats.getUnitSupply()) {
+                P6Counters.hit(P6Counters.UPGRADE_SUPPLY_UNDER)
+            } else if (!unit.isNoSupply()) {
+                P6Counters.hit(P6Counters.UPGRADE_SUPPLY_USING)
+            } else {
+                P6Counters.hit(P6Counters.UPGRADE_SUPPLY_BLOCKED)
+                return null
+            }
+        }
         val tile = unit.getTile()
         unit.upgrade.performUpgrade(upgrade, isFree = free)
         return tile.militaryUnit?.takeIf { it.baseUnit == upgrade.upgradedUnit } ?: tile.civilianUnit

@@ -946,6 +946,182 @@ class P6CountersTests {
         }
     }
 
+    @Test fun `tactical supply guard uses current unit and strict supply boundary`() {
+        val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
+        game.makeHexagonalMap(5)
+        val civ = game.addCiv(isPlayer = true)
+        game.addCity(civ, game.getTile(HexCoord.Zero))
+        val constants = game.ruleset.modOptions.constants
+        val difficulty = civ.getDifficulty()
+        val oldBase = difficulty.unitSupplyBase
+        val oldCity = difficulty.unitSupplyPerCity
+        val oldPopulation = constants.unitSupplyPerPopulation
+        val oldSupply = constants.unitSupplyLikeVp
+        val oldGuard = constants.tacticalUpgradeSupplyLikeVp
+        val oldWeariness = constants.unitSupplyWarWearinessLikeVp
+        try {
+            constants.unitSupplyWarWearinessLikeVp = false
+            // One city's empire divisor reduces 11 to 10 in the BNW fixture.
+            difficulty.unitSupplyBase = 11
+            difficulty.unitSupplyPerCity = 0
+            constants.unitSupplyPerPopulation = 0.0
+            constants.unitSupplyLikeVp = true
+            constants.tacticalUpgradeSupplyLikeVp = true
+            val target = game.createBaseUnit("Sword").apply { strength = 10; movement = 2; cost = 100 }
+            val using = game.createBaseUnit("Sword").apply { strength = 8; movement = 2; cost = 40; upgradesTo = target.name }
+            val free = game.createBaseUnit("Sword", "Does not use unit supply").apply {
+                strength = 8; movement = 2; cost = 40; upgradesTo = target.name
+            }
+            val tile = civ.cities.first().getCenterTile()
+            civ.addGold(10000)
+            val fillers = (0 until 11).map { game.addUnit(using.name, civ, null) }
+            P6Counters.enabled = true
+            for (used in 9..11) {
+                for (noSupply in listOf(false, true)) {
+                    val needed = used - if (noSupply) 0 else 1
+                    for ((index, filler) in fillers.withIndex()) {
+                        if (index < needed && filler !in civ.units.getCivUnits().toList()) civ.units.addUnit(filler)
+                        if (index >= needed && filler in civ.units.getCivUnits().toList()) civ.units.removeUnit(filler)
+                    }
+                    val unit = game.addUnit(if (noSupply) free.name else using.name, civ, tile)
+                    assertEquals(10, civ.stats.getUnitSupply())
+                    assertEquals(used, civ.units.getNumUnitsToSupply())
+                    val gold = civ.gold
+                    val cost = unit.upgrade.getCostOfUpgrade(target)
+                    val result = com.unciv.logic.automation.civilization.UseGoldAutomation.upgradeNow(unit)
+                    val allowed = used < 10 || !noSupply
+                    if (allowed) {
+                        assertTrue(unit.isDestroyed)
+                        assertEquals(target.name, result?.name)
+                        assertEquals(gold - cost, civ.gold)
+                        result!!.destroy()
+                    } else {
+                        assertTrue(result == null)
+                        assertEquals(unit, tile.militaryUnit)
+                        assertEquals(gold, civ.gold)
+                        unit.destroy()
+                    }
+                }
+            }
+            val counts = P6Counters.snapshot()
+            assertEquals(6L, counts[P6Counters.UPGRADE_SUPPLY_EVALUATIONS])
+            assertEquals(2L, counts[P6Counters.UPGRADE_SUPPLY_BLOCKED])
+            assertEquals(2L, counts[P6Counters.UPGRADE_SUPPLY_USING])
+            assertEquals(2L, counts[P6Counters.UPGRADE_SUPPLY_UNDER])
+
+            // At 11/10 the legacy, free and homeland paths must still upgrade a no-supply unit.
+            constants.tacticalUpgradeSupplyLikeVp = false
+            var unit = game.addUnit(free.name, civ, tile)
+            var result = com.unciv.logic.automation.civilization.UseGoldAutomation.upgradeNow(unit)
+            assertEquals(target.name, result?.name)
+            result!!.destroy()
+            constants.tacticalUpgradeSupplyLikeVp = true
+            unit = game.addUnit(free.name, civ, tile)
+            val gold = civ.gold
+            result = com.unciv.logic.automation.civilization.UseGoldAutomation.upgradeNow(unit, free = true)
+            assertEquals(target.name, result?.name)
+            assertEquals(gold, civ.gold)
+            result!!.destroy()
+            unit = game.addUnit(free.name, civ, tile)
+            assertEquals(1, com.unciv.logic.automation.civilization.UseGoldAutomation.plotUpgradeMoves(civ, sequenceOf(unit)).upgraded)
+            assertEquals(target.name, tile.militaryUnit?.name)
+            tile.militaryUnit!!.destroy()
+            unit = game.addUnit(using.name, civ, tile)
+            unit.currentMovement = 0f
+            assertTrue(com.unciv.logic.automation.civilization.UseGoldAutomation.upgradeNow(unit) == null)
+            assertEquals(unit, tile.militaryUnit)
+            unit.currentMovement = 2f
+            target.requiredResource = "Iron"
+            assertTrue(com.unciv.logic.automation.civilization.UseGoldAutomation.upgradeNow(unit) == null)
+            assertEquals(unit, tile.militaryUnit)
+            target.requiredResource = null
+            unit.destroy()
+            val outside = game.getTile(HexCoord(0, 4))
+            unit = game.addUnit(using.name, civ, outside)
+            assertTrue(com.unciv.logic.automation.civilization.UseGoldAutomation.upgradeNow(unit) == null)
+            assertEquals(unit, outside.militaryUnit)
+        } finally {
+            difficulty.unitSupplyBase = oldBase
+            difficulty.unitSupplyPerCity = oldCity
+            constants.unitSupplyPerPopulation = oldPopulation
+            constants.unitSupplyLikeVp = oldSupply
+            constants.tacticalUpgradeSupplyLikeVp = oldGuard
+            constants.unitSupplyWarWearinessLikeVp = oldWeariness
+        }
+    }
+
+    @Test fun `garrison tactical upgrade marks the replacement processed`() {
+        val fixture = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
+        fixture.makeHexagonalMap(16)
+        val owner = fixture.addCiv()
+        val opponent = fixture.addCiv()
+        owner.diplomacyFunctions.makeCivilizationsMeet(opponent)
+        owner.getDiplomacyManager(opponent)!!.declareWar()
+        val city = fixture.addCity(owner, fixture.getTile(HexCoord(0, -10)))
+        fixture.addCity(opponent, fixture.getTile(HexCoord.Zero))
+        fixture.addUnit("Warrior", opponent, fixture.getTile(HexCoord(0, -9)))
+        for (tile in fixture.tileMap.values) tile.setExplored(owner, true)
+        owner.viewableTiles = fixture.tileMap.values.toSet()
+        val target = fixture.createBaseUnit("Sword").apply { strength = 10; movement = 2; cost = 100 }
+        val source = fixture.createBaseUnit("Sword").apply { strength = 8; movement = 2; cost = 40; upgradesTo = target.name }
+        val unit = fixture.addUnit(source.name, owner, city.getCenterTile())
+        owner.addGold(10000)
+        val constants = fixture.ruleset.modOptions.constants
+        val old = constants.tacticalUpgradeSupplyLikeVp
+        try {
+            constants.tacticalUpgradeSupplyLikeVp = true
+            owner.ai.invalidateTurnCaches()
+            val map = owner.ai.tactical.map
+            val ctx = TacticalContext(owner, map, owner.ai.plotDanger, AutomationCache(), listOf(unit), TacticalTargets.find(owner, map))
+            unit.health = 99
+            GarrisonMoves.plotGarrisonMoves(ctx, 2)
+            assertEquals(unit, city.getCenterTile().militaryUnit)
+            assertTrue(unit in ctx.cache.processedUnits)
+            unit.health = unit.getMaxHealth()
+            unit.currentMovement = unit.getMaxMovement().toFloat()
+            ctx.cache.processedUnits.clear()
+            GarrisonMoves.plotGarrisonMoves(ctx, 2)
+            val replacement = city.getCenterTile().militaryUnit!!
+            assertEquals(target.name, replacement.name)
+            assertTrue(unit.isDestroyed)
+            assertTrue(replacement in ctx.cache.processedUnits)
+        } finally {
+            constants.tacticalUpgradeSupplyLikeVp = old
+        }
+    }
+
+    @Test fun `barbarian camp defense still upgrades for free and processes replacement`() {
+        val fixture = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
+        fixture.makeHexagonalMap(5)
+        val barbarians = fixture.addBarbarianCiv()
+        barbarians.ai.setTransients(barbarians)
+        fixture.gameInfo.barbarians.gameInfo = fixture.gameInfo
+        val camp = fixture.getTile(HexCoord.Zero)
+        camp.setImprovementBasic(com.unciv.Constants.barbarianEncampment)
+        val target = fixture.createBaseUnit("Sword").apply { strength = 10; movement = 2; cost = 100 }
+        val source = fixture.createBaseUnit("Sword", "Does not use unit supply").apply {
+            strength = 8; movement = 2; cost = 40; upgradesTo = target.name
+        }
+        val unit = fixture.addUnit(source.name, barbarians, camp)
+        barbarians.viewableTiles = fixture.tileMap.values.toSet()
+        val constants = fixture.ruleset.modOptions.constants
+        val old = constants.tacticalUpgradeSupplyLikeVp
+        try {
+            constants.tacticalUpgradeSupplyLikeVp = true
+            val cache = AutomationCache()
+            val ctx = TacticalContext(barbarians, null, barbarians.ai.plotDanger, cache, listOf(unit), TacticalTargets.find(barbarians, null))
+            val gold = barbarians.gold
+            BarbarianMoves.plotCampDefenseMoves(ctx)
+            val replacement = camp.militaryUnit!!
+            assertEquals(target.name, replacement.name)
+            assertTrue(unit.isDestroyed)
+            assertEquals(gold, barbarians.gold)
+            assertTrue(replacement in cache.processedUnits)
+        } finally {
+            constants.tacticalUpgradeSupplyLikeVp = old
+        }
+    }
+
     @Test fun `report has fixed names and order`() {
         val report = P6Counters.report()
         assertTrue(report.startsWith("## P6 switch counters\n"))
@@ -954,7 +1130,7 @@ class P6CountersTests {
         assertTrue(report.contains("not observable in the headless sim"))
         assertTrue(!report.contains("not instrumented yet"))
         for (name in listOf("flatHealingLikeVp", "tacticalSwapReadinessLikeVp", "tacticalGarrisonScoringLikeVp",
-                "tacticalBlockadeScoringLikeVp", "barbarianTechLikeVp", "emergencyPurchasesLikeVp"))
+                "tacticalBlockadeScoringLikeVp", "barbarianTechLikeVp", "emergencyPurchasesLikeVp", "tacticalUpgradeSupplyLikeVp"))
             assertTrue(report.contains("- $name:\n"))
         assertTrue(report.contains("supply-cap slots removed sum: 0"))
         val groups = listOf("airCasualtyEventsLikeVp", "keepConqueredBuildingsLikeVp", "captureOrderingLikeVp",

@@ -291,6 +291,8 @@ class ModConstants {
     /** VP emergency purchasing subset (V:CvTacticalAI.cpp:1746-1790), NOT VP-equivalent: purchased-unit damage and the default
      *  COUNTER roll are unported; see EmergencyPurchases. BNW ships this false, preserving the legacy path. */
     var emergencyPurchasesLikeVp = false
+    /** Apply VP's tactical upgrade supply guard (V:CvTacticalAI.cpp:5452-5483); supply and upgrade eligibility remain Historia's. */
+    var tacticalUpgradeSupplyLikeVp = false
     /** VP makeNextAssignments and ReadyToSwap (V:CvTacticalAI.cpp:9390-9494, V:CvUnit.cpp:30007-30037): check blocker readiness. */
     var tacticalSwapReadinessLikeVp = false
     /** VP CvUnit::GetMaxAttackStrength (V:CvUnit.cpp:16643-16652) and

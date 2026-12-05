@@ -47,6 +47,26 @@ data class PromotionValueVpInput(
     val ownRoughDefense: Int = 0,
     val outsideFriendlyLands: Int = 0,
     val ownOutsideFriendlyLands: Int = 0,
+    val recon: Int = 1,
+    val attackAboveHealth: Int = 0,
+    val ownAttackAboveHealth: Int = 0,
+    val attackBelowHealth: Int = 0,
+    val ownAttackBelowHealth: Int = 0,
+    val ownHpHealedIfDefeatEnemy: Int = 0,
+    val attackWounded: Int = 0,
+    val ownAttackWounded: Int = 0,
+    val adjacent: Int = 0,
+    val noAdjacentUnit: Int = 0,
+    val adjacentCityDefense: Int = 0,
+    val ownAdjacentCityDefense: Int = 0,
+    val flankAttack: Int = 0,
+    val ownFlankAttack: Int = 0,
+    val extraFlankPower: Int = 0,
+    val rangedFlankAttack: Boolean = false,
+    val ownRangedFlankAttack: Boolean = false,
+    val canMoveAfterAttacking: Boolean = false,
+    val attackFortified: Int = 0,
+    val ownAttackFortified: Int = 0,
     /** Unit type IsMounted(). */
     val mounted: Boolean = false,
     /** The plot has an owner and that owner is at war with the unit owner. */
@@ -54,9 +74,9 @@ data class PromotionValueVpInput(
 )
 
 /**
- * Uncalled partial raw score, not a complete scorer. CvUnit::AI_promotionValue clamps the five
- * flavors used here and accumulates these terms in order (V:CvUnit.cpp:32133-32420).
- * All terms after V:CvUnit.cpp:32420, the final modifier and cast, and production input mapping
+ * Uncalled partial raw score, not a complete scorer. CvUnit::AI_promotionValue clamps the six
+ * flavors used here and accumulates these terms in order (V:CvUnit.cpp:32133-32560).
+ * All terms after V:CvUnit.cpp:32560, the final modifier and cast, and production input mapping
  * and dispatch are omitted. Integer expressions are evaluated before conversion to Double, except
  * the existing attack modifier is converted before adding the candidate. Float literals are widened.
  */
@@ -144,6 +164,84 @@ object PromotionValueVp {
             var extra = (input.outsideFriendlyLands + input.ownOutsideFriendlyLands.toDouble()) * (mobile + 2 * offense)
             extra *= 0.7
             if (input.plotOwnerAtWar) extra *= 1.5
+            value += extra
+        }
+        return healthAndFlankValue(input, value)
+    }
+
+    private fun healthAndFlankValue(input: PromotionValueVpInput, prior: Double): Double {
+        val offense = input.offense.coerceIn(1, 20)
+        val defense = input.defense.coerceIn(1, 20)
+        val cityDefense = input.cityDefense.coerceIn(1, 20)
+        val ranged = input.ranged.coerceIn(1, 20)
+        val mobile = input.mobile.coerceIn(1, 20)
+        val recon = input.recon.coerceIn(1, 20)
+        var value = prior
+        if (input.attackAboveHealth != 0) {
+            var extra = (input.attackAboveHealth + input.ownAttackAboveHealth.toDouble()) * (defense + 2 * cityDefense)
+            extra *= if (input.canAttackRanged) 0.45 else 0.2
+            value += extra
+        }
+        if (input.attackBelowHealth != 0) {
+            var extra = (input.attackBelowHealth + (input.ownAttackBelowHealth + input.ownHpHealedIfDefeatEnemy).toDouble()) *
+                (defense + 2 * offense)
+            extra *= if (input.canAttackRanged) 0.25 else 0.4
+            if (input.mounted) extra *= 1.5
+            value += extra
+        }
+        if (input.attackWounded != 0) {
+            var extra = (input.attackWounded + input.ownAttackWounded.toDouble()) * (offense + defense + mobile)
+            if (input.canAttackRanged) extra *= 0.5 else {
+                extra *= 0.4
+                if (input.mounted) extra *= 1.6
+            }
+            value += extra
+        }
+        if (input.adjacent != 0) {
+            var extra = (input.adjacent * (offense + defense + cityDefense)).toDouble()
+            extra *= 1.6
+            extra /= maxOf(1, input.baseMoves)
+            value += extra
+        }
+        if (input.noAdjacentUnit != 0) {
+            var extra = (input.noAdjacentUnit * (mobile + 2 * offense)).toDouble()
+            extra /= 1.6
+            extra *= maxOf(1, input.baseMoves)
+            value += extra
+        }
+        if (input.adjacentCityDefense != 0) {
+            var extra = (input.adjacentCityDefense * (defense + 4 * cityDefense)).toDouble()
+            extra *= 100 + input.ownAdjacentCityDefense
+            extra /= 100
+            extra *= 0.5
+            value += extra
+        }
+        if (input.flankAttack > 0) {
+            var extra = (input.flankAttack * (defense + offense + mobile)).toDouble()
+            extra *= 100 + input.ownFlankAttack
+            extra /= 100
+            extra *= 0.5
+            extra *= (2 + input.baseMoves) / 2
+            value += extra
+        }
+        if (input.extraFlankPower > 0) {
+            var extra = (input.extraFlankPower * (offense + mobile + recon)).toDouble()
+            extra *= 100 + input.ownFlankAttack
+            extra /= 100
+            extra *= (2 + input.baseMoves) / 2
+            value += extra
+        }
+        if (input.rangedFlankAttack && !input.ownRangedFlankAttack && input.canAttackRanged) {
+            var extra = (offense + mobile).toDouble()
+            extra *= 2
+            extra *= maxOf(1, input.baseMoves)
+            if (input.canMoveAfterAttacking || input.range > 1) extra *= 5
+            value += extra
+        }
+        if (input.attackFortified != 0) {
+            var extra = input.attackFortified + input.ownAttackFortified.toDouble()
+            extra *= if (input.canAttackRanged) 2 * ranged + offense else 3 * offense
+            extra *= if (input.canAttackRanged) 0.3 else 0.15
             value += extra
         }
         return value

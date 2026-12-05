@@ -122,7 +122,7 @@ class PromotionAiTests {
 
     @Test
     fun `a promotion the original rates nothing of is not taken`() {
-        // A submarine that has Wolfpack I may take Wolfpack II or Torpedo I (plain attack bonuses the rating does not read) or Mobility (rated by its extra move; in
+        // A submarine that has Wolfpack I may take Wolfpack II or Torpedo I (plain attack bonuses Historia's rating does not read) or Mobility (rated by its extra move; in
         // Vox Populi's promotions Targeting I is no longer a submarine's)
         game.setTileTerrain(HexCoord(2, 0), "Ocean")
         val submarine = unit("Submarine", HexCoord(2, 0))

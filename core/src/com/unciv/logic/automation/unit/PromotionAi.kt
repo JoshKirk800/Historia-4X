@@ -21,9 +21,9 @@ import kotlin.random.Random
  *  (CvUnit::AI_promote), each time the one CvUnit::AI_promotionValue rates highest, until it cannot afford another.
  *  The original does this at the end of CvPlayer::doTurnUnits, which runs when the player's turn starts, before its units move.
  *
- *  A promotion is rated from the player's personality flavors, the unit's AI type and what the unit already has, by the columns of its
- *  UnitPromotions row (AI.json `promotionAi`); one that adds up to nothing is never taken. Equal ratings are told apart by the roll
- *  that is added to every positive one (0 to 14, from the civilization's random) and, if still equal, by the order of the XML rows.
+ *  Historia rates a promotion from the player's flavors, unit AI type, existing effects, AI.json `promotionAi` row and supported uniques.
+ *  Its legacy rule adds a civilization random roll from 0 to 14 to every positive rating, then keeps the first equal rating.
+ *  VP instead uses a stateless seeded roll bounded by the positive value after its selection adjustments.
  *  Unciv has no free promotions to take in the original, so only XP buys one.
  *
  *  Unciv promotions and the XML promotions they stand for: by name, except Besiege = PROMOTION_SIEGE, Extended Range = PROMOTION_RANGE,
@@ -31,8 +31,8 @@ import kotlin.random.Random
  *  PROMOTION_HELI_AMBUSH_1 and 2, Siege I to III = PROMOTION_AIR_SIEGE_1 to 3, Mobility I and II = PROMOTION_HELI_MOBILITY_1 and 2.
  *  Unciv merged equal ones: Ambush I and II also stand for PROMOTION_AIR_AMBUSH_1 and 2, Logistics for PROMOTION_AIR_LOGISTICS, Air
  *  Repair for PROMOTION_REPAIR and PROMOTION_HELI_REPAIR (the promotion count of the tree is the same, the rating does not differ).
- *  A promotion without a row reads nothing of what the original rates (Wolfpack, Flight Deck, Landing Party, Morale, the unique unit
- *  abilities, ...) and is worth 0. The promotions units start with in the original and Unciv gives as unique abilities (Unit_FreePromotions,
+ *  A promotion without a row can still be valued by [vpUniqueValue]; other effects, such as Wolfpack's attack bonus, are not scored here.
+ *  VP's scorer values additional effects including Wolfpack. The promotions units start with in the original and Unciv gives as unique abilities (Unit_FreePromotions,
  *  for example Pikeman's bonus against mounted units) count as what the unit already has through [com.unciv.models.ruleset.ai.UnitAiTypesDef.freePromotions].
  */
 object PromotionAi {
@@ -112,7 +112,7 @@ object PromotionAi {
         UnitAiType.PIRATE_SEA, UnitAiType.ESCORT_SEA, UnitAiType.PARADROP
     )
 
-    /** CvUnit::AI_promotionValue of [promotion] for [unit]: 0 for one the original rates nothing of or the unit cannot take */
+    /** Historia's rating of [promotion] for [unit]: 0 if no supported effect is valued or the unit cannot take its row */
     fun promotionValue(unit: MapUnit, promotion: Promotion, random: Random): Int {
         val rules = unit.civ.gameInfo.ruleset.ai
         val def = rules.promotionAiOf(promotion.name)
@@ -121,7 +121,7 @@ object PromotionAi {
 
     /**
      *  The rating of [promotion] for [unit]: the columns of its [def] row, if it has one and the unit can take it ([rowValue]), plus what
-     *  [vpUniqueValue] reads from the promotion's own uniques; positive ones get the roll, as the original adds it to the one value it computes.
+     *  [vpUniqueValue] reads from the promotion's own uniques; positive ratings get Historia's legacy fixed-range roll.
      *  [effects] is the unit's, needed with a [def].
      */
     private fun rate(unit: MapUnit, def: PromotionAiDef?, effects: UnitEffects?, promotion: Promotion, random: Random): Int {

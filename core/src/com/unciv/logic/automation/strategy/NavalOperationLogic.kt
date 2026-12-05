@@ -203,7 +203,7 @@ object NavalOperationLogic {
     }
 
     /**
-     *  CvAIOperationNukeAttack::FindBestTarget: of our nukes and the enemy's cities in the nuke's range, the pair with the best value: the city's
+     *  Legacy selection, inspired by CvAIOperationNukeAttack::FindBestTarget: of our nukes and the enemy's cities in range, the pair with the best value: the city's
      *  population less a fifth of its damage; each tile in the blast radius adds or removes by who owns it (ours -1, -5 with an improvement, -1000
      *  with a resource; the enemy's +1, +2, +5; a third party's -1000, which would start a war), each unit on it (ours -2, the enemy's +2, a third
      *  party's -1000); a capital counts double.

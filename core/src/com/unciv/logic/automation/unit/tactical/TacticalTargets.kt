@@ -101,7 +101,7 @@ class TacticalTargets private constructor(val all: List<TacticalTarget>) {
         /** The tiles around a zone's city whose targets belong to the zone as well */
         private const val TARGETS_NEAR_CITY = 2
 
-        /** The mean of the damage roll: expected damage is the original's getCombatDamage without randomness */
+        /** Mean damage roll: VP's deterministic base damage uses half the random range; air retaliation without randomness adds zero. */
         const val EXPECTED_RANDOMNESS = 0.5f
 
         /** FindTacticalTargets: the defense bonus (percent) from which a plot is worth a bastion */

@@ -67,6 +67,22 @@ data class PromotionValueVpInput(
     val canMoveAfterAttacking: Boolean = false,
     val attackFortified: Int = 0,
     val ownAttackFortified: Int = 0,
+    /** Candidate GetHPHealedIfDefeatEnemy (HPHealedIfDestroyEnemy). */
+    val hpHealedIfDefeatEnemy: Int = 0,
+    /** Candidate GetAOEDamageOnKill. */
+    val aoeDamageOnKill: Int = 0,
+    /** Candidate GetExtraWithdrawal; own unit getDefenseModifier. */
+    val extraWithdrawal: Int = 0,
+    val ownDefenseModifier: Int = 0,
+    /** Candidate GetPlagues, UnitPromotions_Plagues iApplyChance values in source order. */
+    val plagueApplyChances: List<Int> = emptyList(),
+    /** Candidate GetBlockedPromotions().size(). */
+    val blockedPromotionCount: Int = 0,
+    /** Candidate GetAdjacentEnemySapMovement. */
+    val adjacentEnemySapMovement: Int = 0,
+    /** Candidate GetCombatChange and unit GetBaseCombatStrength. */
+    val combatChange: Int = 0,
+    val baseCombatStrength: Int = 0,
     /** Unit type IsMounted(). */
     val mounted: Boolean = false,
     /** The plot has an owner and that owner is at war with the unit owner. */
@@ -75,10 +91,12 @@ data class PromotionValueVpInput(
 
 /**
  * Uncalled partial raw score, not a complete scorer. CvUnit::AI_promotionValue clamps the six
- * flavors used here and accumulates these terms in order (V:CvUnit.cpp:32133-32560).
- * All terms after V:CvUnit.cpp:32560, the final modifier and cast, and production input mapping
- * and dispatch are omitted. Integer expressions are evaluated before conversion to Double, except
- * the existing attack modifier is converted before adding the candidate. Float literals are widened.
+ * flavors used here and accumulates these terms in order (V:CvUnit.cpp:32133-32644).
+ * All later terms, the final modifier and cast, and production input mapping and dispatch are omitted.
+ * Integer expressions are evaluated before conversion to Double, except existing modifiers assigned
+ * to VP's double accumulator first. Float literals are widened. CombatChange's unguarded integer
+ * denominator is a named risk: VP has undefined behavior at zero; Kotlin throws ArithmeticException.
+ * Only nonzero base combat strength is a valid source state when combatChange is nonzero.
  */
 object PromotionValueVp {
     fun partialValue(input: PromotionValueVpInput): Double {
@@ -242,6 +260,53 @@ object PromotionValueVp {
             var extra = input.attackFortified + input.ownAttackFortified.toDouble()
             extra *= if (input.canAttackRanged) 2 * ranged + offense else 3 * offense
             extra *= if (input.canAttackRanged) 0.3 else 0.15
+            value += extra
+        }
+        return killAndPlagueValue(input, value)
+    }
+
+    private fun killAndPlagueValue(input: PromotionValueVpInput, prior: Double): Double {
+        val offense = input.offense.coerceIn(1, 20)
+        val defense = input.defense.coerceIn(1, 20)
+        val cityDefense = input.cityDefense.coerceIn(1, 20)
+        val mobile = input.mobile.coerceIn(1, 20)
+        var value = prior
+        if (input.hpHealedIfDefeatEnemy != 0) {
+            var extra = (input.hpHealedIfDefeatEnemy + input.ownAttackBelowHealth.toDouble()) * (offense + 2 * defense)
+            extra *= 1.5
+            extra *= 0.5 + 0.5 * input.damage / maxOf(1, input.maxHitPoints)
+            value += extra
+        }
+        if (input.aoeDamageOnKill != 0) {
+            val extra = (input.aoeDamageOnKill + input.ownAttackBelowHealth.toDouble()) * (2 * offense + mobile)
+            value += extra
+        }
+        if (input.extraWithdrawal != 0) {
+            var extra = (input.extraWithdrawal + (-2 * input.ownDefenseModifier).toDouble()) * (2 * mobile + defense)
+            extra *= 0.2
+            if (input.canAttackRanged) extra *= 2
+            value += extra
+        }
+        if (input.plagueApplyChances.isNotEmpty()) {
+            var extra = (input.plagueApplyChances.sum() * (offense + defense + cityDefense)).toDouble()
+            extra *= 0.08
+            value += extra
+        }
+        if (input.blockedPromotionCount != 0) {
+            var extra = (2 * offense + defense).toDouble()
+            extra *= input.blockedPromotionCount
+            extra *= 4
+            value += extra
+        }
+        if (input.adjacentEnemySapMovement != 0) {
+            var extra = (input.adjacentEnemySapMovement * (offense + defense + cityDefense)).toDouble()
+            extra *= 0.1
+            if (input.canAttackRanged) extra /= maxOf(1, input.range)
+            value += extra
+        }
+        if (input.combatChange != 0) {
+            var extra = (100 * input.combatChange / input.baseCombatStrength * (offense + defense)).toDouble()
+            extra *= 0.5
             value += extra
         }
         return value

@@ -376,8 +376,8 @@ class CivInfoStatsForNextTurn(val civInfo: Civilization) {
      *  The supply of expended Great People (CvPlayer::GetUnitSupplyFromExpendedGreatPeople, [Civilization.unitSupplyFromExpendedGreatPeople]) is in with
      *  `unitSupplyExpendedGreatPeopleLikeVp`, before the empire size divisor. A major's war weariness reduction (CvPlayer::GetSupplyReductionFromWarWeariness,
      *  [getSupplyReductionFromWarWeariness]) takes its percent off the total with `unitSupplyWarWearinessLikeVp`.
-     *  Not in it, for lack of the state: the player-wide
-     *  building supply (CitySupplyFlatGlobal, CitySupplyModifierGlobal), the player and trait supply and puppet-share changes,
+     *  Global building flat supply per city and population percent are also read with `unitSupplyBuildingsLikeVp`.
+     *  Not in it: project supply, the player and trait supply and puppet-share changes,
      *  the era columns of the difficulty and the start era's base supply, the city-state trait and personality modifiers (all 0 in Vox Populi) and the cities not yet
      *  decided on (CvCity::IsIgnoreCityForHappiness).
      */

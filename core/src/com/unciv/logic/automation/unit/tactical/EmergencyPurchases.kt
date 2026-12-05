@@ -103,7 +103,7 @@ object EmergencyPurchases {
         } else emptyList()
         val garrison = city.getCenterTile().militaryUnit?.civ == civ
         val role = if (garrison) UnitAiType.DEFENSE else UnitAiType.RANGED
-        P6Counters.hit(if (garrison) P6Counters.EMERGENCY_DEFENSE_ATTEMPTS else P6Counters.EMERGENCY_RANGED_ATTEMPTS)
+        P6Counters.hit(if (role == UnitAiType.DEFENSE) P6Counters.EMERGENCY_DEFENSE_ATTEMPTS else P6Counters.EMERGENCY_RANGED_ATTEMPTS)
         val unit = UseGoldAutomation.buyEmergencyUnit(civ, role, city)
         return Result(buildings, if (unit == null) emptyList() else listOf(unit))
     }

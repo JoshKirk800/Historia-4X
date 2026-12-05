@@ -115,6 +115,73 @@ class PromotionValueVpTests {
     }
 
     @Test
+    fun `kill plague withdrawal and combat change terms`() {
+        val b = PromotionValueVpInput(offense = 2, defense = 3, cityDefense = 4, mobile = 6)
+        // (2+3)*8*1.5*(.5+.5*50/100) = 45; damage is not remaining HP.
+        assertEquals(45.0, score(b.copy(hpHealedIfDefeatEnemy = 2, ownAttackBelowHealth = 3, damage = 50)), 0.0)
+        assertEquals(-30.0, score(b.copy(hpHealedIfDefeatEnemy = -3, ownAttackBelowHealth = -2)), 0.0)
+        // (2+3)*10=50; (-3-2)*10=-50.
+        assertEquals(50.0, score(b.copy(aoeDamageOnKill = 2, ownAttackBelowHealth = 3)), 0.0)
+        assertEquals(-50.0, score(b.copy(aoeDamageOnKill = -3, ownAttackBelowHealth = -2)), 0.0)
+        // (3-2*2)*15*.2=-3, ranged doubles this term only.
+        assertEquals(-3.0, score(b.copy(extraWithdrawal = 3, ownDefenseModifier = 2)), 1e-14)
+        assertEquals(-6.0, score(b.copy(extraWithdrawal = 3, ownDefenseModifier = 2, canAttackRanged = true)), 1e-14)
+        assertEquals(3.0, score(b.copy(extraWithdrawal = -3, ownDefenseModifier = -2)), 1e-14)
+        // (2+3-1)*9*.08=2.88; two blocked promotions: 7*2*4=56.
+        assertEquals(2.88, score(b.copy(plagueApplyChances = listOf(2, 3, -1))), 1e-14)
+        assertEquals(0.0, score(b.copy(plagueApplyChances = emptyList())), 0.0)
+        assertEquals(56.0, score(b.copy(blockedPromotionCount = 2)), 0.0)
+        // int(100*1/30)=3; negative truncates toward zero, not floor.
+        assertEquals(7.5, score(b.copy(combatChange = 1, baseCombatStrength = 30)), 0.0)
+        assertEquals(-7.5, score(b.copy(combatChange = -1, baseCombatStrength = 30)), 0.0)
+        // 100/101 truncates to zero; replacing 100 by 101 would score 2.5.
+        assertEquals(0.0, score(b.copy(combatChange = 1, baseCombatStrength = 101)), 0.0)
+        // Nonzero own effects must not bypass candidate guards.
+        assertEquals(0.0, score(b.copy(ownAttackBelowHealth = -2, ownDefenseModifier = -2)), 0.0)
+    }
+
+    @Test
+    fun `sap and heal division guards and local multiplier scope`() {
+        val b = PromotionValueVpInput(offense = 2, defense = 3, cityDefense = 4, mobile = 6)
+        for (r in 0..2) {
+            // 2*9*.1/max(1,r), including 0 and 1.
+            assertEquals(1.8 / maxOf(1, r), score(b.copy(adjacentEnemySapMovement = 2, canAttackRanged = true, range = r)), 1e-14)
+        }
+        assertEquals(-1.8, score(b.copy(adjacentEnemySapMovement = -2, range = 2)), 1e-14)
+        // Prior combat score 9 remains unchanged by ranged withdrawal multiplier.
+        assertEquals(3.0, score(b.copy(combatPercent = 1, extraWithdrawal = 3, ownDefenseModifier = 2, canAttackRanged = true)), 1e-14)
+        // denominator max(1,0); 8*1.5*(.5+.5*1)=12.
+        assertEquals(12.0, score(b.copy(hpHealedIfDefeatEnemy = 1, damage = 1, maxHitPoints = 0)), 0.0)
+    }
+
+    @Test
+    fun `all five slices accumulate for ranged and mounted units`() {
+        // Independently recomputed ABC, D1 and D2: D2 adds 98.83 / 102.28.
+        val input = PromotionValueVpInput(
+            offense = 2, defense = 3, cityDefense = 4, ranged = 5, mobile = 6, recon = 7,
+            instantHeal = true, damage = 50, combatPercent = 1, combatPerAlliance = 1, allies = 2,
+            combatPerLevel = 1, level = 3, vsUnhappy = 1,
+            attackMod = 1, ownAttackModifier = 1, rangedAttackModifier = 1, defenseMod = 1,
+            changeDamageValue = 1, damageTakenMod = 1, influenceFromCombatXpTimes100 = 1,
+            maxHitPointsChange = 1, rangedDefenseMod = 1, baseMoves = 3, range = 2,
+            openAttack = 1, ownOpenAttack = 1, openRangedAttack = 1, ownOpenRangedAttack = 1,
+            openDefense = 1, ownOpenDefense = 1, roughAttack = 1, ownRoughAttack = 1,
+            roughRangedAttack = 1, ownRoughRangedAttack = 1, roughDefense = 1, ownRoughDefense = 1,
+            outsideFriendlyLands = 1, ownOutsideFriendlyLands = 1,
+            attackAboveHealth = 1, ownAttackAboveHealth = 1, attackBelowHealth = 1, ownAttackBelowHealth = 1,
+            ownHpHealedIfDefeatEnemy = 1, attackWounded = 1, ownAttackWounded = 1,
+            adjacent = 1, noAdjacentUnit = 1, adjacentCityDefense = 1, ownAdjacentCityDefense = 1,
+            flankAttack = 1, extraFlankPower = 1, ownFlankAttack = 1, rangedFlankAttack = true,
+            attackFortified = 1, ownAttackFortified = 1,
+            hpHealedIfDefeatEnemy = 1, aoeDamageOnKill = 1, extraWithdrawal = 1, ownDefenseModifier = 1,
+            plagueApplyChances = listOf(2, 3, -1), blockedPromotionCount = 2,
+            adjacentEnemySapMovement = 1, combatChange = 1, baseCombatStrength = 30,
+        )
+        assertEquals(1521.2516663030785, score(input.copy(canAttackRanged = true)), 0.0)
+        assertEquals(1280.7483332498869, score(input.copy(mounted = true, plotOwnerAtWar = true)), 0.0)
+    }
+
+    @Test
     fun `switch defaults off`() = assertFalse(ModConstants().promotionValueLikeVp)
 
     @Test

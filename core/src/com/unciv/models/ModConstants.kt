@@ -27,6 +27,10 @@ class ModConstants {
     /** VP 5.4.8 CvCity::SetRetroactivePromotion grants trained promotions to existing units. */
     var retroactiveCityPromotionsLikeVp = false
 
+    /** Gates the staged VP promotion value function. Slice A only adds an uncalled pure prologue and first term group;
+     * there is no production caller, so this switch changes nothing yet. */
+    var promotionValueLikeVp: Boolean = false
+
     /** VP 5.4.8 IsPromotionValidForCivilianUnitType checks the specific civilian unit type. */
     var civilianPromotionApplicabilityLikeVp = false
 

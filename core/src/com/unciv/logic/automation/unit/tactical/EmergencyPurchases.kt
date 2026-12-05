@@ -1,13 +1,27 @@
 package com.unciv.logic.automation.unit.tactical
 
+import com.unciv.logic.automation.P6Counters
 import com.unciv.logic.automation.civilization.UseGoldAutomation
+import com.unciv.logic.automation.strategy.CityDangerAi
 import com.unciv.logic.automation.strategy.UnitAiType
 import com.unciv.logic.civilization.Civilization
 import com.unciv.logic.map.mapunit.MapUnit
 import com.unciv.models.ruleset.Building
 
 /**
- *  CvTacticalAI::PlotEmergencyPurchases: in the zone around one of our cities, on our own land, where enemy units are and we do not
+ *  The switched-on path is a subset of CvTacticalAI::PlotEmergencyPurchases (V:CvTacticalAI.cpp:1746-1790), NOT VP-equivalent:
+ *  purchased-unit damage and the default COUNTER roll are not implemented. The legacy path below is unchanged when the switch is off.
+ *
+ *  The VP path uses zone dominance ordering (NoUnitsVisible is better than Friendly), [CityDangerAi.isUnderSiege] (whose blockade rule
+ *  differs from VP), and [CityDangerAi.isInDangerOfFalling] with extraCareful=false (including recently acquired city plot danger).
+ *  Building investments use ModConstants.buildingInvestments. Unit investments do not exist (UseGoldAutomation:128 and
+ *  UnitProductionAi:43-45), so are treated as disabled, matching VP's BALANCE_UNIT_INVESTMENTS=0 in ref/db/vp.sqlite CustomModOptions.
+ *  Departure: VP's BALANCE_PURCHASED_UNIT_DAMAGE=1 default enables the damage guard; Historia has no purchased-unit damage mechanic,
+ *  so the guard is skipped (unreachable by construction, not tested). Departure: VP's AI_UNIT_PRODUCTION=0 default chooses COUNTER
+ *  on 2 of 5 seeded rolls; the alternative production setting is not modeled (UnitProductionAi:43-45), so garrisoned cities always ask
+ *  for DEFENSE (COUNTER roll unreachable by construction, not tested). Defaults are from ref/db/vp.sqlite CustomModOptions.
+ *
+ *  Legacy: in the zone around one of our cities, on our own land, where enemy units are and we do not
  *  dominate, buy defenses with gold (or faith). Not for city-states. Unless it is our capital, a city the enemy can take next turn is
  *  given up: the money is saved for elsewhere (a high priority target - [TacticalTargets] - in the zone, or within 2 tiles of the city).
  *
@@ -24,6 +38,7 @@ object EmergencyPurchases {
      *  @param highPriorityUnits the enemy units that threaten our cities ([TacticalTargetType.HighPriorityUnit] targets), asked for only if needed
      */
     fun plot(civ: Civilization, zone: DominanceZone, map: TacticalMap, highPriorityUnits: () -> Set<MapUnit>): Result? {
+        if (civ.gameInfo.ruleset.modOptions.constants.emergencyPurchasesLikeVp) return plotVp(civ, zone)
         if (civ.isCityState) return null
         val city = zone.closestCity ?: return null
         if (city.civ != civ || zone.territory != TacticalTerritory.Friendly || zone.totalEnemyUnitCount <= 0) return null
@@ -61,6 +76,36 @@ object EmergencyPurchases {
             ?: UseGoldAutomation.buyEmergencyUnit(civ, UnitAiType.DEFENSE_AIR, city)
         if (air != null) units.add(air)
         return Result(buildings, units)
+    }
+
+    private fun plotVp(civ: Civilization, zone: DominanceZone): Result? {
+        P6Counters.hit(P6Counters.EMERGENCY_EVALUATIONS)
+        if (zone.isWater) {
+            P6Counters.hit(P6Counters.EMERGENCY_WATER)
+            return null
+        }
+        val city = zone.closestCity
+        if (city == null || city.civ != civ) {
+            P6Counters.hit(P6Counters.EMERGENCY_NO_OWN_CITY)
+            return null
+        }
+        if (CityDangerAi.isInDangerOfFalling(city, extraCareful = false)) {
+            P6Counters.hit(P6Counters.EMERGENCY_FALLING)
+            return null
+        }
+        if (zone.dominance <= TacticalDominance.Friendly && !CityDangerAi.isUnderSiege(city)) {
+            P6Counters.hit(P6Counters.EMERGENCY_SAFE)
+            return null
+        }
+        val buildings = if (!civ.gameInfo.ruleset.modOptions.constants.buildingInvestments) {
+            P6Counters.hit(P6Counters.EMERGENCY_BUILDING_ATTEMPTS)
+            UseGoldAutomation.buyEmergencyBuilding(civ, city)
+        } else emptyList()
+        val garrison = city.getCenterTile().militaryUnit?.civ == civ
+        val role = if (garrison) UnitAiType.DEFENSE else UnitAiType.RANGED
+        P6Counters.hit(if (garrison) P6Counters.EMERGENCY_DEFENSE_ATTEMPTS else P6Counters.EMERGENCY_RANGED_ATTEMPTS)
+        val unit = UseGoldAutomation.buyEmergencyUnit(civ, role, city)
+        return Result(buildings, if (unit == null) emptyList() else listOf(unit))
     }
 
     /** ExtractTargetsForZone: targets not in the zone count if they are within 2 of the zone's city */

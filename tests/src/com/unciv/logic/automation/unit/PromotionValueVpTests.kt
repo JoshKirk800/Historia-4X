@@ -84,6 +84,55 @@ class PromotionValueVpTests {
     }
 
     @Test
+    fun `terrain terms use candidate guards existing modifiers and local multipliers`() {
+        val b = PromotionValueVpInput(offense = 2, defense = 3, mobile = 5, canAttackRanged = true,
+            combatPercent = 1)
+        // Existing combat contributes 6; each candidate and own modifier sum to 5.
+        assertEquals(21.0, score(b.copy(openAttack = 3, ownOpenAttack = 2)), 0.0)
+        assertEquals(36.0, score(b.copy(openAttack = 3, ownOpenAttack = 2, mounted = true)), 0.0)
+        assertEquals(23.5, score(b.copy(openRangedAttack = 3, ownOpenRangedAttack = 2)), 0.0)
+        assertEquals(41.0, score(b.copy(openRangedAttack = 3, ownOpenRangedAttack = 2, mounted = true)), 0.0)
+        assertEquals(6.0, score(b.copy(openRangedAttack = 3, canAttackRanged = false)), 0.0)
+        assertEquals(16.5, score(b.copy(openDefense = 3, ownOpenDefense = 2)), 0.0)
+        assertEquals(18.0, score(b.copy(roughAttack = 3, ownRoughAttack = 2)), 0.0)
+        assertEquals(12.0, score(b.copy(roughAttack = 3, ownRoughAttack = 2, mounted = true)), 0.0)
+        assertEquals(20.0, score(b.copy(roughRangedAttack = 3, ownRoughRangedAttack = 2)), 0.0)
+        assertEquals(6.0, score(b.copy(roughRangedAttack = 3, canAttackRanged = false)), 0.0)
+        assertEquals(16.5, score(b.copy(roughDefense = 3, ownRoughDefense = 2)), 0.0)
+        assertEquals(11.25, score(b.copy(roughDefense = 3, ownRoughDefense = 2, mounted = true)), 0.0)
+        assertEquals(37.5, score(b.copy(outsideFriendlyLands = 3, ownOutsideFriendlyLands = 2)), 1e-14)
+        assertEquals(53.25, score(b.copy(outsideFriendlyLands = 3, ownOutsideFriendlyLands = 2, plotOwnerAtWar = true)), 1e-14)
+        assertEquals(6.0, score(b.copy(ownOpenAttack = 9, ownOpenRangedAttack = 9, ownOpenDefense = 9,
+            ownRoughAttack = 9, ownRoughRangedAttack = 9, ownRoughDefense = 9, ownOutsideFriendlyLands = 9)), 0.0)
+        // 0.3 is a C++ double, not 0.3f widened to double.
+        assertEquals(3.0, score(PromotionValueVpInput(offense = 2, defense = 3, mobile = 5, openAttack = 1)), 0.0)
+        assertEquals(0.8999999999999999, score(PromotionValueVpInput(mobile = -10, openAttack = 1)), 0.0)
+        assertEquals(6.6, score(PromotionValueVpInput(mobile = 99, openAttack = 1)), 0.0)
+    }
+
+    @Test
+    fun `all three slices accumulate before local modifiers`() {
+        // A = 1297. B is the ordered sequence in the preceding mixed test.
+        // C ranged, unmounted, peace: 15 + 17.5 + 10.5 + 12 + 14 + 10.5 + 31.5.
+        // Mounted war: 30 + 35 + 10.5 + 6 + 14 + 5.25 + 47.25.
+        // Melee omits both ranged terrain terms; other C terms retain their ordering.
+        val b = PromotionValueVpInput(offense = 2, defense = 3, cityDefense = 4, ranged = 7, mobile = 5,
+            instantHeal = true, damage = 50, maxHitPoints = 100, combatPercent = 10,
+            combatPerAlliance = 2, allies = 7, allianceCap = 5, combatPerLevel = 3, level = 4, vsUnhappy = 5,
+            attackMod = 3, ownAttackModifier = 2, rangedAttackModifier = 3, defenseMod = 3,
+            changeDamageValue = 3, damageTakenMod = 3, influenceFromCombatXpTimes100 = 3,
+            maxHitPointsChange = 3, rangedDefenseMod = 3, canAttackRanged = true, baseMoves = 2, range = 3,
+            openAttack = 3, ownOpenAttack = 2, openRangedAttack = 3, ownOpenRangedAttack = 2,
+            openDefense = 3, ownOpenDefense = 2, roughAttack = 3, ownRoughAttack = 2,
+            roughRangedAttack = 3, ownRoughRangedAttack = 2, roughDefense = 3, ownRoughDefense = 2,
+            outsideFriendlyLands = 3, ownOutsideFriendlyLands = 2)
+        assertEquals(1318.9499990165234, score(b), 0.0)
+        assertEquals(1355.9499990165234, score(b.copy(mounted = true, plotOwnerAtWar = true)), 0.0)
+        assertEquals(1295.7999996960164, score(b.copy(canAttackRanged = false)), 0.0)
+        assertEquals(1315.2999996960164, score(b.copy(canAttackRanged = false, mounted = true, plotOwnerAtWar = true)), 0.0)
+    }
+
+    @Test
     fun `mixed score retains source integer order`() {
         // O,D,C,R = 1,20,3,7 after clamping; F=24. 1000+240+240+288+45/6 = 1775.
         val input = PromotionValueVpInput(offense = 0, defense = 25, cityDefense = 3, ranged = 7,

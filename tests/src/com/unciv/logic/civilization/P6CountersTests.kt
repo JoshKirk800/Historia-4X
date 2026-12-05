@@ -846,6 +846,106 @@ class P6CountersTests {
         }
     }
 
+    @Test fun `emergency purchase gates count actual decisions`() {
+        val constants = game.ruleset.modOptions.constants
+        val oldSwitch = constants.emergencyPurchasesLikeVp
+        val oldInvestments = constants.buildingInvestments
+        val city = civ.cities.first()
+        val map = civ.ai.tactical.map
+        fun zone(water: Boolean = false, ownerCity: com.unciv.logic.city.City? = city) =
+            DominanceZone(0, TacticalTerritory.Friendly, civ, 0, water, ownerCity).apply { dominance = TacticalDominance.Even }
+        fun evaluate(z: DominanceZone): LongArray {
+            P6Counters.reset()
+            EmergencyPurchases.plot(civ, z, map) { error("VP path must not request legacy targets") }
+            return P6Counters.snapshot()
+        }
+        try {
+            constants.emergencyPurchasesLikeVp = true
+            constants.buildingInvestments = false
+            P6Counters.enabled = true
+            assertEquals(1L, evaluate(zone(water = true))[P6Counters.EMERGENCY_WATER])
+            assertEquals(1L, evaluate(zone(ownerCity = null))[P6Counters.EMERGENCY_NO_OWN_CITY])
+            assertEquals(1L, evaluate(zone(ownerCity = enemy.cities.first()))[P6Counters.EMERGENCY_NO_OWN_CITY])
+            city.damageTakenLastTurn = city.health + 1
+            assertEquals(1L, evaluate(zone())[P6Counters.EMERGENCY_FALLING]) // capital has no exception
+            city.damageTakenLastTurn = 0
+            val friendly = zone().apply { dominance = TacticalDominance.Friendly }
+            assertEquals(1L, evaluate(friendly)[P6Counters.EMERGENCY_SAFE])
+            val attempts = evaluate(zone())
+            assertEquals(1L, attempts[P6Counters.EMERGENCY_BUILDING_ATTEMPTS])
+            assertEquals(1L, attempts[P6Counters.EMERGENCY_RANGED_ATTEMPTS])
+            assertEquals(0L, attempts[P6Counters.EMERGENCY_DEFENSE_ATTEMPTS])
+            constants.buildingInvestments = true
+            assertEquals(0L, evaluate(zone())[P6Counters.EMERGENCY_BUILDING_ATTEMPTS])
+            game.addUnit("Warrior", civ, city.getCenterTile())
+            val garrisoned = evaluate(zone())
+            assertEquals(0L, garrisoned[P6Counters.EMERGENCY_RANGED_ATTEMPTS])
+            assertEquals(1L, garrisoned[P6Counters.EMERGENCY_DEFENSE_ATTEMPTS])
+            val otherCity = game.addCity(civ, game.getTile(HexCoord(-6, 0)))
+            otherCity.damageTakenLastTurn = otherCity.health + 1
+            assertEquals(1L, evaluate(zone(ownerCity = otherCity))[P6Counters.EMERGENCY_FALLING])
+            city.turnAcquired = -10
+            val blockaded = city.getCenterTile().neighbors.first { it.getOwner() == civ }
+            game.addUnit("Warrior", enemy, blockaded)
+            city.damageTakenLastTurn = 10
+            assertTrue(com.unciv.logic.automation.strategy.CityDangerAi.isUnderSiege(city))
+            val siege = evaluate(friendly)
+            assertEquals(1L, siege[P6Counters.EMERGENCY_DEFENSE_ATTEMPTS])
+            constants.emergencyPurchasesLikeVp = false
+            P6Counters.reset()
+            EmergencyPurchases.plot(civ, friendly, map) { emptySet() }
+            assertEquals(0L, P6Counters.snapshot()[P6Counters.EMERGENCY_EVALUATIONS])
+        } finally {
+            city.damageTakenLastTurn = 0
+            constants.emergencyPurchasesLikeVp = oldSwitch
+            constants.buildingInvestments = oldInvestments
+            P6Counters.enabled = false
+        }
+    }
+
+    @Test fun `emergency purchase buys walls and ranged unit without investment`() {
+        val fixture = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
+        fixture.makeHexagonalMap(8)
+        val buyer = fixture.addCiv()
+        val city = fixture.addCity(buyer, fixture.getTile(HexCoord.Zero))
+        city.turnAcquired = -10
+        city.cityConstructions.addBuilding("Barracks")
+        buyer.tech.addTechnology("Construction")
+        buyer.tech.addTechnology("Military Strategy")
+        buyer.addGold(5000)
+        val bomber = fixture.createBaseUnit("Bomber").apply {
+            cost = 20
+            strength = 20
+            rangedStrength = 20
+            range = 4
+            movement = 2
+        }
+        val constants = fixture.ruleset.modOptions.constants
+        val oldSwitch = constants.emergencyPurchasesLikeVp
+        val oldInvestments = constants.buildingInvestments
+        try {
+            constants.emergencyPurchasesLikeVp = true
+            constants.buildingInvestments = false
+            val zone = DominanceZone(0, TacticalTerritory.Friendly, buyer, 0, false, city)
+            zone.dominance = TacticalDominance.Enemy
+            val result = EmergencyPurchases.plot(buyer, zone, buyer.ai.tactical.map) { error("legacy targets") }!!
+            assertTrue(city.cityConstructions.containsBuildingOrEquivalent("Walls"))
+            assertTrue(result.units.any { it.name == "Archer" || it.name == "Composite Bowman" })
+            assertTrue(buyer.units.getCivUnits().none { it.baseUnit.isAirUnit() })
+            assertEquals(bomber.name, com.unciv.logic.automation.strategy.ProductionAi.recommendUnit(city,
+                com.unciv.logic.automation.strategy.UnitAiType.ATTACK_AIR)?.name)
+            city.purchaseCooldowns.gold = 0 // The ranged purchase set the ordinary military cooldown.
+            val cost = bomber.getStatBuyCost(city, Stat.Gold)!!
+            assertTrue("air purchase must be permitted", city.cityConstructions.isConstructionPurchaseAllowed(bomber, Stat.Gold, cost))
+            val air = com.unciv.logic.automation.civilization.UseGoldAutomation.buyEmergencyUnit(buyer,
+                com.unciv.logic.automation.strategy.UnitAiType.ATTACK_AIR, city)
+            assertEquals(bomber.name, air?.name) // Air was actually affordable and eligible; the VP subset did not try it.
+        } finally {
+            constants.emergencyPurchasesLikeVp = oldSwitch
+            constants.buildingInvestments = oldInvestments
+        }
+    }
+
     @Test fun `report has fixed names and order`() {
         val report = P6Counters.report()
         assertTrue(report.startsWith("## P6 switch counters\n"))
@@ -854,7 +954,8 @@ class P6CountersTests {
         assertTrue(report.contains("not observable in the headless sim"))
         assertTrue(!report.contains("not instrumented yet"))
         for (name in listOf("flatHealingLikeVp", "tacticalSwapReadinessLikeVp", "tacticalGarrisonScoringLikeVp",
-                "tacticalBlockadeScoringLikeVp", "barbarianTechLikeVp")) assertTrue(report.contains("- $name:\n"))
+                "tacticalBlockadeScoringLikeVp", "barbarianTechLikeVp", "emergencyPurchasesLikeVp"))
+            assertTrue(report.contains("- $name:\n"))
         assertTrue(report.contains("supply-cap slots removed sum: 0"))
         val groups = listOf("airCasualtyEventsLikeVp", "keepConqueredBuildingsLikeVp", "captureOrderingLikeVp",
             "cityBlockadeStrengthLikeVp", "cityDamageTrackingLikeVp", "nukePopulationLossLikeVp")

@@ -85,7 +85,16 @@ object P6Counters {
     const val BARBARIAN_WITHHELD = 72
     const val HEAL_CHANGED_ELIGIBILITY = 73
 
-    private val counts = AtomicLongArray(74)
+    const val EMERGENCY_EVALUATIONS = 74
+    const val EMERGENCY_WATER = 75
+    const val EMERGENCY_NO_OWN_CITY = 76
+    const val EMERGENCY_FALLING = 77
+    const val EMERGENCY_SAFE = 78
+    const val EMERGENCY_BUILDING_ATTEMPTS = 79
+    const val EMERGENCY_RANGED_ATTEMPTS = 80
+    const val EMERGENCY_DEFENSE_ATTEMPTS = 81
+
+    private val counts = AtomicLongArray(82)
     @Pure @Suppress("purity") // Like logging, telemetry is external to game state.
     fun hit(id: Int) { if (enabled) counts.incrementAndGet(id) }
     @Pure @Suppress("purity") // The counter cannot affect the result observed by game code.
@@ -130,6 +139,15 @@ object P6Counters {
         group("captureOrderingLikeVp")
         metric(CAPTURE_EARLY_XP, "early XP calls")
         metric(CAPTURE_GARRISON, "captured garrison kill calls")
+        group("emergencyPurchasesLikeVp")
+        metric(EMERGENCY_EVALUATIONS, "zone evaluations")
+        metric(EMERGENCY_WATER, "water returns")
+        metric(EMERGENCY_NO_OWN_CITY, "absent or foreign city returns")
+        metric(EMERGENCY_FALLING, "falling city returns")
+        metric(EMERGENCY_SAFE, "friendly non-sieged returns")
+        metric(EMERGENCY_BUILDING_ATTEMPTS, "building purchase attempts")
+        metric(EMERGENCY_RANGED_ATTEMPTS, "ranged unit purchase attempts")
+        metric(EMERGENCY_DEFENSE_ATTEMPTS, "defense unit purchase attempts")
         group("tacticalSwapReadinessLikeVp")
         metric(SWAP_EVALUATIONS, "eligible swap search evaluations")
         metric(SWAP_CHANGED, "readiness decisions differing from legacy")

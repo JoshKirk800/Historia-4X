@@ -1,7 +1,7 @@
 package com.unciv.logic.automation.unit
 
 /** Synthetic inputs for the first, currently uncalled, part of VP's promotion value. */
-internal data class PromotionValueVpInput(
+data class PromotionValueVpInput(
     val offense: Int = 1,
     val defense: Int = 1,
     val cityDefense: Int = 1,
@@ -24,7 +24,7 @@ internal data class PromotionValueVpInput(
  * All terms after V:CvUnit.cpp:32213, the final modifier and cast, and production input mapping
  * and dispatch are omitted. Integer expressions are evaluated before conversion to Double.
  */
-internal object PromotionValueVp {
+object PromotionValueVp {
     fun partialValue(input: PromotionValueVpInput): Double {
         val offense = input.offense.coerceIn(1, 20)
         val defense = input.defense.coerceIn(1, 20)

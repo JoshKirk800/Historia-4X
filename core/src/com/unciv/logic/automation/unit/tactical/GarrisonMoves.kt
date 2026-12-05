@@ -30,7 +30,7 @@ import com.unciv.logic.map.mapunit.MapUnit
  *    to a free tile next to the city first if the new unit gets there this turn, then the new unit goes to the city and makes an opportunity attack.
  *
  *  Deviations: the enemies that count when they are two or three tiles away are those whose movement and range reach the city ([PlotDanger.canThreaten]);
- *  the supply check of the upgrades is left out; a unit that goes to the city with turns to spare simply heads for it.
+ *  the upgrade supply check is only applied with tacticalUpgradeSupplyLikeVp; a unit that goes to the city with turns to spare simply heads for it.
  */
 object GarrisonMoves {
 

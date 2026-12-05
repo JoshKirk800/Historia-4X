@@ -9,6 +9,112 @@ class PromotionValueVpTests {
     private fun score(input: PromotionValueVpInput) = PromotionValueVp.partialValue(input)
 
     @Test
+    fun `health and flank terms retain local factors`() {
+        val base = PromotionValueVpInput(offense = 2, defense = 3, cityDefense = 4, ranged = 5, mobile = 6, recon = 7)
+        // (2+3)*11*.45 and *.2; (2+3+4)*7*.25 or *.4, mounted *1.5.
+        assertEquals(24.75, score(base.copy(attackAboveHealth = 2, ownAttackAboveHealth = 3, canAttackRanged = true)), 0.0)
+        assertEquals(11.0, score(base.copy(attackAboveHealth = 2, ownAttackAboveHealth = 3)), 0.0)
+        assertEquals(15.75, score(base.copy(attackBelowHealth = 2, ownAttackBelowHealth = 3, ownHpHealedIfDefeatEnemy = 4, canAttackRanged = true)), 0.0)
+        assertEquals(37.8, score(base.copy(attackBelowHealth = 2, ownAttackBelowHealth = 3, ownHpHealedIfDefeatEnemy = 4, mounted = true)), 1e-12)
+        // (2+3)*11*.5 or *.4; mounted affects only the melee contribution.
+        assertEquals(27.5, score(base.copy(attackWounded = 2, ownAttackWounded = 3, canAttackRanged = true, mounted = true)), 0.0)
+        assertEquals(35.2, score(base.copy(attackWounded = 2, ownAttackWounded = 3, mounted = true)), 1e-12)
+        assertEquals(22.0, score(base.copy(attackWounded = 2, ownAttackWounded = 3)), 0.0)
+        // 2*9*1.6/2; 2*10/1.6*2; 2*19*125/100*.5.
+        assertEquals(14.4, score(base.copy(adjacent = 2, baseMoves = 2)), 1e-12)
+        assertEquals(25.0, score(base.copy(noAdjacentUnit = 2, baseMoves = 2)), 0.0)
+        assertEquals(23.75, score(base.copy(adjacentCityDefense = 2, ownAdjacentCityDefense = 25)), 0.0)
+        // 1*11*125/100*.5*floor((2+3)/2); 1*15*125/100*2.
+        assertEquals(13.75, score(base.copy(flankAttack = 1, ownFlankAttack = 25, baseMoves = 3)), 0.0)
+        assertEquals(37.5, score(base.copy(extraFlankPower = 1, ownFlankAttack = 25, baseMoves = 3)), 0.0)
+        assertEquals(0.0, score(base.copy(flankAttack = -1, extraFlankPower = -1)), 0.0)
+        // (2+6)*2*2*5; (2+3)*12*.3 or *6*.15.
+        assertEquals(160.0, score(base.copy(rangedFlankAttack = true, canAttackRanged = true, baseMoves = 2, range = 2)), 0.0)
+        assertEquals(0.0, score(base.copy(rangedFlankAttack = true, ownRangedFlankAttack = true, canAttackRanged = true)), 0.0)
+        assertEquals(18.0, score(base.copy(attackFortified = 2, ownAttackFortified = 3, canAttackRanged = true)), 0.0)
+        assertEquals(4.5, score(base.copy(attackFortified = 2, ownAttackFortified = 3)), 0.0)
+    }
+
+    @Test
+    fun `movement guards recon clamp and per term multiplier scope`() {
+        val base = PromotionValueVpInput(offense = 2, defense = 3, cityDefense = 4, mobile = 6)
+        // 9*1.6 / max(1,m), and 10/1.6*max(1,m).
+        for (moves in 0..2) {
+            val divisor = if (moves == 2) 2 else 1
+            assertEquals(14.4 / divisor, score(base.copy(adjacent = 1, baseMoves = moves)), 1e-12)
+            assertEquals(6.25 * divisor, score(base.copy(noAdjacentUnit = 1, baseMoves = moves)), 0.0)
+        }
+        // Recon clamps to 1 and 20; odd movement truncates before multiplication.
+        assertEquals(18.0, score(base.copy(extraFlankPower = 1, recon = -5, baseMoves = 3)), 0.0)
+        assertEquals(84.0, score(base.copy(extraFlankPower = 1, recon = 100, baseMoves = 4)), 0.0)
+        assertEquals(0.0, score(base.copy(flankAttack = 0, extraFlankPower = 0, ownFlankAttack = 50)), 0.0)
+        assertEquals(0.0, score(base.copy(rangedFlankAttack = true)), 0.0)
+        assertEquals(16.0, score(base.copy(rangedFlankAttack = true, canAttackRanged = true)), 0.0)
+        assertEquals(16.0, score(base.copy(rangedFlankAttack = true, canAttackRanged = true, baseMoves = 1)), 0.0)
+        assertEquals(32.0, score(base.copy(rangedFlankAttack = true, canAttackRanged = true, baseMoves = 2)), 0.0)
+        assertEquals(80.0, score(base.copy(rangedFlankAttack = true, canAttackRanged = true, canMoveAfterAttacking = true)), 0.0)
+        // Prior 9 remains untouched; mounted multiplies just 22 by 1.6.
+        assertEquals(44.2, score(base.copy(combatPercent = 1, attackWounded = 2, ownAttackWounded = 3, mounted = true)), 1e-12)
+    }
+
+    @Test
+    fun `all terms accumulate in source order for ranged and mounted`() {
+        // Independent oracle: ABC 1074.5166663030784 / 1071.033333249887;
+        // D1 adds 347.905 / 107.435, with binary64 operations in source order.
+        val input = PromotionValueVpInput(
+            offense = 2, defense = 3, cityDefense = 4, ranged = 5, mobile = 6, recon = 7,
+            instantHeal = true, damage = 50, combatPercent = 1, combatPerAlliance = 1, allies = 2,
+            combatPerLevel = 1, level = 3, vsUnhappy = 1,
+            attackMod = 1, ownAttackModifier = 1, rangedAttackModifier = 1, defenseMod = 1,
+            changeDamageValue = 1, damageTakenMod = 1, influenceFromCombatXpTimes100 = 1,
+            maxHitPointsChange = 1, rangedDefenseMod = 1, baseMoves = 3, range = 2,
+            openAttack = 1, ownOpenAttack = 1, openRangedAttack = 1, ownOpenRangedAttack = 1,
+            openDefense = 1, ownOpenDefense = 1, roughAttack = 1, ownRoughAttack = 1,
+            roughRangedAttack = 1, ownRoughRangedAttack = 1, roughDefense = 1, ownRoughDefense = 1,
+            outsideFriendlyLands = 1, ownOutsideFriendlyLands = 1,
+            attackAboveHealth = 1, ownAttackAboveHealth = 1, attackBelowHealth = 1, ownAttackBelowHealth = 1,
+            ownHpHealedIfDefeatEnemy = 1, attackWounded = 1, ownAttackWounded = 1,
+            adjacent = 1, noAdjacentUnit = 1, adjacentCityDefense = 1, ownAdjacentCityDefense = 1,
+            flankAttack = 1, extraFlankPower = 1, ownFlankAttack = 1, rangedFlankAttack = true,
+            attackFortified = 1, ownAttackFortified = 1,
+        )
+        assertEquals(1422.4216663030784, score(input.copy(canAttackRanged = true)), 0.0)
+        assertEquals(1178.4683332498867, score(input.copy(mounted = true, plotOwnerAtWar = true)), 0.0)
+    }
+
+    @Test
+    fun `negative candidates preserve source arithmetic and guards`() {
+        val b = PromotionValueVpInput(offense = 2, defense = 3, cityDefense = 4, ranged = 5, mobile = 6, baseMoves = 2)
+        // p=-3, own=-2: -5*11*.45; (-3-2-1)*7*.4*1.5; -5*11*.4*1.6.
+        assertEquals(-24.75, score(b.copy(attackAboveHealth = -3, ownAttackAboveHealth = -2, canAttackRanged = true)), 0.0)
+        assertEquals(-25.200000000000003, score(b.copy(attackBelowHealth = -3, ownAttackBelowHealth = -2,
+            ownHpHealedIfDefeatEnemy = -1, mounted = true)), 0.0)
+        assertEquals(-35.2, score(b.copy(attackWounded = -3, ownAttackWounded = -2, mounted = true)), 0.0)
+        // -27*1.6/2; -30/1.6*2; -57*98/100*.5; -5*12*.3.
+        assertEquals(-21.6, score(b.copy(adjacent = -3)), 1e-14)
+        assertEquals(-37.5, score(b.copy(noAdjacentUnit = -3)), 0.0)
+        assertEquals(-27.93, score(b.copy(adjacentCityDefense = -3, ownAdjacentCityDefense = -2)), 1e-14)
+        assertEquals(-18.0, score(b.copy(attackFortified = -3, ownAttackFortified = -2, canAttackRanged = true)), 0.0)
+        assertEquals(0.0, score(b.copy(flankAttack = -1, extraFlankPower = -1, ownFlankAttack = -2)), 0.0)
+        // A nonzero own value must not defeat a zero candidate guard.
+        assertEquals(0.0, score(b.copy(ownAttackAboveHealth = -2, ownAttackBelowHealth = -2,
+            ownHpHealedIfDefeatEnemy = -1, ownAttackWounded = -2, ownAttackFortified = -2,
+            ownAdjacentCityDefense = -2, ownFlankAttack = -2)), 0.0)
+    }
+
+    @Test
+    fun `mounted ranged below health and wounded apply different scopes`() {
+        val b = PromotionValueVpInput(offense = 2, defense = 3, mobile = 6, canAttackRanged = true)
+        // (2+3+4)*7*.25*1.5; (2+3)*11*.5, no mounted factor on wounded.
+        assertEquals(23.625, score(b.copy(attackBelowHealth = 2, ownAttackBelowHealth = 3,
+            ownHpHealedIfDefeatEnemy = 4, mounted = true)), 0.0)
+        assertEquals(27.5, score(b.copy(attackWounded = 2, ownAttackWounded = 3, mounted = true)), 0.0)
+        // Range exactly one does not receive the *5; range two does.
+        assertEquals(16.0, score(b.copy(rangedFlankAttack = true, range = 1)), 0.0)
+        assertEquals(80.0, score(b.copy(rangedFlankAttack = true, range = 2)), 0.0)
+    }
+
+    @Test
     fun `switch defaults off`() = assertFalse(ModConstants().promotionValueLikeVp)
 
     @Test

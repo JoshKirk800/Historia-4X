@@ -182,6 +182,124 @@ class PromotionValueVpTests {
     }
 
     @Test
+    fun `all six slices accumulate for ranged and mounted units`() {
+        val input = PromotionValueVpInput(
+            offense = 2, defense = 3, cityDefense = 4, ranged = 5, mobile = 6, recon = 7,
+            instantHeal = true, damage = 50, combatPercent = 1, combatPerAlliance = 1, allies = 2,
+            combatPerLevel = 1, level = 3, vsUnhappy = 1,
+            attackMod = 1, ownAttackModifier = 1, rangedAttackModifier = 1, defenseMod = 1,
+            changeDamageValue = 1, damageTakenMod = 1, influenceFromCombatXpTimes100 = 1,
+            maxHitPointsChange = 1, rangedDefenseMod = 1, baseMoves = 3, range = 2,
+            openAttack = 1, ownOpenAttack = 1, openRangedAttack = 1, ownOpenRangedAttack = 1,
+            openDefense = 1, ownOpenDefense = 1, roughAttack = 1, ownRoughAttack = 1,
+            roughRangedAttack = 1, ownRoughRangedAttack = 1, roughDefense = 1, ownRoughDefense = 1,
+            outsideFriendlyLands = 1, ownOutsideFriendlyLands = 1,
+            attackAboveHealth = 1, ownAttackAboveHealth = 1, attackBelowHealth = 1, ownAttackBelowHealth = 1,
+            ownHpHealedIfDefeatEnemy = 1, attackWounded = 1, ownAttackWounded = 1,
+            adjacent = 1, noAdjacentUnit = 1, adjacentCityDefense = 1, ownAdjacentCityDefense = 1,
+            flankAttack = 1, extraFlankPower = 1, ownFlankAttack = 1, rangedFlankAttack = true,
+            attackFortified = 1, ownAttackFortified = 1,
+            hpHealedIfDefeatEnemy = 1, aoeDamageOnKill = 1, extraWithdrawal = 1, ownDefenseModifier = 1,
+            plagueApplyChances = listOf(2, 3, -1), blockedPromotionCount = 2,
+            adjacentEnemySapMovement = 1, combatChange = 1, baseCombatStrength = 30,
+            cityAttack = 1, ownCityAttack = 1, cityAttackPlunder = 1, ownCityAttackPlunder = 3,
+            damageReductionCityAssault = 1, ownDamageReductionCityAssault = 2, numAttacks = 2,
+            extraAttacks = 1, rangeChange = 1, rangeAttackIgnoreLos = true,
+            splashDamage = 1, ownSplashDamage = 1, tileDamageIfNotMoved = 1,
+            fortifiedModifier = 1, everFortifiable = true, ignoreZoc = true, candidateMoveAfterAttacking = true,
+        )
+        // Independent oracle starts at 1521.2516663030785 / 1280.7483332498869;
+        // city, attacks, range, splash and movement terms are added individually in source order.
+        assertEquals(3867.3132207030785, score(input.copy(canAttackRanged = true)), 0.0)
+        assertEquals(2038.8714420498868, score(input.copy(mounted = true, plotOwnerAtWar = true)), 0.0)
+    }
+
+    @Test
+    fun `city terms preserve ordered percentages and wartime scope`() {
+        val input = PromotionValueVpInput(offense = 5, cityAttack = 10, ownCityAttack = 20,
+            ownDamageReductionCityAssault = 30, ownCityAttackPlunder = 40, numAttacks = 2)
+        // 150 * 1.2 * 1.3 * 1.4 * 2 * 0.2 = 131.04.
+        assertEquals(131.04, score(input), 1e-10)
+        assertEquals(262.08, score(input.copy(plotOwnerAtWar = true)), 1e-10)
+        // 150 * 1.2 * 2 * 0.08 = 28.8; reduction: 150 * 1.2 * 1.3 * 0.25 = 58.5.
+        assertEquals(28.8, score(input.copy(cityAttack = 0, cityAttackPlunder = 10)), 1e-10)
+        assertEquals(58.5, score(input.copy(cityAttack = 0, damageReductionCityAssault = 10)), 1e-10)
+        assertEquals(-131.04, score(input.copy(cityAttack = -10)), 1e-10)
+        assertEquals(65.52, score(input.copy(numAttacks = 0)), 1e-10)
+        // Prior combat contributes 7, not doubled by the city wartime multiplier.
+        assertEquals(269.08, score(input.copy(combatPercent = 1, plotOwnerAtWar = true)), 1e-10)
+        // Sequential 20%, 215%, 291% yields 67.5702, not the reversed-order 67.57020000000001.
+        assertEquals(67.5702, score(input.copy(cityAttack = 9, ownCityAttack = -80,
+            ownDamageReductionCityAssault = 115, ownCityAttackPlunder = 191)), 0.0)
+        assertEquals(-131.04, score(input.copy(ownCityAttack = -220)), 1e-10)
+    }
+
+    @Test
+    fun `attack and range helpers preserve ranged guards`() {
+        val input = PromotionValueVpInput(offense = 3, defense = 4, cityDefense = 5, ranged = 7,
+            baseMoves = 2, range = 2, extraAttacks = 1)
+        assertEquals(200.0, score(input), 0.0) // (2*3+4)*10*2
+        assertEquals(480.0, score(input.copy(canAttackRanged = true)), 0.0) // (3+4+5)*20*2
+        val range = input.copy(extraAttacks = 0, rangeChange = -1, canAttackRanged = true)
+        assertEquals(-1050.0, score(range), 0.0)
+        assertEquals(-2100.0, score(range.copy(range = 0)), 0.0)
+        assertEquals(-2100.0, score(range.copy(range = 1)), 0.0)
+        assertEquals(0.0, score(range.copy(canAttackRanged = false)), 0.0)
+        // iExtra is double before division: +/-2100/7 are exact, /8 retain halves.
+        assertEquals(-262.5, score(range.copy(range = 8)), 0.0)
+        assertEquals(262.5, score(range.copy(range = 8, rangeChange = 1)), 0.0)
+        val los = input.copy(extraAttacks = 0, rangeAttackIgnoreLos = true, canAttackRanged = true)
+        assertEquals(680.0, score(los), 0.0) // (2*7+3)*20*2
+        assertEquals(0.0, score(los.copy(ownRangeAttackIgnoreLos = true)), 0.0)
+    }
+
+    @Test
+    fun `splash fortification and mobility guards`() {
+        val input = PromotionValueVpInput(offense = 3, defense = 4, cityDefense = 5, mobile = 6,
+            baseMoves = 2, range = 2)
+        // (2+3)*(2*3+4)*1.5 = 75; ranged (2+3)*12*1.5*2 = 180.
+        assertEquals(75.0, score(input.copy(splashDamage = 2, ownSplashDamage = 3)), 0.0)
+        assertEquals(180.0, score(input.copy(splashDamage = 2, ownSplashDamage = 3,
+            canAttackRanged = true)), 0.0)
+        assertEquals(-75.0, score(input.copy(splashDamage = -2, ownSplashDamage = -3)), 0.0)
+        assertEquals(36.0, score(input.copy(tileDamageIfNotMoved = 2)), 0.0)
+        assertEquals(36.0, score(input.copy(fortifiedModifier = 2, everFortifiable = true)), 0.0)
+        assertEquals(0.0, score(input.copy(fortifiedModifier = 2)), 0.0)
+        assertEquals(300.0, score(input.copy(ignoreZoc = true, numAttacks = 2)), 0.0)
+        assertEquals(0.0, score(input.copy(ignoreZoc = true, ownIgnoreZoc = true)), 0.0)
+        assertEquals(150.0, score(input.copy(candidateMoveAfterAttacking = true)), 0.0)
+        assertEquals(0.0, score(input.copy(candidateMoveAfterAttacking = true, canMoveAfterAttacking = true)), 0.0)
+    }
+
+
+    @Test
+    fun `slice E negative candidates and factor order`() {
+        val c = PromotionValueVpInput(offense = 5, ownCityAttack = 20,
+            ownDamageReductionCityAssault = 30, ownCityAttackPlunder = 40, numAttacks = 2)
+        assertEquals(14.4, score(c.copy(cityAttackPlunder = 10, numAttacks = 0)), 1e-10)
+        assertEquals(-28.8, score(c.copy(cityAttackPlunder = -10)), 1e-10)
+        assertEquals(-58.5, score(c.copy(damageReductionCityAssault = -10)), 1e-10)
+        assertEquals(57.6, score(c.copy(cityAttackPlunder = 10, plotOwnerAtWar = true)), 1e-10)
+        assertEquals(117.0, score(c.copy(damageReductionCityAssault = 10, plotOwnerAtWar = true)), 1e-10)
+        // Sequential percentage multiplication, each division performed in double.
+        assertEquals(1594.2255840000005, score(c.copy(cityAttack = 42, ownCityAttack = -13,
+            ownDamageReductionCityAssault = 112, ownCityAttackPlunder = 243)), 0.0)
+        assertEquals(32.515728, score(c.copy(cityAttack = 7, ownCityAttack = -53,
+            ownDamageReductionCityAssault = 184, ownCityAttackPlunder = -42)), 0.0)
+        assertEquals(1308.1543680000004, score(c.copy(cityAttack = 16, ownCityAttack = 24,
+            ownDamageReductionCityAssault = 232, ownCityAttackPlunder = 231)), 0.0)
+        val b = PromotionValueVpInput(offense = 3, defense = 4, cityDefense = 5, mobile = 6,
+            baseMoves = 2, range = 2)
+        assertEquals(-200.0, score(b.copy(extraAttacks = -1)), 0.0)
+        assertEquals(-480.0, score(b.copy(extraAttacks = -1, canAttackRanged = true)), 0.0)
+        assertEquals(-36.0, score(b.copy(tileDamageIfNotMoved = -2)), 0.0)
+        assertEquals(-36.0, score(b.copy(fortifiedModifier = -2, everFortifiable = true)), 0.0)
+        assertEquals(150.0, score(b.copy(ignoreZoc = true, numAttacks = 0)), 0.0)
+        assertEquals(150.0, score(b.copy(ignoreZoc = true, numAttacks = 1)), 0.0)
+        assertEquals(0.0, score(b.copy(ownSplashDamage = 5)), 0.0)
+    }
+
+    @Test
     fun `switch defaults off`() = assertFalse(ModConstants().promotionValueLikeVp)
 
     @Test

@@ -83,6 +83,25 @@ data class PromotionValueVpInput(
     /** Candidate GetCombatChange and unit GetBaseCombatStrength. */
     val combatChange: Int = 0,
     val baseCombatStrength: Int = 0,
+    val cityAttack: Int = 0,
+    val ownCityAttack: Int = 0,
+    val cityAttackPlunder: Int = 0,
+    val ownCityAttackPlunder: Int = 0,
+    val damageReductionCityAssault: Int = 0,
+    val ownDamageReductionCityAssault: Int = 0,
+    val numAttacks: Int = 1,
+    val extraAttacks: Int = 0,
+    val rangeChange: Int = 0,
+    val rangeAttackIgnoreLos: Boolean = false,
+    val ownRangeAttackIgnoreLos: Boolean = false,
+    val splashDamage: Int = 0,
+    val ownSplashDamage: Int = 0,
+    val tileDamageIfNotMoved: Int = 0,
+    val fortifiedModifier: Int = 0,
+    val everFortifiable: Boolean = false,
+    val ignoreZoc: Boolean = false,
+    val ownIgnoreZoc: Boolean = false,
+    val candidateMoveAfterAttacking: Boolean = false,
     /** Unit type IsMounted(). */
     val mounted: Boolean = false,
     /** The plot has an owner and that owner is at war with the unit owner. */
@@ -91,8 +110,9 @@ data class PromotionValueVpInput(
 
 /**
  * Uncalled partial raw score, not a complete scorer. CvUnit::AI_promotionValue clamps the six
- * flavors used here and accumulates these terms in order (V:CvUnit.cpp:32133-32644).
- * All later terms, the final modifier and cast, and production input mapping and dispatch are omitted.
+ * flavors used here and accumulates these terms in order (V:CvUnit.cpp:32133-32820).
+ * Blitz adds zero; healing and all later terms, the final modifier and cast, and production input
+ * mapping and dispatch are omitted.
  * Integer expressions are evaluated before conversion to Double, except existing modifiers assigned
  * to VP's double accumulator first. Float literals are widened. CombatChange's unguarded integer
  * denominator is a named risk: VP has undefined behavior at zero; Kotlin throws ArithmeticException.
@@ -307,6 +327,106 @@ object PromotionValueVp {
         if (input.combatChange != 0) {
             var extra = (100 * input.combatChange / input.baseCombatStrength * (offense + defense)).toDouble()
             extra *= 0.5
+            value += extra
+        }
+        return cityAndAttackValue(input, value)
+    }
+
+    private fun cityAndAttackValue(input: PromotionValueVpInput, prior: Double): Double {
+        val offense = input.offense.coerceIn(1, 20)
+        val defense = input.defense.coerceIn(1, 20)
+        val cityDefense = input.cityDefense.coerceIn(1, 20)
+        val ranged = input.ranged.coerceIn(1, 20)
+        var value = prior
+        if (input.cityAttack != 0) {
+            var extra = (input.cityAttack * (3 * offense)).toDouble()
+            extra *= 100 + input.ownCityAttack
+            extra /= 100
+            extra *= 100 + input.ownDamageReductionCityAssault
+            extra /= 100
+            extra *= 100 + input.ownCityAttackPlunder
+            extra /= 100
+            extra *= maxOf(1, input.numAttacks)
+            extra *= 0.2
+            if (input.plotOwnerAtWar) extra *= 2
+            value += extra
+        }
+        if (input.cityAttackPlunder != 0) {
+            var extra = (input.cityAttackPlunder * (3 * offense)).toDouble()
+            extra *= 100 + input.ownCityAttack
+            extra /= 100
+            extra *= maxOf(1, input.numAttacks)
+            extra *= 0.08
+            if (input.plotOwnerAtWar) extra *= 2
+            value += extra
+        }
+        if (input.damageReductionCityAssault != 0) {
+            var extra = (input.damageReductionCityAssault * (3 * offense)).toDouble()
+            extra *= 100 + input.ownCityAttack
+            extra /= 100
+            extra *= 100 + input.ownDamageReductionCityAssault
+            extra /= 100
+            extra *= 0.25
+            if (input.plotOwnerAtWar) extra *= 2
+            value += extra
+        }
+        if (input.extraAttacks != 0) {
+            var extra = if (input.canAttackRanged)
+                (input.extraAttacks * (offense + defense + cityDefense)).toDouble()
+            else (input.extraAttacks * (2 * offense + defense)).toDouble()
+            extra *= if (input.canAttackRanged) 20 else 10
+            extra *= input.baseMoves
+            value += extra
+        }
+        if (input.rangeChange != 0 && input.canAttackRanged) {
+            var extra = (input.rangeChange * (3 * ranged)).toDouble()
+            extra *= 100
+            extra /= maxOf(1, input.range)
+            value += extra
+        }
+        if (input.rangeAttackIgnoreLos && input.canAttackRanged && !input.ownRangeAttackIgnoreLos) {
+            var extra = (ranged * 2 + offense).toDouble()
+            extra *= 20
+            extra *= input.range
+            value += extra
+        }
+        return splashAndMovementValue(input, value)
+    }
+
+    private fun splashAndMovementValue(input: PromotionValueVpInput, prior: Double): Double {
+        val offense = input.offense.coerceIn(1, 20)
+        val defense = input.defense.coerceIn(1, 20)
+        val cityDefense = input.cityDefense.coerceIn(1, 20)
+        val mobile = input.mobile.coerceIn(1, 20)
+        var value = prior
+        if (input.splashDamage != 0) {
+            var extra = (input.splashDamage + input.ownSplashDamage.toDouble()) *
+                if (input.canAttackRanged) offense + defense + cityDefense else 2 * offense + defense
+            extra *= 1.5
+            if (input.canAttackRanged) extra *= input.range
+            value += extra
+        }
+        if (input.tileDamageIfNotMoved != 0) {
+            var extra = (input.tileDamageIfNotMoved * (offense + defense + cityDefense)).toDouble()
+            extra *= 1.5
+            value += extra
+        }
+        if (input.fortifiedModifier != 0 && input.everFortifiable) {
+            var extra = (input.fortifiedModifier * (3 * defense)).toDouble()
+            extra *= 1.5
+            value += extra
+        }
+        if (input.ignoreZoc && !input.ownIgnoreZoc) {
+            var extra = (2 * mobile + offense).toDouble()
+            extra *= 10
+            extra *= maxOf(1, input.numAttacks)
+            value += extra
+        }
+        // Blitz adds zero: extra attacks already account for it.
+        if (input.candidateMoveAfterAttacking && !input.canMoveAfterAttacking) {
+            var extra = (2 * mobile + offense).toDouble()
+            extra *= 5
+            extra *= input.baseMoves
             value += extra
         }
         return value

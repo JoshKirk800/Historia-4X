@@ -351,19 +351,22 @@ class ModConstants {
      *  supply stops the training, and the AI's own army sizing and `HurryChoice` hold it back. Staged with the flip of the AI's supply consumers (decision D26) */
     var unitSupplyAiAtLimitLikeVp = false
 
-    /** VP 5.4.8 CvPlayer::DoGreatPersonExpended (V:CvPlayer.cpp:28895-28899), GetUnitSupplyFromExpendedGreatPeople, read in GetUnitSupplyBreakdown (V:CvPlayer.cpp:16995-16997). true (and
+    /** VP 5.4.8 CvPlayer::DoGreatPersonExpended (V:CvPlayer.cpp:28895-28899); CvPlayer::GetUnitSupplyBreakdown reads GetUnitSupplyFromExpendedGreatPeople (V:CvPlayer.cpp:16995-16997). true (and
      *  [unitSupplyLikeVp]): expending a unit with the unique `Grants [amount] Unit Supply when expended` (a Great General, a Great Admiral, a Khan: VP's free promotion
      *  PROMOTION_MILITARY_TRADITION, MilitaryCapChange 1) adds that amount to the civilization's supply for good, before the empire size divisor. false: the unique is not read. */
     var unitSupplyExpendedGreatPeopleLikeVp = false
 
-    /** VP 5.4.8 CvPlayer::DoUpdateWarDamageAndWeariness, ApplyWarDamage, GetWarWearinessPercent, GetHighestWarWearinessPercent (V:CvPlayer.cpp:36622-36695, 36813-37061). true: a major
-     *  civilization keeps a war weariness against each other major ([WarWearinessConstants]): war damage adds to it, a turn at war (after [WarWearinessConstants.minimumTurns], while
-     *  peace can be made) adds a hundredth of the empire's value, and a turn at peace halves it; [WarDamageAi.warWearinessPercent] is its share of that value. Nothing reads the
-     *  percent yet (the supply, the unit cost and the unhappiness of VP are their own switches). false: nothing is kept. */
+    /** VP 5.4.8 CvPlayer::ApplyWarDamage (V:CvPlayer.cpp:36622-36695).
+     *  CvPlayer::DoUpdateWarDamageAndWeariness, GetWarWearinessPercent and GetHighestWarWearinessPercent (V:CvPlayer.cpp:36813-37061).
+     *  true: a major civilization keeps war weariness against each other major ([WarWearinessConstants]): war damage adds to it, a turn at war (after
+     *  [WarWearinessConstants.minimumTurns], while peace can be made) adds a hundredth of the empire's value, and a turn at peace halves it.
+     *  [WarDamageAi.warWearinessPercent] scales it by the empire's value. Separate switches consume the percentage for supply, unit cost, needs,
+     *  war state, approach, approach weights, peace willingness and peace offers. false: nothing is kept. */
     var warWearinessLikeVp = false
     var warWeariness = WarWearinessConstants()
 
-    /** VP 5.4.8 CvPlayer::GetSupplyReductionFromWarWeariness, read in GetUnitSupplyBreakdown (V:CvPlayer.cpp:17089-17099, 37101-37104). true (with [unitSupplyLikeVp] and [warWearinessLikeVp]): a major
+    /** VP 5.4.8 CvPlayer::GetUnitSupplyBreakdown (V:CvPlayer.cpp:17089-17099) reads
+     *  CvPlayer::GetSupplyReductionFromWarWeariness (V:CvPlayer.cpp:37101-37104). true (with [unitSupplyLikeVp] and [warWearinessLikeVp]): a major
      *  civilization's unit supply loses [WarWearinessConstants.supplyReductionPercent] percent of its highest war weariness percent ([WarDamageAi.highestWarWearinessPercent]), after
      *  the difficulty's modifier. false: the supply is not reduced. Staged: one of the consumers of the war weariness percent, each its own switch */
     var unitSupplyWarWearinessLikeVp = false

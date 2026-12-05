@@ -6,6 +6,7 @@ data class PromotionValueVpInput(
     val defense: Int = 1,
     val cityDefense: Int = 1,
     val ranged: Int = 1,
+    val mobile: Int = 1,
     val damage: Int = 0,
     val maxHitPoints: Int = 100,
     val instantHeal: Boolean = false,
@@ -32,12 +33,30 @@ data class PromotionValueVpInput(
     val baseMoves: Int = 0,
     /** Unit GetRange(). */
     val range: Int = 0,
+    val openAttack: Int = 0,
+    val ownOpenAttack: Int = 0,
+    val openRangedAttack: Int = 0,
+    val ownOpenRangedAttack: Int = 0,
+    val openDefense: Int = 0,
+    val ownOpenDefense: Int = 0,
+    val roughAttack: Int = 0,
+    val ownRoughAttack: Int = 0,
+    val roughRangedAttack: Int = 0,
+    val ownRoughRangedAttack: Int = 0,
+    val roughDefense: Int = 0,
+    val ownRoughDefense: Int = 0,
+    val outsideFriendlyLands: Int = 0,
+    val ownOutsideFriendlyLands: Int = 0,
+    /** Unit type IsMounted(). */
+    val mounted: Boolean = false,
+    /** The plot has an owner and that owner is at war with the unit owner. */
+    val plotOwnerAtWar: Boolean = false,
 )
 
 /**
- * Uncalled partial raw score, not a complete scorer. CvUnit::AI_promotionValue clamps the four
- * flavors used here and accumulates these terms in order (V:CvUnit.cpp:32133-32322).
- * All terms after V:CvUnit.cpp:32322, the final modifier and cast, and production input mapping
+ * Uncalled partial raw score, not a complete scorer. CvUnit::AI_promotionValue clamps the five
+ * flavors used here and accumulates these terms in order (V:CvUnit.cpp:32133-32420).
+ * All terms after V:CvUnit.cpp:32420, the final modifier and cast, and production input mapping
  * and dispatch are omitted. Integer expressions are evaluated before conversion to Double, except
  * the existing attack modifier is converted before adding the candidate. Float literals are widened.
  */
@@ -47,6 +66,7 @@ object PromotionValueVp {
         val defense = input.defense.coerceIn(1, 20)
         val cityDefense = input.cityDefense.coerceIn(1, 20)
         val ranged = input.ranged.coerceIn(1, 20)
+        val mobile = input.mobile.coerceIn(1, 20)
         val combatFlavors = offense + defense + cityDefense
         var value = 0.0
         if (input.instantHeal && input.damage >= input.maxHitPoints / 2) value += 1000
@@ -84,6 +104,46 @@ object PromotionValueVp {
             var extra = (input.rangedDefenseMod * defenseFlavors).toDouble()
             extra /= maxOf(1, input.baseMoves)
             if (input.canAttackRanged) extra /= maxOf(1, input.range)
+            value += extra
+        }
+        if (input.openAttack != 0) {
+            var extra = (input.openAttack + input.ownOpenAttack.toDouble()) * (offense + defense + mobile)
+            extra *= 0.3
+            if (input.mounted) extra *= 2
+            value += extra
+        }
+        if (input.openRangedAttack != 0 && input.canAttackRanged) {
+            var extra = (input.openRangedAttack + input.ownOpenRangedAttack.toDouble()) * (offense + defense + mobile)
+            extra *= 0.35
+            if (input.mounted) extra *= 2
+            value += extra
+        }
+        if (input.openDefense != 0) {
+            var extra = (input.openDefense + input.ownOpenDefense.toDouble()) * defenseFlavors
+            extra *= 0.3
+            value += extra
+        }
+        if (input.roughAttack != 0) {
+            var extra = (input.roughAttack + input.ownRoughAttack.toDouble()) * (offense + 2 * defense)
+            extra *= 0.3
+            if (input.mounted) extra *= 0.5
+            value += extra
+        }
+        if (input.roughRangedAttack != 0 && input.canAttackRanged) {
+            var extra = (input.roughRangedAttack + input.ownRoughRangedAttack.toDouble()) * (offense + 2 * defense)
+            extra *= 0.35
+            value += extra
+        }
+        if (input.roughDefense != 0) {
+            var extra = (input.roughDefense + input.ownRoughDefense.toDouble()) * defenseFlavors
+            extra *= 0.3
+            if (input.mounted) extra *= 0.5
+            value += extra
+        }
+        if (input.outsideFriendlyLands != 0) {
+            var extra = (input.outsideFriendlyLands + input.ownOutsideFriendlyLands.toDouble()) * (mobile + 2 * offense)
+            extra *= 0.7
+            if (input.plotOwnerAtWar) extra *= 1.5
             value += extra
         }
         return value

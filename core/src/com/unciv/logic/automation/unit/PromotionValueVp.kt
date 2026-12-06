@@ -132,6 +132,27 @@ data class PromotionValueVpInput(
     val ownRiverCrossingNoPenalty: Boolean = false,
     val ignoreTerrainCost: Boolean = false,
     val visibilityChange: Int = 0,
+    val air: Int = 1,
+    val antiAir: Int = 1,
+    val cargoChange: Int = 0,
+    val landAirDefenseValue: Int = 0,
+    val needAir: Boolean = false,
+    val interceptionCombatModifier: Int = 0,
+    val canAirPatrol: Boolean = false,
+    val ownInterceptChance: Int = 0,
+    val ownInterceptionCombatModifier: Int = 0,
+    val ownNumInterceptions: Int = 0,
+    val interceptChanceChange: Int = 0,
+    val airInterceptRange: Int = 0,
+    val airInterceptRangeChange: Int = 0,
+    val ownExtraAirInterceptRange: Int = 0,
+    val airSweepCombatModifier: Int = 0,
+    val ownAirSweepCombatModifier: Int = 0,
+    val canAirSweep: Boolean = false,
+    val evasionChange: Int = 0,
+    val numInterceptionChange: Int = 0,
+    val interceptionDefenseDamageModifier: Int = 0,
+    val airDomain: Boolean = false,
     /** Unit type IsMounted(). */
     val mounted: Boolean = false,
     /** The plot has an owner and that owner is at war with the unit owner. */
@@ -139,9 +160,9 @@ data class PromotionValueVpInput(
 )
 
 /**
- * Uncalled partial raw score, not a complete scorer. CvUnit::AI_promotionValue clamps the eight
- * flavors used here and accumulates these terms in order (V:CvUnit.cpp:32133-33002).
- * Blitz adds zero; all later terms, the final modifier and cast, and production input
+ * Uncalled partial raw score, not a complete scorer. CvUnit::AI_promotionValue clamps the ten
+ * flavors used here and accumulates these terms in order (V:CvUnit.cpp:32133-33113).
+ * Blitz adds zero; terrain and all later terms, the final modifier and cast, and production input
  * mapping and dispatch are omitted.
  * Integer expressions are evaluated before conversion to Double, except existing modifiers assigned
  * to VP's double accumulator first. Float literals are widened. CombatChange's unguarded integer

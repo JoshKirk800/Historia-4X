@@ -160,6 +160,28 @@ data class PromotionValueVpInput(
     val unitCombatClasses: List<PromotionValueVpClassEntry?> = emptyList(),
     /** Promotion domain values in source index order, including unscored domain identities. */
     val domains: List<PromotionValueVpDomainEntry> = emptyList(),
+    val openFromPercent: Int = 0,
+    val ownOpenFromPercent: Int = 0,
+    val roughFromPercent: Int = 0,
+    val ownRoughFromPercent: Int = 0,
+    val reconChange: Int = 0,
+    val goldenAgeValueFromKills: Int = 0,
+    val attackFullyHealedMod: Int = 0,
+    val ownAttackFullyHealedMod: Int = 0,
+    val maxHitPointsModifier: Int = 0,
+    val noSupply: Boolean = false,
+    val ownNoSupply: Boolean = false,
+    val friendlyLandsModifier: Int = 0,
+    val ownFriendlyLandsModifier: Int = 0,
+    val capitalDefenseModifier: Int = 0,
+    val ownCapitalDefenseModifier: Int = 0,
+    val friendlyLandsAttackModifier: Int = 0,
+    val ownFriendlyLandsAttackModifier: Int = 0,
+    val gainsXpFromSpotting: Boolean = false,
+    val ownGainsXpFromSpotting: Boolean = false,
+    val visibilityRange: Int = 0,
+    val xpFromPillaging: Int = 0,
+    val extraXpOnKill: Int = 0,
     /** Unit type IsMounted(). */
     val mounted: Boolean = false,
     /** The plot has an owner and that owner is at war with the unit owner. */
@@ -168,7 +190,7 @@ data class PromotionValueVpInput(
 
 /**
  * Uncalled partial raw score, not a complete scorer. CvUnit::AI_promotionValue clamps the ten
- * flavors used here and accumulates these terms in order (V:CvUnit.cpp:32133-33394).
+ * flavors used here and accumulates these terms in order (V:CvUnit.cpp:32133-33532).
  * Blitz adds zero; later terms, the final modifier and cast, and production input
  * mapping and dispatch are omitted.
  * Integer expressions are evaluated before conversion to Double, except existing modifiers assigned

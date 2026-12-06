@@ -300,6 +300,197 @@ class PromotionValueVpTests {
     }
 
     @Test
+    fun `healing additive terms use owned values and local multipliers`() {
+        val b = PromotionValueVpInput(offense = 2, defense = 3, mobile = 6, naval = 4, damage = 50)
+        // h=0.85; same (2+3)*9*.85=38.25, war and always multiply this term by 9.
+        assertEquals(38.25, score(b.copy(sameTileHealChange = 2, ownSameTileHeal = 3)), 1e-12)
+        assertEquals(344.25, score(b.copy(sameTileHealChange = 2, ownSameTileHeal = 3,
+            ownAlwaysHeal = true, plotOwnerAtWar = true)), 1e-12)
+        // adjacent (2+3*3)*9*1.8=178.2; war multiplies it by 1.5.
+        assertEquals(178.2, score(b.copy(adjacentTileHealChange = 2, ownAdjacentTileHeal = 3)), 1e-12)
+        assertEquals(267.3, score(b.copy(adjacentTileHealChange = 2, ownAdjacentTileHeal = 3,
+            plotOwnerAtWar = true)), 1e-12)
+        // enemy (2+3+4)*8*.5*.85=30.6, always*6 and war*2.
+        assertEquals(30.6, score(b.copy(enemyHealChange = 2, ownEnemyHeal = 3, ownSameTileHeal = 4)), 1e-12)
+        assertEquals(367.2, score(b.copy(enemyHealChange = 2, ownEnemyHeal = 3, ownSameTileHeal = 4,
+            ownAlwaysHeal = true, plotOwnerAtWar = true)), 1e-12)
+        // neutral (2+3+4)*9*.5*.85=34.425, always*6, war irrelevant.
+        assertEquals(34.425, score(b.copy(neutralHealChange = 2, ownNeutralHeal = 3, ownSameTileHeal = 4)), 1e-12)
+        assertEquals(206.55, score(b.copy(neutralHealChange = 2, ownNeutralHeal = 3, ownSameTileHeal = 4,
+            ownAlwaysHeal = true, plotOwnerAtWar = true)), 1e-12)
+        // Negative candidates are not positive-only and owned values do not bypass the guard.
+        assertEquals(-10.2, score(b.copy(enemyHealChange = -2, ownEnemyHeal = -1)), 1e-12)
+        assertEquals(-15.3, score(b.copy(sameTileHealChange = -2)), 1e-12)
+        assertEquals(-32.4, score(b.copy(adjacentTileHealChange = -2)), 1e-12)
+        assertEquals(-7.65, score(b.copy(neutralHealChange = -2)), 1e-12)
+        assertEquals(0.0, score(b.copy(ownSameTileHeal = 4, ownAdjacentTileHeal = 2,
+            ownEnemyHeal = 3, ownNeutralHeal = 3)), 0.0)
+    }
+
+    @Test
+    fun `new healing abilities and integer averages`() {
+        val b = PromotionValueVpInput(offense = 2, defense = 3, mobile = 6, naval = 4, damage = 50)
+        // (10+2+int(5/3))*14*4*.85=618.8; -5/3 truncates to -1.
+        assertEquals(618.8, score(b.copy(alwaysHeal = true, ownSameTileHeal = 2,
+            ownFriendlyHeal = 5)), 1e-12)
+        assertEquals(523.6, score(b.copy(alwaysHeal = true, ownSameTileHeal = 2,
+            ownFriendlyHeal = -5)), 1e-12)
+        assertEquals(0.0, score(b.copy(alwaysHeal = true, ownAlwaysHeal = true)), 0.0)
+        // (2*2+10)*11*5*.85=654.5, sea and owned outside-heal both required.
+        assertEquals(654.5, score(b.copy(flatHealRate = 2, seaDomain = true, ownHealOutsideFriendly = true)), 1e-12)
+        assertEquals(187.0, score(b.copy(flatHealRate = 2, seaDomain = true)), 1e-12)
+        assertEquals(0.0, score(b.copy(flatHealRate = -2, seaDomain = true, ownHealOutsideFriendly = true)), 0.0)
+        // (10+2+3+int(5/3))*10*.5*.85=68; war*2, always*5.
+        val outside = b.copy(healOutsideFriendly = true, seaDomain = true, ownSameTileHeal = 2,
+            ownFlatHealRate = 3, ownFriendlyHeal = 5)
+        assertEquals(68.0, score(outside), 1e-12)
+        assertEquals(680.0, score(outside.copy(ownAlwaysHeal = true, plotOwnerAtWar = true)), 1e-12)
+        assertEquals(59.5, score(outside.copy(ownFriendlyHeal = -5)), 1e-12)
+        assertEquals(0.0, score(outside.copy(seaDomain = false)), 0.0)
+        assertEquals(0.0, score(outside.copy(ownHealOutsideFriendly = true)), 0.0)
+        // Pillage: 14*.85*8=95.2 and 10*.6*25=150; war doubles each.
+        assertEquals(95.2, score(b.copy(freePillageMoves = true)), 1e-12)
+        assertEquals(190.4, score(b.copy(freePillageMoves = true, plotOwnerAtWar = true)), 1e-12)
+        assertEquals(150.0, score(b.copy(healOnPillage = true)), 1e-12)
+        assertEquals(300.0, score(b.copy(healOnPillage = true, plotOwnerAtWar = true)), 1e-12)
+        assertEquals(0.0, score(b.copy(freePillageMoves = true, ownFreePillageMoves = true,
+            healOnPillage = true, ownHealOnPillage = true)), 0.0)
+    }
+
+    @Test
+    fun `healing damage boundaries and multiplication order`() {
+        val b = PromotionValueVpInput(sameTileHealChange = 1)
+        assertEquals(2.0999999999999996, score(b), 0.0)
+        assertEquals(2.55, score(b.copy(damage = 50)), 1e-15)
+        assertEquals(3.0, score(b.copy(damage = 100)), 0.0)
+        // (3*6)*1.5*(.7+.3*1/100)=18.980999999999998, not 18.981 if reordered.
+        assertEquals(18.980999999999998, score(b.copy(damage = 1, ownAlwaysHeal = true,
+            plotOwnerAtWar = true)), 0.0)
+        // Existing prior 3 is not multiplied by the same-tile bonuses.
+        assertEquals(21.980999999999998, score(b.copy(damage = 1, ownAlwaysHeal = true,
+            plotOwnerAtWar = true, combatPercent = 1)), 0.0)
+        assertEquals(score(b.copy(naval = 1)), score(b.copy(naval = -9)), 0.0)
+        assertEquals(score(b.copy(naval = 20)), score(b.copy(naval = 90)), 0.0)
+    }
+
+    @Test
+    fun `full VP A through F independent oracle fixtures`() {
+        // Each term is independently recomputed in logs/promotion-value-f-oracle.py.
+        val common = PromotionValueVpInput(
+            offense = 7, defense = 5, cityDefense = 3, ranged = 9, mobile = 4, naval = 6, recon = 8,
+            damage = 53, maxHitPoints = 101, instantHeal = true, combatPercent = 13,
+            combatPerAlliance = 2, allies = 7, allianceCap = 5, combatPerLevel = 3, level = 4, vsUnhappy = -5,
+            attackMod = 11, ownAttackModifier = 7, rangedAttackModifier = -9, defenseMod = 13,
+            changeDamageValue = -3, damageTakenMod = -7, influenceFromCombatXpTimes100 = 17,
+            maxHitPointsChange = 9, rangedDefenseMod = 23, baseMoves = 3, range = 2,
+            openAttack = 11, ownOpenAttack = 4, openRangedAttack = 13, ownOpenRangedAttack = 3,
+            openDefense = 9, ownOpenDefense = 2, roughAttack = 7, ownRoughAttack = 5,
+            roughRangedAttack = 9, ownRoughRangedAttack = 4, roughDefense = 12, ownRoughDefense = 3,
+            outsideFriendlyLands = 14, ownOutsideFriendlyLands = 5,
+            attackAboveHealth = 7, ownAttackAboveHealth = 3, attackBelowHealth = 9, ownAttackBelowHealth = 4,
+            ownHpHealedIfDefeatEnemy = 2, attackWounded = 13, ownAttackWounded = 3,
+            adjacent = 7, noAdjacentUnit = 11, adjacentCityDefense = 9, ownAdjacentCityDefense = 13,
+            flankAttack = 5, ownFlankAttack = 17, extraFlankPower = 3, rangedFlankAttack = true,
+            attackFortified = 11, ownAttackFortified = 3, hpHealedIfDefeatEnemy = 7, aoeDamageOnKill = 5,
+            extraWithdrawal = 23, ownDefenseModifier = 4, plagueApplyChances = listOf(37, 28),
+            blockedPromotionCount = 2, adjacentEnemySapMovement = 13, combatChange = 7, baseCombatStrength = 33,
+            cityAttack = 17, ownCityAttack = 13, cityAttackPlunder = 11, ownCityAttackPlunder = 7,
+            damageReductionCityAssault = 9, ownDamageReductionCityAssault = 11, numAttacks = 2,
+            extraAttacks = 1, rangeChange = 1, rangeAttackIgnoreLos = true, splashDamage = 7,
+            ownSplashDamage = 3, tileDamageIfNotMoved = 5, fortifiedModifier = 9, everFortifiable = true,
+            ignoreZoc = true, candidateMoveAfterAttacking = true, sameTileHealChange = 7,
+            ownSameTileHeal = 3, adjacentTileHealChange = 5, ownAdjacentTileHeal = 2, enemyHealChange = 9,
+            ownEnemyHeal = 4, neutralHealChange = 11, ownNeutralHeal = 5, ownFriendlyHeal = 6,
+            alwaysHeal = true, flatHealRate = 7, ownFlatHealRate = 4, healOutsideFriendly = true,
+            seaDomain = true, freePillageMoves = true, healOnPillage = true, plotOwnerAtWar = true,
+        )
+        assertEquals(14872.165405059694, score(common.copy(canAttackRanged = true)), 1e-9)
+        assertEquals(14392.610523926987, score(common.copy(mounted = true, ownAlwaysHeal = true,
+            ownHealOutsideFriendly = true)), 1e-9)
+        // Full health, land and peace exercise the opposite context branches.
+        assertEquals(8475.264164740847, score(common.copy(mounted = true, plotOwnerAtWar = false,
+            seaDomain = false, damage = 0)), 1e-9)
+    }
+
+    @Test
+    fun `healing noncommuting orders preserve double rounding`() {
+        // 714*1.8*1.5 = 1927.8000000000002, reversed = 1927.8.
+        assertEquals(1927.8000000000002, score(PromotionValueVpInput(
+            offense = 8, defense = 9, naval = 17, adjacentTileHealChange = 21, plotOwnerAtWar = true)), 0.0)
+        // Each next expression differs by an ulp if its health factor is reordered.
+        assertEquals(2737.7205882352937, score(PromotionValueVpInput(
+            offense = 12, defense = 4, naval = 6, enemyHealChange = 21, ownAlwaysHeal = true,
+            plotOwnerAtWar = true, damage = 11, maxHitPoints = 136)), 0.0)
+        assertEquals(924.345, score(PromotionValueVpInput(
+            offense = 18, defense = 12, naval = 11, neutralHealChange = 9, ownAlwaysHeal = true,
+            damage = 45, maxHitPoints = 100)), 0.0)
+        assertEquals(2937.093023255814, score(PromotionValueVpInput(
+            offense = 10, defense = 1, mobile = 18, flatHealRate = 13, damage = 34, maxHitPoints = 129)), 0.0)
+        assertEquals(205.1748251748252, score(PromotionValueVpInput(
+            offense = 5, mobile = 8, healOnPillage = true, plotOwnerAtWar = true, damage = 5, maxHitPoints = 143)), 0.0)
+    }
+
+    @Test
+    fun `healing denominator floor sea branch and summed division`() {
+        val b = PromotionValueVpInput(offense = 2, defense = 3, mobile = 5, naval = 7)
+        // max(1, 0)=1: both damage-dependent factors equal 1 at damage=1.
+        assertEquals(12.0, score(b.copy(sameTileHealChange = 1, damage = 1, maxHitPoints = 0)), 0.0)
+        assertEquals(225.0, score(b.copy(healOnPillage = true, damage = 1, maxHitPoints = 0)), 0.0)
+        // (1*2)*10*5*.7 = 70, not 420: the owned outside bonus requires sea.
+        assertEquals(70.0, score(b.copy(flatHealRate = 1, seaDomain = false, ownHealOutsideFriendly = true)), 0.0)
+        assertEquals(0.0, score(b.copy(flatHealRate = 0, seaDomain = true, ownHealOutsideFriendly = true)), 0.0)
+        // Sum first: (1+1+1)/3 = 1, instead of separately truncating to zero.
+        assertEquals(369.59999999999997, score(b.copy(alwaysHeal = true,
+            ownFriendlyHeal = 1, ownNeutralHeal = 1, ownEnemyHeal = 1)), 0.0)
+        assertEquals(61.599999999999994, score(b.copy(seaDomain = true, healOutsideFriendly = true,
+            ownFriendlyHeal = 1, ownNeutralHeal = 1, ownEnemyHeal = 1)), 0.0)
+    }
+
+    @Test
+    fun `source clamps affect every partial scoring helper`() {
+        // At these extremes each source flavor clamps independently to 1 or 20.
+        val low = PromotionValueVpInput(offense = 0, defense = 0, cityDefense = 0,
+            ranged = 0, mobile = 0, recon = 0, naval = 0, damage = 100, maxHitPoints = 100)
+        val high = low.copy(offense = 21, defense = 21, cityDefense = 21,
+            ranged = 21, mobile = 21, recon = 21, naval = 21)
+        // partial: 6*(2*offense+ranged)/6.
+        assertEquals(3.0, score(low.copy(vsUnhappy = 6)), 1e-12)
+        assertEquals(60.0, score(high.copy(vsUnhappy = 6)), 1e-12)
+        // Flank: .45*3 + .25*3 + .5*3 + .3*3 + 3 = 7.5.
+        val flankLow = low.copy(canAttackRanged = true, baseMoves = 1, attackAboveHealth = 1,
+            attackBelowHealth = 1, attackWounded = 1, attackFortified = 1, extraFlankPower = 1)
+        val flankHigh = high.copy(canAttackRanged = true, baseMoves = 1, attackAboveHealth = 1,
+            attackBelowHealth = 1, attackWounded = 1, attackFortified = 1, extraFlankPower = 1)
+        assertEquals(7.5, score(flankLow), 1e-12)
+        assertEquals(150.0, score(flankHigh), 1e-12)
+        // Kill/plague: 3 + 100*.08*3 + .2*3 = 27.6.
+        assertEquals(27.6, score(low.copy(aoeDamageOnKill = 1,
+            plagueApplyChances = listOf(100), extraWithdrawal = 1)), 1e-12)
+        assertEquals(552.0, score(high.copy(aoeDamageOnKill = 1,
+            plagueApplyChances = listOf(100), extraWithdrawal = 1)), 1e-12)
+        // City: 20*3 + 300 = 360; splash: 1.5*3 + 10*3 = 34.5.
+        assertEquals(360.0, score(low.copy(extraAttacks = 1, rangeChange = 1,
+            canAttackRanged = true, range = 1, baseMoves = 1)), 1e-12)
+        assertEquals(7200.0, score(high.copy(extraAttacks = 1, rangeChange = 1,
+            canAttackRanged = true, range = 1, baseMoves = 1)), 1e-12)
+        assertEquals(34.5, score(low.copy(tileDamageIfNotMoved = 1, ignoreZoc = true)), 1e-12)
+        assertEquals(690.0, score(high.copy(tileDamageIfNotMoved = 1, ignoreZoc = true)), 1e-12)
+        // Healing: 3 + 8*3 = 27.
+        assertEquals(27.0, score(low.copy(sameTileHealChange = 1, freePillageMoves = true)), 1e-12)
+        assertEquals(540.0, score(high.copy(sameTileHealChange = 1, freePillageMoves = true)), 1e-12)
+    }
+
+    @Test
+    fun `candidate owned sums preserve source integer grouping`() {
+        val b = PromotionValueVpInput(damage = 100, maxHitPoints = 100)
+        // Source own sum is 1, added to candidate as Double: (2147483647+1)*3*.5.
+        // A swapped mutant instead overflows its own intermediate integer sum.
+        assertEquals(3221225472.0, score(b.copy(enemyHealChange = Int.MAX_VALUE, ownSameTileHeal = 1)), 0.0)
+        assertEquals(3221225472.0, score(b.copy(enemyHealChange = Int.MAX_VALUE, ownEnemyHeal = 1)), 0.0)
+        assertEquals(3221225472.0, score(b.copy(neutralHealChange = Int.MAX_VALUE, ownNeutralHeal = 1)), 0.0)
+    }
+
+    @Test
     fun `switch defaults off`() = assertFalse(ModConstants().promotionValueLikeVp)
 
     @Test

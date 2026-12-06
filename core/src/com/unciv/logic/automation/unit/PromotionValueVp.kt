@@ -102,6 +102,27 @@ data class PromotionValueVpInput(
     val ignoreZoc: Boolean = false,
     val ownIgnoreZoc: Boolean = false,
     val candidateMoveAfterAttacking: Boolean = false,
+    val naval: Int = 1,
+    val sameTileHealChange: Int = 0,
+    val ownSameTileHeal: Int = 0,
+    val adjacentTileHealChange: Int = 0,
+    val ownAdjacentTileHeal: Int = 0,
+    val enemyHealChange: Int = 0,
+    val ownEnemyHeal: Int = 0,
+    val neutralHealChange: Int = 0,
+    val ownNeutralHeal: Int = 0,
+    val ownFriendlyHeal: Int = 0,
+    val alwaysHeal: Boolean = false,
+    val ownAlwaysHeal: Boolean = false,
+    val flatHealRate: Int = 0,
+    val ownFlatHealRate: Int = 0,
+    val healOutsideFriendly: Boolean = false,
+    val ownHealOutsideFriendly: Boolean = false,
+    val seaDomain: Boolean = false,
+    val freePillageMoves: Boolean = false,
+    val ownFreePillageMoves: Boolean = false,
+    val healOnPillage: Boolean = false,
+    val ownHealOnPillage: Boolean = false,
     /** Unit type IsMounted(). */
     val mounted: Boolean = false,
     /** The plot has an owner and that owner is at war with the unit owner. */
@@ -109,9 +130,9 @@ data class PromotionValueVpInput(
 )
 
 /**
- * Uncalled partial raw score, not a complete scorer. CvUnit::AI_promotionValue clamps the six
- * flavors used here and accumulates these terms in order (V:CvUnit.cpp:32133-32820).
- * Blitz adds zero; healing and all later terms, the final modifier and cast, and production input
+ * Uncalled partial raw score, not a complete scorer. CvUnit::AI_promotionValue clamps the seven
+ * flavors used here and accumulates these terms in order (V:CvUnit.cpp:32133-32948).
+ * Blitz adds zero; all later terms, the final modifier and cast, and production input
  * mapping and dispatch are omitted.
  * Integer expressions are evaluated before conversion to Double, except existing modifiers assigned
  * to VP's double accumulator first. Float literals are widened. CombatChange's unguarded integer
@@ -427,6 +448,87 @@ object PromotionValueVp {
             var extra = (2 * mobile + offense).toDouble()
             extra *= 5
             extra *= input.baseMoves
+            value += extra
+        }
+        return healingValue(input, value)
+    }
+
+    private fun healingValue(input: PromotionValueVpInput, prior: Double): Double {
+        val offense = input.offense.coerceIn(1, 20)
+        val defense = input.defense.coerceIn(1, 20)
+        val mobile = input.mobile.coerceIn(1, 20)
+        val naval = input.naval.coerceIn(1, 20)
+        val healthFactor = 0.7 + 0.3 * input.damage / maxOf(1, input.maxHitPoints)
+        var value = prior
+        if (input.sameTileHealChange != 0) {
+            var extra = (input.sameTileHealChange + input.ownSameTileHeal.toDouble()) * (naval + offense + defense)
+            if (input.ownAlwaysHeal) extra *= 6
+            if (input.plotOwnerAtWar) extra *= 1.5
+            extra *= healthFactor
+            value += extra
+        }
+        if (input.adjacentTileHealChange != 0) {
+            var extra = (input.adjacentTileHealChange + (3 * input.ownAdjacentTileHeal).toDouble()) *
+                (naval + offense + defense)
+            extra *= 1.8
+            if (input.plotOwnerAtWar) extra *= 1.5
+            value += extra
+        }
+        if (input.enemyHealChange != 0) {
+            var extra = (input.enemyHealChange + (input.ownEnemyHeal + input.ownSameTileHeal).toDouble()) *
+                (naval + 2 * offense)
+            extra *= 0.5
+            extra *= healthFactor
+            if (input.ownAlwaysHeal) extra *= 6
+            if (input.plotOwnerAtWar) extra *= 2
+            value += extra
+        }
+        if (input.neutralHealChange != 0) {
+            var extra = (input.neutralHealChange + (input.ownNeutralHeal + input.ownSameTileHeal).toDouble()) *
+                (naval + offense + defense)
+            extra *= 0.5
+            extra *= healthFactor
+            if (input.ownAlwaysHeal) extra *= 6
+            value += extra
+        }
+        if (input.alwaysHeal && !input.ownAlwaysHeal) {
+            var extra = (10 + input.ownSameTileHeal).toDouble()
+            extra += (input.ownFriendlyHeal + input.ownNeutralHeal + input.ownEnemyHeal) / 3
+            extra *= offense + 2 * mobile
+            extra *= 4
+            extra *= healthFactor
+            value += extra
+        }
+        if (input.flatHealRate > 0) {
+            var extra = (input.flatHealRate * 2).toDouble()
+            if (input.seaDomain && input.ownHealOutsideFriendly) extra += 10
+            extra *= offense + mobile + defense
+            extra *= 5
+            extra *= healthFactor
+            value += extra
+        }
+        if (input.healOutsideFriendly && input.seaDomain && !input.ownHealOutsideFriendly) {
+            var extra = (10 + input.ownSameTileHeal + input.ownFlatHealRate).toDouble()
+            extra += (input.ownFriendlyHeal + input.ownNeutralHeal + input.ownEnemyHeal) / 3
+            extra *= offense + 2 * naval
+            extra *= 0.5
+            extra *= healthFactor
+            if (input.plotOwnerAtWar) extra *= 2
+            if (input.ownAlwaysHeal) extra *= 5
+            value += extra
+        }
+        if (input.freePillageMoves && !input.ownFreePillageMoves) {
+            var extra = (offense + 2 * mobile).toDouble()
+            extra *= healthFactor
+            extra *= 8
+            if (input.plotOwnerAtWar) extra *= 2
+            value += extra
+        }
+        if (input.healOnPillage && !input.ownHealOnPillage) {
+            var extra = (2 * offense + mobile).toDouble()
+            extra *= 0.2 + 0.8 * input.damage / maxOf(1, input.maxHitPoints)
+            extra *= 25
+            if (input.plotOwnerAtWar) extra *= 2
             value += extra
         }
         return value

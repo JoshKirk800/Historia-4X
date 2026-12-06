@@ -156,6 +156,10 @@ data class PromotionValueVpInput(
     /** Database-index order; null entries represent missing terrain or feature metadata. */
     val terrains: List<PromotionValueVpTerrainEntry?> = emptyList(),
     val features: List<PromotionValueVpTerrainEntry?> = emptyList(),
+    /** Promotion values in source index order; null denotes missing combat-class metadata. */
+    val unitCombatClasses: List<PromotionValueVpClassEntry?> = emptyList(),
+    /** Promotion domain values in source index order, including unscored domain identities. */
+    val domains: List<PromotionValueVpDomainEntry> = emptyList(),
     /** Unit type IsMounted(). */
     val mounted: Boolean = false,
     /** The plot has an owner and that owner is at war with the unit owner. */
@@ -164,7 +168,7 @@ data class PromotionValueVpInput(
 
 /**
  * Uncalled partial raw score, not a complete scorer. CvUnit::AI_promotionValue clamps the ten
- * flavors used here and accumulates these terms in order (V:CvUnit.cpp:32133-33306).
+ * flavors used here and accumulates these terms in order (V:CvUnit.cpp:32133-33394).
  * Blitz adds zero; later terms, the final modifier and cast, and production input
  * mapping and dispatch are omitted.
  * Integer expressions are evaluated before conversion to Double, except existing modifiers assigned

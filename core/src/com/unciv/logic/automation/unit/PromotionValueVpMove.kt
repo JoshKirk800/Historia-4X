@@ -94,5 +94,5 @@ private fun promotionValueVpAir(input: PromotionValueVpInput, prior: Double): Do
         extra *= 0.5
         value += extra
     }
-    return value
+    return promotionValueVpTerrain(input, value)
 }

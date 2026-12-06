@@ -31,7 +31,7 @@ internal fun promotionValueVpTerrain(input: PromotionValueVpInput, prior: Double
     var value = prior
     for (entry in input.terrains) if (entry != null) value = terrainEntry(input, entry, value, false)
     for (entry in input.features) if (entry != null) value = terrainEntry(input, entry, value, true)
-    return value
+    return promotionValueVpClass(input, value)
 }
 
 private fun terrainEntry(input: PromotionValueVpInput, entry: PromotionValueVpTerrainEntry, prior: Double, feature: Boolean): Double {

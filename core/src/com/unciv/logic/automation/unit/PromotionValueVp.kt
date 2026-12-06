@@ -123,6 +123,15 @@ data class PromotionValueVpInput(
     val ownFreePillageMoves: Boolean = false,
     val healOnPillage: Boolean = false,
     val ownHealOnPillage: Boolean = false,
+    val navalRecon: Int = 1,
+    val movesChange: Int = 0,
+    val gainsXpFromScouting: Boolean = false,
+    val amphib: Boolean = false,
+    val ownAmphibious: Boolean = false,
+    val river: Boolean = false,
+    val ownRiverCrossingNoPenalty: Boolean = false,
+    val ignoreTerrainCost: Boolean = false,
+    val visibilityChange: Int = 0,
     /** Unit type IsMounted(). */
     val mounted: Boolean = false,
     /** The plot has an owner and that owner is at war with the unit owner. */
@@ -130,8 +139,8 @@ data class PromotionValueVpInput(
 )
 
 /**
- * Uncalled partial raw score, not a complete scorer. CvUnit::AI_promotionValue clamps the seven
- * flavors used here and accumulates these terms in order (V:CvUnit.cpp:32133-32948).
+ * Uncalled partial raw score, not a complete scorer. CvUnit::AI_promotionValue clamps the eight
+ * flavors used here and accumulates these terms in order (V:CvUnit.cpp:32133-33002).
  * Blitz adds zero; all later terms, the final modifier and cast, and production input
  * mapping and dispatch are omitted.
  * Integer expressions are evaluated before conversion to Double, except existing modifiers assigned
@@ -450,7 +459,7 @@ object PromotionValueVp {
             extra *= input.baseMoves
             value += extra
         }
-        return healingValue(input, value)
+        return promotionValueVpMove(input, healingValue(input, value))
     }
 
     private fun healingValue(input: PromotionValueVpInput, prior: Double): Double {

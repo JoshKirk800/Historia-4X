@@ -3,7 +3,8 @@ package com.unciv.logic.automation.unit
 /**
  * CvUnit::AI_promotionValue (V:CvUnit.cpp:33399-33532). VP tests the unit's own
  * open-from total when discounting rough-from, not its rough-from total. The melee
- * max-HP branch retains VP's literal multiplication by one. Later terms are omitted.
+ * max-HP branch retains VP's literal multiplication by one. The J2 terms follow;
+ * the conditional modifier and final cast remain omitted.
  */
 internal fun promotionValueVpTail(input: PromotionValueVpInput, prior: Double): Double {
     val offense = input.offense.coerceIn(1, 20)

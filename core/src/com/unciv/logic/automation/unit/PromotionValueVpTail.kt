@@ -95,5 +95,5 @@ private fun promotionValueVpTailLands(
         extra *= 0.5
         value += extra
     }
-    return value
+    return promotionValueVpFinal(input, value)
 }

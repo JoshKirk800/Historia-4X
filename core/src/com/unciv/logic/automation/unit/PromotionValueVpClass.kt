@@ -52,7 +52,7 @@ internal fun promotionValueVpClass(input: PromotionValueVpInput, prior: Double):
         extra *= 0.5
         value += extra
     }
-    return value
+    return promotionValueVpTail(input, value)
 }
 
 private fun classExtra(input: PromotionValueVpInput, product: Int): Double {

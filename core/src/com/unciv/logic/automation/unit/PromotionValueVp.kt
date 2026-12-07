@@ -197,7 +197,7 @@ data class PromotionValueVpInput(
     val nearbyEnemyCombatRange: Int = 0,
     /** Unit type IsMounted(). */
     val mounted: Boolean = false,
-    /** The plot has an owner and that owner is at war with the unit owner. */
+    /** The plot has an owner and that owner is at war with the unit owner (V:CvUnit.cpp:32152). */
     val plotOwnerAtWar: Boolean = false,
 )
 

@@ -1077,6 +1077,15 @@ enum class UniqueType(
         docDescription = "VP ranged unit attacks deal up to the primary damage before it is applied to enemies in adjacent range-strikeable plots, excluding cities and qualifying fortifications. Amounts stack additively. Only with the ModConstants switch `splashDamageLikeVp`."),
     AoeDamageOnKillVpPromotion("[amount] AOE damage on kill from VP promotion", UniqueTarget.Unit,
         docDescription = "VP melee kills deal damage to enemies in adjacent plots after a non-suicide attacker advances, excluding cities and qualifying fortifications. Amounts stack additively. Only with the ModConstants switch `aoeDamageOnKillLikeVp`."),
+    PlagueMetadataVp("VP plague ID [nonNegativeAmount] priority [nonNegativeAmount] duration [positiveAmount]", UniqueTarget.Unit,
+        docDescription = "Marks a promotion as a VP plague (UnitPromotions.PlagueID, PlaguePriority, PromotionDuration): of plagues with the same ID the higher priority one stays and blocks and replaces the lower, " +
+            "and it lapses once more turns than the duration have passed since the unit got it. Only data until the ModConstants switch `plagueLikeVp` applies it."),
+    PlagueTransferVp("Inflicts VP plague [promotion] on [unitType] units with a [nonNegativeAmount]% chance", UniqueTarget.Unit,
+        docDescription = "One row of VP UnitPromotions_Plagues on the promotion of the inflicting unit: the plague passes to an opposing unit of that domain (`Land` or `Water`) with that chance. " +
+            "Without a conditional it applies when attacking and when defending, \"<when attacking>\" or \"<when defending>\" (ApplyOnAttack, ApplyOnDefense) restricts it. Only data until the ModConstants switch `plagueLikeVp` applies it."),
+    BlocksVpPromotion("Blocks VP promotion [promotion]", UniqueTarget.Unit,
+        docDescription = "A unit with this promotion cannot gain the named promotion and loses it if it has it (VP UnitPromotions_BlockedPromotions, CvUnit::IsPromotionBlocked). " +
+            "Only data until the ModConstants switch `plagueLikeVp` applies it."),
 
     // Healing
     HealsOutsideFriendlyTerritory("May heal outside of friendly territory", UniqueTarget.Unit, UniqueTarget.Global),

@@ -3942,6 +3942,27 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
 	Applicable to: Unit
 
+??? example  "VP plague ID [nonNegativeAmount] priority [nonNegativeAmount] duration [positiveAmount]"
+	Marks a promotion as a VP plague (UnitPromotions.PlagueID, PlaguePriority, PromotionDuration): of plagues with the same ID the higher priority one stays and blocks and replaces the lower, and it lapses once more turns than the duration have passed since the unit got it. Only data until the ModConstants switch `plagueLikeVp` applies it.
+
+	Example: "VP plague ID [3] priority [3] duration [3]"
+
+	Applicable to: Unit
+
+??? example  "Inflicts VP plague [promotion] on [unitType] units with a [nonNegativeAmount]% chance"
+	One row of VP UnitPromotions_Plagues on the promotion of the inflicting unit: the plague passes to an opposing unit of that domain (`Land` or `Water`) with that chance. Without a conditional it applies when attacking and when defending, "&lt;when attacking&gt;" or "&lt;when defending&gt;" (ApplyOnAttack, ApplyOnDefense) restricts it. Only data until the ModConstants switch `plagueLikeVp` applies it.
+
+	Example: "Inflicts VP plague [Shock I] on [Water] units with a [3]% chance"
+
+	Applicable to: Unit
+
+??? example  "Blocks VP promotion [promotion]"
+	A unit with this promotion cannot gain the named promotion and loses it if it has it (VP UnitPromotions_BlockedPromotions, CvUnit::IsPromotionBlocked). Only data until the ModConstants switch `plagueLikeVp` applies it.
+
+	Example: "Blocks VP promotion [Shock I]"
+
+	Applicable to: Unit
+
 ??? example  "May heal outside of friendly territory"
 	Applicable to: Global, Unit
 

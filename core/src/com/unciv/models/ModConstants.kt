@@ -27,6 +27,10 @@ class ModConstants {
     /** VP CvUnitCombat::ResolveMeleeCombat (V:CvUnitCombat.cpp:513-553): adjacent damage after a killing melee advance. */
     var aoeDamageOnKillLikeVp = false
 
+    /** VP CvUnit::DoPlagueTransfer (V:CvUnit.cpp:31651-31762), CvUnit::setHasPromotion (V:CvUnit.cpp:27846-27862) and CvUnit::doTurn (V:CvUnit.cpp:3179-3194):
+     *  When enabled, VP plague promotions transfer on qualifying combat and capture, block/replace weaker same-ID plagues, alter unit stats, and expire on the unit turn; default false. */
+    var plagueLikeVp = false
+
     /** VP 5.4.8 CvUnitCombat::ResolveMeleeCombat: only the first attack each turn grants attacker XP. */
     var combatXpFirstAttackOnly = false
 

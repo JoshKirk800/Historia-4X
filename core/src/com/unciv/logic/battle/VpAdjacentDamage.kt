@@ -12,6 +12,10 @@ import com.unciv.models.ruleset.unique.UniqueType
 fun vpSplashAmount(unit: MapUnit): Int =
     unit.getMatchingUniques(UniqueType.SplashDamageVpPromotion).sumOf { it.params[0].toInt() }
 
+/** CvUnit::getAOEDamageOnKill (V:CvUnit.cpp:22592-22596): a unit effect like [vpSplashAmount], the civilization is not a source. */
+fun vpAoeOnKillAmount(unit: MapUnit): Int =
+    unit.getMatchingUniques(UniqueType.AoeDamageOnKillVpPromotion).sumOf { it.params[0].toInt() }
+
 /**
  * Snapshot the victims of CvUnit::DoAdjacentPlotDamage (V:CvUnit.cpp:22273-22322).
  * Neighbours are ordered by map coordinate, then by Tile.getUnits' stable slot order;

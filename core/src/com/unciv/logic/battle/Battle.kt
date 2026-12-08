@@ -215,7 +215,9 @@ object Battle {
         // Should be called after tryCaptureUnit(), as that might spawn a unit on the tile we go to
         if (!captureMilitaryUnitSuccess) {
             val defenderFellBack = MeleeFallBack.tryHeavyChargeFallBack(attacker, defender, damageDealt)
+            val tileBeforeMove = attacker.getTile()
             postBattleMoveToAttackedTile(attacker, defender, attackedTile, defenderFellBack)
+            if (!killedByExtraRangedAttack) doVpAoeDamageOnKill(attacker, defender, attackedTile, tileBeforeMove)
         }
 
         reduceAttackerMovementPointsAndAttacks(attacker, defender, attackedTile)
@@ -723,6 +725,24 @@ object Battle {
         // lose all remaining movement points anyway.
         attacker.unit.movement.moveToTile(attackedTile, considerZoneOfControl = false)
         attacker.unit.mostRecentMoveType = UnitMovementMemoryType.UnitAttacked
+    }
+
+    /** CvUnitCombat::ResolveMeleeCombat (V:CvUnitCombat.cpp:511-553): `bDefenderDead` is true when the defender (a unit that could defend, so no city, which
+     *  ResolveCityMeleeCombat resolves, and no civilian, whom [BattleUnitCapture.captureCivilianUnit] captures or destroys with its health intact) died in the
+     *  combat; a suicide attacker is killed before anything else, and `bCanAdvance` needs kCombatInfo.getAttackerAdvances() (false when the attacker stands in
+     *  a fortification or city, V:CvUnitCombat.cpp:269-270, or captured the defender, which skips this function). Only after the attacker has moved onto the
+     *  target plot, the area damage of the kill is dealt around that plot. A defender the Zulu's extra ranged attack killed never gets here
+     *  (V:CvUnitCombat.cpp:3492-3505 moves in and returns).
+     *  The attacker's tile now is what tells that it really advanced, whichever rule of [postBattleMoveToAttackedTile] stopped it; a suicide attacker has no movement left
+     *  ([MapUnit.destroy]), so it never gets there, and an attacker that died in the fight left its defender alive. */
+    private fun doVpAoeDamageOnKill(attacker: ICombatant, defender: ICombatant, attackedTile: Tile, tileBeforeMove: Tile) {
+        if (!attacker.getCivInfo().gameInfo.ruleset.modOptions.constants.aoeDamageOnKillLikeVp) return
+        if (attacker !is MapUnitCombatant || defender !is MapUnitCombatant) return
+        if (!defender.isDefeated()) return
+        if (attacker.getTile() != attackedTile) return
+        val owner = tileBeforeMove.getOwner()
+        if (tileBeforeMove.isCityCenter() || ((owner == null || owner == attacker.getCivInfo()) && tileBeforeMove.isFortificationLikeVp())) return
+        dealVpAdjacentDamage(attacker.unit, attackedTile, vpAoeOnKillAmount(attacker.unit), requireRangeStrike = false)
     }
 
     private fun postBattleAddXp(attacker: ICombatant, defender: ICombatant, attackedTile: Tile, killedByExtraRangedAttack: Boolean,

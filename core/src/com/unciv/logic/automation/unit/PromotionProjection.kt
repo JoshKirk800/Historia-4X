@@ -152,7 +152,7 @@ object PromotionContextProjector {
             "playerUnits.isDelayedDeath" -> "Pending delayed death is not the same as the destroyed state"
             "playerUnits.isProjectedToDieNextTurn" -> "Owner records are unavailable until every member can be projected together"
             "range" -> "Historia range has not been proven equivalent to VP GetRange"
-            "numAttacks" -> "VP total attacks and Historia additional attack effects need a verified base mapping"
+            "numAttacks" -> "VP total attacks include an unresolved friendly promotion aura"
             "canMoveAfterAttacking" -> "Owned effects and VP move-after-attack semantics need a verified mapping"
             "ignoreTerrainCost" -> "Conditional and scoped terrain-cost effects need a verified VP mapping"
             "canAirPatrol" -> "VP air patrol eligibility is not current interception action eligibility"

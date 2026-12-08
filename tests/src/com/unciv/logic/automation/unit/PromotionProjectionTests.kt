@@ -143,7 +143,7 @@ class PromotionProjectionTests {
 
     @Test
     fun `real ruleset coverage matches independent JSON census`() {
-        // Generated independently from unique texts by logs/promotion-projection-l3a-check.py.
+        // Generated independently from unique texts by logs/promotion-projection-l3b-check.py.
         val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
         val report = PromotionProjectionCoverage.report(game.ruleset)
         assertEquals(170, report.size)
@@ -151,8 +151,11 @@ class PromotionProjectionTests {
         assertEquals(0, report.count { it.admitted })
         val counts = mapOf("combatPercent" to 80, "instantHeal" to 170, "attackMod" to 84,
             "rangedAttackModifier" to 81, "defenseMod" to 86, "damageTakenMod" to 170,
-            "maxHitPointsChange" to 170, "extraFlankPower" to 170)
-        assertEquals(39279, report.sumOf { row -> row.fields.count { it.result is PromotionProjection.Unprojectable } })
+            "maxHitPointsChange" to 170, "extraFlankPower" to 170,
+            "damageReductionCityAssault" to 170, "extraAttacks" to 170, "rangeChange" to 170,
+            "sameTileHealChange" to 170, "adjacentTileHealChange" to 170, "alwaysHeal" to 170,
+            "flatHealRate" to 170, "healOutsideFriendly" to 170, "freePillageMoves" to 170)
+        assertEquals(37749, report.sumOf { row -> row.fields.count { it.result is PromotionProjection.Unprojectable } })
         for (field in PromotionProjectionCoverage.fieldFamilies.keys) {
             val projected = report.count { row -> row.fields.single { it.field == field }.result is PromotionProjection.Value }
             assertEquals(field, counts[field] ?: 0, projected)

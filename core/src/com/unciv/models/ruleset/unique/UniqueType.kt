@@ -1073,6 +1073,11 @@ enum class UniqueType(
     TransferMovement("Transfer Movement to [mapUnitFilter]", UniqueTarget.Unit),
     CanMoveImmediatelyOnceBought("Can move immediately once bought", UniqueTarget.Unit),
 
+    SplashDamageVpPromotion("[amount] splash damage from VP promotion", UniqueTarget.Unit,
+        docDescription = "VP ranged unit attacks deal up to the primary damage before it is applied to enemies in adjacent range-strikeable plots, excluding cities and qualifying fortifications. Amounts stack additively. Only with the ModConstants switch `splashDamageLikeVp`."),
+    AoeDamageOnKillVpPromotion("[amount] AOE damage on kill from VP promotion", UniqueTarget.Unit,
+        docDescription = "VP melee kills deal damage to enemies in adjacent plots after a non-suicide attacker advances, excluding cities and qualifying fortifications. Amounts stack additively. Only with the ModConstants switch `aoeDamageOnKillLikeVp`."),
+
     // Healing
     HealsOutsideFriendlyTerritory("May heal outside of friendly territory", UniqueTarget.Unit, UniqueTarget.Global),
     HealingEffectsDoubled("All healing effects doubled", UniqueTarget.Unit, UniqueTarget.Global,
@@ -1378,6 +1383,8 @@ enum class UniqueType(
     ImprovementAllMaintenance("Costs [amount] [stat] per turn", UniqueTarget.Improvement), // Roads
     DamagesAdjacentEnemyUnits("Adjacent enemy units ending their turn take [amount] damage", UniqueTarget.Improvement),
 
+    BlocksVpFollowUpDamage("Blocks follow-up damage from VP promotions", UniqueTarget.Improvement,
+        docDescription = "Marks a VP NoFollowUp improvement for splash and on-kill damage. Content closure must add this to the appropriate improvements; city and territory checks are separate."),
     GreatImprovement("Great Improvement", UniqueTarget.Improvement),
     IsAncientRuinsEquivalent("Provides a random bonus when entered", UniqueTarget.Improvement),
     IsBarbarianCampEquivalent("Marks a barbarian camp", UniqueTarget.Improvement, flags = UniqueFlag.setOfHiddenToUsers,

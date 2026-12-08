@@ -22,8 +22,9 @@ import kotlin.math.sqrt
  *  the C array is `{70,40,20,-5}` and None comes first).
  *
  *  Not scored (the units and rules they are about are not in the simulation): support units and embarked units, the bonus of a General
- *  or siege tower, splash damage, plague, experience and yield bonuses for kills, restoring moves in an improvement, healing at a fixed rate
- *  over movement, units that always heal or heal by a flat amount.
+ *  or siege tower, plague, experience and yield bonuses for kills, restoring moves in an improvement, healing at a fixed rate
+ *  over movement, units that always heal or heal by a flat amount. When splashDamageLikeVp is enabled, live attacks also damage
+ *  adjacent units; not scoring that collateral is a deliberate approximation.
  */
 class SimScoring(private val w: SimWorld) {
     private val civ = w.civ

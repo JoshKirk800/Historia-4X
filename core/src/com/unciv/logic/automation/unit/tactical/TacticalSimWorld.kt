@@ -94,7 +94,8 @@ const val CITADEL_BONUS = 67
  *  - the tiles a unit can reach are found by [reach], which follows Unciv's movement costs with zones of control of the enemies still alive in the plan;
  *  - plots are not added as units reveal them: a move that reveals an enemy ends the plan with a restart ([AssignmentType.Restart]);
  *  - what is not known: air cover, the plots enemies can see, citadel sites (no General in the plans), plague and yield bonuses,
- *    experience on kill, splash damage (Unciv has none), the extra ranged attack of the Zulu.
+ *    experience on kill, and the extra ranged attack of the Zulu; with splashDamageLikeVp enabled, live attacks also damage
+ *    adjacent units that the simulation deliberately does not model.
  */
 class SimWorld(
     val ctx: TacticalContext,

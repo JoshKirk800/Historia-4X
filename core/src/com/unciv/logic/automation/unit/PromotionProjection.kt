@@ -74,7 +74,11 @@ class PromotionUnitContextField<T>(private val read: (MapUnit) -> PromotionProje
         PromotionProjection.Unprojectable("Context requires a live unit")
 }
 
-/** Raw values only: AI_promotionValue clamps the personality flavors itself (V:CvUnit.cpp:32133-33635). */
+/**
+ * Raw values only: AI_promotionValue clamps personality flavors itself (V:CvUnit.cpp:32133-33635).
+ * Level assumes one plus purchased promotions. VP stores m_iLevel (CvUnit::setLevel and changeLevel,
+ * V:CvUnit.cpp:22051-22086); conversion can reduce it (V:CvUnit.cpp:2060). Not all callers were traced.
+ */
 object PromotionContextProjector {
     private fun <T> direct(read: (MapUnit) -> T) = PromotionUnitContextField { unit -> PromotionProjection.Value(read(unit)) }
     private fun flavor(flavor: Flavor) = direct { it.civ.ai.personality(flavor) }
@@ -109,9 +113,6 @@ object PromotionContextProjector {
         "plotOwnerAtWar" to direct { it.currentTile.getOwner()?.isAtWarWith(it.civ) == true },
         "needAir" to direct { it.civ.ai.isMilitaryStrategyActive("MILITARYAISTRATEGY_NEED_AIR") },
         "goodyHutsEnabled" to direct { !it.civ.gameInfo.tileMap.mapParameters.noRuins },
-        "playerUnits.isProjectedToDieNextTurn" to direct { unit ->
-            unit.civ.units.getCivUnits().map { it.isProjectedToDieNextTurn() }.toList()
-        },
         "gainsXpFromScouting" to PromotionUnitContextField { unit ->
             val effects = PromotionEffectProvenance.own(unit).filter {
                 it.template == UniqueType.GainsXpFromScouting && it.source != PromotionEffectSource.CIVILIZATION
@@ -149,6 +150,7 @@ object PromotionContextProjector {
                 "VP domain and owner unit record mapping is incomplete"
             "playerUnits.isGreatGeneral", "playerUnits.isGreatAdmiral" -> "VP leader role mapping is not established for all unit types"
             "playerUnits.isDelayedDeath" -> "Pending delayed death is not the same as the destroyed state"
+            "playerUnits.isProjectedToDieNextTurn" -> "Owner records are unavailable until every member can be projected together"
             "range" -> "Historia range has not been proven equivalent to VP GetRange"
             "numAttacks" -> "VP total attacks and Historia additional attack effects need a verified base mapping"
             "canMoveAfterAttacking" -> "Owned effects and VP move-after-attack semantics need a verified mapping"

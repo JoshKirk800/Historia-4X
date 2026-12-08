@@ -182,16 +182,29 @@ data class PromotionValueVpInput(
     val visibilityRange: Int = 0,
     val xpFromPillaging: Int = 0,
     val extraXpOnKill: Int = 0,
+    /** True unless GAMEOPTION_NO_GOODY_HUTS is set. */
+    val goodyHutsEnabled: Boolean = true,
+    val goodyHutYieldBonus: Int = 0,
+    val captureDefeatedEnemyChance: Int = 0,
+    val friendlyHealChange: Int = 0,
+    val cityDefensePercent: Int = 0,
+    val ownCityDefensePercent: Int = 0,
+    val hillsAttackPercent: Int = 0,
+    val ownHillsAttackPercent: Int = 0,
+    val hillsDefensePercent: Int = 0,
+    val ownHillsDefensePercent: Int = 0,
+    val nearbyEnemyCombatMod: Int = 0,
+    val nearbyEnemyCombatRange: Int = 0,
     /** Unit type IsMounted(). */
     val mounted: Boolean = false,
-    /** The plot has an owner and that owner is at war with the unit owner. */
+    /** The plot has an owner and that owner is at war with the unit owner (V:CvUnit.cpp:32152). */
     val plotOwnerAtWar: Boolean = false,
 )
 
 /**
  * Uncalled partial raw score, not a complete scorer. CvUnit::AI_promotionValue clamps the ten
- * flavors used here and accumulates these terms in order (V:CvUnit.cpp:32133-33532).
- * Blitz adds zero; later terms, the final modifier and cast, and production input
+ * flavors used here and accumulates these terms in order (V:CvUnit.cpp:32133-33609).
+ * Blitz adds zero; the final modifier and cast, and production input
  * mapping and dispatch are omitted.
  * Integer expressions are evaluated before conversion to Double, except existing modifiers assigned
  * to VP's double accumulator first. Float literals are widened. CombatChange's unguarded integer

@@ -4,7 +4,16 @@ import com.unciv.logic.map.mapunit.MapUnit
 import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.models.ruleset.unit.Promotion
 
-/** Promotion values are stored by CvUnit::setPromotionActive (V:CvUnit.cpp:27994-28189). */
+/**
+ * Promotion values are stored by CvUnit::setPromotionActive (V:CvUnit.cpp:27994-28189).
+ * The candidate and own values are the unmultiplied promotion counters, not healing received:
+ * CvUnit::GetFlatHealRate (V:CvUnit.cpp:22488-22492), CvUnit::getSameTileHeal (V:CvUnit.cpp:23037-23041)
+ * and CvUnit::getAdjacentTileHeal (V:CvUnit.cpp:23053-23057) return stored values; isAlwaysHeal is a flag.
+ * Historia's HealingEffectsDoubled acts on the recipient's healing, not these values. It therefore neither
+ * doubles them nor makes them unprojectable, whether supplied by a promotion or civilization. A candidate
+ * containing only that unique contributes zero/false to these fields. VP applies its terrain/feature doubles
+ * later in CvUnit::healRate (V:CvUnit.cpp:8086-8103), not in the promotion counters.
+ */
 object PromotionHealingProjectors {
     private class Amount(
         private val type: UniqueType,

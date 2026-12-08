@@ -45,6 +45,13 @@ class UnitPromotions : IsPartOfGameInfoSerialization {
     var promotions = HashSet<String>()
         private set
 
+    /**
+     *  The game turn each held timed promotion of this name was gained on, as VP keeps it per unit and promotion (CvUnit::SetTurnPromotionGained, V:CvUnit.cpp:6967-6976, erases a value of 0 or less).
+     *  Nothing writes or reads it until `plagueLikeVp` applies VP plagues. A held timed promotion with no entry here has no known start: a later reader should start its timer at load
+     *  rather than expire it, so a save made before the entries existed loses nothing.
+     */
+    var plagueGainedTurns = HashMap<String, Int>()
+
     // some promotions don't come from being promoted but from other things,
     // like from being constructed in a specific city etc.
     /** The number of times this unit has been promoted using experience, not counting free promotions */
@@ -266,6 +273,7 @@ class UnitPromotions : IsPartOfGameInfoSerialization {
         toReturn.XP = XP
         toReturn.xpHundredths = xpHundredths
         toReturn.promotions = HashSet(promotions)
+        toReturn.plagueGainedTurns = HashMap(plagueGainedTurns)
         toReturn.numberOfPromotions = numberOfPromotions
         return toReturn
     }
@@ -280,6 +288,6 @@ class UnitPromotions : IsPartOfGameInfoSerialization {
     // For json serialization, to not serialize an empty object
     override fun equals(other: Any?): Boolean {
         if (other !is UnitPromotions) return false
-        return XP == other.XP && promotions == other.promotions && numberOfPromotions == other.numberOfPromotions
+        return XP == other.XP && promotions == other.promotions && numberOfPromotions == other.numberOfPromotions && plagueGainedTurns == other.plagueGainedTurns
     }
 }

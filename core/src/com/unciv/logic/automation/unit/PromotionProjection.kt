@@ -1,6 +1,7 @@
 package com.unciv.logic.automation.unit
 
 import com.unciv.logic.map.mapunit.MapUnit
+import com.unciv.models.ruleset.ai.Flavor
 import com.unciv.models.ruleset.unique.GameContext
 import com.unciv.models.ruleset.unique.Unique
 import com.unciv.models.ruleset.unique.UniqueType
@@ -63,6 +64,104 @@ interface PromotionFieldProjector<T> {
     fun own(unit: MapUnit): PromotionProjection<T>
     /** Ruleset-only coverage cannot assume a particular unit or civilization. */
     fun candidateCoverage(promotion: Promotion): PromotionProjection<Unit>
+}
+
+/** Unit context has no promotion-only coverage: the candidate cannot supply its values. */
+class PromotionUnitContextField<T>(private val read: (MapUnit) -> PromotionProjection<T>) : PromotionFieldProjector<T> {
+    override fun candidate(unit: MapUnit, promotion: Promotion): PromotionProjection<T> = own(unit)
+    override fun own(unit: MapUnit): PromotionProjection<T> = read(unit)
+    override fun candidateCoverage(promotion: Promotion): PromotionProjection<Unit> =
+        PromotionProjection.Unprojectable("Context requires a live unit")
+}
+
+/**
+ * Raw values only: AI_promotionValue clamps personality flavors itself (V:CvUnit.cpp:32133-33635).
+ * Level assumes one plus purchased promotions. VP stores m_iLevel (CvUnit::setLevel and changeLevel,
+ * V:CvUnit.cpp:22051-22086); conversion can reduce it (V:CvUnit.cpp:2060). Not all callers were traced.
+ */
+object PromotionContextProjector {
+    private fun <T> direct(read: (MapUnit) -> T) = PromotionUnitContextField { unit -> PromotionProjection.Value(read(unit)) }
+    private fun flavor(flavor: Flavor) = direct { it.civ.ai.personality(flavor) }
+
+    private fun ownAmount(unit: MapUnit, type: UniqueType, includeCivilization: Boolean): PromotionProjection<Int> {
+        val effects = PromotionEffectProvenance.own(unit).filter {
+            it.template == type && (includeCivilization || it.source != PromotionEffectSource.CIVILIZATION)
+        }
+        if (effects.any { it.modifiers.isNotEmpty() })
+            return PromotionProjection.Unprojectable("Conditional $type requires a verified VP mapping")
+        var total = 0
+        for (effect in effects) {
+            val amount = effect.parameters.singleOrNull()?.toIntOrNull()
+                ?: return PromotionProjection.Unprojectable("Invalid $type amount in ${effect.identity.historiaName}")
+            total += amount
+        }
+        return PromotionProjection.Value(total)
+    }
+
+    private fun amount(type: UniqueType, includeCivilization: Boolean = false) =
+        PromotionUnitContextField { unit -> ownAmount(unit, type, includeCivilization) }
+
+    val projectors: Map<String, PromotionFieldProjector<*>> = mapOf(
+        "offense" to flavor(Flavor.Offense), "defense" to flavor(Flavor.Defense),
+        "cityDefense" to flavor(Flavor.CityDefense), "ranged" to flavor(Flavor.Ranged),
+        "mobile" to flavor(Flavor.Mobile), "recon" to flavor(Flavor.Recon),
+        "naval" to flavor(Flavor.Naval), "navalRecon" to flavor(Flavor.NavalRecon),
+        "air" to flavor(Flavor.Air), "antiAir" to flavor(Flavor.Antiair),
+        "damage" to direct { it.getMaxHealth() - it.health },
+        "maxHitPoints" to direct { it.getMaxHealth() },
+        "level" to direct { it.promotions.numberOfPromotions + 1 },
+        "plotOwnerAtWar" to direct { it.currentTile.getOwner()?.isAtWarWith(it.civ) == true },
+        "needAir" to direct { it.civ.ai.isMilitaryStrategyActive("MILITARYAISTRATEGY_NEED_AIR") },
+        "goodyHutsEnabled" to direct { !it.civ.gameInfo.tileMap.mapParameters.noRuins },
+        "gainsXpFromScouting" to PromotionUnitContextField { unit ->
+            val effects = PromotionEffectProvenance.own(unit).filter {
+                it.template == UniqueType.GainsXpFromScouting && it.source != PromotionEffectSource.CIVILIZATION
+            }
+            if (effects.any { it.modifiers.isNotEmpty() })
+                PromotionProjection.Unprojectable("Conditional scouting XP requires a verified VP mapping")
+            else PromotionProjection.Value(effects.isNotEmpty())
+        },
+        "ownInterceptChance" to amount(UniqueType.ChanceInterceptAirAttacks),
+        "ownInterceptionCombatModifier" to amount(UniqueType.DamageWhenIntercepting),
+        "ownExtraAirInterceptRange" to amount(UniqueType.AirInterceptionRange, includeCivilization = true),
+        "ownAirSweepCombatModifier" to amount(UniqueType.StrengthWhenAirsweep),
+        "airInterceptRange" to PromotionUnitContextField { unit ->
+            when (val extra = ownAmount(unit, UniqueType.AirInterceptionRange, includeCivilization = true)) {
+                is PromotionProjection.Value -> PromotionProjection.Value(unit.baseUnit.interceptRange + extra.value)
+                is PromotionProjection.Unprojectable -> extra
+            }
+        },
+    )
+
+    fun project(unit: MapUnit): Map<String, PromotionProjection<*>> =
+        PromotionProjectionCoverage.fieldFamilies.filterValues { it == PromotionProjectionFamily.CONTEXT }.keys.associateWith { field ->
+            projectors[field]?.own(unit) ?: unavailable(field)
+        }
+
+    fun unavailable(field: String): PromotionProjection.Unprojectable = PromotionProjection.Unprojectable(
+        when (field) {
+            "baseMoves" -> "VP baseMoves(false) includes team, trait and monopoly modifiers not represented by getMaxMovement"
+            "canAttackRanged" -> "VP ranged attack capability is not established by range or ranged strength"
+            "mounted" -> "The VP unit type mounted flag is not established by a Historia unit filter"
+            "everFortifiable" -> "Current fortify eligibility is not VP ever-fortifiable"
+            "baseCombatStrength", "playerUnits.isCombatUnit" -> "VP runtime base combat strength is not established by unit type strength"
+            "allies", "allianceCap" -> "VP city-state alliance count and strength cap lack a verified mapping"
+            "playerUnits", "playerUnits.domain", "otherDomain", "seaDomain", "airDomain" ->
+                "VP domain and owner unit record mapping is incomplete"
+            "playerUnits.isGreatGeneral", "playerUnits.isGreatAdmiral" -> "VP leader role mapping is not established for all unit types"
+            "playerUnits.isDelayedDeath" -> "Pending delayed death is not the same as the destroyed state"
+            "playerUnits.isProjectedToDieNextTurn" -> "Owner records are unavailable until every member can be projected together"
+            "range" -> "Historia range has not been proven equivalent to VP GetRange"
+            "numAttacks" -> "VP total attacks and Historia additional attack effects need a verified base mapping"
+            "canMoveAfterAttacking" -> "Owned effects and VP move-after-attack semantics need a verified mapping"
+            "ignoreTerrainCost" -> "Conditional and scoped terrain-cost effects need a verified VP mapping"
+            "canAirPatrol" -> "VP air patrol eligibility is not current interception action eligibility"
+            "ownNumInterceptions" -> "VP base interception count and unit eligibility need a verified mapping"
+            "canAirSweep" -> "VP air sweep eligibility is not established by Historia action eligibility"
+            "visibilityRange" -> "VP visibility range and Historia current tile sight are not proven equivalent"
+            else -> "No verified context mapping for $field"
+        }
+    )
 }
 
 /**

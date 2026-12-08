@@ -90,7 +90,7 @@ object PromotionProjectionCoverage {
     /** Field implementations are registered here as their mappings are verified. */
     val projectors: Map<String, PromotionFieldProjector<*>> =
         mapOf("combatPercent" to PromotionCombatPercentProjector) + PromotionContextProjector.projectors +
-            PromotionCombatProjectors.projectors + PromotionHealingProjectors.projectors
+            PromotionCombatProjectors.projectors + PromotionHealingProjectors.projectors + PromotionMovementProjectors.projectors
 
     /** Context availability depends on the live unit, not the candidate promotion. */
     fun reportContext(unit: MapUnit): List<PromotionFieldCoverage> = fieldFamilies.mapNotNull { (field, family) ->
@@ -104,11 +104,27 @@ object PromotionProjectionCoverage {
         PromotionFieldCoverage(field, family, result)
     }
 
+    private fun unavailable(field: String, family: PromotionProjectionFamily): PromotionProjection.Unprojectable =
+        PromotionProjection.Unprojectable(when (field) {
+            "movesChange" -> "VP movement delta and Historia movement effects are not proven equivalent"
+            "visibilityChange" -> "Embarked-only and terrain sight cannot be represented as unconditional VP visibility"
+            "cargoChange" -> "Filtered aircraft slots are not VP general cargo capacity"
+            else -> "No verified $family projector for $field"
+        })
+
+    /** Partial scorer-shaped values; nested records remain unavailable as complete records. */
+    fun project(unit: MapUnit, promotion: Promotion): Map<String, PromotionProjection<*>> =
+        fieldFamilies.mapValues { (field, family) ->
+            projectors[field]?.candidate(unit, promotion)
+                ?: if (family == PromotionProjectionFamily.CONTEXT) PromotionContextProjector.unavailable(field)
+                else unavailable(field, family)
+        }
+
     /** Each uncovered field is explicit; no synthetic input default is treated as a projection. */
     fun report(ruleset: Ruleset): List<PromotionObjectCoverage> = ruleset.unitPromotions.values.map { promotion ->
         val fields = fieldFamilies.map { (field, family) ->
             val result = projectors[field]?.candidateCoverage(promotion)
-                ?: PromotionProjection.Unprojectable("No verified $family projector for $field")
+                ?: unavailable(field, family)
             PromotionFieldCoverage(field, family, result)
         }
         PromotionObjectCoverage(PromotionSourceIdentity(promotion.name), fields)

@@ -363,6 +363,11 @@ class Tile : IsPartOfGameInfoSerialization, TileInterface<Tile> {
 
     @Readonly fun getUnpillagedTileImprovement(): TileImprovement? = if (improvementIsPillaged) null else tileImprovement
 
+    /** VP CvPlot::isFortification (V:CvPlot.cpp:4896-4911): the improvement must be unpillaged and have NoFollowUp.
+     * Content closure must add `Blocks follow-up damage from VP promotions` to VP fortifications. City and ownership checks are separate. */
+    @Readonly fun isFortificationLikeVp(): Boolean =
+        getUnpillagedTileImprovement()?.hasUnique(UniqueType.BlocksVpFollowUpDamage) == true
+
     @Readonly fun getRoadTileImprovement(): TileImprovement? {
         return if (roadStatus == RoadStatus.None) null
         else ruleset.tileImprovements[roadStatus.name]

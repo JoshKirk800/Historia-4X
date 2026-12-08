@@ -21,6 +21,12 @@ class ModConstants {
     @Suppress("SpellCheckingInspection") // Pfrom is not a word ;)
     var maxXPfromBarbarians = 30
 
+    /** VP CvUnitCombat::ResolveRangedUnitVsCombat (V:CvUnitCombat.cpp:850-864, 987-999): ranged splash before primary damage. */
+    var splashDamageLikeVp = false
+
+    /** VP CvUnitCombat::ResolveMeleeCombat (V:CvUnitCombat.cpp:513-553): adjacent damage after a killing melee advance. */
+    var aoeDamageOnKillLikeVp = false
+
     /** VP 5.4.8 CvUnitCombat::ResolveMeleeCombat: only the first attack each turn grants attacker XP. */
     var combatXpFirstAttackOnly = false
 

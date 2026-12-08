@@ -3928,6 +3928,20 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 ??? example  "Can move immediately once bought"
 	Applicable to: Unit
 
+??? example  "[amount] splash damage from VP promotion"
+	VP ranged unit attacks deal up to the primary damage before it is applied to enemies in adjacent range-strikeable plots, excluding cities and qualifying fortifications. Amounts stack additively. Only with the ModConstants switch `splashDamageLikeVp`.
+
+	Example: "[3] splash damage from VP promotion"
+
+	Applicable to: Unit
+
+??? example  "[amount] AOE damage on kill from VP promotion"
+	VP melee kills deal damage to enemies in adjacent plots after a non-suicide attacker advances, excluding cities and qualifying fortifications. Amounts stack additively. Only with the ModConstants switch `aoeDamageOnKillLikeVp`.
+
+	Example: "[3] AOE damage on kill from VP promotion"
+
+	Applicable to: Unit
+
 ??? example  "May heal outside of friendly territory"
 	Applicable to: Global, Unit
 
@@ -3967,7 +3981,7 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 ??? example  "Double healing in [terrainFilter] from VP promotion"
 	VP CvUnit::healRate doubles normal healing on the matching terrain or feature. Only with `flatHealingLikeVp`.
 
-	Example: "Double healing in [Grassland] from VP promotion"
+	Example: "Double healing in [Fresh Water] from VP promotion"
 
 	Applicable to: Unit
 
@@ -4880,6 +4894,11 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
 ??? example  "Adjacent enemy units ending their turn take [amount] damage"
 	Example: "Adjacent enemy units ending their turn take [3] damage"
+
+	Applicable to: Improvement
+
+??? example  "Blocks follow-up damage from VP promotions"
+	Marks a VP NoFollowUp improvement for splash and on-kill damage. Content closure must add this to the appropriate improvements; city and territory checks are separate.
 
 	Applicable to: Improvement
 

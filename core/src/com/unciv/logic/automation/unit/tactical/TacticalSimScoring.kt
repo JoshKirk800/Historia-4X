@@ -23,8 +23,9 @@ import kotlin.math.sqrt
  *
  *  Not scored (the units and rules they are about are not in the simulation): support units and embarked units, the bonus of a General
  *  or siege tower, plague, experience and yield bonuses for kills, restoring moves in an improvement, healing at a fixed rate
- *  over movement, units that always heal or heal by a flat amount. When splashDamageLikeVp is enabled, live attacks also damage
- *  adjacent units; not scoring that collateral is a deliberate approximation.
+ *  over movement, units that always heal or heal by a flat amount. When splashDamageLikeVp or aoeDamageOnKillLikeVp is enabled,
+ *  live attacks also damage adjacent units (ranged splash, and the area damage of a melee kill that advances); not scoring that
+ *  collateral is a deliberate approximation.
  */
 class SimScoring(private val w: SimWorld) {
     private val civ = w.civ

@@ -4,6 +4,7 @@ import com.unciv.logic.map.mapunit.MapUnit
 import com.unciv.models.metadata.BaseRuleset
 import com.unciv.models.ruleset.GlobalUniques
 import com.unciv.models.ruleset.Ruleset
+import com.unciv.models.ruleset.ai.Flavor
 import com.unciv.models.ruleset.ai.PromotionAiDef
 import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.testing.GdxTestRunner
@@ -15,6 +16,131 @@ import org.junit.runner.RunWith
 
 @RunWith(GdxTestRunner::class)
 class PromotionProjectionTests {
+    @Test
+    fun `context reads raw personality health option and strategy from the unit`() {
+        val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
+        game.makeHexagonalMap(2)
+        val civ = game.addCiv()
+        val unit = game.addUnit("Warrior", civ, game.getTile(0, 0))
+        val flavors = listOf(Flavor.Offense, Flavor.Defense, Flavor.CityDefense, Flavor.Ranged, Flavor.Mobile,
+            Flavor.Recon, Flavor.Naval, Flavor.NavalRecon, Flavor.Air, Flavor.Antiair)
+        val names = listOf("offense", "defense", "cityDefense", "ranged", "mobile", "recon", "naval", "navalRecon", "air", "antiAir")
+        for ((index, flavor) in flavors.withIndex()) civ.ai.setPersonalityFlavor(flavor, index * 3)
+        civ.ai.militaryStrategies["MILITARYAISTRATEGY_NEED_AIR"] = 0
+        game.gameInfo.tileMap.mapParameters.noRuins = true
+        unit.health = 63
+        unit.damageTakenLastTurn = 64
+        unit.promotions.numberOfPromotions = 3
+        val result = PromotionContextProjector.project(unit)
+        for ((index, name) in names.withIndex()) assertEquals(index * 3, (result[name] as PromotionProjection.Value<*>).value)
+        assertEquals(37, (result["damage"] as PromotionProjection.Value<*>).value)
+        assertEquals(100, (result["maxHitPoints"] as PromotionProjection.Value<*>).value)
+        assertEquals(4, (result["level"] as PromotionProjection.Value<*>).value)
+        assertEquals(true, (result["needAir"] as PromotionProjection.Value<*>).value)
+        assertEquals(false, (result["goodyHutsEnabled"] as PromotionProjection.Value<*>).value)
+        val prediction = result["playerUnits.isProjectedToDieNextTurn"] as PromotionProjection.Unprojectable
+        assertTrue(prediction.reason.contains("Owner records"))
+        assertTrue((result["baseMoves"] as PromotionProjection.Unprojectable).reason.contains("baseMoves"))
+        val coverage = PromotionProjectionCoverage.reportContext(unit)
+        assertEquals(result.size, coverage.size)
+        assertEquals(22, coverage.count { it.result is PromotionProjection.Value })
+    }
+
+    @Test
+    fun `base movement is not replaced with current maximum movement`() {
+        val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
+        game.makeHexagonalMap(2)
+        val civ = game.addCiv()
+        val unit = game.addUnit("Warrior", civ, game.getTile(0, 0))
+        val before = unit.getMaxMovement()
+        unit.promotions.addPromotion(game.createUnitPromotion("[+1] Movement").name, isFree = true)
+        assertEquals(before + 1, unit.getMaxMovement())
+        assertTrue(PromotionContextProjector.project(unit)["baseMoves"] is PromotionProjection.Unprojectable)
+    }
+
+    @Test
+    fun `health context follows enabled maximum hit point effects`() {
+        val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
+        game.makeHexagonalMap(2)
+        val constants = game.ruleset.modOptions.constants
+        val previous = constants.unitMaxHitPointsLikeVp
+        try {
+            constants.unitMaxHitPointsLikeVp = true
+            val civ = game.addCiv()
+            val unit = game.addUnit("Warrior", civ, game.getTile(0, 0))
+            unit.promotions.addPromotion(game.createUnitPromotion("[+25] maximum hit points").name, isFree = true)
+            unit.health = 100
+            val context = PromotionContextProjector.project(unit)
+            assertEquals(125, (context["maxHitPoints"] as PromotionProjection.Value<*>).value)
+            assertEquals(25, (context["damage"] as PromotionProjection.Value<*>).value)
+        } finally {
+            constants.unitMaxHitPointsLikeVp = previous
+        }
+    }
+
+    @Test
+    fun `context combines owned air effects once and rejects conditional effects`() {
+        val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
+        game.makeHexagonalMap(2)
+        val civ = game.addCiv("[+40]% chance to intercept air attacks", "[+4] Air Interception Range",
+            "[+50]% Damage when intercepting", "[+60]% Strength when performing Air Sweep", "Gains XP from scouting")
+        val type = game.createUnitType()
+        val base = game.createBaseUnit(type.name, "[+10]% chance to intercept air attacks")
+        base.movement = 2
+        base.strength = 10
+        base.interceptRange = 3
+        val unit = game.addUnit(base.name, civ, game.getTile(0, 0))
+        val promotion = game.createUnitPromotion("[+15]% chance to intercept air attacks", "[+2] Air Interception Range",
+            "[+8]% Damage when intercepting", "[+9]% Strength when performing Air Sweep", "Gains XP from scouting")
+        unit.promotions.addPromotion(promotion.name, isFree = true)
+        val context = PromotionContextProjector.project(unit)
+        assertEquals(true, (context["gainsXpFromScouting"] as PromotionProjection.Value<*>).value)
+        assertEquals(8, (context["ownInterceptionCombatModifier"] as PromotionProjection.Value<*>).value)
+        assertEquals(9, (context["ownAirSweepCombatModifier"] as PromotionProjection.Value<*>).value)
+        assertEquals(25, (context["ownInterceptChance"] as PromotionProjection.Value<*>).value)
+        assertEquals(6, (context["ownExtraAirInterceptRange"] as PromotionProjection.Value<*>).value)
+        assertEquals(9, (context["airInterceptRange"] as PromotionProjection.Value<*>).value)
+        val scoutWithoutAbility = game.addUnit(base.name, civ, game.getTile(1, 0))
+        assertEquals(false, (PromotionContextProjector.project(scoutWithoutAbility)["gainsXpFromScouting"]
+            as PromotionProjection.Value<*>).value)
+        val conditional = game.createUnitPromotion("[+10]% chance to intercept air attacks <when attacking>",
+            "Gains XP from scouting <when attacking>")
+        unit.promotions.addPromotion(conditional.name, isFree = true)
+        val conditioned = PromotionContextProjector.project(unit)
+        assertTrue(conditioned["ownInterceptChance"] is PromotionProjection.Unprojectable)
+        assertTrue(conditioned["gainsXpFromScouting"] is PromotionProjection.Unprojectable)
+        assertTrue(PromotionProjectionCoverage.reportContext(unit).single { it.field == "ownInterceptChance" }.result
+            is PromotionProjection.Unprojectable)
+    }
+
+    @Test
+    fun `invalid owned air amount is unprojectable`() {
+        val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
+        game.makeHexagonalMap(2)
+        val civ = game.addCiv()
+        val base = game.createBaseUnit(game.createUnitType().name, "[invalid]% chance to intercept air attacks")
+        base.movement = 2
+        base.strength = 10
+        val unit = game.addUnit(base.name, civ, game.getTile(0, 0))
+        assertTrue(PromotionContextProjector.project(unit)["ownInterceptChance"] is PromotionProjection.Unprojectable)
+    }
+
+    @Test
+    fun `context reads plot war rather than war anywhere`() {
+        val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
+        game.makeHexagonalMap(3)
+        val civ = game.addCiv()
+        val enemy = game.addCiv()
+        civ.diplomacyFunctions.makeCivilizationsMeet(enemy)
+        civ.getDiplomacyManager(enemy)!!.declareWar()
+        val unit = game.addUnit("Warrior", civ, game.getTile(0, 0))
+        fun atWar() = (PromotionContextProjector.project(unit)["plotOwnerAtWar"] as PromotionProjection.Value<*>).value
+        assertEquals(false, atWar())
+        val city = game.addCity(enemy, game.getTile(2, 0))
+        unit.currentTile.setOwningCity(city)
+        assertEquals(true, atWar())
+    }
+
     @Test
     fun `real ruleset coverage matches independent JSON census`() {
         // Generated by logs/promotion-projection-l1-check.py, independently from the Kotlin registry.

@@ -88,7 +88,20 @@ object PromotionProjectionCoverage {
     }.toSortedMap()
 
     /** Field implementations are registered here as their mappings are verified. */
-    val projectors: Map<String, PromotionFieldProjector<*>> = mapOf("combatPercent" to PromotionCombatPercentProjector)
+    val projectors: Map<String, PromotionFieldProjector<*>> =
+        mapOf("combatPercent" to PromotionCombatPercentProjector) + PromotionContextProjector.projectors
+
+    /** Context availability depends on the live unit, not the candidate promotion. */
+    fun reportContext(unit: MapUnit): List<PromotionFieldCoverage> = fieldFamilies.mapNotNull { (field, family) ->
+        if (family != PromotionProjectionFamily.CONTEXT) return@mapNotNull null
+        val result = projectors[field]?.own(unit)?.let {
+            when (it) {
+                is PromotionProjection.Value -> PromotionProjection.Value(Unit)
+                is PromotionProjection.Unprojectable -> it
+            }
+        } ?: PromotionContextProjector.unavailable(field)
+        PromotionFieldCoverage(field, family, result)
+    }
 
     /** Each uncovered field is explicit; no synthetic input default is treated as a projection. */
     fun report(ruleset: Ruleset): List<PromotionObjectCoverage> = ruleset.unitPromotions.values.map { promotion ->

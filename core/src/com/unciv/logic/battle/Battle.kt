@@ -385,16 +385,7 @@ object Battle {
             civUnit.getCivInfo().addGameResource(resource, yieldAmount)
         }
 
-        // CvPlayer::DoYieldsFromKill, V:CvPlayer.cpp:18409-18447: INSTANT_YIELD_TYPE_VICTORY (the city is the winner's origin city, the capital for a unit
-        // that has none) and ..._VICTORY_GLOBAL, with the strength of the defeated unit as the amount; the winner's own uniques are triggered by triggerVictoryUniques
-        val winnerCiv = civUnit.getCivInfo()
-        val cityOfVictory = when (civUnit) {
-            is CityCombatant -> civUnit.city
-            is MapUnitCombatant -> civUnit.unit.getOriginCity() ?: winnerCiv.getCapital()
-            else -> null
-        }
-        InstantYields.fire(UniqueType.TriggerUponDefeatingUnit, winnerCiv, cityOfVictory, unitStr, GameContext(civUnit, defeatedUnit),
-            "due to defeating a [${defeatedUnit.getName()}]", triggerFilter = { defeatedUnit.unit.matchesFilter(it.params[0]) })
+        awardVictoryInstantYields(civUnit, defeatedUnit)
 
         // CS friendship from killing barbarians
         if (defeatedUnit.getCivInfo().isBarbarian && !defeatedUnit.isCivilian() && civUnit.getCivInfo().isMajorCiv) {
@@ -409,6 +400,19 @@ object Battle {
         for (cityState in defeatedUnit.getCivInfo().gameInfo.getAliveCityStates()) {
             cityState.questManager.militaryUnitKilledBy(civUnit.getCivInfo(), defeatedUnit.getCivInfo())
         }
+    }
+
+    /** CvPlayer::DoYieldsFromKill, V:CvPlayer.cpp:18430-18447: victory instant yields use the winner's origin city or capital. */
+    internal fun awardVictoryInstantYields(winner: ICombatant, defeated: MapUnitCombatant) {
+        val strength = max(defeated.unit.baseUnit.strength, defeated.unit.baseUnit.rangedStrength)
+        val civ = winner.getCivInfo()
+        val city = when (winner) {
+            is CityCombatant -> winner.city
+            is MapUnitCombatant -> winner.unit.getOriginCity() ?: civ.getCapital()
+            else -> null
+        }
+        InstantYields.fire(UniqueType.TriggerUponDefeatingUnit, civ, city, strength, GameContext(winner, defeated),
+            "due to defeating a [${defeated.getName()}]", triggerFilter = { defeated.unit.matchesFilter(it.params[0]) })
     }
 
     /** See [UniqueType.KillUnitPlunder] for params */

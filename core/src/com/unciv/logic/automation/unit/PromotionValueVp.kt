@@ -195,6 +195,13 @@ data class PromotionValueVpInput(
     val ownHillsDefensePercent: Int = 0,
     val nearbyEnemyCombatMod: Int = 0,
     val nearbyEnemyCombatRange: Int = 0,
+    val isConditionalPromotion: Boolean = false,
+    val minEffectiveHealth: Int = 0,
+    val requiresLeadership: Boolean = false,
+    /** Domain for units that are neither sea nor air; seaDomain and airDomain take precedence. */
+    val otherDomain: PromotionValueVpDomain = PromotionValueVpDomain.LAND,
+    /** Owner's units; includes the scored unit when it is present in the owner's list. */
+    val playerUnits: List<PromotionValueVpPlayerUnit> = emptyList(),
     /** Unit type IsMounted(). */
     val mounted: Boolean = false,
     /** The plot has an owner and that owner is at war with the unit owner (V:CvUnit.cpp:32152). */
@@ -204,14 +211,16 @@ data class PromotionValueVpInput(
 /**
  * Uncalled partial raw score, not a complete scorer. CvUnit::AI_promotionValue clamps the ten
  * flavors used here and accumulates these terms in order (V:CvUnit.cpp:32133-33609).
- * Blitz adds zero; the final modifier and cast, and production input
- * mapping and dispatch are omitted.
+ * Blitz adds zero. [partialValue] preserves the raw accumulator; [finalValue] applies the
+ * conditional modifier and cast. Production input mapping and dispatch are omitted.
  * Integer expressions are evaluated before conversion to Double, except existing modifiers assigned
  * to VP's double accumulator first. Float literals are widened. CombatChange's unguarded integer
  * denominator is a named risk: VP has undefined behavior at zero; Kotlin throws ArithmeticException.
  * Only nonzero base combat strength is a valid source state when combatChange is nonzero.
  */
 object PromotionValueVp {
+    fun finalValue(input: PromotionValueVpInput): Int = promotionValueVpConditional(input, partialValue(input))
+
     fun partialValue(input: PromotionValueVpInput): Double {
         val offense = input.offense.coerceIn(1, 20)
         val defense = input.defense.coerceIn(1, 20)

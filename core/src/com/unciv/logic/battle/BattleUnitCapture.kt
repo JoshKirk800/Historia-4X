@@ -9,6 +9,7 @@ import com.unciv.logic.civilization.PlayerType
 import com.unciv.logic.civilization.PopupAlert
 import com.unciv.logic.map.HexCoord
 import com.unciv.logic.map.mapunit.MapUnit
+import com.unciv.logic.map.mapunit.VpPlague
 import com.unciv.logic.map.tile.Tile
 import com.unciv.models.ModConstants
 import com.unciv.models.ruleset.unique.GameContext
@@ -161,6 +162,7 @@ object BattleUnitCapture {
             attacker.getCivInfo() == originalOwner -> {
                 // Then it is recaptured without converting settlers to workers
                 capturedUnit.capturedBy(attacker.getCivInfo())
+                VpPlague.applyPrisonersOfWar(capturedUnit, attacker.getCivInfo(), capturedUnit.originalOwner)
             }
             // Return captured civilian to its original owner?
             defender.getCivInfo().isBarbarian
@@ -173,6 +175,7 @@ object BattleUnitCapture {
                 && attacker.getCivInfo().playerType == PlayerType.Human // Only humans get the choice
             -> {
                 capturedUnit.capturedBy(attacker.getCivInfo())
+                VpPlague.applyPrisonersOfWar(capturedUnit, attacker.getCivInfo(), capturedUnit.originalOwner)
                 attacker.getCivInfo().popupAlerts.add(
                     PopupAlert(
                         AlertType.RecapturedCivilian,
@@ -218,6 +221,7 @@ object BattleUnitCapture {
             // CvUnit::createCaptureUnit makes a new unit of the capture class; a unit that already is that type keeps its state here
             if (captureClassUnit.name == capturedUnit.name) {
                 capturedUnit.capturedBy(capturingCiv)
+                VpPlague.applyPrisonersOfWar(capturedUnit, capturingCiv, capturedUnit.originalOwner)
                 return capturedUnit.currentTile.position
             }
             return convertCapturedUnit(capturedUnit, capturingCiv, captureClassUnit)
@@ -226,6 +230,7 @@ object BattleUnitCapture {
         // Captured settlers are converted to workers unless captured by barbarians (so they can be returned later).
         if (!capturedUnit.hasUnique(UniqueType.FoundCity, GameContext.IgnoreConditionals) || capturingCiv.isBarbarian) {
             capturedUnit.capturedBy(capturingCiv)
+            VpPlague.applyPrisonersOfWar(capturedUnit, capturingCiv, capturedUnit.originalOwner)
             return capturedUnit.currentTile.position // if capturedBy has moved the unit, this is updated
         }
 
@@ -244,8 +249,10 @@ object BattleUnitCapture {
         capturedUnit.cache.state = GameContext(capturedUnit)
 
         if (replacement == null) return null
-        return capturingCiv.units.placeUnitNearTile(capturedUnit.currentTile.position, replacement, capturedUnit.id)
-            ?.currentTile?.position
+        val placedUnit = capturingCiv.units.placeUnitNearTile(capturedUnit.currentTile.position, replacement, capturedUnit.id) ?: return null
+        // The new unit's own original owner is the capturer; the one of the captured unit is what VP's capture definition carries
+        VpPlague.applyPrisonersOfWar(placedUnit, capturingCiv, capturedUnit.originalOwner)
+        return placedUnit.currentTile.position
     }
 
     /**

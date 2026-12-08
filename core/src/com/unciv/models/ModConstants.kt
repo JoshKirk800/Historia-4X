@@ -31,6 +31,10 @@ class ModConstants {
      *  When enabled, VP plague promotions transfer on qualifying combat and capture, block/replace weaker same-ID plagues, alter unit stats, and expire on the unit turn; default false. */
     var plagueLikeVp = false
 
+    /** VP PRISONERS_OF_WAR_PROMOTION (V:CvUnit.cpp:2834-2847, CvGlobals.cpp:1976 default -1): with `plagueLikeVp`, the name of the promotion a captured civilian gets when its capturer is not its original owner
+     *  (a held one is removed first, so a unit returned to its original owner is freed). Empty is NO_PROMOTION: nobody gets one. */
+    var prisonersOfWarPromotion = ""
+
     /** VP 5.4.8 CvUnitCombat::ResolveMeleeCombat: only the first attack each turn grants attacker XP. */
     var combatXpFirstAttackOnly = false
 

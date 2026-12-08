@@ -459,6 +459,15 @@ object Battle {
         val cityDamage = if (garrison != null) BattleDamage.calculateDamageToDefenderAndGarrison(attacker, defender) else null
         val potentialDamageToDefender = cityDamage?.first ?: BattleDamage.calculateDamageToDefender(attacker, defender)
         var potentialDamageToAttacker = BattleDamage.calculateDamageToAttacker(attacker, defender)
+        // CvUnitCombat::GenerateRangedCombatInfo (V:CvUnitCombat.cpp:627-632, 655-684) stores the damage capped to the target's remaining HP,
+        // a city keeping one HP; CvUnitCombat::ResolveRangedUnitVsCombat (V:CvUnitCombat.cpp:864, 999) splashes it before the primary damage.
+        if (attacker.getCivInfo().gameInfo.ruleset.modOptions.constants.splashDamageLikeVp &&
+            attacker is MapUnitCombatant && attacker.isRanged() && !attacker.isAirUnit() && !attacker.isDefeated()) {
+            val limit = defender.getHealth() - if (defender is CityCombatant) 1 else 0
+            val storedDamage = potentialDamageToDefender.coerceAtMost(limit).coerceAtLeast(0)
+            val splash = min(storedDamage, vpSplashAmount(attacker.unit))
+            if (splash > 0) dealVpAdjacentDamage(attacker.unit, defender.getTile(), splash)
+        }
         if (defender is MapUnitCombatant && defender.getCivInfo().gameInfo.ruleset.modOptions.constants.cityCombatLikeVp) {
             val key = attacker.getCivInfo().civName
             defender.unit.timesAttackedBy[key] = defender.unit.getTimesAttackedBy(key) + 1

@@ -3,6 +3,7 @@ package com.unciv.logic.map.mapunit
 import com.unciv.logic.automation.unit.VpSeeder
 import com.unciv.logic.automation.unit.randRangeInclusive
 import com.unciv.logic.civilization.Civilization
+import com.unciv.logic.civilization.NotificationCategory
 import com.unciv.models.ruleset.unique.GameContext
 import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.models.ruleset.unit.Promotion
@@ -13,7 +14,7 @@ import com.unciv.models.ruleset.unit.Promotion
  *
  *  The helper itself does not look at `plagueLikeVp`. The callers do: [UnitPromotions.addPromotion] and [UnitPromotions.removePromotion] call [mayGain], [onGained] and [onLost]
  *  only with the switch on. [com.unciv.logic.battle.BattleUnitCapture] calls [applyPrisonersOfWar] at each capture and that one looks at the switch itself.
- *  Transfers have no caller yet (combat is a later slice).
+ *  [doPlagueTransfer] is called by [com.unciv.logic.battle.BattlePlague] from [com.unciv.logic.battle.Battle.takeDamage], which is where a plague changes hands; the helper does not look at the switch.
  *
  *  Data: plague promotions carry [UniqueType.PlagueMetadataVp], inflictors [UniqueType.PlagueTransferVp] (only their own promotions count: VP keeps plague rows on promotion entries
  *  and nowhere else, so a unique of the unit type, a policy or a building gives none), blockers [UniqueType.BlocksVpPromotion].
@@ -141,7 +142,7 @@ object VpPlague {
      *  Each row of [plaguesToInflict], in that order: the recipient's unit type must match the row's domain (VP compares the recipient's static domain, so an embarked land unit is still Land),
      *  the row must apply on this side, the plague must not be blocked for the recipient, a chance below 100 must be rolled (a chance of 100 or more draws nothing),
      *  and a stronger plague of the same ID refuses it. Then it is added as a free promotion, which applies the rules of [mayGain]; the recipient's movement is cut to its new maximum when above it, whether the add happened or not (as VP).
-     *  A recipient that is already destroyed or without health (VP: delayed death) gets nothing. VP's notifications of both players are not made: the combat slice owns them.
+     *  A recipient that is already destroyed or without health (VP: delayed death) gets nothing. Both players are told when it newly took (see [notifyTransfer]).
      *  [roll] gives the d100 (1..100) of a row and receives the source, the recipient and VP's count; the default is [rollPercent].
      */
     fun doPlagueTransfer(source: MapUnit, recipient: MapUnit, attacking: Boolean, roll: (MapUnit, MapUnit, Int) -> Int = { s, r, count -> rollPercent(s, r, count) }) {
@@ -161,9 +162,25 @@ object VpPlague {
             }
             val metadata = metadata(ruleset.unitPromotions[row.plague]!!)
             if (hasPlague(recipient, metadata?.id ?: -1, (metadata?.priority ?: 0) + 1)) continue
+            val held = row.plague in recipient.promotions.promotions
             recipient.promotions.addPromotion(row.plague, isFree = true)
             if (recipient.currentMovement > recipient.getMaxMovement()) recipient.currentMovement = recipient.getMaxMovement().toFloat()
+            if (!held && row.plague in recipient.promotions.promotions) notifyTransfer(source, recipient, row)
         }
+    }
+
+    /**
+     *  The notifications of CvUnit::DoPlagueTransfer without VP's JFD option, which is off (V:CvUnit.cpp:31736-31760; V:NewCustomModOptions.xml `BALANCE_CORE_JFD`): the recipient's owner is always told,
+     *  the source's owner only when the chance was below 100. Both are located at the source and show its unit icon. VP words the source's message with a promotion it never fills in; here both name the promotion.
+     *  Unlike VP, which tells every time, a message goes out only when the recipient did not hold the promotion and holds it now (not when [mayGain] refused it, not when it had it already).
+     */
+    private fun notifyTransfer(source: MapUnit, recipient: MapUnit, row: Row) {
+        val position = source.getTile().position
+        if (row.chance < 100)
+            source.civ.addNotification("[${row.plague}] Status Effect inflicted by our [${source.name}] on an enemy [${recipient.name}] during combat!",
+                position, NotificationCategory.War, source.name, recipient.name)
+        recipient.civ.addNotification("[${row.plague}] Status Effect was inflicted on our [${recipient.name}] by an enemy [${source.name}] during combat!",
+            position, NotificationCategory.War, source.name, recipient.name)
     }
 
     /**

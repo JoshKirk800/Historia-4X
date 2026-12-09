@@ -454,6 +454,8 @@ object Battle {
     }
 
     fun takeDamage(attacker: ICombatant, defender: ICombatant): DamageDealt {
+        // An air strike on a unit hands plagues over before its damage is worked out, so they change that very attack (CvUnitCombat::GenerateAirCombatInfo, V:CvUnitCombat.cpp:1441-1448)
+        BattlePlague.beforeDamageIsWorkedOut(attacker, defender)
         val attackerContext = GameContext(attacker, defender, defender.getTile(), CombatAction.Attack)
         val defenderContext = GameContext(defender, attacker, defender.getTile(), CombatAction.Defend)
         val garrison = if (defender is CityCombatant && defender.getCivInfo().gameInfo.ruleset.modOptions.constants.cityCombatLikeVp)
@@ -461,6 +463,9 @@ object Battle {
         val cityDamage = if (garrison != null) BattleDamage.calculateDamageToDefenderAndGarrison(attacker, defender) else null
         val potentialDamageToDefender = cityDamage?.first ?: BattleDamage.calculateDamageToDefender(attacker, defender)
         var potentialDamageToAttacker = BattleDamage.calculateDamageToAttacker(attacker, defender)
+        // Melee and ranged attacks on a unit hand plagues over once both damages are worked out and before any is dealt (V:CvUnitCombat.cpp:204-206, 637). This is VP's generate phase,
+        // the splash below its resolve phase, so it comes first; the two touch different units and never read each other's result.
+        BattlePlague.afterDamageIsWorkedOut(attacker, defender)
         // CvUnitCombat::GenerateRangedCombatInfo (V:CvUnitCombat.cpp:627-632, 655-684) stores the damage capped to the target's remaining HP,
         // a city keeping one HP; CvUnitCombat::ResolveRangedUnitVsCombat (V:CvUnitCombat.cpp:864, 999) splashes it before the primary damage.
         if (attacker.getCivInfo().gameInfo.ruleset.modOptions.constants.splashDamageLikeVp &&

@@ -52,6 +52,13 @@ class UnitPromotions : IsPartOfGameInfoSerialization {
      */
     var plagueGainedTurns = HashMap<String, Int>()
 
+    /**
+     *  the blocked promotion set of CvUnit::IsPromotionBlocked (V:CvUnit.cpp:27724-27728) and CvUnit::SetPromotionBlocked (V:CvUnit.cpp:27730-27741): the names of promotions this unit cannot gain, as a SET that `plagueLikeVp` fills when a promotion with
+     *  [UniqueType.BlocksVpPromotion] is gained and empties of that name when it is lost. Not reference counted: of two blockers of one promotion, losing either unblocks it.
+     *  Only [VpPlague] writes it.
+     */
+    var vpBlockedPromotions = HashSet<String>()
+
     // some promotions don't come from being promoted but from other things,
     // like from being constructed in a specific city etc.
     /** The number of times this unit has been promoted using experience, not counting free promotions */
@@ -150,6 +157,8 @@ class UnitPromotions : IsPartOfGameInfoSerialization {
         if (promotions.contains(promotionName)) return
         val ruleset = unit.civ.gameInfo.ruleset
         val promotion = ruleset.unitPromotions[promotionName] ?: return
+        val plagueLikeVp = ruleset.modOptions.constants.plagueLikeVp
+        if (plagueLikeVp && !VpPlague.mayGain(unit, promotion)) return // CvUnit::setHasPromotion: blocked, stronger plague, work rate
 
         if (!isFree) {
             if (!promotion.hasUnique(UniqueType.FreePromotion)) {
@@ -165,8 +174,10 @@ class UnitPromotions : IsPartOfGameInfoSerialization {
             UniqueTriggerActivation.triggerUnique(unique, unit)
 
         val maximumBefore = unit.getMaxHealth()
-        if (!promotion.hasUnique(UniqueType.SkipPromotion))
+        if (!promotion.hasUnique(UniqueType.SkipPromotion)) {
             promotions.add(promotionName)
+            if (plagueLikeVp) VpPlague.onGained(unit, promotion)
+        }
 
         // If we upgrade this unit to its new version, we already need to have this promotion added,
         // so this has to go after the `promotions.add(promotionname)` line.
@@ -189,6 +200,7 @@ class UnitPromotions : IsPartOfGameInfoSerialization {
         if (getPromotions().contains(promotion)) {
             val maximumBefore = unit.getMaxHealth()
             promotions.remove(promotionName)
+            if (ruleset.modOptions.constants.plagueLikeVp) VpPlague.onLost(unit, promotion)
             unit.updateUniques()
             unit.keepDamageAfterMaxHealthChange(maximumBefore)
             unit.civ.units.resetNumUnitsToSupply()
@@ -274,6 +286,7 @@ class UnitPromotions : IsPartOfGameInfoSerialization {
         toReturn.xpHundredths = xpHundredths
         toReturn.promotions = HashSet(promotions)
         toReturn.plagueGainedTurns = HashMap(plagueGainedTurns)
+        toReturn.vpBlockedPromotions = HashSet(vpBlockedPromotions)
         toReturn.numberOfPromotions = numberOfPromotions
         return toReturn
     }
@@ -289,5 +302,6 @@ class UnitPromotions : IsPartOfGameInfoSerialization {
     override fun equals(other: Any?): Boolean {
         if (other !is UnitPromotions) return false
         return XP == other.XP && promotions == other.promotions && numberOfPromotions == other.numberOfPromotions && plagueGainedTurns == other.plagueGainedTurns
+            && vpBlockedPromotions == other.vpBlockedPromotions
     }
 }

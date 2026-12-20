@@ -219,6 +219,21 @@ class UnitTurnManager(val unit: MapUnit) {
             if (status.turnsLeft <= 0) unit.removeStatus(status.name)
         }
         unit.updateUniques()
+        // CvUnit::doTurn expires timed promotions after the ordinary turn effects (V:CvUnit.cpp:3179-3194).
+        // Only plague metadata currently carries a duration; old saves start missing timers now.
+        if (unit.civ.gameInfo.ruleset.modOptions.constants.plagueLikeVp) {
+            val turn = unit.civ.gameInfo.turns
+            for (promotion in unit.promotions.getPromotions().toList()) {
+                val duration = VpPlague.metadata(promotion)?.duration ?: continue
+                if (duration <= 0) continue
+                val gained = unit.promotions.plagueGainedTurns[promotion.name]
+                if (gained == null) unit.promotions.plagueGainedTurns[promotion.name] = turn
+                else if (turn.toLong() - gained.toLong() > duration) {
+                    unit.promotions.removePromotion(promotion.name)
+                    unit.currentMovement = unit.getMaxMovement().toFloat()
+                }
+            }
+        }
         // CvUnit::doTurn: DoFinishBuildIfSafe
         WorkerAutomation.finishBuildIfSafe(unit)
     }

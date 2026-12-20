@@ -7,6 +7,7 @@ import com.unciv.logic.civilization.NotificationCategory
 import com.unciv.models.ruleset.unique.GameContext
 import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.models.ruleset.unit.Promotion
+import yairm210.purity.annotations.Readonly
 
 /**
  *  VP plague promotions (slice P2): which plagues a unit inflicts, the transfer to an opposing unit, the rules a plague or a blocked promotion follows when a unit gains or loses it
@@ -30,6 +31,7 @@ object VpPlague {
     private const val ROLL_SEED = 0x09527e40u
 
     /** The plague data of [promotion], `null` when it is not a plague. */
+    @Readonly
     fun metadata(promotion: Promotion): Metadata? {
         val unique = promotion.getMatchingUniques(UniqueType.PlagueMetadataVp, GameContext.IgnoreConditionals).firstOrNull() ?: return null
         return Metadata(unique.params[0].toInt(), unique.params[1].toInt(), unique.params[2].toInt())

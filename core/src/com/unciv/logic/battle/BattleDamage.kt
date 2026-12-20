@@ -3,6 +3,7 @@ package com.unciv.logic.battle
 import com.unciv.logic.automation.P6Counters
 
 import com.unciv.logic.civilization.Civilization
+import com.unciv.logic.map.mapunit.VpPlague
 import com.unciv.logic.map.tile.Tile
 import com.unciv.models.Counter
 import com.unciv.models.ruleset.GlobalUniques
@@ -543,7 +544,8 @@ object BattleDamage {
             return vpDamageMath((defenceStrength * 100).toInt(), (attackStrength * 100).toInt(),
                 randomnessFactor, damage.meleeBase, damage.meleeRandom, percent)
         }
-        return damageToInt(damageModifier(attackStrength / defenceStrength, true, randomnessFactor) * getHealthDependantDamageRatio(defender, fullHealthScale), minimum)
+        val damage = damageToInt(damageModifier(attackStrength / defenceStrength, true, randomnessFactor) * getHealthDependantDamageRatio(defender, fullHealthScale), minimum)
+        return applyLegacyPlagueDamage(damage, attacker)
     }
 
     @Readonly
@@ -606,7 +608,18 @@ object BattleDamage {
             return if (attacker.isRanged() && attacker !is CityCombatant && defender is MapUnitCombatant)
                 (result * (100 + damageTakenModifier(defender)) / 100).coerceAtLeast(0) else result
         }
-        return damageToInt(damageModifier(attackStrength / defenceStrength, false, randomnessFactor) * getHealthDependantDamageRatio(attacker, fullHealthScale), minimum)
+        val damage = damageToInt(damageModifier(attackStrength / defenceStrength, false, randomnessFactor) * getHealthDependantDamageRatio(attacker, fullHealthScale), minimum)
+        return applyLegacyPlagueDamage(damage, defender)
+    }
+
+    /** Plague damage modifiers apply even when the separate VP damage formula is disabled. */
+    @Readonly
+    private fun applyLegacyPlagueDamage(damage: Int, combatant: ICombatant): Int {
+        if (combatant !is MapUnitCombatant || !combatant.unit.civ.gameInfo.ruleset.modOptions.constants.plagueLikeVp) return damage
+        val unit = combatant.unit
+        val modifier = unit.promotions.getPromotions().filter { VpPlague.metadata(it) != null }
+            .sumOf { promotion -> promotion.getMatchingUniques(UniqueType.DamageTakenModifier, unit.cache.state).sumOf { it.params[0].toInt() } }
+        return (damage * (100 + modifier) / 100).coerceAtLeast(0)
     }
 
     @Readonly

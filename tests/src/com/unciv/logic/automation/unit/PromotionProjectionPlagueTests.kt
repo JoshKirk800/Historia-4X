@@ -56,12 +56,16 @@ class PromotionProjectionPlagueTests {
             val conditional = game.createUnitPromotion("Inflicts VP plague [Dazed] on [Land] units with a [100]% chance <when defending> <in friendly territory>")
             val invalid = game.createUnitPromotion("Inflicts VP plague [Dazed] on [Land] units with a [bad]% chance")
             val filter = game.createUnitPromotion("Inflicts VP plague [Dazed] on [Melee] units with a [100]% chance")
+            val duplicate = game.createUnitPromotion("Inflicts VP plague [Dazed] on [Land] units with a [100]% chance <when attacking> <when attacking>")
+            val blankPlague = game.createUnitPromotion("Inflicts VP plague [ ] on [Land] units with a [100]% chance")
+            val blankBlocker = game.createUnitPromotion("Blocks VP promotion [ ]")
             val blocker = game.createUnitPromotion("Blocks VP promotion [Dazed] <when attacking>")
             val missing = game.createUnitPromotion("Blocks VP promotion [No Such Promotion]")
             assertTrue((blocks.candidate(unit, missing) as PromotionProjection.Unprojectable).reason.contains("No Such Promotion"))
             assertTrue(blocks.own(unit) is PromotionProjection.Unprojectable)
             assertTrue(plagues.own(unit) is PromotionProjection.Unprojectable)
-            for ((field, promotion) in listOf(plagues to conditional, plagues to invalid, plagues to filter, blocks to blocker)) {
+            for ((field, promotion) in listOf(plagues to conditional, plagues to invalid, plagues to filter,
+                plagues to duplicate, plagues to blankPlague, blocks to blankBlocker, blocks to blocker)) {
                 assertTrue(field.candidate(unit, promotion) is PromotionProjection.Unprojectable)
                 assertTrue(field.candidateCoverage(promotion) is PromotionProjection.Unprojectable)
             }

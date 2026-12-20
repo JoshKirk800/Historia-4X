@@ -184,6 +184,8 @@ class UnitPromotions : IsPartOfGameInfoSerialization {
         doDirectPromotionEffects(promotion)
 
         unit.updateUniques()
+        if (plagueLikeVp && unit.hasTile() && promotionName in promotions && VpPlague.metadata(promotion) != null)
+            unit.currentMovement = minOf(unit.currentMovement, unit.getMaxMovement().toFloat())
         unit.keepDamageAfterMaxHealthChange(maximumBefore)
         unit.civ.units.resetNumUnitsToSupply() // CvUnit::changeNoSupply: the promotion may take the unit out of the supply count
 

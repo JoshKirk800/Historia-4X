@@ -531,6 +531,33 @@ class VpPlagueCombatTests {
     }
 
     @Test
+    fun plagueNotificationPrecedesSplashNotificationToTheSameOwner() = scenario(humanB = true) {
+        val constants = game.ruleset.modOptions.constants
+        val oldSplash = constants.splashDamageLikeVp
+        try {
+            constants.splashDamageLikeVp = true
+            val splash = "Test splash"
+            VpPlagueFixture.promotion(game, splash, "[5] splash damage from VP promotion")
+            val attacker = archer(a, -2, 0, concussiveHit, splash)
+            val defender = swordsman(b, 0)
+            val neighbor = swordsman(b, -1, 0)
+            a.viewableTiles = a.viewableTiles + neighbor.currentTile
+            assertEquals(5, vpSplashAmount(attacker))
+            assertTrue("collateral eligible", neighbor in vpAdjacentVictims(attacker, defender.currentTile))
+            fight(attacker, defender)
+            assertTrue(defender.has(dazed))
+            assertTrue(neighbor.health < 100)
+            val messages = b.notifications.map { it.text }.filter { "Status Effect" in it || "splash damage" in it }
+            assertEquals(listOf(
+                "[$dazed] Status Effect was inflicted on our [${defender.name}] by an enemy [${attacker.name}] during combat!",
+                "An enemy [${attacker.name}] damaged our [${neighbor.name}] with splash damage"
+            ), messages)
+        } finally {
+            constants.splashDamageLikeVp = oldSplash
+        }
+    }
+
+    @Test
     fun theOwnerOfTheRecipientIsToldAlwaysAndTheOwnerOfTheSourceOnlyForAChanceBelowOneHundred() {
         fun Civilization.told() = notifications.filter { "Status Effect" in it.text }
         scenario(humanA = true, humanB = true) {

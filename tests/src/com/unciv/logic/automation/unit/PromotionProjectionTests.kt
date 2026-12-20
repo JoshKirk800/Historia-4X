@@ -157,8 +157,9 @@ class PromotionProjectionTests {
             "flatHealRate" to 170, "healOutsideFriendly" to 170, "freePillageMoves" to 170,
             "amphib" to 170, "river" to 170, "landAirDefenseValue" to 170, "interceptionCombatModifier" to 170,
             "interceptChanceChange" to 170, "airInterceptRangeChange" to 170, "airSweepCombatModifier" to 170,
-            "evasionChange" to 170, "numInterceptionChange" to 170, "interceptionDefenseDamageModifier" to 170)
-        assertEquals(36049, report.sumOf { row -> row.fields.count { it.result is PromotionProjection.Unprojectable } })
+            "evasionChange" to 170, "numInterceptionChange" to 170, "interceptionDefenseDamageModifier" to 170,
+            "plagueApplyChances" to 170, "blockedPromotionCount" to 170, "splashDamage" to 170, "aoeDamageOnKill" to 170)
+        assertEquals(35369, report.sumOf { row -> row.fields.count { it.result is PromotionProjection.Unprojectable } })
         for (field in PromotionProjectionCoverage.fieldFamilies.keys) {
             val projected = report.count { row -> row.fields.single { it.field == field }.result is PromotionProjection.Value }
             assertEquals(field, counts[field] ?: 0, projected)
@@ -173,8 +174,9 @@ class PromotionProjectionTests {
         val row = PromotionProjectionCoverage.report(game.ruleset).single()
         assertEquals(promotion.name, row.identity.historiaName)
         assertTrue(row.fields.single { it.field == "combatPercent" }.result is PromotionProjection.Value)
-        val missing = row.fields.single { it.field == "splashDamage" }.result as PromotionProjection.Unprojectable
-        assertTrue(missing.reason.contains("splashDamage"))
+        assertTrue(row.fields.single { it.field == "splashDamage" }.result is PromotionProjection.Value)
+        val missing = row.fields.single { it.field == "adjacentEnemySapMovement" }.result as PromotionProjection.Unprojectable
+        assertTrue(missing.reason.contains("adjacentEnemySapMovement"))
         assertTrue(!row.admitted)
     }
 

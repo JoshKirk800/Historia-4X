@@ -73,9 +73,73 @@ object PromotionMovementProjectors {
             }
     }
 
+    /** The promotion-only columns of V:CvUnit.cpp:32955-33015 have no owned counterpart in the scorer. */
+    private abstract class CandidateOnly : PromotionFieldProjector<Int> {
+        protected abstract fun total(effects: List<PromotionEffect>): PromotionProjection<Int>
+        override fun candidate(unit: MapUnit, promotion: Promotion) = total(PromotionEffectProvenance.candidate(promotion))
+        override fun own(unit: MapUnit): PromotionProjection<Int> =
+            PromotionProjection.Unprojectable("The scorer reads only the candidate value of this column")
+        override fun candidateCoverage(promotion: Promotion): PromotionProjection<Unit> =
+            when (val result = total(PromotionEffectProvenance.candidate(promotion))) {
+                is PromotionProjection.Value -> PromotionProjection.Value(Unit)
+                is PromotionProjection.Unprojectable -> result
+            }
+    }
+
+    /**
+     * VP's VisibilityChange (CvUnit::setPromotionActive, V:CvUnit.cpp:28170) is written as an unconditional `[+N] Sight`; its
+     * EmbarkExtraVisibility (V:CvUnit.cpp:28158), which the scorer does not read, is the same unique with `when [Embarked]`. The air
+     * recon flag is also written as `[+4] Sight`, with `Can see over obstacles` (`tools/rulegen/units.py`), so a candidate that has both
+     * cannot be split into the two columns. Any other condition is a different behavior (terrain, scouting) and stays unprojectable.
+     */
+    private class Visibility : CandidateOnly() {
+        override fun total(effects: List<PromotionEffect>): PromotionProjection<Int> {
+            var total = 0
+            var plain = false
+            for (effect in effects) {
+                if (effect.template != UniqueType.Sight) continue
+                when (effect.modifiers) {
+                    emptyList<String>() -> plain = true
+                    listOf("when [Embarked]") -> continue
+                    else -> return PromotionProjection.Unprojectable("Sight condition of ${effect.identity.historiaName} is not VP visibility")
+                }
+                total += effect.parameters.singleOrNull()?.toIntOrNull()
+                    ?: return PromotionProjection.Unprojectable("Invalid Sight amount in ${effect.identity.historiaName}")
+            }
+            if (plain && effects.any { it.template == UniqueType.CanSeeOverObstacles })
+                return PromotionProjection.Unprojectable("Sight with Can see over obstacles is the VP air recon form, not VisibilityChange")
+            return PromotionProjection.Value(total)
+        }
+    }
+
+    /**
+     * VP's CargoChange adds to the carrier's capacity for its SpecialCargo (CvUnit::setPromotionActive, V:CvUnit.cpp:28259). The generator
+     * writes a carrier promotion's value as `Can carry [N] extra [Aircraft] units` and has no form for a missile carrier
+     * (`tools/rulegen/promotions.py`), so only that filter is a CargoChange. A promotion's base `Can carry [N] [X] units` sets slots
+     * rather than adding to the capacity and is not this column.
+     */
+    private class Cargo : CandidateOnly() {
+        override fun total(effects: List<PromotionEffect>): PromotionProjection<Int> {
+            var total = 0
+            for (effect in effects) {
+                if (effect.template == UniqueType.CarryAirUnits)
+                    return PromotionProjection.Unprojectable("Base carrier slots of ${effect.identity.historiaName} are not VP CargoChange")
+                if (effect.template != UniqueType.CarryExtraAirUnits) continue
+                if (effect.modifiers.isNotEmpty() || effect.parameters.getOrNull(1) != "Aircraft")
+                    return PromotionProjection.Unprojectable("Cargo of ${effect.identity.historiaName} is not the VP carrier capacity")
+                total += effect.parameters.firstOrNull()?.toIntOrNull()
+                    ?: return PromotionProjection.Unprojectable("Invalid cargo amount in ${effect.identity.historiaName}")
+            }
+            return PromotionProjection.Value(total)
+        }
+    }
+
     private val amphib = Flag(UniqueType.AttackAcrossCoast)
     private val river = Flag(UniqueType.AttackAcrossRiver)
     val projectors: Map<String, PromotionFieldProjector<*>> = mapOf(
+        "movesChange" to Amount(UniqueType.Movement),
+        "visibilityChange" to Visibility(),
+        "cargoChange" to Cargo(),
         "amphib" to amphib,
         "ownAmphibious" to PromotionUnitContextField { amphib.own(it) },
         "river" to river,

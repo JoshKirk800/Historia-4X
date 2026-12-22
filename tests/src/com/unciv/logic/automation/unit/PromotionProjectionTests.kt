@@ -171,8 +171,9 @@ class PromotionProjectionTests {
             "hillsDefensePercent" to 170, "maxHitPointsModifier" to 170, "captureDefeatedEnemyChance" to 170,
             "gainsXpFromSpotting" to 170, "goldenAgeValueFromKills" to 170, "capitalDefenseModifier" to 170,
             "xpFromPillaging" to 170, "noSupply" to 170, "nearbyEnemyCombatMod" to 170, "nearbyEnemyCombatRange" to 170,
+            "domains.domain" to 170,
             "adjacent" to 170, "vsUnhappy" to 170, "adjacentEnemySapMovement" to 170, "combatPerLevel" to 170, "adjacentCityDefense" to 170)
-        assertEquals(27616, report.sumOf { row -> row.fields.count { it.result is PromotionProjection.Unprojectable } })
+        assertEquals(27446, report.sumOf { row -> row.fields.count { it.result is PromotionProjection.Unprojectable } })
         for (field in PromotionProjectionCoverage.fieldFamilies.keys) {
             val projected = report.count { row -> row.fields.single { it.field == field }.result is PromotionProjection.Value }
             assertEquals(field, counts[field] ?: 0, projected)
@@ -189,7 +190,7 @@ class PromotionProjectionTests {
         assertTrue(row.fields.single { it.field == "combatPercent" }.result is PromotionProjection.Value)
         assertTrue(row.fields.single { it.field == "splashDamage" }.result is PromotionProjection.Value)
         val missing = row.fields.single { it.field == "unitCombatClasses" }.result as PromotionProjection.Unprojectable
-        assertTrue(missing.reason.contains("unitCombatClasses"))
+        assertTrue(missing.reason.contains("live ruleset identity"))
         assertTrue(!row.admitted)
     }
 

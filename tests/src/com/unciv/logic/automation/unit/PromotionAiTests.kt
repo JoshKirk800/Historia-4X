@@ -99,6 +99,35 @@ class PromotionAiTests {
     }
 
     @Test
+    fun `splash damage is rated by the sum of the candidate and the unit's own, with the flavors clamped to 1 to 20`() {
+        // CvUnit::AI_promotionValue (V:CvUnit.cpp:32752-32770). Offense 5, defense 3, city defense 0 (taken as 1).
+        // A shooter: (5 + own) x (5 + 3 + 1) x 1.5 x range 2; the others: (5 + own) x (2 x 5 + 3) x 1.5
+        val catapult = unit("Catapult")
+        assertEquals(2, catapult.getRange())
+        assertValue(135, value(catapult, "Splash I"), "Splash I of a shooter")
+        catapult.promotions.addPromotion("Splash I", isFree = true)
+        assertValue(270, value(catapult, "Splash II"), "Splash II of a shooter with Splash I")
+        val swordsman = unit("Swordsman", HexCoord(0, 1))
+        assertValue(97, value(swordsman, "Splash I"), "Splash I of a melee unit")
+        // range(flavor, 1, 20): offense 30 is 20, defense 0 is 1
+        civ.ai.setPersonalityFlavor(Flavor.Offense, 30)
+        civ.ai.setPersonalityFlavor(Flavor.Defense, 0)
+        val clamped = unit("Catapult", HexCoord(1, -1))
+        assertValue(5 * (20 + 1 + 1) * 3 / 2 * 2, value(clamped, "Splash I"), "flavors clamped")
+        game.ruleset.modOptions.constants.splashDamageLikeVp = false
+        assertEquals("the switch off: not read", 0, value(catapult, "Splash II"))
+    }
+
+    @Test
+    fun `an artillery unit with Field II takes Splash I as the best promotion`() {
+        val catapult = unit("Catapult")
+        for (name in listOf("Field I", "Field II")) catapult.promotions.addPromotion(name, isFree = true)
+        catapult.promotions.XP = catapult.promotions.xpForNextNPromotions(1)
+        PromotionAi.promoteUnits(civ)
+        assertEquals(setOf("Field I", "Field II", "Splash I"), catapult.promotions.promotions)
+    }
+
+    @Test
     fun `a heal is rated only for a unit that has lost half its health`() {
         val swordsman = unit("Swordsman")
         assertEquals("not damaged: not a promotion it can take", 0, value(swordsman, "Heal Instantly"))

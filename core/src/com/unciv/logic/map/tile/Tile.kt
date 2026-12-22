@@ -84,6 +84,20 @@ class Tile : IsPartOfGameInfoSerialization, TileInterface<Tile> {
         private constructor() : this("", 0)
         var turnsToImprovement: Int = turnsToImprovement
             private set
+        /** Hundredths already worked toward the next remaining whole turn. Missing in old saves means zero.
+         * VP stores build progress on the plot, not on the worker (V:CvPlot.cpp:12750-12784). */
+        var workProgress: Int = 0
+            private set
+
+        /** Apply fixed-point work to this entry. Legacy turns are full 100-unit amounts. */
+        fun contributeWork(amount: Int): Boolean {
+            val remaining = turnsToImprovement.toLong() * 100 - workProgress
+            val after = (remaining - amount.coerceAtLeast(0).toLong()).coerceAtLeast(0)
+            turnsToImprovement = ((after + 99) / 100).toInt()
+            workProgress = (turnsToImprovement.toLong() * 100 - after).toInt()
+            return after > 0
+        }
+
         override fun toString() = "$improvement: $turnsToImprovement${Fonts.turn}"
         /** @return `true` if it's still counting and not finished */
         fun countDown(): Boolean {
@@ -91,7 +105,11 @@ class Tile : IsPartOfGameInfoSerialization, TileInterface<Tile> {
             return turnsToImprovement > 0
         }
         @Readonly
-        fun clone() = ImprovementQueueEntry(improvement, turnsToImprovement)
+        fun clone(improvement: String = this.improvement): ImprovementQueueEntry {
+            @LocalState val copy = ImprovementQueueEntry(improvement, turnsToImprovement)
+            copy.workProgress = workProgress
+            return copy
+        }
     }
     internal val improvementQueue = ArrayList<ImprovementQueueEntry>(1)
 
@@ -1076,7 +1094,7 @@ class Tile : IsPartOfGameInfoSerialization, TileInterface<Tile> {
         }
         improvement?.let { improvementNames[it] }?.let { improvement = it }
         for ((index, entry) in improvementQueue.withIndex())
-            improvementNames[entry.improvement]?.let { improvementQueue[index] = ImprovementQueueEntry(it, entry.turnsToImprovement) }
+            improvementNames[entry.improvement]?.let { improvementQueue[index] = entry.clone(it) }
     }
 
     /** Clean stuff missing in [ruleset] - called from [TileMap.removeMissingTerrainModReferences]

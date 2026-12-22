@@ -345,6 +345,7 @@
 	},
 	{
 		"name": "Horse Archer",
+		"requiredResource": "Horses",
 		"unitType": "Archery",
 		"uniqueTo": "The Huns",
 		"replaces": "Chariot Archer",
@@ -1716,6 +1717,7 @@
 	},
 	{
 		"name": "Carrier",
+		"requiredResource": "Oil",
 		"unitType": "Aircraft Carrier",
 		"movement": 5,
 		"strength": 40,

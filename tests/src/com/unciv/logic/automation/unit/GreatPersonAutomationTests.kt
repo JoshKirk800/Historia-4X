@@ -150,14 +150,22 @@ class GreatPersonAutomationTests {
 
     @Test
     fun `engineer goes for the wonder of highest raw weight, not reweighted by cost`() {
+        // Several early wonders now need policies; make them eligible rather than testing an empty candidate list.
+        repeat(4) {
+            val policy = game.createPolicy()
+            game.createPolicyBranch(policy = policy)
+            civ.policies.adopt(policy, true)
+        }
+        civ.tech.addTechnology("The Wheel")
         civ.tech.addTechnology("Calendar")
         civ.tech.addTechnology("Masonry")
         civ.tech.addTechnology("Bronze Working")
         civ.ai.setPersonalityFlavor(Flavor.Religion, 1) // Stonehenge 75
         civ.ai.setPersonalityFlavor(Flavor.Wonder, 4)
         val choice = WonderProductionAi.chooseWonderForGreatEngineer(civ)!!
-        val best = game.ruleset.buildings.values.filter { WonderProductionAi.isWonder(it) && it.isBuildable(city.cityConstructions) }
-            .maxBy { WonderProductionAi.weight(civ, it) }
+        val candidates = game.ruleset.buildings.values.filter { WonderProductionAi.isWonder(it) && it.isBuildable(city.cityConstructions) }
+        assertTrue("the engineer must choose among competing wonders", candidates.count { WonderProductionAi.weight(civ, it) > 0 } >= 2)
+        val best = candidates.maxBy { WonderProductionAi.weight(civ, it) }
         assertEquals(best.name, choice.wonder.name)
         assertEquals(city, choice.city)
     }

@@ -61,6 +61,17 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
     @Readonly fun isAnyWonder() = isWonder || isNationalWonder
     var requiredBuilding: String? = null
 
+    /** VP Buildings.NationalPopRequired and NumCityCostMod (CvPlayer::GetScalingNationalPopulationRequired). */
+    var nationalPopulationRequired = 0
+    var nationalPopulationPerCityPercent = 0
+
+    @Readonly
+    fun nationalPopulationThreshold(civ: Civilization): Int {
+        val scaled = nationalPopulationRequired * (100 + civ.cities.size * nationalPopulationPerCityPercent) / 100
+        val modifier = if (civ.gameInfo.gameParameters.oneCityChallenge) 50 else 100
+        return max(0, scaled * modifier / 100)
+    }
+
     /** A strategic resource that will be consumed by this building */
     var requiredResource: String? = null
 
@@ -465,6 +476,13 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
         if (isNationalWonder) {
             if (civ.cities.any { it.cityConstructions.isBuilt(name) })
                 yield(RejectionReasonType.NationalWonderAlreadyBuilt.toInstance())
+        }
+
+        // VP CvPlayer::canConstruct and GetScalingNationalPopulationRequired (V:CvPlayer.cpp:14653-14665,36223-36248).
+        if (nationalPopulationRequired > 0) {
+            val required = nationalPopulationThreshold(civ)
+            if (civ.cities.sumOf { it.population.population } < required)
+                yield(RejectionReasonType.PopulationRequirement.toInstance("Requires [$required] total population"))
         }
 
         if (requiredBuilding != null && !cityConstructions.containsBuildingOrEquivalent(requiredBuilding!!)) {

@@ -33,8 +33,53 @@ class TileImprovement : RulesetStatsObject() {
 
     override fun legacyRequiredTechs() = if (techRequired == null) emptySequence() else sequenceOf(techRequired!!)
 
+    /** Job-only whole work units, before the worker's modifiers. */
+    @Readonly
+    fun getBaseWork(civInfo: Civilization, tile: Tile): Int {
+        val featureTime = if (name == civInfo.gameInfo.ruleset.modOptions.constants.archaeologicalDigImprovement)
+            tile.terrainFeatures.sumOf { feature ->
+                when (feature) {
+                    "Forest" -> 4
+                    "Jungle" -> 7
+                    "Marsh" -> 6
+                    else -> 0
+                }
+            }
+        else 0
+        return (civInfo.gameInfo.speed.improvementBuildLengthModifier * civInfo.gameInfo.getStartingEra().buildPercent / 100f *
+            (turnsToBuild + featureTime)).roundToInt().coerceAtLeast(1)
+    }
+
+    /** Hundredths of a normal worker turn per action. CvUnit::workRate uses the current unit (V:CvUnit.cpp:15838-15900).
+     * Historia retains its multiplicative handicap and duration uniques rather than VP's additive handicap. The final
+     * rate is rounded to the nearest hundredth, with nonpositive rates unable to make progress. */
+    @Readonly
+    fun getWorkerRate(civInfo: Civilization, unit: MapUnit): Int {
+        val state = GameContext(civInfo, unit = unit)
+        val increases = unit.getMatchingUniques(UniqueType.ImprovementTimeIncrease, state, checkCivInfoUniques = true)
+            .filter { matchesFilter(it.params[0], state) }
+        var rate = increases.sumOf { it.params[1].toDouble() }.toFloat().toPercent()
+        if (civInfo.receivesAiHandicap()) rate *= 1f + civInfo.gameInfo.getDifficulty().aiWorkRateModifier
+        if (rate <= 0f) return 0
+        val durations = unit.getMatchingUniques(UniqueType.SpecificImprovementTime, state, checkCivInfoUniques = true)
+            .filter { matchesFilter(it.params[1], state) }
+        for (duration in durations) {
+            val factor = duration.params[0].toPercent()
+            if (factor <= 0f) return Int.MAX_VALUE
+            rate /= factor
+        }
+        return (rate * 100f).roundToInt().coerceAtLeast(0)
+    }
+
     @Readonly
     fun getTurnsToBuild(civInfo: Civilization, unit: MapUnit, tile: Tile = unit.getTile()): Int {
+        if (civInfo.gameInfo.ruleset.modOptions.constants.plagueLikeVp) {
+            if (tile.improvementInProgress == name) return tile.getTurnsToImprovement(unit)
+            val rate = if (civInfo.gameInfo.gameParameters.godMode) 100 else getWorkerRate(civInfo, unit)
+            if (rate <= 0) return Int.MAX_VALUE
+            val work = getBaseWork(civInfo, tile).toLong() * 100
+            return ((work + rate - 1) / rate).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+        }
         val state = GameContext(civInfo, unit = unit)
         
         val buildSpeedUniques = unit.getMatchingUniques(UniqueType.SpecificImprovementTime, state, checkCivInfoUniques = true)

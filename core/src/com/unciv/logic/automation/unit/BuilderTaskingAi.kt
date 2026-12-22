@@ -295,13 +295,22 @@ class BuilderTaskingAi(val civ: Civilization, val routes: PlannedRoutes = Planne
      */
     fun turnsLeft(unit: MapUnit, tile: Tile, build: Build): Int {
         if (build.isRepair) {
-            if (tile.improvementInProgress == Constants.repair) return tile.turnsToImprovement
+            if (tile.improvementInProgress == Constants.repair) return tile.getTurnsToImprovement(unit)
             val pillaged = tile.getImprovementToRepair() ?: return 0
+            if (civ.gameInfo.ruleset.modOptions.constants.plagueLikeVp) {
+                val rate = if (civ.gameInfo.gameParameters.godMode) 100 else build.improvement.getWorkerRate(civ, unit)
+                if (rate <= 0) return Int.MAX_VALUE
+                val work = if (civ.gameInfo.gameParameters.godMode) 100L else
+                    min(build.improvement.getBaseWork(civ, tile), pillaged.getBaseWork(civ, tile)).toLong() * 100
+                return ((work + rate - 1) / rate).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+            }
             return min(build.improvement.getTurnsToBuild(civ, unit, tile), pillaged.getTurnsToBuild(civ, unit, tile))
         }
-        var turns = BuilderDirectives.turnsToBuild(civ, unit, tile, build.improvement)
-        if (build.removeFirst != null) turns += BuilderDirectives.turnsToBuild(civ, unit, tile, build.removeFirst)
-        return turns
+        val turns = BuilderDirectives.turnsToBuild(civ, unit, tile, build.improvement)
+        if (build.removeFirst == null) return turns
+        val removal = BuilderDirectives.turnsToBuild(civ, unit, tile, build.removeFirst)
+        if (!civ.gameInfo.ruleset.modOptions.constants.plagueLikeVp) return turns + removal
+        return (turns.toLong() + removal).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
     }
 
     //endregion

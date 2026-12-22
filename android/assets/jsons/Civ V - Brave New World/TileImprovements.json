@@ -194,6 +194,7 @@
     // Great Person improvements
 	{
 		"name": "Academy",
+		"connectsAllResources": true,
 		"terrainsCanBeBuiltOn": ["Land"],
 		"science": 8,
 		"uniques": ["Great Improvement", "Can be built on tiles with any resource", "[+2 Science] <after discovering [Scientific Theory]>",
@@ -218,6 +219,7 @@
 	},
 	{
 		"name": "Manufactory",
+		"connectsAllResources": true,
 		"terrainsCanBeBuiltOn": ["Land"],
 		"production": 6,
 		"uniques": ["Great Improvement", "Can be built on tiles with any resource",
@@ -227,6 +229,7 @@
 	},
 	{
 		"name": "Town",
+		"connectsAllResources": true,
 		"terrainsCanBeBuiltOn": ["Land"],
 		"gold": 4,
 		"uniques": ["Great Improvement", "Can be built on tiles with any resource", "[+1 Gold] <after discovering [Economics]>", "Removes removable features when built",
@@ -236,12 +239,14 @@
 	},
 	{
 		"name": "Holy site",
+		"connectsAllResources": true,
 		"terrainsCanBeBuiltOn": ["Land"],
 		"faith": 6,
 		"uniques": ["Great Improvement", "Can be built on tiles with any resource", "Removes removable features when built", "Will not be replaced by automated units", "Pillaging this improvement yields approximately [+20 Gold]"]
 	},
 	{
 		"name": "Citadel",
+		"connectsAllResources": true,
 		"terrainsCanBeBuiltOn": ["Land"],
 		"uniques": [
 			"Great Improvement", "Can be built on tiles with any resource",
@@ -258,6 +263,7 @@
 	// Oppidum: Celts.sql:60-160 of Vox Populi; built by a Great Scientist, Merchant, Engineer or General. Not written: NoTwoAdjacent, the +2 Production/Gold/Science of the New Deal
 	{
 		"name": "Oppidum",
+		"connectsAllResources": true,
 		"uniqueTo": "Celts",
 		"terrainsCanBeBuiltOn": ["Land"],
 		"food": 2,
@@ -343,6 +349,7 @@
 	},
 	{
 		"name": "Kasbah",
+		"connectsAllResources": true,
 		"uniqueTo": "Morocco",
 		"terrainsCanBeBuiltOn": ["Desert","Hill","Flood plains"],
 		"food": 1,

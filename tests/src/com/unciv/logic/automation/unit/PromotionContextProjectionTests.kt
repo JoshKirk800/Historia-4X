@@ -43,7 +43,7 @@ class PromotionContextProjectionTests {
         assertEquals(listOf(false, false, true), domains.map { (it["airDomain"] as PromotionProjection.Value<*>).value })
         assertEquals(false, (domains[0]["canAirPatrol"] as PromotionProjection.Value<*>).value)
         assertTrue(domains[2]["canAirPatrol"] is PromotionProjection.Unprojectable)
-        assertTrue(domains[0]["everFortifiable"] is PromotionProjection.Unprojectable)
+        assertEquals(true, (domains[0]["everFortifiable"] as PromotionProjection.Value<*>).value)
         assertEquals(false, (domains[1]["everFortifiable"] as PromotionProjection.Value<*>).value)
         assertEquals(false, (domains[2]["everFortifiable"] as PromotionProjection.Value<*>).value)
         val unknownContext = PromotionContextProjector.project(unknown)

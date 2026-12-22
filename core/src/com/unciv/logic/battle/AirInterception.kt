@@ -223,7 +223,8 @@ object AirInterception {
         var damage = BattleDamage.calculateDamageToDefender(
             MapUnitCombatant(interceptor),
             attacker,
-            fullHealthScale = true
+            fullHealthScale = true,
+            damageChange = false // CvUnit::GetInterceptionDamage does not add the target's ChangeDamageValue
         )
 
         var damageFactor = 1f + interceptor.interceptDamagePercentBonus().toFloat() / 100f

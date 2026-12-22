@@ -545,7 +545,8 @@ object BattleDamage {
      *  (Units.BaseLandAirDefense plus the promotions' LandAirDefenseBonus), times 100 plus the attacker's interception damage modifier (negative when good, at least 0) over 100,
      *  plus 0-4 (randRangeExclusive(0, 5), from [randomnessFactor]), times 100 plus the attacker's damage taken modifier over 100. A city: the sum of its [UniqueType.AirDefense]
      *  (Buildings.CityAirStrikeDefense), changed by the attacker's modifier, plus 0-9. Neither depends on health or strength, and a city has no minimum damage here.
-     *  The original also adds the attacker's `getChangeDamageValue` and ends the fight at `getForcedDamageValue`; Unciv has neither.
+     *  A unit's damage also has the attacker's `getChangeDamageValue` added, not below 0 (V:CvUnit.cpp:17868, 17890, 17906), with `promotionCombatResultColumnsLikeVp`; a city's does not (V:CvCity.cpp:33333-33361).
+     *  The original also ends the fight at `getForcedDamageValue`; Unciv has no such value.
      */
     @Readonly
     fun airStrikeDefenseDamage(attacker: MapUnitCombatant, defender: ICombatant, randomnessFactor: Float): Int {
@@ -560,8 +561,19 @@ object BattleDamage {
         damage = damage * max(0, 100 + modifier) / 100
         damage += (5 * randomnessFactor).toInt().coerceIn(0, 4)
         damage = damage * (100 + damageTakenModifier(attacker)) / 100
-        return max(0, damage)
+        return max(0, damage + VpPromotionResultColumns.changeDamage(attacker.unit))
     }
+
+    /** The damage [attacker] takes in its own attack with its ChangeDamageValue added (V:CvUnit.cpp:5297 against a city, 5372 against a unit); not what an air strike on a city gives back (V:CvCity.cpp:33333-33361). */
+    @Readonly
+    private fun selfDamageWithChange(damage: Int, attacker: ICombatant, defender: ICombatant): Int =
+        if (attacker !is MapUnitCombatant || (defender is CityCombatant && isAirStrike(attacker, defender))) damage
+        else VpPromotionResultColumns.withChangeDamage(damage, attacker.unit)
+
+    /** The damage [defender] takes with its ChangeDamageValue added when it is a unit (V:CvUnit.cpp:5399, 17792; V:CvCity.cpp:33329); a city has none. */
+    @Readonly
+    private fun damageWithChange(damage: Int, defender: ICombatant): Int =
+        if (defender is MapUnitCombatant) VpPromotionResultColumns.withChangeDamage(damage, defender.unit) else damage
 
     @Readonly
     fun calculateDamageToAttacker(
@@ -587,11 +599,11 @@ object BattleDamage {
             var percent = if (defender is CityCombatant && attacker.isMelee()) damage.cityMeleeRetaliationPercent else 100
             percent += damageTakenModifier(attacker)
             if (defender is CityCombatant) percent -= cityAssaultReduction(attacker)
-            return vpDamageMath((defenceStrength * 100).toInt(), (attackStrength * 100).toInt(),
-                randomnessFactor, damage.meleeBase, damage.meleeRandom, percent)
+            return selfDamageWithChange(vpDamageMath((defenceStrength * 100).toInt(), (attackStrength * 100).toInt(),
+                randomnessFactor, damage.meleeBase, damage.meleeRandom, percent), attacker, defender)
         }
         val damage = damageToInt(damageModifier(attackStrength / defenceStrength, true, randomnessFactor) * getHealthDependantDamageRatio(defender, fullHealthScale), minimum)
-        return applyLegacyPlagueDamage(damage, attacker)
+        return selfDamageWithChange(applyLegacyPlagueDamage(damage, attacker), attacker, defender)
     }
 
     @Readonly
@@ -603,9 +615,11 @@ object BattleDamage {
         randomnessFactor: Float = getRandomness(defender),
         /** Damage follows the full health of the attacker instead of a third of its health loss: bombing missions and interceptions */
         fullHealthScale: Boolean = isAirStrike(attacker, defender),
-        ignoreFlanking: Boolean = false
+        ignoreFlanking: Boolean = false,
+        /** With `promotionCombatResultColumnsLikeVp` a unit defender's ChangeDamageValue is added to the damage; an interception (CvUnit::GetInterceptionDamage) does not add it: false */
+        damageChange: Boolean = true
     ): Int {
-        var damage = rawDamageToDefender(attacker, defender, tileToAttackFrom, randomnessFactor, fullHealthScale, ignoreFlanking)
+        var damage = rawDamageToDefender(attacker, defender, tileToAttackFrom, randomnessFactor, fullHealthScale, ignoreFlanking, damageChange = damageChange)
         if (defender is CityCombatant) damage = (damage - defender.getFlatDamageReduction()).coerceAtLeast(0)
         if (defender !is CityCombatant || !sharesGarrisonDamage(attacker, defender)) return damage
         val garrisonMaxHealth = defender.city.getGarrison()?.getMaxHealth() ?: 0 // CvUnit::GetRangeCombatDamage: iGarrisonMaxHP
@@ -635,7 +649,7 @@ object BattleDamage {
 
     @Readonly
     private fun rawDamageToDefender(attacker: ICombatant, defender: ICombatant, tileToAttackFrom: Tile,
-        randomnessFactor: Float, fullHealthScale: Boolean, ignoreFlanking: Boolean, quickAndDirty: Boolean = false): Int {
+        randomnessFactor: Float, fullHealthScale: Boolean, ignoreFlanking: Boolean, quickAndDirty: Boolean = false, damageChange: Boolean = true): Int {
         val constants = attacker.getCivInfo().gameInfo.ruleset.modOptions.constants
         if (defender.isCivilian()) return if (constants.combatHealthStrengthLikeVp && attacker.isRanged())
             constants.combatDamage.rangedCivilianDamage else BattleConstants.DAMAGE_TO_CIVILIAN_UNIT
@@ -651,11 +665,13 @@ object BattleDamage {
             else if (attacker.isMelee()) percent += damageTakenModifier(defender)
             val result = vpDamageMath((attackStrength * 100).toInt(), (defenceStrength * 100).toInt(),
                 randomnessFactor, base, random, percent)
-            return if (attacker.isRanged() && attacker !is CityCombatant && defender is MapUnitCombatant)
+            val taken = if (attacker.isRanged() && attacker !is CityCombatant && defender is MapUnitCombatant)
                 (result * (100 + damageTakenModifier(defender)) / 100).coerceAtLeast(0) else result
+            return if (damageChange) damageWithChange(taken, defender) else taken
         }
         val damage = damageToInt(damageModifier(attackStrength / defenceStrength, false, randomnessFactor) * getHealthDependantDamageRatio(attacker, fullHealthScale), minimum)
-        return applyLegacyPlagueDamage(damage, defender)
+        val legacyTaken = applyLegacyPlagueDamage(damage, defender)
+        return if (damageChange) damageWithChange(legacyTaken, defender) else legacyTaken
     }
 
     /** Plague damage modifiers apply even when the separate VP damage formula is disabled. */

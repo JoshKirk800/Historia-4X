@@ -110,20 +110,9 @@ class PromotionResidueProjectionTests {
     }
 
     @Test
-    fun `columns with VP data and no Historia effect stay unprojectable and say why`() {
+    fun `the ranged defense filter is the one column with VP data and no Historia effect left, and says why`() {
         val promotion = game.createUnitPromotion("[+25]% Strength <vs [Ranged] units> <when defending>", "[+5]% $city")
         val projected = PromotionProjectionCoverage.project(unit, promotion)
-        val expected = mapOf(
-            "tileDamageIfNotMoved" to "TileDamageIfNotMoved",
-            "changeDamageValue" to "ChangeDamageValue", "influenceFromCombatXpTimes100" to "InfluenceFromCombatXpTimes100",
-        )
-        for ((field, column) in expected) {
-            val result = projected.getValue(field)
-            assertTrue("$field: $result", result is PromotionProjection.Unprojectable)
-            val reason = (result as PromotionProjection.Unprojectable).reason
-            assertTrue("$field: $reason", reason.startsWith("Historia has no effect for VP's $column") && "V:Cv" in reason)
-            assertFalse(field, field in PromotionProjectionCoverage.projectors)
-        }
         // The Historia form of a ranged defense modifier is not the same test: it says so instead of reading the amount.
         val ranged = projected.getValue("rangedDefenseMod") as PromotionProjection.Unprojectable
         assertTrue(ranged.reason, "opponent's unit type" in ranged.reason && "V:CvUnit.cpp:16829" in ranged.reason)

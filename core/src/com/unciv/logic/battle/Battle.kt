@@ -470,21 +470,29 @@ object Battle {
         BattlePlague.afterDamageIsWorkedOut(attacker, defender)
         // CvUnitCombat::GenerateRangedCombatInfo (V:CvUnitCombat.cpp:627-632, 655-684) stores the damage capped to the target's remaining HP,
         // a city keeping one HP; CvUnitCombat::ResolveRangedUnitVsCombat (V:CvUnitCombat.cpp:864, 999) splashes it before the primary damage.
-        if (attacker.getCivInfo().gameInfo.ruleset.modOptions.constants.splashDamageLikeVp &&
+        // TileDamageIfNotMoved follows it (V:CvUnitCombat.cpp:865-867, 1000-1002) for a unit that has not moved, on every unit on the target tile.
+        val constants = attacker.getCivInfo().gameInfo.ruleset.modOptions.constants
+        if ((constants.splashDamageLikeVp || constants.promotionCombatResultColumnsLikeVp) &&
             attacker is MapUnitCombatant && attacker.isRanged() && !attacker.isAirUnit() && !attacker.isDefeated()) {
             val limit = defender.getHealth() - if (defender is CityCombatant) 1 else 0
             val storedDamage = potentialDamageToDefender.coerceAtMost(limit).coerceAtLeast(0)
-            val splash = min(storedDamage, vpSplashAmount(attacker.unit))
-            if (splash > 0) dealVpAdjacentDamage(attacker.unit, defender.getTile(), splash)
+            if (constants.splashDamageLikeVp) {
+                val splash = min(storedDamage, vpSplashAmount(attacker.unit))
+                if (splash > 0) dealVpAdjacentDamage(attacker.unit, defender.getTile(), splash)
+            }
+            if (constants.promotionCombatResultColumnsLikeVp && !VpPromotionResultColumns.hasMoved(attacker.unit)) {
+                val tileDamage = min(storedDamage, VpPromotionResultColumns.tileDamageIfNotMoved(attacker.unit))
+                if (tileDamage > 0) dealVpTileDamage(attacker.unit, defender.getTile(), tileDamage, (defender as? MapUnitCombatant)?.unit)
+            }
         }
         if (defender is MapUnitCombatant && defender.getCivInfo().gameInfo.ruleset.modOptions.constants.cityCombatLikeVp) {
             val key = attacker.getCivInfo().civName
             defender.unit.timesAttackedBy[key] = defender.unit.getTimesAttackedBy(key) + 1
         }
-        if (garrison != null && cityDamage != null && cityDamage.second > 0) {
-            val wasAlive = garrison.health > 0
+        // A garrison that the tile damage above has just killed takes no share (it is destroyed once)
+        if (garrison != null && cityDamage != null && cityDamage.second > 0 && garrison.health > 0) {
             MapUnitCombatant(garrison).takeDamage(cityDamage.second)
-            if (wasAlive && garrison.health <= 0 && !garrison.isCivilian() && attacker.isAirUnit()
+            if (garrison.health <= 0 && !garrison.isCivilian() && attacker.isAirUnit()
                 && attacker.getCivInfo().gameInfo.ruleset.modOptions.constants.airCasualtyEventsLikeVp) {
                 if (P6Counters.enabled) {
                     P6Counters.hit(P6Counters.AIR_GARRISON_ENTRY)
@@ -806,6 +814,23 @@ object Battle {
         }
     }
 
+    /** The experience [amount] of a fight becomes for [thisCombatant]: with flat and percentage gains, and the AI's free experience, before any cap */
+    private fun combatXpWithModifiers(thisCombatant: MapUnitCombatant, amount: Int, gameContext: GameContext): Int {
+        val civ = thisCombatant.getCivInfo()
+        val baseXP = amount + thisCombatant
+            .getMatchingUniques(UniqueType.FlatXPGain, gameContext, true)
+            .sumOf { it.params[0].toInt() }
+
+        val xpBonus = thisCombatant
+            .getMatchingUniques(UniqueType.PercentageXPGain, gameContext, true)
+            .sumOf { it.params[0].toDouble() }
+        // CvUnit::init: AIFreeXPPercent for every unit not of a human (also city states and barbarians), added to the other bonuses
+        val aiXpBonus = if (civ.isHuman()) 0.0 else civ.gameInfo.getDifficulty().aiFreeUnitExperiencePercent.toDouble()
+        val xpModifier = 1.0 + xpBonus / 100 + aiXpBonus
+
+        return (baseXP * xpModifier).toInt()
+    }
+
     // XP!
     /** [inBorders]: the fight counts as in the territory of [thisCombatant]'s civilization, which raises the Great General points of a land unit */
     fun addXp(thisCombatant: ICombatant, amount: Int, otherCombatant: ICombatant, inBorders: Boolean = false) {
@@ -815,6 +840,13 @@ object Battle {
         val otherIsBarbarian = otherCombatant.getCivInfo().isBarbarian
         val promotions = thisCombatant.unit.promotions
         val modConstants = civ.gameInfo.ruleset.modOptions.constants
+        val gameContext = GameContext(civInfo = civ, ourCombatant = thisCombatant, theirCombatant = otherCombatant)
+
+        // InfluenceFromCombatXpTimes100 takes the experience before the cap that follows (CvUnit::changeExperienceTimes100, V:CvUnit.cpp:21996-22030)
+        if (modConstants.promotionCombatResultColumnsLikeVp) {
+            val column = VpPromotionResultColumns.influenceFromCombatXp(thisCombatant.unit)
+            if (column > 0) VpPromotionResultColumns.giveInfluenceFromCombatXp(thisCombatant.unit, column, combatXpWithModifiers(thisCombatant, amount, gameContext))
+        }
 
         val rawCap = when {
             otherIsBarbarian -> modConstants.maxXPfromBarbarians
@@ -828,20 +860,7 @@ object Battle {
         } else if (otherIsBarbarian && promotions.totalXpProduced() >= rawCap) return
         val unitCouldAlreadyPromote = promotions.canBePromoted()
 
-        val gameContext = GameContext(civInfo = civ, ourCombatant = thisCombatant, theirCombatant = otherCombatant)
-
-        val baseXP = amount + thisCombatant
-            .getMatchingUniques(UniqueType.FlatXPGain, gameContext, true)
-            .sumOf { it.params[0].toInt() }
-
-        val xpBonus = thisCombatant
-            .getMatchingUniques(UniqueType.PercentageXPGain, gameContext, true)
-            .sumOf { it.params[0].toDouble() }
-        // CvUnit::init: AIFreeXPPercent for every unit not of a human (also city states and barbarians), added to the other bonuses
-        val aiXpBonus = if (civ.isHuman()) 0.0 else civ.gameInfo.getDifficulty().aiFreeUnitExperiencePercent.toDouble()
-        val xpModifier = 1.0 + xpBonus / 100 + aiXpBonus
-
-        var xpGained = (baseXP * xpModifier).toInt()
+        var xpGained = combatXpWithModifiers(thisCombatant, amount, gameContext)
         if (modConstants.combatXpCapsLikeVp && cap >= 0)
             xpGained = xpGained.coerceAtMost((cap - promotions.totalXpProduced()).coerceAtLeast(0))
         promotions.XP += xpGained

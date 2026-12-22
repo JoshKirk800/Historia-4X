@@ -91,6 +91,13 @@ class ModConstants {
      *  Read with [promotionStrengthColumnsLikeVp]. */
     var cityStateAllyStrengthCap = 5
 
+    /** VP 5.4.8 combat result columns of UnitPromotions, each a stored sum on the unit (CvUnit::setPromotionActive, V:CvUnit.cpp:28026, 28115, 28117):
+     *  `[amount] damage taken in each combat` (ChangeDamageValue: the unit's sum is added to every damage it takes in a fight, never below 0, V:CvUnit.cpp:5297, 5372, 5399, 17792, 17868-17906, V:CvCity.cpp:33329),
+     *  `Ranged attacks deal [amount] extra damage to every enemy unit on the target tile when the unit has not moved` (TileDamageIfNotMoved, V:CvUnitCombat.cpp:865-867, 1000-1002, CvUnit::DoExtraPlotDamage, V:CvUnit.cpp:22241-22271)
+     *  and `[relativeAmount]% of the experience from combat is gained as influence with the nearest City-State` (InfluenceFromCombatXpTimes100, CvUnit::changeExperienceTimes100, V:CvUnit.cpp:21996-22038).
+     *  false: none of these uniques is read. */
+    var promotionCombatResultColumnsLikeVp = false
+
     /** VP 5.4.8 CvUnitMovement::GetCostsForMove, GetMovementCostMultiplierFromPromotions, GetMovementCostAdderFromPromotions (UnitPromotions_Terrains / _Features IgnoreTerrainCostIn,
      *  HalfMove, ExtraMove, with MOD_BALANCE_SANE_UNIT_MOVEMENT_COST off as in VP): the uniques `Ignores terrain cost in [tileFilter] tiles`, `Half movement in [tileFilter] tiles` and
      *  `[amount] extra movement cost in [tileFilter] tiles` change the cost of entering a tile, in every movement cost, path search and reach calculation. */

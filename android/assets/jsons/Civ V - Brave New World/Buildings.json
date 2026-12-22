@@ -931,7 +931,8 @@
 			"Reduces the empire size need modifier by [5] [in this city]",
 			"Destroyed when the city is captured",
 			"[5]% Unit Supply from the citizens of this city",
-			"[+1] Tourism [in this city] <for every [[Jail] Buildings in this city]>"
+			"[+1] Tourism [in this city] <for every [[Jail] Buildings in this city]>",
+			"[+1] Tourism [in this city] <for every [[Constabulary] Buildings in this city]>"
 		],
 		"cost": 160
 	},

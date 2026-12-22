@@ -87,7 +87,7 @@ class MetalCastingPlaytestTests {
     @Test
     fun `the Circus Maximus needs Metal Casting and an Arena in its city, no longer Trade`() {
         val civ = civ(null, "Trade", "Masonry")
-        val city = game.addCity(civ, game.tileMap[0, 0])
+        val city = game.addCity(civ, game.tileMap[0, 0], initialPopulation = 18)
         val circus = game.ruleset.buildings.getValue("Circus Maximus")
         assertFalse(circus.isBuildable(city.cityConstructions))
         civ.tech.addTechnology("Metal Casting")

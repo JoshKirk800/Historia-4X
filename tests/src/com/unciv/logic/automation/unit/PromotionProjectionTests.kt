@@ -17,6 +17,103 @@ import org.junit.runner.RunWith
 @RunWith(GdxTestRunner::class)
 class PromotionProjectionTests {
     @Test
+    fun `plot records assemble in order and reject unresolved members`() {
+        fun record(attack: Int): Map<String, PromotionProjection<*>> = buildMap {
+            for (name in listOf("movementCost", "attack", "defense", "modifierAttack", "modifierDefense", "ownAttack", "ownDefense", "doubleHeal"))
+                put("terrains.$name", PromotionProjection.Value(if (name == "attack") attack else 0))
+            for (name in listOf("ignoreIn", "ignoreFrom", "ownIgnoreIn", "ownIgnoreFrom", "doubleMove", "ownDoubleMove", "halfMove", "ownHalfMove", "extraMove", "ownExtraMove"))
+                put("terrains.$name", PromotionProjection.Value(name == "ownHalfMove"))
+        }
+        val first = record(7)
+        val second = record(-3)
+        val result = assemblePromotionPlotRecords(listOf(first, second), "terrains") as PromotionProjection.Value
+        assertEquals(listOf(7, -3), result.value.map { it.attack })
+        assertTrue(result.value.all { it.ownHalfMove && !it.halfMove })
+        val broken = second + ("terrains.movementCost" to PromotionProjection.Unprojectable("missing movement"))
+        val rejected = assemblePromotionPlotRecords(listOf(first, broken), "terrains") as PromotionProjection.Unprojectable
+        assertEquals("missing movement", rejected.reason)
+
+        val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
+        game.makeHexagonalMap(2)
+        val unit = game.addUnit("Warrior", game.addCiv(), game.getTile(0, 0))
+        val promotion = game.createUnitPromotion("[+5]% Strength")
+        for (field in listOf("terrains", "features")) {
+            val whole = PromotionProjectionCoverage.projectors.getValue(field).candidate(unit, promotion)
+            assertTrue(whole is PromotionProjection.Unprojectable)
+            assertTrue(!(whole as PromotionProjection.Unprojectable).reason.startsWith("No verified"))
+        }
+    }
+
+    @Test
+    fun `origin flags stay false for candidate and held effects`() {
+        val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
+        game.makeHexagonalMap(2)
+        val civ = game.addCiv()
+        val unit = game.addUnit("Warrior", civ, game.getTile(0, 0))
+        val promotion = game.createUnitPromotion("Double movement in [Forest]")
+        for ((prefix, size) in listOf("terrains" to PromotionTerrainCrosswalk.slots.size, "features" to PromotionFeatureCrosswalk.slots.size)) {
+            for (field in listOf("ignoreFrom", "ownIgnoreFrom")) {
+                val projector = PromotionProjectionCoverage.projectors.getValue("$prefix.$field")
+                assertEquals(List(size) { false }, (projector.candidate(unit, promotion) as PromotionProjection.Value<*>).value)
+                assertEquals(List(size) { false }, (projector.own(unit) as PromotionProjection.Value<*>).value)
+            }
+        }
+    }
+
+    @Test
+    fun `wounded target is not a combat class`() {
+        val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
+        game.makeHexagonalMap(2)
+        val civ = game.addCiv()
+        val unit = game.addUnit("Warrior", civ, game.getTile(0, 0))
+        val promotion = game.createUnitPromotion("[+20]% Strength <vs [Wounded] units>")
+        val field = PromotionProjectionCoverage.projectors.getValue("unitCombatClasses.unitCombatModifierPercent")
+        val result = field.candidate(unit, promotion)
+        assertTrue(result is PromotionProjection.Value<*>)
+        assertTrue((result as PromotionProjection.Value<*>).value.let { it is List<*> && it.all { n -> n == 0 } })
+        assertTrue(PromotionProjectionCoverage.projectors.getValue("attackWounded").candidate(unit, promotion) is PromotionProjection.Unprojectable)
+        val unknown = game.createUnitPromotion("[+20]% Strength <vs [Wounded] units> <when [Embarked]>")
+        assertTrue(field.candidate(unit, unknown) is PromotionProjection.Unprojectable)
+    }
+
+    @Test
+    fun `ground strength does not contaminate terrain and feature records`() {
+        val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
+        game.makeHexagonalMap(2)
+        val civ = game.addCiv()
+        val unit = game.addUnit("Warrior", civ, game.getTile(0, 0))
+        for (filter in listOf("Open terrain", "Rough terrain", "Friendly Land", "Foreign Land")) {
+            val promotion = game.createUnitPromotion("[+10]% Strength <when fighting in [$filter] tiles> <when attacking>")
+            for (field in listOf("terrains.attack", "terrains.modifierAttack", "features.attack", "features.defense")) {
+                val value = PromotionProjectionCoverage.projectors.getValue(field).candidate(unit, promotion)
+                assertTrue("$filter $field: $value", value is PromotionProjection.Value<*>)
+                assertTrue((value as PromotionProjection.Value<*>).value.let { it is List<*> && it.all { n -> n == 0 } })
+            }
+        }
+        val unknown = game.createUnitPromotion("[+10]% Strength <when fighting in [Open terrain] tiles> <when [Embarked]>")
+        for (field in listOf("terrains.attack", "features.attack"))
+            assertTrue(PromotionProjectionCoverage.projectors.getValue(field).candidate(unit, unknown) is PromotionProjection.Unprojectable)
+    }
+
+    @Test
+    fun `feature modifier columns are inert in candidate and owned records`() {
+        val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
+        game.makeHexagonalMap(2)
+        val civ = game.addCiv()
+        val unit = game.addUnit("Warrior", civ, game.getTile(0, 0))
+        val promotion = game.createUnitPromotion("[+20]% Strength <when fighting in [Forest] tiles>")
+        val expected = List(PromotionFeatureCrosswalk.slots.size) { 0 }
+        for (field in listOf("features.modifierAttack", "features.modifierDefense")) {
+            val projector = PromotionProjectionCoverage.projectors.getValue(field)
+            assertEquals(expected, (projector.candidate(unit, promotion) as PromotionProjection.Value<*>).value)
+            assertEquals(expected, (projector.own(unit) as PromotionProjection.Value<*>).value)
+        }
+        for (record in PromotionFeatureEffects.records(unit, promotion))
+            for (field in listOf("features.modifierAttack", "features.modifierDefense"))
+                assertEquals(0, (record.fields.getValue(field) as PromotionProjection.Value<*>).value)
+    }
+
+    @Test
     fun `context reads raw personality health option and strategy from the unit`() {
         val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
         game.makeHexagonalMap(2)
@@ -174,13 +271,15 @@ class PromotionProjectionTests {
             "hillsDefensePercent" to 172, "maxHitPointsModifier" to 172, "captureDefeatedEnemyChance" to 172,
             "gainsXpFromSpotting" to 172, "goldenAgeValueFromKills" to 172, "capitalDefenseModifier" to 172,
             "xpFromPillaging" to 172, "noSupply" to 172, "nearbyEnemyCombatMod" to 172, "nearbyEnemyCombatRange" to 172,
-            "domains.domain" to 172,
+            "domains.domain" to 172, "features.modifierAttack" to 172, "features.modifierDefense" to 172,
+            "features.ignoreFrom" to 172, "features.ownIgnoreFrom" to 172,
+            "terrains.ignoreFrom" to 172, "terrains.ownIgnoreFrom" to 172,
             "adjacent" to 172, "vsUnhappy" to 172, "adjacentEnemySapMovement" to 172, "combatPerLevel" to 172, "adjacentCityDefense" to 172,
             "attackFortified" to 172, "noAdjacentUnit" to 172, "combatChange" to 172, "fortifiedModifier" to 172, "combatPerAlliance" to 172,
             "rangedFlankAttack" to 172, "changeDamageValue" to 172, "tileDamageIfNotMoved" to 172, "influenceFromCombatXpTimes100" to 172)
-        // The 172 promotions have 26734 - 3 * 172 = 26218 unprojectable fields after the result columns.
-        // Each added plague row projects 86 fields: 237 - 86 = 151 unprojectable families.
-        assertEquals(26218 + addedPlagueRows * 151, report.sumOf { row -> row.fields.count { it.result is PromotionProjection.Unprojectable } })
+        // The unused feature modifiers and absent origin flags project for every promotion.
+        assertEquals(26218 + addedPlagueRows * 151 - report.size * 6,
+            report.sumOf { row -> row.fields.count { it.result is PromotionProjection.Unprojectable } })
         for (field in PromotionProjectionCoverage.fieldFamilies.keys) {
             val projected = report.count { row -> row.fields.single { it.field == field }.result is PromotionProjection.Value }
             assertEquals(field, counts[field]?.plus(addedPlagueRows) ?: 0, projected)

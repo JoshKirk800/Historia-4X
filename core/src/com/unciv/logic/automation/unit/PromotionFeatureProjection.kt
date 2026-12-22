@@ -106,6 +106,7 @@ object PromotionFeatureEffects {
             val filter: String
             val amount: Int
             if (field == Field.STRENGTH) {
+                if (PromotionStrengthClassifier.classify(effect.modifiers) is PromotionStrengthClassifier.Slot.Unrepresented) continue
                 val matches = effect.modifiers.filter { fight.matches(it) }
                 if (matches.isEmpty()) {
                     if (effect.modifiers.any { modifier -> slots.any { modifier.contains("[${it.historiaName}]") } })
@@ -162,18 +163,28 @@ object PromotionFeatureEffects {
         override fun own(unit: MapUnit) = convert(values(unit, PromotionEffectProvenance.own(unit), field))
         override fun candidateCoverage(promotion: Promotion): PromotionProjection<Unit> = PromotionProjection.Unprojectable("Feature effects require a live ruleset")
     }
+    // The scorer never reads terrain-modifier columns in its feature loop (V:CvUnit.cpp:33210-33306).
+    private object UnusedModifier : PromotionFieldProjector<List<Int>> {
+        override fun candidate(unit: MapUnit, promotion: Promotion) = own(unit)
+        override fun own(unit: MapUnit): PromotionProjection<List<Int>> =
+            PromotionProjection.Value(List(PromotionFeatureCrosswalk.slots.size) { 0 })
+        override fun candidateCoverage(promotion: Promotion): PromotionProjection<Unit> = PromotionProjection.Value(Unit)
+    }
     private val strength = Amount(Field.STRENGTH)
     private val heal = Amount(Field.HEAL)
     private val ignore = Flag(Field.IGNORE_IN)
     private val double = Flag(Field.DOUBLE)
     private val half = Flag(Field.HALF)
     private val extra = Flag(Field.EXTRA)
+    private val absentOrigin = PromotionAbsentOriginFlags(PromotionFeatureCrosswalk.slots.size)
     val projectors: Map<String, PromotionFieldProjector<*>> = mapOf(
+        "features.modifierAttack" to UnusedModifier, "features.modifierDefense" to UnusedModifier,
         "features.attack" to strength, "features.defense" to strength,
         "features.ownAttack" to PromotionUnitContextField { strength.own(it) },
         "features.ownDefense" to PromotionUnitContextField { strength.own(it) },
         "features.doubleHeal" to heal,
         "features.ignoreIn" to ignore, "features.ownIgnoreIn" to PromotionUnitContextField { ignore.own(it) },
+        "features.ignoreFrom" to absentOrigin, "features.ownIgnoreFrom" to absentOrigin,
         "features.doubleMove" to double, "features.ownDoubleMove" to PromotionUnitContextField { double.own(it) },
         "features.halfMove" to half, "features.ownHalfMove" to PromotionUnitContextField { half.own(it) },
         "features.extraMove" to extra, "features.ownExtraMove" to PromotionUnitContextField { extra.own(it) },
@@ -190,10 +201,6 @@ object PromotionFeatureEffects {
                 }
             } + mapOf(
                 "features.movementCost" to costs[index],
-                "features.modifierAttack" to PromotionProjection.Value(0),
-                "features.modifierDefense" to PromotionProjection.Value(0),
-                "features.ignoreFrom" to PromotionProjection.Unprojectable("No verified ignore-from feature effect"),
-                "features.ownIgnoreFrom" to PromotionProjection.Unprojectable("No verified ignore-from feature effect"),
             )
             PromotionFeatureRecord(feature, record)
         }

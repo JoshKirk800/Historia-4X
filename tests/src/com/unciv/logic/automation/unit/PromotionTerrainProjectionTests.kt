@@ -41,7 +41,7 @@ class PromotionTerrainProjectionTests {
             assertEquals(25, value(r, "modifierAttack"))
             assertEquals(25, value(r, "modifierDefense"))
             assertEquals(true, value(r, "doubleMove"))
-            assertTrue(r.fields.getValue("terrains.ignoreFrom") is PromotionProjection.Unprojectable)
+            assertEquals(false, value(r, "ignoreFrom"))
         }
         assertEquals(0, value(record(unit, ski, "TERRAIN_GRASS"), "modifierAttack"))
         assertEquals(1, value(record(unit, ski, "TERRAIN_GRASS"), "movementCost"))
@@ -182,7 +182,6 @@ class PromotionTerrainProjectionTests {
         val (game, unit) = scene()
         val bad = listOf(
             "[+10]% Strength <when fighting in [Hill] tiles> <when attacking>",
-            "[+10]% Strength <when fighting in [Open terrain] tiles>",
             "[+10]% Strength <when attacking from [Hill] tiles>",
             "Unknown terrain effect in [Hill]",
             "[bad]% Strength <when fighting in [Hill] tiles>",
@@ -212,7 +211,6 @@ class PromotionTerrainProjectionTests {
         val ordinary = game.createUnitPromotion("[+5]% Strength")
         assertTrue(PromotionTerrainEffects.projectors.getValue("terrains.modifierAttack").candidateCoverage(ordinary)
             is PromotionProjection.Unprojectable)
-        assertTrue(record(unit, ordinary, "TERRAIN_HILL").fields.getValue("terrains.ownIgnoreFrom")
-            is PromotionProjection.Unprojectable)
+        assertEquals(false, value(record(unit, ordinary, "TERRAIN_HILL"), "ownIgnoreFrom"))
     }
 }

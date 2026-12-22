@@ -60,6 +60,31 @@ data class PromotionTerrainRecord(
     val fields: Map<String, PromotionProjection<*>>,
 )
 
+/** VP loads origin flags from the two promotion tables (V:CvPromotionClasses.cpp:780-781, V:CvPromotionClasses.cpp:880-881).
+ * Neither table has a nonzero IgnoreTerrainCostFrom in pinned VP 5.4.8; Historia has no origin-cost promotion effect. */
+internal class PromotionAbsentOriginFlags(private val size: Int) : PromotionFieldProjector<List<Boolean>> {
+    override fun candidate(unit: MapUnit, promotion: Promotion) = own(unit)
+    override fun own(unit: MapUnit): PromotionProjection<List<Boolean>> = PromotionProjection.Value(List(size) { false })
+    override fun candidateCoverage(promotion: Promotion): PromotionProjection<Unit> = PromotionProjection.Value(Unit)
+}
+
+/** Assemble only after every nested field is known; unresolved members retain their exact reason. */
+fun assemblePromotionPlotRecords(records: List<Map<String, PromotionProjection<*>>>, prefix: String): PromotionProjection<List<PromotionValueVpTerrainEntry>> {
+    for (record in records) for (result in record.values) if (result is PromotionProjection.Unprojectable) return result
+    @Suppress("UNCHECKED_CAST")
+    fun <T> Map<String, PromotionProjection<*>>.value(name: String): T =
+        (getValue("$prefix.$name") as PromotionProjection.Value<*>).value as T
+    return PromotionProjection.Value(records.map { r -> PromotionValueVpTerrainEntry(
+        movementCost = r.value("movementCost"), attack = r.value("attack"), defense = r.value("defense"),
+        modifierAttack = r.value("modifierAttack"), modifierDefense = r.value("modifierDefense"),
+        ownAttack = r.value("ownAttack"), ownDefense = r.value("ownDefense"), doubleHeal = r.value("doubleHeal"),
+        ignoreIn = r.value("ignoreIn"), ignoreFrom = r.value("ignoreFrom"), ownIgnoreIn = r.value("ownIgnoreIn"),
+        ownIgnoreFrom = r.value("ownIgnoreFrom"), doubleMove = r.value("doubleMove"), ownDoubleMove = r.value("ownDoubleMove"),
+        halfMove = r.value("halfMove"), ownHalfMove = r.value("ownHalfMove"), extraMove = r.value("extraMove"),
+        ownExtraMove = r.value("ownExtraMove"),
+    ) })
+}
+
 object PromotionTerrainEffects {
     private enum class Field { ATTACK, DEFENSE, MODIFIER, OWN_ATTACK, OWN_DEFENSE, HEAL, IGNORE_IN, DOUBLE, HALF, EXTRA }
 
@@ -97,6 +122,7 @@ object PromotionTerrainEffects {
             val terrain: String
             val amount: Int
             if (fieldType(field) == UniqueType.Strength) {
+                if (PromotionStrengthClassifier.classify(effect.modifiers) is PromotionStrengthClassifier.Slot.Unrepresented) continue
                 val terrainModifiers = effect.modifiers.filter { fightTerrain.matches(it) }
                 if (terrainModifiers.isEmpty()) {
                     val mentionsTerrain = effect.modifiers.any { modifier ->
@@ -177,6 +203,7 @@ object PromotionTerrainEffects {
     private val double = Flag(Field.DOUBLE)
     private val half = Flag(Field.HALF)
     private val extra = Flag(Field.EXTRA)
+    private val absentOrigin = PromotionAbsentOriginFlags(PromotionTerrainCrosswalk.slots.size)
     val projectors: Map<String, PromotionFieldProjector<*>> = mapOf(
         "terrains.attack" to attack, "terrains.defense" to defense,
         "terrains.modifierAttack" to modifier, "terrains.modifierDefense" to modifier,
@@ -184,6 +211,7 @@ object PromotionTerrainEffects {
         "terrains.ownDefense" to PromotionUnitContextField { ownDefense.own(it) },
         "terrains.doubleHeal" to heal,
         "terrains.ignoreIn" to ignore, "terrains.ownIgnoreIn" to PromotionUnitContextField { ignore.own(it) },
+        "terrains.ignoreFrom" to absentOrigin, "terrains.ownIgnoreFrom" to absentOrigin,
         "terrains.doubleMove" to double, "terrains.ownDoubleMove" to PromotionUnitContextField { double.own(it) },
         "terrains.halfMove" to half, "terrains.ownHalfMove" to PromotionUnitContextField { half.own(it) },
         "terrains.extraMove" to extra, "terrains.ownExtraMove" to PromotionUnitContextField { extra.own(it) },
@@ -201,8 +229,6 @@ object PromotionTerrainEffects {
                 }
             }.toMutableMap()
             record["terrains.movementCost"] = costs[index]
-            record["terrains.ignoreFrom"] = PromotionProjection.Unprojectable("No verified ignore-terrain-from effect")
-            record["terrains.ownIgnoreFrom"] = PromotionProjection.Unprojectable("No verified owned ignore-terrain-from effect")
             PromotionTerrainRecord(terrain, record)
         }
     }

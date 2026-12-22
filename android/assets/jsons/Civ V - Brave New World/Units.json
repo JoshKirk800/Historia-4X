@@ -1254,7 +1254,8 @@
 		"strength": 28,
 		"rangedStrength": 38,
 		"cost": 375,
-		"uniques": ["[5] splash damage from VP promotion", "[5] splash damage from VP promotion",
+		"promotions": ["Splash I", "Splash II"],
+		"uniques": ["[+1] Sight",
 			"Can only be purchased in cities with [Harbor]"
 		],
 		"requiredTech": "Navigation",

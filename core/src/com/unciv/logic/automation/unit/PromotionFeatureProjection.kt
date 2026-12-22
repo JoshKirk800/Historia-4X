@@ -162,6 +162,13 @@ object PromotionFeatureEffects {
         override fun own(unit: MapUnit) = convert(values(unit, PromotionEffectProvenance.own(unit), field))
         override fun candidateCoverage(promotion: Promotion): PromotionProjection<Unit> = PromotionProjection.Unprojectable("Feature effects require a live ruleset")
     }
+    // The scorer never reads terrain-modifier columns in its feature loop (V:CvUnit.cpp:33210-33306).
+    private object UnusedModifier : PromotionFieldProjector<List<Int>> {
+        override fun candidate(unit: MapUnit, promotion: Promotion) = own(unit)
+        override fun own(unit: MapUnit): PromotionProjection<List<Int>> =
+            PromotionProjection.Value(List(PromotionFeatureCrosswalk.slots.size) { 0 })
+        override fun candidateCoverage(promotion: Promotion): PromotionProjection<Unit> = PromotionProjection.Value(Unit)
+    }
     private val strength = Amount(Field.STRENGTH)
     private val heal = Amount(Field.HEAL)
     private val ignore = Flag(Field.IGNORE_IN)
@@ -169,6 +176,7 @@ object PromotionFeatureEffects {
     private val half = Flag(Field.HALF)
     private val extra = Flag(Field.EXTRA)
     val projectors: Map<String, PromotionFieldProjector<*>> = mapOf(
+        "features.modifierAttack" to UnusedModifier, "features.modifierDefense" to UnusedModifier,
         "features.attack" to strength, "features.defense" to strength,
         "features.ownAttack" to PromotionUnitContextField { strength.own(it) },
         "features.ownDefense" to PromotionUnitContextField { strength.own(it) },
@@ -190,8 +198,6 @@ object PromotionFeatureEffects {
                 }
             } + mapOf(
                 "features.movementCost" to costs[index],
-                "features.modifierAttack" to PromotionProjection.Value(0),
-                "features.modifierDefense" to PromotionProjection.Value(0),
                 "features.ignoreFrom" to PromotionProjection.Unprojectable("No verified ignore-from feature effect"),
                 "features.ownIgnoreFrom" to PromotionProjection.Unprojectable("No verified ignore-from feature effect"),
             )

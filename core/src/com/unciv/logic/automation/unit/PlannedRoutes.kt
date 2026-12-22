@@ -713,7 +713,14 @@ class PlannedRoutes(val civ: Civilization) {
             if (sameRouteBenefitFromTrait(plot, planned.route)) continue
             if (plot.roadStatus == planned.route && !plot.roadIsPillaged) continue
             val improvement = if (plot.roadStatus == planned.route) repair ?: continue else build
-            val turns = BuilderDirectives.turnsToBuild(civ, unit, plot, improvement)
+            val turns = if (unit != null && civ.gameInfo.ruleset.modOptions.constants.plagueLikeVp &&
+                improvement.name == Constants.repair && plot.improvementInProgress != Constants.repair) {
+                if (civ.gameInfo.gameParameters.godMode) 1 else {
+                    val rate = improvement.getWorkerRate(civ, unit)
+                    val work = minOf(improvement.getBaseWork(civ, plot), build.getBaseWork(civ, plot)).toLong() * 100
+                    if (rate <= 0) Int.MAX_VALUE else ((work + rate - 1) / rate).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+                }
+            } else BuilderDirectives.turnsToBuild(civ, unit, plot, improvement)
             if (civ.gameInfo.ruleset.modOptions.constants.plagueLikeVp && turns > Int.MAX_VALUE - total) return Int.MAX_VALUE
             total += turns
         }

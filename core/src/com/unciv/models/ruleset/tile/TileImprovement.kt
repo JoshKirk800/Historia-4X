@@ -75,7 +75,8 @@ class TileImprovement : RulesetStatsObject() {
     fun getTurnsToBuild(civInfo: Civilization, unit: MapUnit, tile: Tile = unit.getTile()): Int {
         if (civInfo.gameInfo.ruleset.modOptions.constants.plagueLikeVp) {
             if (tile.improvementInProgress == name) return tile.getTurnsToImprovement(unit)
-            val rate = if (civInfo.gameInfo.gameParameters.godMode) 100 else getWorkerRate(civInfo, unit)
+            if (civInfo.gameInfo.gameParameters.godMode) return 1
+            val rate = getWorkerRate(civInfo, unit)
             if (rate <= 0) return Int.MAX_VALUE
             val work = getBaseWork(civInfo, tile).toLong() * 100
             return ((work + rate - 1) / rate).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()

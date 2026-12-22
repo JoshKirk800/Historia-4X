@@ -705,14 +705,13 @@ class SimWorld(
     /** CvUnit::canEverRangeStrikeAt: the rules that do not depend on the plan */
     private fun canShootAt(unit: MapUnit, tile: Tile, from: Tile): Boolean {
         if (unit.baseUnit.isWaterUnit && from.isCityCenter()) return false
-        if (unit.isEmbarked() && !unit.hasUnique(UniqueType.AttackOnSea)) return false
-        return TargetHelper.containsAttackableEnemy(tile, MapUnitCombatant(unit))
+        return TargetHelper.containsAttackableEnemy(tile, MapUnitCombatant(unit), from)
     }
 
     /** Whether [unit] can attack what is on [tile] in melee (CvUnit::canMoveOrAttackInto with the attack flag) */
-    fun canMeleeAttack(unitIndex: Int, tile: Tile): Boolean {
+    fun canMeleeAttack(unitIndex: Int, tile: Tile, from: Tile): Boolean {
         val unit = units[unitIndex].unit
-        return TargetHelper.containsAttackableEnemy(tile, MapUnitCombatant(unit))
+        return TargetHelper.containsAttackableEnemy(tile, MapUnitCombatant(unit), from)
     }
 
     /**

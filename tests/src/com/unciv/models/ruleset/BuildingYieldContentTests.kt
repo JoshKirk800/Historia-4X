@@ -195,15 +195,16 @@ class BuildingYieldContentTests {
     @Test
     fun `the buildings that wait keep their Brave New World form, the Zoo of the plan is not complete`() {
         // Vox Populi's Zoo needs Building_FeatureYieldChanges (P5) and the Theater, whose 500 instant science the plan expected, Building_ThemingYieldBonus (P5):
-        // the Zoo stays at Brave New World's 200 without the 500 science, the Theater is not in the ruleset, the Opera House, Museum, Broadcast Tower and CN Tower (VP namesakes
+        // the Zoo stays at Brave New World's 200 without the 500 science, the Theater (VP's Amphitheater) came with the playtest fixes, the Opera House, Museum, Broadcast Tower and CN Tower (VP namesakes
         // that wait) stay Brave New World's with their slots, and what has no Brave New World building (Roman Forum, Great Altar, Holy Council) is absent (the Bath came with Metal Casting)
         val zoo = ruleset.buildings["Zoo"]!!
         assertEquals(200, zoo.cost)
         assertFalse(zoo.uniques.any { "[500] [Science]" in it })
-        for (name in listOf("Theater", "Roman Forum", "Great Altar", "Holy Council"))
+        for (name in listOf("Roman Forum", "Great Altar", "Holy Council"))
             assertFalse(name, name in ruleset.buildings)
-        for (name in listOf("Opera House", "Museum", "Broadcast Tower", "CN Tower")) assertNotNull(name, ruleset.buildings[name])
-        assertEquals(null, ruleset.buildings["Opera House"]!!.requiredBuilding)   // the removed Amphitheater was its requirement
+        for (name in listOf("Theater", "Opera House", "Museum", "Broadcast Tower", "CN Tower")) assertNotNull(name, ruleset.buildings[name])
+        // VP's Amphitheater (Unciv's Theater) is the Opera House's Building_ClassesNeededInCity row in vp.sqlite
+        assertEquals("Theater", ruleset.buildings["Opera House"]!!.requiredBuilding)
         assertEquals("Opera House", ruleset.buildings["Museum"]!!.requiredBuilding)
         assertEquals(2, ruleset.buildings["Museum"]!!.greatWorkSlotTypes.size)
         // the University is Brave New World's +33% science (Vox Populi's +3 science needs Building_GrowthExtraYield), written out with its cost

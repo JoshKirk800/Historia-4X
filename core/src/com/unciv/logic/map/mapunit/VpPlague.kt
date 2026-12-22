@@ -8,6 +8,7 @@ import com.unciv.models.ruleset.unique.GameContext
 import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.models.ruleset.unit.Promotion
 import yairm210.purity.annotations.Readonly
+import kotlin.math.roundToInt
 
 /**
  *  VP plague promotions (slice P2): which plagues a unit inflicts, the transfer to an opposing unit, the rules a plague or a blocked promotion follows when a unit gains or loses it
@@ -84,8 +85,8 @@ object VpPlague {
     /**
      *  The checks of CvUnit::setHasPromotion before a promotion is gained (V:CvUnit.cpp:27846-27862) that [UnitPromotions.addPromotion] runs: `false` stops the gain.
      *  A blocked promotion is refused. A plague is refused when [unit] holds a stronger one of its ID, or when it slows work and [unit] cannot work. Otherwise a plague removes the weaker ones of its ID.
-     *  Work rate: VP refuses a work rate modifier below zero for `workRate(true) <= 1`, i.e. a unit without a work rate (V:CvUnit.cpp:15850-15867); Historia's equivalent is a unit
-     *  that cannot build improvements. The rate of a unit that can work after modifiers (instant builds, VP rate 1) is not modelled: Historia has no such rate.
+     *  Work rate: VP refuses a negative work-rate modifier if the current `workRate(true) <= 1` (V:CvUnit.cpp:15838-15900). Instant-only units have no
+     *  ordinary build action and are refused. Ordinary builders use Historia's unit-wide work-rate modifiers and handicap, without an improvement-specific rate.
      */
     fun mayGain(unit: MapUnit, promotion: Promotion): Boolean {
         if (!canGain(unit, promotion)) return false
@@ -99,8 +100,20 @@ object VpPlague {
         if (isPromotionBlocked(unit, promotion.name)) return false
         val metadata = metadata(promotion) ?: return true
         if (hasPlague(unit, metadata.id, metadata.priority + 1)) return false
-        if (slowsWork(promotion) && !unit.cache.hasUniqueToBuildImprovements) return false
+        if (slowsWork(promotion) && wholeUnitWorkRate(unit) <= 1) return false
         return true
+    }
+
+    /** Historia represents ordinary builders at 100 work per action, instant-only builders at 1 and other units at 0.
+     * Improvement-specific modifiers do not define a unit-wide rate. The handicap follows the existing worker calculation. */
+    private fun wholeUnitWorkRate(unit: MapUnit): Int {
+        if (!unit.cache.hasUniqueToBuildImprovements) return if (unit.hasUnique(UniqueType.ConstructImprovementInstantly)) 1 else 0
+        val context = GameContext(unit.civ, unit = unit)
+        val modifier = unit.getMatchingUniques(UniqueType.ImprovementTimeIncrease, context, checkCivInfoUniques = true)
+            .filter { it.params[0].equals("All", ignoreCase = true) }.sumOf { it.params[1].toInt() }
+        var rate = 100f + modifier
+        if (unit.civ.receivesAiHandicap()) rate *= 1f + unit.civ.gameInfo.getDifficulty().aiWorkRateModifier
+        return rate.roundToInt().coerceAtLeast(0)
     }
 
     /** `GetWorkRateMod() < 0`: an [UniqueType.ImprovementTimeIncrease] with a negative rate. */

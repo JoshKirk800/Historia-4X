@@ -3,6 +3,7 @@ package com.unciv.logic.automation.unit
 import com.unciv.logic.map.mapunit.MapUnit
 import com.unciv.models.ruleset.Ruleset
 import com.unciv.models.ruleset.unit.Promotion
+import com.unciv.models.ruleset.unique.UniqueType
 
 /**
  * Compares live movement costs with the VP 5.4.8 Terrains.Movement column in ID order.
@@ -34,4 +35,135 @@ object PromotionTerrainMovementCost : PromotionFieldProjector<List<Int>> {
     }
     override fun candidateCoverage(promotion: Promotion): PromotionProjection<Unit> =
         PromotionProjection.Unprojectable("Terrain movement metadata requires a ruleset")
+}
+
+/**
+ * Dark VP-indexed terrain fields from live effect metadata, not current conditional truth.
+ * CvPromotionEntry::CacheResults loads Terrains and TerrainModifiers separately
+ * (V:CvPromotionClasses.cpp:737-835); CvUnit::AI_promotionValue scores their candidate sums but
+ * only the Terrains counters as owned attack/defense (V:CvUnit.cpp:33117-33138).
+ * In the pinned VP 5.4.8 database `SELECT COUNT(*) FROM UnitPromotions_Terrains WHERE Attack != 0
+ * OR Defense != 0` is zero; all nine nonzero terrain-strength rows are in TerrainModifiers. We map
+ * only the exact symmetric live Strength shape to those modifier fields, not directional or extra
+ * conditionals. This pinned-data inference does not establish provenance for arbitrary mod data.
+ * VP ranged modifier attack uses the attacker's terrain (V:CvUnit.cpp:17243-17246); Historia's
+ * `when fighting in` checks the attacked tile. That engine fidelity gap is not repaired here.
+ * Ruleset-only coverage remains unavailable: filters and Coast/Lakes must be resolved on a ruleset.
+ */
+object PromotionTerrainEffects {
+    private enum class Field { ATTACK, DEFENSE, MODIFIER, OWN_ATTACK, OWN_DEFENSE, HEAL, IGNORE_IN, DOUBLE, HALF, EXTRA }
+
+    private fun fieldType(field: Field) = when (field) {
+        Field.ATTACK, Field.DEFENSE, Field.MODIFIER, Field.OWN_ATTACK, Field.OWN_DEFENSE -> UniqueType.Strength
+        Field.HEAL -> UniqueType.DoubleHealingVpTerrain
+        Field.IGNORE_IN -> UniqueType.IgnoresTerrainCostIn
+        Field.DOUBLE -> UniqueType.DoubleMovementOnTerrain
+        Field.HALF -> UniqueType.HalfMovementIn
+        Field.EXTRA -> UniqueType.ExtraMovementCostIn
+    }
+
+    private fun isUnrepresentedAttack(field: Field) =
+        field == Field.ATTACK || field == Field.DEFENSE || field == Field.OWN_ATTACK || field == Field.OWN_DEFENSE
+
+    private fun enabled(unit: MapUnit, field: Field): Boolean = when (field) {
+        Field.HEAL -> unit.civ.gameInfo.ruleset.modOptions.constants.flatHealingLikeVp
+        Field.IGNORE_IN, Field.HALF, Field.EXTRA -> unit.civ.gameInfo.ruleset.modOptions.constants.terrainMovementPromotionsLikeVp
+        else -> true
+    }
+
+    private val fightTerrain = Regex("^when fighting in \\[([^\\]]+)] tiles$")
+
+    private fun values(unit: MapUnit, effects: List<PromotionEffect>, field: Field): PromotionProjection<List<Int>> {
+        val ruleset = unit.civ.gameInfo.ruleset
+        val resolved = PromotionTerrainCrosswalk.resolve(ruleset.terrains.keys)
+        if (resolved is PromotionProjection.Unprojectable) return resolved
+        val amounts = HashMap<String, Int>()
+        for (effect in effects) {
+            if (effect.source == PromotionEffectSource.CIVILIZATION || effect.template != fieldType(field)) continue
+            val terrain: String
+            val amount: Int
+            if (fieldType(field) == UniqueType.Strength) {
+                val terrainModifiers = effect.modifiers.filter { fightTerrain.matches(it) }
+                if (terrainModifiers.isEmpty()) continue
+                val modifier = terrainModifiers.singleOrNull()
+                    ?: return PromotionProjection.Unprojectable("Multiple terrain conditions in ${effect.text}")
+                terrain = fightTerrain.matchEntire(modifier)!!.groupValues[1]
+                if (effect.modifiers.size != 1)
+                    return PromotionProjection.Unprojectable("Additional terrain strength conditions in ${effect.text}")
+                amount = effect.parameters.singleOrNull()?.toIntOrNull()
+                    ?: return PromotionProjection.Unprojectable("Invalid terrain strength amount in ${effect.text}")
+            } else {
+                if (effect.modifiers.isNotEmpty())
+                    return PromotionProjection.Unprojectable("Conditional terrain effect in ${effect.text}")
+                val filterIndex = if (field == Field.EXTRA) 1 else 0
+                terrain = effect.parameters.getOrNull(filterIndex)
+                    ?: return PromotionProjection.Unprojectable("Missing terrain filter in ${effect.text}")
+                if (effect.parameters.size != filterIndex + 1)
+                    return PromotionProjection.Unprojectable("Invalid terrain effect in ${effect.text}")
+                amount = if (field == Field.EXTRA) effect.parameters[0].toIntOrNull()
+                    ?: return PromotionProjection.Unprojectable("Invalid extra movement cost in ${effect.text}") else 1
+                if (field == Field.EXTRA && amount != 1)
+                    return PromotionProjection.Unprojectable("VP extra terrain movement is a one-point flag: ${effect.text}")
+            }
+            val slot = PromotionTerrainCrosswalk.slots.firstOrNull { terrain in it.historiaNames }
+            if (slot == null) {
+                val other = ruleset.terrains[terrain]
+                if (other != null && !other.type.isBaseTerrain) continue
+                return PromotionProjection.Unprojectable("Unmapped terrain filter $terrain in ${effect.text}")
+            }
+            val previous = amounts[terrain] ?: 0
+            if (field == Field.EXTRA && effect.source == PromotionEffectSource.CANDIDATE && previous != 0)
+                return PromotionProjection.Unprojectable("Repeated candidate extra terrain movement in ${effect.text}")
+            amounts[terrain] = if (field == Field.MODIFIER) previous + amount else 1
+        }
+        val values = ArrayList<Int>(PromotionTerrainCrosswalk.slots.size)
+        for (slot in PromotionTerrainCrosswalk.slots) {
+            val distinct = slot.historiaNames.map { amounts[it] ?: 0 }.distinct()
+            if (distinct.size != 1)
+                return PromotionProjection.Unprojectable("Different live effects for ${slot.historiaNames} in ${slot.vpType}")
+            val amount = distinct.single()
+            values.add(if (!enabled(unit, field) || isUnrepresentedAttack(field)) 0 else amount)
+        }
+        return PromotionProjection.Value(values)
+    }
+
+    private class Amount(private val field: Field) : PromotionFieldProjector<List<Int>> {
+        override fun candidate(unit: MapUnit, promotion: Promotion) = values(unit, PromotionEffectProvenance.candidate(promotion), field)
+        override fun own(unit: MapUnit) = values(unit, PromotionEffectProvenance.own(unit), field)
+        override fun candidateCoverage(promotion: Promotion): PromotionProjection<Unit> =
+            PromotionProjection.Unprojectable("Terrain effects require a live ruleset")
+    }
+
+    private class Flag(private val field: Field) : PromotionFieldProjector<List<Boolean>> {
+        private fun convert(value: PromotionProjection<List<Int>>): PromotionProjection<List<Boolean>> = when (value) {
+            is PromotionProjection.Unprojectable -> value
+            is PromotionProjection.Value -> PromotionProjection.Value(value.value.map { it != 0 })
+        }
+        override fun candidate(unit: MapUnit, promotion: Promotion) = convert(values(unit, PromotionEffectProvenance.candidate(promotion), field))
+        override fun own(unit: MapUnit) = convert(values(unit, PromotionEffectProvenance.own(unit), field))
+        override fun candidateCoverage(promotion: Promotion): PromotionProjection<Unit> =
+            PromotionProjection.Unprojectable("Terrain effects require a live ruleset")
+    }
+
+    private val attack = Amount(Field.ATTACK)
+    private val defense = Amount(Field.DEFENSE)
+    private val modifier = Amount(Field.MODIFIER)
+    private val ownAttack = Amount(Field.OWN_ATTACK)
+    private val ownDefense = Amount(Field.OWN_DEFENSE)
+    private val heal = Amount(Field.HEAL)
+    private val ignore = Flag(Field.IGNORE_IN)
+    private val double = Flag(Field.DOUBLE)
+    private val half = Flag(Field.HALF)
+    private val extra = Flag(Field.EXTRA)
+    val projectors: Map<String, PromotionFieldProjector<*>> = mapOf(
+        "terrains.attack" to attack, "terrains.defense" to defense,
+        "terrains.modifierAttack" to modifier, "terrains.modifierDefense" to modifier,
+        "terrains.ownAttack" to PromotionUnitContextField { ownAttack.own(it) },
+        "terrains.ownDefense" to PromotionUnitContextField { ownDefense.own(it) },
+        "terrains.doubleHeal" to heal,
+        "terrains.ignoreIn" to ignore, "terrains.ownIgnoreIn" to PromotionUnitContextField { ignore.own(it) },
+        "terrains.doubleMove" to double, "terrains.ownDoubleMove" to PromotionUnitContextField { double.own(it) },
+        "terrains.halfMove" to half, "terrains.ownHalfMove" to PromotionUnitContextField { half.own(it) },
+        "terrains.extraMove" to extra, "terrains.ownExtraMove" to PromotionUnitContextField { extra.own(it) },
+    )
 }

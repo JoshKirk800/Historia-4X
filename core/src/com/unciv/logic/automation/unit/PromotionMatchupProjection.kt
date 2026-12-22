@@ -7,20 +7,20 @@ import com.unciv.models.ruleset.unique.UniqueType
 /** A VP UnitCombatInfos.ID slot. A missing live filter is an unresolved identity, not an empty class. */
 data class PromotionCombatClassIdentity(val vpType: String, val historiaFilter: String?)
 
-/** Pinned VP 5.4.8 ID order; filters are explicit and never inferred from translated names. */
+/** Pinned VP 5.4.8 ID order; filters follow the generator's UNIT_TYPES and COMBAT_CLASS_TYPES crosswalk in tools/rulegen/units.py. */
 object PromotionMatchupCrosswalk {
     val classes = listOf(
-        PromotionCombatClassIdentity("UNITCOMBAT_RECON", null),
-        PromotionCombatClassIdentity("UNITCOMBAT_ARCHER", null),
+        PromotionCombatClassIdentity("UNITCOMBAT_RECON", "Scout"),
+        PromotionCombatClassIdentity("UNITCOMBAT_ARCHER", "Archery"),
         PromotionCombatClassIdentity("UNITCOMBAT_MOUNTED", "Mounted"),
-        PromotionCombatClassIdentity("UNITCOMBAT_MELEE", null),
-        PromotionCombatClassIdentity("UNITCOMBAT_SIEGE", null),
-        PromotionCombatClassIdentity("UNITCOMBAT_GUN", null),
+        PromotionCombatClassIdentity("UNITCOMBAT_MELEE", "Sword"),
+        PromotionCombatClassIdentity("UNITCOMBAT_SIEGE", "Siege"),
+        PromotionCombatClassIdentity("UNITCOMBAT_GUN", "Gunpowder"),
         PromotionCombatClassIdentity("UNITCOMBAT_ARMOR", "Armored"),
-        PromotionCombatClassIdentity("UNITCOMBAT_HELICOPTER", null),
+        PromotionCombatClassIdentity("UNITCOMBAT_HELICOPTER", "Helicopter"),
         PromotionCombatClassIdentity("UNITCOMBAT_NAVALRANGED", "Ranged Water"),
         PromotionCombatClassIdentity("UNITCOMBAT_FIGHTER", "Fighter"),
-        PromotionCombatClassIdentity("UNITCOMBAT_BOMBER", null),
+        PromotionCombatClassIdentity("UNITCOMBAT_BOMBER", "Bomber"),
         PromotionCombatClassIdentity("UNITCOMBAT_NAVALMELEE", "Melee Water"),
         PromotionCombatClassIdentity("UNITCOMBAT_SUBMARINE", "Submarine"),
         PromotionCombatClassIdentity("UNITCOMBAT_CARRIER", "Aircraft Carrier"),

@@ -69,7 +69,7 @@ internal class PromotionAbsentOriginFlags(private val size: Int) : PromotionFiel
 }
 
 /** Assemble only after every nested field is known; unresolved members retain their exact reason. */
-internal fun assemblePromotionPlotRecords(records: List<Map<String, PromotionProjection<*>>>, prefix: String): PromotionProjection<List<PromotionValueVpTerrainEntry>> {
+fun assemblePromotionPlotRecords(records: List<Map<String, PromotionProjection<*>>>, prefix: String): PromotionProjection<List<PromotionValueVpTerrainEntry>> {
     for (record in records) for (result in record.values) if (result is PromotionProjection.Unprojectable) return result
     @Suppress("UNCHECKED_CAST")
     fun <T> Map<String, PromotionProjection<*>>.value(name: String): T =

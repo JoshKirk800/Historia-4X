@@ -73,6 +73,7 @@ class NeedsRulesetTests {
         "Palace" to listOf("The first [1] specialists cause no unhappiness [in this city]"),
         "School of Philosophy" to listOf("Reduces [Illiteracy] by [1] [in all cities]", "The first [1] specialists cause no unhappiness [in this city]"),
         "Circus Maximus" to listOf("Reduces [Boredom] by [1] [in this city]"),
+        "Ulticur" to listOf("Reduces [Boredom] by [1] [in this city]"),
         "Chartered Company" to listOf("Reduces [Poverty] by [1] [in all cities]"),
         "Customs House" to listOf("Reduces [Poverty] by [1] [in this city]"),
         "Grocer" to listOf("Reduces [Poverty] by [1] [in this city]"),

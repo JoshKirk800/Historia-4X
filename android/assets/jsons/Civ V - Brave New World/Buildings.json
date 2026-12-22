@@ -2702,6 +2702,10 @@
 		"uniques": [
 			"Triggers a global alert upon completion",
 			"Only available <when [Cultural] Victory is enabled>",
+			"Only available <when Popular with all other major civilizations>",
+			"Can only be built <when Influential with all other major civilizations>",
+			"Can only be built <while following an ideology with a content populace>",
+			"Can only be built <with at least [2] level 3 tenets>",
 			"Cannot be hurried"
 		]
 	},

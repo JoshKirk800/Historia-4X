@@ -187,6 +187,15 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
 	Applicable to: Triggerable
 
+??? example  "Gain [amount] border culture"
+	Adds culture to the triggering city's border growth only, not the civilization's culture (V:CvPlayer.cpp:27319-27330).
+
+	Example: "Gain [3] border culture"
+
+	This unique's effect can be modified with &lt;(modified by game speed)&gt;
+
+	Applicable to: Triggerable
+
 ??? example  "Gain [amount] [stat]"
 	Gold, Science, Culture and Faith go to the civilization (Culture also fills the border culture of the city of the trigger, if there is one). Food and Production go to a city: the one of the trigger, else the capital (Food is added to its stored food, which does not fall under 0; Production to its current construction while that is unfinished, else to its overflow, and never lowers either under 0), and without a city the unique does nothing. Happiness can not be gained this way. With `(modified by game speed)` the amount is multiplied by the speed's `statCostModifiers` entry, or, with the ModConstants `instantYieldsUseInstantYieldPercent`, by the speed's `instantYieldModifier`, and cut off at the whole number (Vox Populi's `CvPlayer::doInstantYield`)
 

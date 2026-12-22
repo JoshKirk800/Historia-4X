@@ -959,6 +959,15 @@ object UniqueTriggerActivation {
                 }
             }
 
+            UniqueType.OneTimeGainBorderCulture -> {
+                val targetCity = city?.takeIf { it.civ == civInfo } ?: return null
+                val amount = unique.params[0].toIntOrNull() ?: return null
+                return {
+                    targetCity.expansion.cultureStored += InstantYields.scaleBySpeed(unique, Stat.Culture, amount, civInfo.gameInfo)
+                    true
+                }
+            }
+
             UniqueType.OneTimeGainStat -> {
                 val stat = Stat.safeValueOf(unique.params[1]) ?: return null
                 val baseAmount = unique.params[0].toIntOrNull() ?: return null

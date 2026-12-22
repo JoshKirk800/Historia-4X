@@ -8045,6 +8045,14 @@
     },
     {
       "kind": "Building",
+      "name": "Theater",
+      "flavors": {
+        "Culture": 20,
+        "GreatPeople": 2
+      }
+    },
+    {
+      "kind": "Building",
       "name": "School of Philosophy",
       "flavors": {
         "Science": 100,

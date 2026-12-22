@@ -69,6 +69,33 @@ class SpyMissionYieldTests {
     }
 
     @Test
+    fun `a jail grants border culture in each of the spy owner's cities without adding policy culture`() {
+        val second = game.addCity(a, game.tileMap[-4, 0], replacePalace = true)
+        val jail = game.ruleset.buildings["Jail"]!!
+        aCity.cityConstructions.addBuilding(jail)
+        second.cityConstructions.addBuilding(jail)
+        val firstBefore = aCity.expansion.cultureStored
+        val secondBefore = second.expansion.cultureStored
+        val policyBefore = a.policies.storedCulture
+        SpyMissionResolver.perform(spy, mission(identify = 0, kill = 0))
+        // Ancient era, standard speed: 25 x 100 / 100 x 1 per Jail.
+        assertEquals(firstBefore + 25, aCity.expansion.cultureStored)
+        assertEquals(secondBefore + 25, second.expansion.cultureStored)
+        assertEquals(policyBefore, a.policies.storedCulture)
+        assertEquals(0, bCity.expansion.cultureStored)
+    }
+
+    @Test
+    fun `jail border culture scales with the spy owner's era`() {
+        a.tech.era = game.ruleset.eras.values.first { it.eraNumber == 2 }
+        aCity.cityConstructions.addBuilding(game.ruleset.buildings["Jail"]!!)
+        val before = aCity.expansion.cultureStored
+        SpyMissionResolver.perform(spy, mission(identify = 0, kill = 0))
+        // Standard speed, era 2: 25 x 100 / 100 x 2 = 50.
+        assertEquals(before + 50, aCity.expansion.cultureStored)
+    }
+
+    @Test
     fun `a mission nobody noticed pays its owner the attack yield and the other nothing`() {
         SpyMissionResolver.perform(spy, mission(identify = 0, kill = 0))
         assertEquals(3, a.gold)

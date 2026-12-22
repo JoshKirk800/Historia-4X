@@ -18,6 +18,13 @@ BuildingIcons/Amphitheater
   orig: 100, 100
   offset: 0, 0
   index: -1
+BuildingIcons/Theater
+  rotate: false
+  xy: 1284, 1942
+  size: 100, 100
+  orig: 100, 100
+  offset: 0, 0
+  index: -1
 BuildingIcons/Angkor Wat
   rotate: false
   xy: 1392, 1942

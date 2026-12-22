@@ -68,6 +68,23 @@ internal class PromotionAbsentOriginFlags(private val size: Int) : PromotionFiel
     override fun candidateCoverage(promotion: Promotion): PromotionProjection<Unit> = PromotionProjection.Value(Unit)
 }
 
+/** Assemble only after every nested field is known; unresolved members retain their exact reason. */
+internal fun assemblePromotionPlotRecords(records: List<Map<String, PromotionProjection<*>>>, prefix: String): PromotionProjection<List<PromotionValueVpTerrainEntry>> {
+    for (record in records) for (result in record.values) if (result is PromotionProjection.Unprojectable) return result
+    @Suppress("UNCHECKED_CAST")
+    fun <T> Map<String, PromotionProjection<*>>.value(name: String): T =
+        (getValue("$prefix.$name") as PromotionProjection.Value<*>).value as T
+    return PromotionProjection.Value(records.map { r -> PromotionValueVpTerrainEntry(
+        movementCost = r.value("movementCost"), attack = r.value("attack"), defense = r.value("defense"),
+        modifierAttack = r.value("modifierAttack"), modifierDefense = r.value("modifierDefense"),
+        ownAttack = r.value("ownAttack"), ownDefense = r.value("ownDefense"), doubleHeal = r.value("doubleHeal"),
+        ignoreIn = r.value("ignoreIn"), ignoreFrom = r.value("ignoreFrom"), ownIgnoreIn = r.value("ownIgnoreIn"),
+        ownIgnoreFrom = r.value("ownIgnoreFrom"), doubleMove = r.value("doubleMove"), ownDoubleMove = r.value("ownDoubleMove"),
+        halfMove = r.value("halfMove"), ownHalfMove = r.value("ownHalfMove"), extraMove = r.value("extraMove"),
+        ownExtraMove = r.value("ownExtraMove"),
+    ) })
+}
+
 object PromotionTerrainEffects {
     private enum class Field { ATTACK, DEFENSE, MODIFIER, OWN_ATTACK, OWN_DEFENSE, HEAL, IGNORE_IN, DOUBLE, HALF, EXTRA }
 

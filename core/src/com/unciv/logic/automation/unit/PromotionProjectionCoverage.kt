@@ -87,9 +87,20 @@ object PromotionProjectionCoverage {
         for (field in playerFields) put("playerUnits.$field", PromotionProjectionFamily.CONTEXT)
     }.toSortedMap()
 
+    private class PlotRecords(private val feature: Boolean) : PromotionFieldProjector<List<PromotionValueVpTerrainEntry>> {
+        override fun candidate(unit: MapUnit, promotion: Promotion): PromotionProjection<List<PromotionValueVpTerrainEntry>> =
+            if (feature) assemblePromotionPlotRecords(PromotionFeatureEffects.records(unit, promotion).map { it.fields }, "features")
+            else assemblePromotionPlotRecords(PromotionTerrainEffects.records(unit, promotion).map { it.fields }, "terrains")
+        override fun own(unit: MapUnit): PromotionProjection<List<PromotionValueVpTerrainEntry>> =
+            PromotionProjection.Unprojectable("Plot records require a candidate promotion")
+        override fun candidateCoverage(promotion: Promotion): PromotionProjection<Unit> =
+            PromotionProjection.Unprojectable("Plot records require a live unit and ruleset")
+    }
+
     /** Field implementations are registered here as their mappings are verified. */
     val projectors: Map<String, PromotionFieldProjector<*>> =
-        mapOf("combatPercent" to PromotionCombatPercentProjector, "terrains.movementCost" to PromotionTerrainMovementCost,
+        mapOf("terrains" to PlotRecords(false), "features" to PlotRecords(true),
+            "combatPercent" to PromotionCombatPercentProjector, "terrains.movementCost" to PromotionTerrainMovementCost,
             "features.movementCost" to PromotionFeatureMovementCost) +
             PromotionContextProjector.projectors +
             PromotionCombatProjectors.projectors + PromotionCombatClassification.projectors + PromotionHealingProjectors.projectors +

@@ -5,6 +5,7 @@ import com.unciv.logic.automation.strategy.UnitAiType
 import com.unciv.logic.automation.strategy.UnitAiTypes
 import com.unciv.logic.automation.unit.tactical.PillageRules
 import com.unciv.logic.battle.MapUnitCombatant
+import com.unciv.logic.battle.vpSplashAmount
 import com.unciv.logic.civilization.Civilization
 import com.unciv.logic.map.mapunit.MapUnit
 import com.unciv.logic.map.mapunit.VpPlague
@@ -351,7 +352,9 @@ object PromotionAi {
      *    for each terrain that matches and costs more than 1 (the half and extra ones, which cost, are negative), the more for a unit that gains XP from scouting;
      *  - `Gains XP from scouting` (`scoutingXpLikeVp`) and `[amount] XP when pillaging` (`pillageXpLikeVp`);
      *  - `[amount] air defense` (LandAirDefenseBonus; `airDefenseLikeVp`), doubled while we need air units, and `[amount]% chance to evade interception`
-     *    (EvasionChange; `airInterceptionLikeVp`).
+     *    (EvasionChange; `airInterceptionLikeVp`);
+     *  - `[amount] splash damage from VP promotion` (GetSplashDamage; `splashDamageLikeVp`): (amount + the unit's own) x (offense + defense + city defense) x 1.5 x range for a
+     *    shooter, else x (2 offense + defense) x 1.5. Not built: the AOE-on-kill term, which no promotion of the ruleset carries yet.
      *  The original adds up doubles and truncates once; so does this.
      */
     private fun vpUniqueValue(unit: MapUnit, promotion: Promotion): Int {
@@ -450,6 +453,20 @@ object PromotionAi {
         if (constants.airInterceptionLikeVp) {
             val evasion = total(uniques, UniqueType.EvadeInterception)
             if (evasion != 0) value += evasion * (offense + 2 * air) * 0.5
+        }
+
+        if (constants.splashDamageLikeVp) {
+            val splash = total(uniques, UniqueType.SplashDamageVpPromotion)
+            if (splash != 0) {
+                // CvUnit::AI_promotionValue, V:CvUnit.cpp:32752-32770: the original's flavors are clamped to 1..20 here
+                val splashOffense = offense.coerceIn(1, 20)
+                val splashDefense = defense.coerceIn(1, 20)
+                val sum = splash + vpSplashAmount(unit)
+                var extra = (if (isRanged) sum * (splashOffense + splashDefense + cityDefense.coerceIn(1, 20)) else sum * (2 * splashOffense + splashDefense)).toDouble()
+                extra *= 1.5
+                if (isRanged) extra *= unit.getRange()
+                value += extra
+            }
         }
         return value.toInt()
     }

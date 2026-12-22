@@ -151,14 +151,11 @@ class PromotionProjectionMovementTests {
         assertEquals(237, map.size)
         assertEquals(15, (map.getValue("interceptChanceChange") as PromotionProjection.Value<*>).value)
         assertEquals(0, (map.getValue("ownInterceptChance") as PromotionProjection.Value<*>).value)
-        for (field in listOf("movesChange", "visibilityChange", "cargoChange", "terrains", "features", "unitCombatClasses", "domains", "playerUnits"))
+        assertEquals(1, (map.getValue("movesChange") as PromotionProjection.Value<*>).value)
+        assertEquals(1, (map.getValue("visibilityChange") as PromotionProjection.Value<*>).value)
+        for (field in listOf("cargoChange", "terrains", "features", "unitCombatClasses", "domains", "playerUnits"))
             assertTrue(field, map.getValue(field) is PromotionProjection.Unprojectable)
-        assertEquals("VP movement delta and Historia movement effects are not proven equivalent",
-            (map.getValue("movesChange") as PromotionProjection.Unprojectable).reason)
-        assertEquals("Embarked-only and terrain sight cannot be represented as unconditional VP visibility",
-            (map.getValue("visibilityChange") as PromotionProjection.Unprojectable).reason)
-        assertEquals("Filtered aircraft slots are not VP general cargo capacity",
-            (map.getValue("cargoChange") as PromotionProjection.Unprojectable).reason)
+        assertTrue((map.getValue("cargoChange") as PromotionProjection.Unprojectable).reason.contains("not the VP carrier capacity"))
         assertEquals("No verified TERRAIN projector for terrains", (map.getValue("terrains") as PromotionProjection.Unprojectable).reason)
         assertTrue((map.getValue("baseMoves") as PromotionProjection.Unprojectable).reason.contains("team"))
     }

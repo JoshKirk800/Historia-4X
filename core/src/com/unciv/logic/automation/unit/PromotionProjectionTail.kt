@@ -14,7 +14,9 @@ import com.unciv.models.ruleset.unit.Promotion
  * - VP's pinned database and loader never populate it (see [inert]), so every promotion has zero or false there and Historia, whose
  *   ruleset is the source of the promotion data, has nothing to carry: those are projected as zero;
  * - VP's data does populate it and Historia has no effect for it: it is not registered and its reason is in
- *   [PromotionProjectionCoverage] (rough from, recon change, extra XP on kill, goody hut yield, conditional promotions).
+ *   [PromotionProjectionCoverage] (rough from, recon change, extra XP on kill, goody hut yield, conditional promotions; the combat columns
+ *   attack fortified, ranged flank, no adjacent unit, combat change, tile damage, fortified modifier, damage value, combat XP influence,
+ *   City-State alliance strength; the ranged defense filter).
  *
  * `Strength` shaped columns (friendly lands, fully healed attack) are read by [PromotionStrengthClassifier], which also owns their
  * conditional shapes.
@@ -29,8 +31,9 @@ object PromotionTailProjectors {
      * A column that VP's pinned data and loader leave at zero: UnitPromotions has no row with a value for CityDefense, HillsAttack,
      * HillsDefense, OpenFromMod, MaxHitPointsModifier, GainsXPFromSpotting (this one also in Units), and CaptureDefeatedEnemyChance
      * and the VP CityDefense/HillsAttack/HillsDefense/OpenFromMod mods are not defined by the pinned SQL at all; the loader still reads
-     * them (V:CvPromotionClasses.cpp:431,609-617). A promotion that works on the same ground in Historia is VP's terrain, feature or
-     * city column, which their own projectors decide.
+     * them (V:CvPromotionClasses.cpp:431,609-617). AdjacentMod, VsUnhappyMod, AdjacentEnemySapMovement and CombatModPerLevel are in the table
+     * and no row has a value (V:CvPromotionClasses.cpp:581,647,650,681). A promotion that works on the same ground in Historia is VP's
+     * terrain, feature or city column, which their own projectors decide.
      */
     private class Inert<T>(private val value: T) : PromotionFieldProjector<T> {
         override fun candidate(unit: MapUnit, promotion: Promotion) = PromotionProjection.Value(value)
@@ -150,6 +153,14 @@ object PromotionTailProjectors {
     private val pillageXp = Effects(0, { it.civ.gameInfo.ruleset.modOptions.constants.pillageXpLikeVp }, amounts(UniqueType.XpFromPillaging))
     private val goldenAgeKills = Effects(0, read = goldenAge)
 
+    /**
+     * VP's AdjacentCityDefenseMod is a stored sum (CvUnit::GetAdjacentCityDefenseMod, V:CvUnit.cpp:18461-18465; setPromotionActive, 28038) that the
+     * scorer reads as the candidate's column and the unit's own sum (V:CvUnit.cpp:32495-32503). Historia carries it as
+     * `[N]% defense for this and adjacent cities`, which only [CityCombatant] reads, and only with `cityCombatLikeVp`; without that switch it has
+     * no effect, so it counts as zero.
+     */
+    private val adjacentCity = Effects(0, { it.civ.gameInfo.ruleset.modOptions.constants.cityCombatLikeVp }, amounts(UniqueType.AdjacentCityDefenseModifier))
+
     val projectors: Map<String, PromotionFieldProjector<*>> = buildMap {
         for (field in listOf("openFromPercent", "cityDefensePercent", "hillsAttackPercent", "hillsDefensePercent")) {
             put(field, inert())
@@ -157,6 +168,10 @@ object PromotionTailProjectors {
         }
         put("maxHitPointsModifier", inert())
         put("captureDefeatedEnemyChance", inert())
+        // L9a: the combat columns that VP's pinned data never populates (see [inert]) and the one stored sum Historia carries.
+        for (field in listOf("adjacent", "vsUnhappy", "adjacentEnemySapMovement", "combatPerLevel")) put(field, inert())
+        put("adjacentCityDefense", adjacentCity)
+        put("ownAdjacentCityDefense", PromotionUnitContextField { adjacentCity.own(it) })
         put("gainsXpFromSpotting", Inert(false))
         put("ownGainsXpFromSpotting", PromotionUnitContextField { Inert(false).own(it) })
         put("goldenAgeValueFromKills", goldenAgeKills)

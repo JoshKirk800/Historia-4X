@@ -182,7 +182,7 @@ object VpPlague {
      *  Each row of [plaguesToInflict], in that order: the recipient's unit type must match the row's domain (VP compares the recipient's static domain, so an embarked land unit is still Land),
      *  the row must apply on this side, the plague must not be blocked for the recipient, a chance below 100 must be rolled (a chance of 100 or more draws nothing),
      *  and a stronger plague of the same ID refuses it. Then it is added as a free promotion, which applies the rules of [mayGain]; the recipient's movement is cut to its new maximum when above it, whether the add happened or not (as VP).
-     *  A recipient that is already destroyed or without health (VP: delayed death) gets nothing. Both players are told when it newly took (see [notifyTransfer]).
+     *  A recipient that is already destroyed or without health (VP: delayed death) gets nothing. Notifications follow each attempted gain (see [notifyTransfer]).
      *  [roll] gives the d100 (1..100) of a row and receives the source, the recipient and VP's count; the default is [rollPercent].
      */
     fun doPlagueTransfer(source: MapUnit, recipient: MapUnit, attacking: Boolean, roll: (MapUnit, MapUnit, Int) -> Int = { s, r, count -> rollPercent(s, r, count) }) {

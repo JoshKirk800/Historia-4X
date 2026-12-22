@@ -518,6 +518,20 @@
 		"column": 13
 	},
 
+	// Splash I and II: PROMOTION_SPLASH_1/_2 (Vox Populi, CvPromotionEntry::GetSplashDamage). No row or column: the picker puts them after the placed promotions.
+	{
+		"name": "Splash I",
+		"prerequisites": ["Field II", "Targeting III"],
+		"uniques": ["[5] splash damage from VP promotion"],
+		"unitTypes": ["Ranged Water", "Siege"]
+	},
+	{
+		"name": "Splash II",
+		"prerequisites": ["Splash I"],
+		"uniques": ["[5] splash damage from VP promotion"],
+		"unitTypes": ["Ranged Water", "Siege"]
+	},
+
 	// Submarine
 	{
 		"name": "Wolfpack I",

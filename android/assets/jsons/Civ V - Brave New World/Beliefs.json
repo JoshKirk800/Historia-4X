@@ -376,7 +376,7 @@
     {
         "name": "Underground Sect",
         "type": "Reformation",
-        "uniques": ["Spies exert [5] times the natural religious pressure on the cities they occupy"]
+        "uniques": ["Unavailable", "Spies exert [5] times the natural religious pressure on the cities they occupy"]
     },
     {
         "name": "Unity of the Prophets",

@@ -54,7 +54,10 @@ class GameStarter private constructor(
         }
     }
 
-    private val gameInfo = GameInfo().apply { if (fixedGameId != null) gameId = fixedGameId }
+    private val gameInfo = GameInfo().apply {
+        if (fixedGameId != null) gameId = fixedGameId
+        broadcastTowerQueueMigrated = true
+    }
     private val rng = GameContext(gameInfo = gameInfo).stateBasedRandom("GameStarter")
     private val ruleset: Ruleset
     private lateinit var tileMap: TileMap

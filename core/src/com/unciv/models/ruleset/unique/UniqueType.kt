@@ -1650,6 +1650,8 @@ enum class UniqueType(
     OneTimeProvideResources("Instantly provides [positiveAmount] [stockpiledResource]", UniqueTarget.Triggerable),
     OneTimeSetStockpile("Set [stockpile] to [countable]", UniqueTarget.Triggerable, flags = setOf(UniqueFlag.AcceptsSpeedModifier)),
     OneTimeGainResource("Instantly gain [amount] [stockpile]", UniqueTarget.Triggerable, flags = setOf(UniqueFlag.AcceptsSpeedModifier)),
+    OneTimeGainBorderCulture("Gain [amount] border culture", UniqueTarget.Triggerable, flags = setOf(UniqueFlag.AcceptsSpeedModifier),
+        docDescription = "Adds culture to the triggering city's border growth only, not the civilization's culture (V:CvPlayer.cpp:27319-27330)."),
     OneTimeGainStat("Gain [amount] [stat]", UniqueTarget.Triggerable, flags = setOf(UniqueFlag.AcceptsSpeedModifier),
         docDescription = "Gold, Science, Culture and Faith go to the civilization (Culture also fills the border culture of the city of the trigger, if there is one). " +
             "Food and Production go to a city: the one of the trigger, else the capital (Food is added to its stored food, which does not fall under 0; " +

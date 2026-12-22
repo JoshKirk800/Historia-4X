@@ -85,6 +85,7 @@ class MapUnitView internal constructor(
     /** Turns needed to repair the pillaged improvement on the tile this unit stands on (0 if nothing is pillaged) */
     @Readonly fun getRepairTurns(): Int = UnitActionsFromUniques.getRepairTurns(unit)
     @Readonly fun getTurnsToBuild(improvement: TileImprovement): Int = improvement.getTurnsToBuild(unit.civ, unit)
+    @Readonly fun getTurnsToCurrentImprovement(): Int = unit.currentTile.getTurnsToImprovement(unit)
     @Readonly fun getStockpiledResourceRequirements(improvement: TileImprovement): Counter<String> =
         improvement.getStockpiledResourceRequirements(unit.cache.state)
     /** `true` if [unit] was removed from its tile (captured, killed) since being selected. */

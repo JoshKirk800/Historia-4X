@@ -100,7 +100,7 @@ object BuilderDirectives {
      *  improvement's turns at the game speed and era, without a worker's bonus.
      */
     fun turnsToBuild(civ: Civilization, unit: MapUnit?, tile: Tile, improvement: TileImprovement): Int = when {
-        tile.improvementInProgress == improvement.name -> tile.turnsToImprovement
+        tile.improvementInProgress == improvement.name -> if (unit == null) tile.turnsToImprovement else tile.getTurnsToImprovement(unit)
         improvement.turnsToBuild == -1 -> 0
         unit != null -> improvement.getTurnsToBuild(civ, unit, tile)
         else -> (civ.gameInfo.speed.improvementBuildLengthModifier * civ.gameInfo.getStartingEra().buildPercent / 100f * improvement.turnsToBuild)
@@ -113,6 +113,8 @@ object BuilderDirectives {
      *  1 + build turns + move turns; a negative score is made worse by the time. Large scores divide first and stop at Int.MAX_VALUE.
      */
     fun directiveWeight(directive: BuilderDirective, buildTurns: Int, moveTurns: Int): Int {
+        if (directive.tile.ruleset.modOptions.constants.plagueLikeVp && (buildTurns == Int.MAX_VALUE || moveTurns == Int.MAX_VALUE))
+            return Int.MIN_VALUE
         var score = directive.priorityScore
         if (directive.isGreatPerson) return 100 * (score - 100 * moveTurns)
 

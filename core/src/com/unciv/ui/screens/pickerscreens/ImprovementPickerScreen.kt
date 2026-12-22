@@ -143,7 +143,7 @@ class ImprovementPickerScreen(
         }
 
         var labelText = improvement.name.tr(true)
-        val turnsToBuild = if (tile.improvementInProgress == improvement.name) tile.turnsToImprovement
+        val turnsToBuild = if (tile.improvementInProgress == improvement.name) unit.getTurnsToCurrentImprovement()
         else unit.getTurnsToBuild(improvement)
 
         if (turnsToBuild > 0) labelText += " - $turnsToBuild${Fonts.turn}"

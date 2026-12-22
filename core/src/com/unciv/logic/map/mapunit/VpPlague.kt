@@ -22,6 +22,24 @@ import kotlin.math.roundToInt
  *  and nowhere else, so a unique of the unit type, a policy or a building gives none), blockers [UniqueType.BlocksVpPromotion].
  */
 object VpPlague {
+    /** Apply the newly added blocks of Boarding Party II once to units saved before the ruleset carried them. */
+    fun migrateBoardingBlockers(game: com.unciv.logic.GameInfo) {
+        if (!game.ruleset.modOptions.constants.plagueLikeVp || game.boardingBlockersMigrated) return
+        game.boardingBlockersMigrated = true
+        val promotion = game.ruleset.unitPromotions["Boarding Party II"] ?: return
+        val blocks = promotion.getMatchingUniques(UniqueType.BlocksVpPromotion, GameContext.IgnoreConditionals)
+            .map { it.params[0] }.filter { it == "Boarded I" || it == "Boarded II" }.toList()
+        for (civ in game.civilizations)
+            for (unit in civ.units.getCivUnits()) {
+                if (promotion.name !in unit.promotions.promotions) continue
+                for (blocked in blocks) {
+                    unit.promotions.vpBlockedPromotions.add(blocked)
+                    if (blocked in unit.promotions.promotions && blocked in game.ruleset.unitPromotions)
+                        unit.promotions.removePromotion(blocked)
+                }
+            }
+    }
+
     /** CvPromotionEntry plague columns: PlagueID, PlaguePriority, PromotionDuration. [id] -1 is VP's "not a plague". */
     class Metadata(val id: Int, val priority: Int, val duration: Int)
 
@@ -184,17 +202,16 @@ object VpPlague {
             }
             val metadata = metadata(ruleset.unitPromotions[row.plague]!!)
             if (hasPlague(recipient, metadata?.id ?: -1, (metadata?.priority ?: 0) + 1)) continue
-            val held = row.plague in recipient.promotions.promotions
             recipient.promotions.addPromotion(row.plague, isFree = true)
             if (recipient.currentMovement > recipient.getMaxMovement()) recipient.currentMovement = recipient.getMaxMovement().toFloat()
-            if (!held && row.plague in recipient.promotions.promotions) notifyTransfer(source, recipient, row)
+            notifyTransfer(source, recipient, row)
         }
     }
 
     /**
      *  The notifications of CvUnit::DoPlagueTransfer without VP's JFD option, which is off (V:CvUnit.cpp:31736-31760; V:NewCustomModOptions.xml `BALANCE_CORE_JFD`): the recipient's owner is always told,
      *  the source's owner only when the chance was below 100. Both are located at the source and show its unit icon. VP words the source's message with a promotion it never fills in; here both name the promotion.
-     *  Unlike VP, which tells every time, a message goes out only when the recipient did not hold the promotion and holds it now (not when [mayGain] refused it, not when it had it already).
+     *  VP sends these after attempting the gain, including when it was already held or the gain guard refused it.
      */
     private fun notifyTransfer(source: MapUnit, recipient: MapUnit, row: Row) {
         val position = source.getTile().position

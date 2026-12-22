@@ -113,7 +113,8 @@ object BuilderDirectives {
      *  1 + build turns + move turns; a negative score is made worse by the time. Large scores divide first and stop at Int.MAX_VALUE.
      */
     fun directiveWeight(directive: BuilderDirective, buildTurns: Int, moveTurns: Int): Int {
-        if (buildTurns == Int.MAX_VALUE || moveTurns == Int.MAX_VALUE) return Int.MIN_VALUE
+        if (directive.tile.ruleset.modOptions.constants.plagueLikeVp && (buildTurns == Int.MAX_VALUE || moveTurns == Int.MAX_VALUE))
+            return Int.MIN_VALUE
         var score = directive.priorityScore
         if (directive.isGreatPerson) return 100 * (score - 100 * moveTurns)
 

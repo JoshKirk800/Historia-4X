@@ -46,11 +46,13 @@ class VpSplashDataTests {
     }
 
     @Test
-    fun `switches are off by default and in the live ruleset`() {
-        for (constants in listOf(ModConstants(), TestGame(baseRuleset = BaseRuleset.Civ_V_BNW).ruleset.modOptions.constants)) {
-            assertFalse(constants.splashDamageLikeVp)
-            assertFalse(constants.aoeDamageOnKillLikeVp)
-        }
+    fun `switches are off by default and the live ruleset plays splash only`() {
+        val default = ModConstants()
+        assertFalse(default.splashDamageLikeVp)
+        assertFalse(default.aoeDamageOnKillLikeVp)
+        val live = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW).ruleset.modOptions.constants
+        assertTrue(live.splashDamageLikeVp)
+        assertFalse(live.aoeDamageOnKillLikeVp)
     }
 
     @Suppress("DEPRECATION")
@@ -88,10 +90,11 @@ class VpSplashDataTests {
         tile.improvementIsPillaged = false
         tile.setImprovement(plain.name)
         assertFalse(tile.isFortificationLikeVp())
-        // Content closure, not this inert slice, adds the marker to live VP fortifications.
-        for (name in listOf("Fort", "Citadel")) {
+        for (name in listOf("Fort", "Citadel", "Chateau", "Oppidum", "Barbarian encampment")) {
             tile.setImprovement(name)
-            assertFalse(name, tile.isFortificationLikeVp())
+            assertTrue(name, tile.isFortificationLikeVp())
         }
+        tile.setImprovement("Farm")
+        assertFalse(tile.isFortificationLikeVp())
     }
 }

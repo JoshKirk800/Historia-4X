@@ -146,20 +146,21 @@ class PromotionProjectionTests {
         // Generated independently from unique texts by logs/promotion-projection-l3c-check.py.
         val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
         val report = PromotionProjectionCoverage.report(game.ruleset)
-        assertEquals(170, report.size)
+        assertEquals(172, report.size)
         assertEquals(237, PromotionProjectionCoverage.fieldFamilies.size)
         assertEquals(0, report.count { it.admitted })
-        val counts = mapOf("combatPercent" to 80, "instantHeal" to 170, "attackMod" to 84,
-            "rangedAttackModifier" to 81, "defenseMod" to 86, "damageTakenMod" to 170,
-            "maxHitPointsChange" to 170, "extraFlankPower" to 170,
-            "damageReductionCityAssault" to 170, "extraAttacks" to 170, "rangeChange" to 170,
-            "sameTileHealChange" to 170, "adjacentTileHealChange" to 170, "alwaysHeal" to 170,
-            "flatHealRate" to 170, "healOutsideFriendly" to 170, "freePillageMoves" to 170,
-            "amphib" to 170, "river" to 170, "landAirDefenseValue" to 170, "interceptionCombatModifier" to 170,
-            "interceptChanceChange" to 170, "airInterceptRangeChange" to 170, "airSweepCombatModifier" to 170,
-            "evasionChange" to 170, "numInterceptionChange" to 170, "interceptionDefenseDamageModifier" to 170,
-            "plagueApplyChances" to 170, "blockedPromotionCount" to 170, "splashDamage" to 170, "aoeDamageOnKill" to 170)
-        assertEquals(35369, report.sumOf { row -> row.fields.count { it.result is PromotionProjection.Unprojectable } })
+        val counts = mapOf("combatPercent" to 82, "instantHeal" to 172, "attackMod" to 86,
+            "rangedAttackModifier" to 83, "defenseMod" to 88, "damageTakenMod" to 172,
+            "maxHitPointsChange" to 172, "extraFlankPower" to 172,
+            "damageReductionCityAssault" to 172, "extraAttacks" to 172, "rangeChange" to 172,
+            "sameTileHealChange" to 172, "adjacentTileHealChange" to 172, "alwaysHeal" to 172,
+            "flatHealRate" to 172, "healOutsideFriendly" to 172, "freePillageMoves" to 172,
+            "amphib" to 172, "river" to 172, "landAirDefenseValue" to 172, "interceptionCombatModifier" to 172,
+            "interceptChanceChange" to 172, "airInterceptRangeChange" to 172, "airSweepCombatModifier" to 172,
+            "evasionChange" to 172, "numInterceptionChange" to 172, "interceptionDefenseDamageModifier" to 172,
+            "plagueApplyChances" to 172, "blockedPromotionCount" to 172, "splashDamage" to 172, "aoeDamageOnKill" to 172)
+        // 206 unprojectable families for every promotion whose uniques are all read, 2 of them Splash I and II (172 promotions)
+        assertEquals(35781, report.sumOf { row -> row.fields.count { it.result is PromotionProjection.Unprojectable } })
         for (field in PromotionProjectionCoverage.fieldFamilies.keys) {
             val projected = report.count { row -> row.fields.single { it.field == field }.result is PromotionProjection.Value }
             assertEquals(field, counts[field] ?: 0, projected)

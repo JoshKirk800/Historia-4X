@@ -287,26 +287,40 @@ object BackwardCompatibility {
         }
     }
 
+    /** The free promotions the Brave New World ruleset moved from the unique lists of its units to their `promotions` (Vox Populi `Unit_FreePromotions`). */
+    private val movedFreePromotions = setOf(
+        "Armor Plating I", "Amphibious", "Air Supremacy I", "Interceptor I", "Interceptor II", "Interceptor III",
+        "Cover I", "Formation I", "Bombardment I", "Charge I", "Splash I", "Splash II",
+    )
+
     /**
      *  A unit gets the free promotions of its base unit when it is made (TileMap.placeUnitNearTile), so a unit made while the ruleset wrote the effects of a
      *  Vox Populi free promotion as uniques of the base unit (Cover I of the Catapult, Armor Plating I of the Tank, ...) has no such promotion in its set,
-     *  and loses the effect when the ruleset lists the promotion instead. Gives such a unit the free promotions of its base unit that it lacks.
+     *  and loses the effect when the ruleset lists the promotion instead. Once per game, gives such a unit the promotions of [movedFreePromotions] that its
+     *  base unit lists and it lacks.
      *
-     *  Promotions that replace themselves after combat ([UniqueType.PostCombatRandomPromotion]) are left out: a unit that no longer has one has used it up.
-     *  A promotion is only ever added here, never given back XP or counted as chosen, as for any free promotion.
+     *  Only [movedFreePromotions] and only once ([GameInfo.freePromotionsMigrated], set for new games too), so a free promotion a unit lost later is not given
+     *  again and other rulesets and mods are left alone. A promotion that consumes the opportunity to choose one ([UniqueType.SkipPromotion]) is not stored, as
+     *  [com.unciv.logic.map.mapunit.UnitPromotions.addPromotion] does not; a promotion that is used up in a fight ([UniqueType.PostCombatRandomPromotion]) is not given again.
+     *  [promotionNames] is only another set in tests. The promotion is neither paid for with XP nor counted as chosen, as for any free promotion.
      */
-    fun GameInfo.addMissingFreePromotions() {
+    fun GameInfo.addMissingFreePromotions(promotionNames: Set<String> = movedFreePromotions) {
+        if (freePromotionsMigrated) return
+        freePromotionsMigrated = true
         for (civInfo in civilizations) {
             for (unit in civInfo.units.getCivUnits()) {
+                val maximumBefore = unit.getMaxHealth()
                 var added = false
                 for (name in unit.baseUnit.promotions) {
-                    if (name in unit.promotions.promotions) continue
+                    if (name !in promotionNames || name in unit.promotions.promotions) continue
                     val promotion = ruleset.unitPromotions[name] ?: continue
-                    if (promotion.hasUnique(UniqueType.PostCombatRandomPromotion)) continue
+                    if (promotion.hasUnique(UniqueType.SkipPromotion) || promotion.hasUnique(UniqueType.PostCombatRandomPromotion)) continue
                     unit.promotions.promotions.add(name)
                     added = true
                 }
-                if (added) unit.updateUniques()
+                if (!added) continue
+                unit.updateUniques()
+                unit.keepDamageAfterMaxHealthChange(maximumBefore)
             }
         }
     }

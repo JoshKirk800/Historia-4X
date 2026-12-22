@@ -145,6 +145,9 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
      */
     var historyStartTurn = -1
 
+    /** `false` in a game saved before the free promotions of the units were listed as promotions of their base units, see [BackwardCompatibility.addMissingFreePromotions]. */
+    var freePromotionsMigrated = false
+
     /**
      * Keep track of a custom location this game was saved to _or_ loaded from, using it as the default custom location for any further save/load attempts.
      */
@@ -284,6 +287,7 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
         toReturn.customSaveLocation = customSaveLocation
         toReturn.victoryData = victoryData?.copy()
         toReturn.historyStartTurn = historyStartTurn
+        toReturn.freePromotionsMigrated = freePromotionsMigrated
         toReturn.lastUnitId = lastUnitId
         toReturn.unitNamesTaken.addAll(unitNamesTaken)
         toReturn.archaeologyTriggered = archaeologyTriggered

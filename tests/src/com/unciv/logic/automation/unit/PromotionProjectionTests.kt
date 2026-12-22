@@ -143,7 +143,7 @@ class PromotionProjectionTests {
 
     @Test
     fun `real ruleset coverage matches independent JSON census`() {
-        // Generated independently from unique texts by logs/promotion-projection-l3c-check.py and logs/p6-projection-l6-census.py.
+        // Generated independently from unique texts by logs/promotion-projection-l3c-check.py and logs/p6-projection-l6-census.py and logs/p6-projection-l7-census.py.
         val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
         val report = PromotionProjectionCoverage.report(game.ruleset)
         assertEquals(170, report.size)
@@ -162,8 +162,11 @@ class PromotionProjectionTests {
             "attackAboveHealth" to 158, "attackBelowHealth" to 158, "attackWounded" to 158, "cityAttack" to 158,
             "openAttack" to 153, "openRangedAttack" to 153, "openDefense" to 154, "roughAttack" to 157,
             "roughRangedAttack" to 157, "roughDefense" to 157, "outsideFriendlyLands" to 157,
-            "hpHealedIfDefeatEnemy" to 170, "extraWithdrawal" to 170, "flankAttack" to 162, "ignoreZoc" to 170)
-        assertEquals(32676, report.sumOf { row -> row.fields.count { it.result is PromotionProjection.Unprojectable } })
+            "hpHealedIfDefeatEnemy" to 170, "extraWithdrawal" to 170, "flankAttack" to 162, "ignoreZoc" to 170,
+            "friendlyHealChange" to 170, "neutralHealChange" to 170, "enemyHealChange" to 170, "cityAttackPlunder" to 170,
+            "rangeAttackIgnoreLos" to 170, "candidateMoveAfterAttacking" to 170, "movesChange" to 170, "visibilityChange" to 170,
+            "cargoChange" to 170)
+        assertEquals(31146, report.sumOf { row -> row.fields.count { it.result is PromotionProjection.Unprojectable } })
         for (field in PromotionProjectionCoverage.fieldFamilies.keys) {
             val projected = report.count { row -> row.fields.single { it.field == field }.result is PromotionProjection.Value }
             assertEquals(field, counts[field] ?: 0, projected)

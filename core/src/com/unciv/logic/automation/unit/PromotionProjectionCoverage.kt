@@ -109,9 +109,7 @@ object PromotionProjectionCoverage {
 
     private fun unavailable(field: String, family: PromotionProjectionFamily): PromotionProjection.Unprojectable =
         PromotionProjection.Unprojectable(when (field) {
-            "movesChange" -> "VP movement delta and Historia movement effects are not proven equivalent"
-            "visibilityChange" -> "Embarked-only and terrain sight cannot be represented as unconditional VP visibility"
-            "cargoChange" -> "Filtered aircraft slots are not VP general cargo capacity"
+            "healOnPillage", "ownHealOnPillage" -> "Historia has no effect for VP's full heal on pillage (CvUnit::getPillageHealAmount, V:CvUnit.cpp:10388)"
             else -> "No verified $family projector for $field"
         })
 

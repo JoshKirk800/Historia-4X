@@ -158,11 +158,14 @@ object SpaceshipProductionAi {
         if (stillNeeded <= 0 || buildableNow <= 0) return emptyList()
         val parts = parts(civ)
         val anyPart = parts.firstOrNull() ?: return emptyList()
+        // VP excludes a city producing a project for the culture victory (V:CvPlayerAI.cpp:2296-2305).
+        val culturalProjects = cultureVictoryProjects(civ).map { it.name }.toSet()
 
         val considered = civ.cities.filter { city ->
             !city.isPuppet && !CityDangerAi.isUnderSiege(city) && !city.isInResistance() && !city.isBeingRazed
                 && !CityDangerAi.isInDangerOfFalling(city, extraCareful = false)
                 && city.getCenterTile().aerialDistanceTo(capital.getCenterTile()) <= 40
+                && city.cityConstructions.currentConstructionName() !in culturalProjects
                 && !(city.cityConstructions.getCurrentConstruction().let { it is Building && it.isWonder })
         }
         if (considered.isEmpty()) return emptyList()

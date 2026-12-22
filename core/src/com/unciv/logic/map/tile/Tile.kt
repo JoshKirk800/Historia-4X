@@ -618,10 +618,9 @@ class Tile : IsPartOfGameInfoSerialization, TileInterface<Tile> {
         if (improvement != null && improvement.name in resource.getImprovements()
                 && (improvement.techRequired == null || civInfo.tech.isResearched(improvement.techRequired!!))
             ) return true
-        // TODO: Generic-ify to unique
-        return (resource.resourceType == ResourceType.Strategic &&
-            improvement != null &&
-            improvement.isGreatImprovement())
+        // CvImprovementEntry::IsConnectsResource (V:CvImprovementClasses.cpp:1753-1764).
+        return improvement != null && (improvement.connectsAllResources ||
+            (resource.resourceType == ResourceType.Strategic && improvement.isGreatImprovement()))
     }
 
     // This should be the only adjacency function

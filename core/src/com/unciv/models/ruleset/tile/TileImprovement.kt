@@ -26,6 +26,8 @@ class TileImprovement : RulesetStatsObject() {
     var terrainsCanBeBuiltOn: Collection<String> = ArrayList()
     var techRequired: String? = null
     var uniqueTo: String? = null
+    /** VP Improvements.ConnectsAllResources: this improvement connects any resource beneath it. */
+    var connectsAllResources: Boolean = false
     override fun getUniqueTarget() = UniqueTarget.Improvement
     val shortcutKey: Char? = null
     // This is the base cost. A cost of 0 means created instead of buildable.

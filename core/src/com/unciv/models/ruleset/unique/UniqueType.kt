@@ -1030,6 +1030,30 @@ enum class UniqueType(
     ExtraFlankPower("[amount] extra flanking power", UniqueTarget.Unit,
         docDescription = "Each flank-supporting unit counts as 1 plus the sum of its `extra flanking power` (VP CvUnit::GetFlankPower), so the flanking bonus of the unit it surrounds is " +
             "10% x that sum. Only read with the ModConstants switch `flankPowerLikeVp`."),
+    /** VP 5.4.8 UnitPromotions.CombatChange (CvUnit::setPromotionActive, V:CvUnit.cpp:28025: ChangeBaseCombatStrength). */
+    BaseCombatChange("[amount] base combat strength", UniqueTarget.Unit,
+        docDescription = "Added to the strength a unit attacks with when it is not a ranged unit and defends with, like VP's base combat strength (CvUnit::GetBaseCombatStrength, V:CvUnit.cpp:16800, 16816); " +
+            "not to the ranged strength of a unit that attacks at range and not to the defense of an embarked unit. Amounts stack additively. Only read with the ModConstants switch `promotionStrengthColumnsLikeVp`."),
+    /** VP 5.4.8 UnitPromotions.AttackFortifiedMod (CvUnit::GetMaxAttackStrength, V:CvUnit.cpp:16765; GetMaxRangedCombatStrength, V:CvUnit.cpp:17455). */
+    AttackFortifiedStrength("[relativeAmount]% Strength when attacking fortified units", UniqueTarget.Unit,
+        docDescription = "A bonus (or penalty) to the strength of an attack on a unit that is fortified: it has fortified or guards, and has built up fortification, the condition under which the defender " +
+            "gets its Fortification bonus. Added to the other strength modifiers. Only read with the ModConstants switch `promotionStrengthColumnsLikeVp`."),
+    /** VP 5.4.8 UnitPromotions.FortifiedModifier (CvUnit::fortifyModifier, V:CvUnit.cpp:18009: FORTIFY_MODIFIER_PER_TURN + GetFortifiedModifier). */
+    FortificationBonus("[relativeAmount]% extra fortification bonus", UniqueTarget.Unit,
+        docDescription = "Added once to the Fortification bonus of a defending unit that has built up fortification (VP adds it to the flat bonus of a fortified unit, CvUnit::fortifyModifier); " +
+            "the bonus is not reduced below 0. Only read with the ModConstants switch `promotionStrengthColumnsLikeVp`."),
+    /** VP 5.4.8 UnitPromotions.NoAdjacentUnitMod (CvUnit::GetNoAdjacentUnitModifier; V:CvUnit.cpp:16358-16362, 17106-17110). */
+    NoAdjacentUnitStrength("[relativeAmount]% Strength when no friendly military unit is adjacent", UniqueTarget.Unit,
+        docDescription = "A strength bonus (or penalty), when attacking or defending, while none of the tiles next to the unit (next to the tile it attacks from, when it attacks) holds a military unit of " +
+            "its civilization. Not applied when the unit ignores adjacent units (the tactical simulation). Only read with the ModConstants switch `promotionStrengthColumnsLikeVp`."),
+    /** VP 5.4.8 UnitPromotions.CombatModPerCSAlliance (V:CvUnit.cpp:16321-16323, 17172-17174). */
+    StrengthPerCityStateAlly("[relativeAmount]% Strength per allied City-State", UniqueTarget.Unit,
+        docDescription = "A strength bonus for each City-State allied with the unit's civilization, at most the ModConstants `cityStateAllyStrengthCap` (5 in VP) of them. Only a positive amount counts, " +
+            "and not for a City-State's own units. Only read with the ModConstants switch `promotionStrengthColumnsLikeVp`."),
+    /** VP 5.4.8 UnitPromotions.RangedFlankAttack (CvUnit::IsRangedFlankAttack; CvUnit::GetMaxRangedCombatStrength, V:CvUnit.cpp:17208). */
+    RangedFlankAttack("Ranged attacks get the flanking bonus", UniqueTarget.Unit,
+        docDescription = "A ranged unit's attack on a unit gets the flanking bonus, as a melee attack does: for each enemy combat unit next to the target (other than the attacker) of the same domain, " +
+            "10% (changed by `% to Flank Attack bonuses`, and counted by `extra flanking power` with the switch `flankPowerLikeVp`). Not in the tactical simulation. Only read with the ModConstants switch `promotionStrengthColumnsLikeVp`."),
     /** VP 5.4.8 UnitPromotions_Terrains / _Features.IgnoreTerrainCostIn (CvUnit::isIgnoreTerrainCostIn, isIgnoreFeatureCostIn; CvUnitMovement::GetCostsForMove). */
     IgnoresTerrainCostIn("Ignores terrain cost in [tileFilter] tiles", UniqueTarget.Unit,
         docDescription = "Entering a matching tile costs 1 movement instead of the terrain's cost (the river crossing still takes the whole turn), before the unit's half-movement and extra movement cost " +

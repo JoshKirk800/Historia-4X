@@ -15,8 +15,9 @@ import com.unciv.models.ruleset.unit.Promotion
  *   ruleset is the source of the promotion data, has nothing to carry: those are projected as zero;
  * - VP's data does populate it and Historia has no effect for it: it is not registered and its reason is in
  *   [PromotionProjectionCoverage] (rough from, recon change, extra XP on kill, goody hut yield, conditional promotions; the combat columns
- *   attack fortified, ranged flank, no adjacent unit, combat change, tile damage, fortified modifier, damage value, combat XP influence,
- *   City-State alliance strength; the ranged defense filter).
+ *   tile damage, damage value, combat XP influence; the ranged defense filter). The strength columns attack fortified, ranged flank, no adjacent
+ *   unit, combat change, fortified modifier and City-State alliance strength have a Historia unique each (read behind
+ *   `promotionStrengthColumnsLikeVp`) and are projected in [PromotionCombatProjectors] and here (ranged flank).
  *
  * `Strength` shaped columns (friendly lands, fully healed attack) are read by [PromotionStrengthClassifier], which also owns their
  * conditional shapes.
@@ -153,6 +154,9 @@ object PromotionTailProjectors {
     private val pillageXp = Effects(0, { it.civ.gameInfo.ruleset.modOptions.constants.pillageXpLikeVp }, amounts(UniqueType.XpFromPillaging))
     private val goldenAgeKills = Effects(0, read = goldenAge)
 
+    /** VP's RangedFlankAttack count (CvUnit::IsRangedFlankAttack, V:CvUnit.cpp:28216); Historia reads the unique only with `promotionStrengthColumnsLikeVp`. */
+    private val rangedFlank = Effects(false, { it.civ.gameInfo.ruleset.modOptions.constants.promotionStrengthColumnsLikeVp }, flag(UniqueType.RangedFlankAttack))
+
     /**
      * VP's AdjacentCityDefenseMod is a stored sum (CvUnit::GetAdjacentCityDefenseMod, V:CvUnit.cpp:18461-18465; setPromotionActive, 28038) that the
      * scorer reads as the candidate's column and the unit's own sum (V:CvUnit.cpp:32495-32503). Historia carries it as
@@ -174,6 +178,8 @@ object PromotionTailProjectors {
         put("ownAdjacentCityDefense", PromotionUnitContextField { adjacentCity.own(it) })
         put("gainsXpFromSpotting", Inert(false))
         put("ownGainsXpFromSpotting", PromotionUnitContextField { Inert(false).own(it) })
+        put("rangedFlankAttack", rangedFlank)
+        put("ownRangedFlankAttack", PromotionUnitContextField { rangedFlank.own(it) })
         put("goldenAgeValueFromKills", goldenAgeKills)
         put("capitalDefenseModifier", capital)
         put("ownCapitalDefenseModifier", PromotionUnitContextField { capital.own(it) })

@@ -114,12 +114,8 @@ class PromotionResidueProjectionTests {
         val promotion = game.createUnitPromotion("[+25]% Strength <vs [Ranged] units> <when defending>", "[+5]% $city")
         val projected = PromotionProjectionCoverage.project(unit, promotion)
         val expected = mapOf(
-            "attackFortified" to "AttackFortifiedMod", "ownAttackFortified" to "AttackFortifiedMod",
-            "rangedFlankAttack" to "ranged flank attack", "ownRangedFlankAttack" to "ranged flank attack",
-            "noAdjacentUnit" to "NoAdjacentUnitMod", "combatChange" to "CombatChange",
-            "tileDamageIfNotMoved" to "TileDamageIfNotMoved", "fortifiedModifier" to "FortifiedModifier",
+            "tileDamageIfNotMoved" to "TileDamageIfNotMoved",
             "changeDamageValue" to "ChangeDamageValue", "influenceFromCombatXpTimes100" to "InfluenceFromCombatXpTimes100",
-            "combatPerAlliance" to "CombatModPerCSAlliance",
         )
         for ((field, column) in expected) {
             val result = projected.getValue(field)

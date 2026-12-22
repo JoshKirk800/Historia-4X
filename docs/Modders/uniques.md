@@ -3858,6 +3858,46 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
 	Applicable to: Unit
 
+??? example  "[amount] base combat strength"
+	Added to the strength a unit attacks with when it is not a ranged unit and defends with, like VP's base combat strength (CvUnit::GetBaseCombatStrength, V:CvUnit.cpp:16800, 16816); not to the ranged strength of a unit that attacks at range and not to the defense of an embarked unit. Amounts stack additively. Only read with the ModConstants switch `promotionStrengthColumnsLikeVp`.
+
+	Example: "[3] base combat strength"
+
+	Applicable to: Unit
+
+??? example  "[relativeAmount]% Strength when attacking fortified units"
+	A bonus (or penalty) to the strength of an attack on a unit that is fortified: it has fortified or guards, and has built up fortification, the condition under which the defender gets its Fortification bonus. Added to the other strength modifiers. Only read with the ModConstants switch `promotionStrengthColumnsLikeVp`.
+
+	Example: "[+20]% Strength when attacking fortified units"
+
+	Applicable to: Unit
+
+??? example  "[relativeAmount]% extra fortification bonus"
+	Added once to the Fortification bonus of a defending unit that has built up fortification (VP adds it to the flat bonus of a fortified unit, CvUnit::fortifyModifier); the bonus is not reduced below 0. Only read with the ModConstants switch `promotionStrengthColumnsLikeVp`.
+
+	Example: "[+20]% extra fortification bonus"
+
+	Applicable to: Unit
+
+??? example  "[relativeAmount]% Strength when no friendly military unit is adjacent"
+	A strength bonus (or penalty), when attacking or defending, while none of the tiles next to the unit (next to the tile it attacks from, when it attacks) holds a military unit of its civilization. Not applied when the unit ignores adjacent units (the tactical simulation). Only read with the ModConstants switch `promotionStrengthColumnsLikeVp`.
+
+	Example: "[+20]% Strength when no friendly military unit is adjacent"
+
+	Applicable to: Unit
+
+??? example  "[relativeAmount]% Strength per allied City-State"
+	A strength bonus for each City-State allied with the unit's civilization, at most the ModConstants `cityStateAllyStrengthCap` (5 in VP) of them. Only a positive amount counts, and not for a City-State's own units. Only read with the ModConstants switch `promotionStrengthColumnsLikeVp`.
+
+	Example: "[+20]% Strength per allied City-State"
+
+	Applicable to: Unit
+
+??? example  "Ranged attacks get the flanking bonus"
+	A ranged unit's attack on a unit gets the flanking bonus, as a melee attack does: for each enemy combat unit next to the target (other than the attacker) of the same domain, 10% (changed by `% to Flank Attack bonuses`, and counted by `extra flanking power` with the switch `flankPowerLikeVp`). Not in the tactical simulation. Only read with the ModConstants switch `promotionStrengthColumnsLikeVp`.
+
+	Applicable to: Unit
+
 ??? example  "Ignores terrain cost in [tileFilter] tiles"
 	Entering a matching tile costs 1 movement instead of the terrain's cost (the river crossing still takes the whole turn), before the unit's half-movement and extra movement cost uniques apply. Only read with the ModConstants switch `terrainMovementPromotionsLikeVp`.
 

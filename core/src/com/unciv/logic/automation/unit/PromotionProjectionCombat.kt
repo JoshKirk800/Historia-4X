@@ -133,7 +133,17 @@ object PromotionCombatProjectors {
     private val splash = Amount(UniqueType.SplashDamageVpPromotion, enabled = {
         it.civ.gameInfo.ruleset.modOptions.constants.splashDamageLikeVp
     })
+    private val strengthColumns: (MapUnit) -> Boolean = { it.civ.gameInfo.ruleset.modOptions.constants.promotionStrengthColumnsLikeVp }
+    private val attackFortified = Amount(UniqueType.AttackFortifiedStrength, enabled = strengthColumns)
+
     val projectors: Map<String, PromotionFieldProjector<*>> = mapOf(
+        // Strength columns with a Historia effect behind promotionStrengthColumnsLikeVp: without the switch the unique does nothing, so the column is 0.
+        "attackFortified" to attackFortified,
+        "ownAttackFortified" to PromotionUnitContextField { attackFortified.own(it) },
+        "noAdjacentUnit" to Amount(UniqueType.NoAdjacentUnitStrength, enabled = strengthColumns),
+        "combatChange" to Amount(UniqueType.BaseCombatChange, enabled = strengthColumns),
+        "fortifiedModifier" to Amount(UniqueType.FortificationBonus, enabled = strengthColumns),
+        "combatPerAlliance" to Amount(UniqueType.StrengthPerCityStateAlly, enabled = strengthColumns),
         "plagueApplyChances" to PlagueChances,
         "blockedPromotionCount" to BlockedPromotions,
         "splashDamage" to splash,

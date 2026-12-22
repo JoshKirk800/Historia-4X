@@ -119,27 +119,14 @@ object PromotionProjectionCoverage {
             "goodyHutYieldBonus" ->
                 "Historia has no effect for VP's goody hut yield bonus (PROMOTION_LOST_CODEX, 25; CvPlayer::receiveGoody, V:CvPlayer.cpp:12474)"
             // L9a: combat columns with VP data (pinned DB) and no Historia effect; each is a missing effect (L9 engine work), never a guess.
-            "attackFortified", "ownAttackFortified" ->
-                "Historia has no effect for VP's AttackFortifiedMod (PROMOTION_VOLLEY 50, COVERING_FIRE_1 -50, COVERING_FIRE_2 -25, PROMOTION_MINENWERFER 50; " +
-                    "the attacked unit is fortified, CvUnit::GetMaxAttackStrength, V:CvUnit.cpp:16765; CvUnit::GetMaxRangedCombatStrength, V:CvUnit.cpp:17455); Historia has no fortified unit filter"
-            "rangedFlankAttack", "ownRangedFlankAttack" ->
-                "Historia has no effect for VP's ranged flank attack (PROMOTION_ENVELOPMENT; CvUnit::GetMaxRangedCombatStrength, V:CvUnit.cpp:17208)"
-            "noAdjacentUnit" ->
-                "Historia has no effect for VP's NoAdjacentUnitMod (PROMOTION_INFILTRATORS, 10; CvUnit::GetGenericMeleeStrengthModifier, V:CvUnit.cpp:16361; CvUnit::GetMaxRangedCombatStrength, V:CvUnit.cpp:17109)"
-            "combatChange" ->
-                "Historia has no effect for VP's CombatChange of the base strength (PROMOTION_INVINCIBLE, 6; CvUnit::setPromotionActive, V:CvUnit.cpp:28025)"
             "tileDamageIfNotMoved" ->
                 "Historia has no effect for VP's TileDamageIfNotMoved (PROMOTION_CROUCHING_TIGER, 15; CvUnit::GetTileDamageIfNotMoved, V:CvUnit.cpp:18431-18435; " +
                     "TacticalAIHelpers::GetSimulatedDamageFromAttackOnUnit, V:CvTacticalAI.cpp:6435)"
-            "fortifiedModifier" ->
-                "Historia has no effect for VP's FortifiedModifier (PROMOTION_BIG_HORSE_DANCE, 20; CvUnit::fortifyModifier, V:CvUnit.cpp:18009)"
             "changeDamageValue" ->
                 "Historia has no effect for VP's ChangeDamageValue (PROMOTION_INVULNERABIILITY -2, PROMOTION_DAUNTLESS -5, PROMOTION_HARDENED -3; " +
                     "flat damage per combat, CvUnit::GetRangeCombatDamage, V:CvUnit.cpp:17792, CvUnit::GetAirStrikeDefenseDamage, 17868); `[N]% damage taken` is a different column"
             "influenceFromCombatXpTimes100" ->
                 "Historia has no effect for VP's InfluenceFromCombatXpTimes100 (PROMOTION_KOWTOW, 100; CvUnit::changeExperienceTimes100, V:CvUnit.cpp:21996-22029)"
-            "combatPerAlliance" ->
-                "Historia has no effect for VP's CombatModPerCSAlliance (PROMOTION_PHILHELLENISM, 5; V:CvUnit.cpp:16321-16323, 17172-17174)"
             "rangedDefenseMod" ->
                 "VP's RangedDefenseMod applies when the attack is a ranged attack (CvUnit::GetMaxDefenseStrength, V:CvUnit.cpp:16829-16830) and when " +
                     "a unit defends in GetMaxRangedCombatStrength (V:CvUnit.cpp:17603); Historia has only `vs [Ranged] units <when defending>`, " +

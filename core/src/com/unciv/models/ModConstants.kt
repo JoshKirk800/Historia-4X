@@ -81,6 +81,16 @@ class ModConstants {
      *  a unit that supports a flank counts as 1 plus the sum of its `[amount] extra flanking power` instead of always 1. */
     var flankPowerLikeVp = false
 
+    /** VP 5.4.8 strength columns of UnitPromotions, each a stored sum or flag on the unit (CvUnit::setPromotionActive, V:CvUnit.cpp:28025-28027, 28197, 28216):
+     *  `[amount] base combat strength` (CombatChange, V:CvUnit.cpp:16816, 16800), `[relativeAmount]% Strength when attacking fortified units` (AttackFortifiedMod, V:CvUnit.cpp:16765, 17455),
+     *  `[relativeAmount]% extra fortification bonus` (FortifiedModifier, CvUnit::fortifyModifier, V:CvUnit.cpp:18009), `[relativeAmount]% Strength when no friendly military unit is adjacent`
+     *  (NoAdjacentUnitMod, V:CvUnit.cpp:16358-16362, 17106-17110), `[relativeAmount]% Strength per allied City-State` (CombatModPerCSAlliance, V:CvUnit.cpp:16321-16323, 17172-17174)
+     *  and `Ranged attacks get the flanking bonus` (RangedFlankAttack, V:CvUnit.cpp:17208). false: none of these uniques is read. */
+    var promotionStrengthColumnsLikeVp = false
+    /** VP 5.4.8 BALANCE_MAX_CS_ALLY_STRENGTH (V:CvGlobals.cpp:1627, the pinned Defines row, 5): the most City-State allies that count for the allied City-State strength of a unit.
+     *  Read with [promotionStrengthColumnsLikeVp]. */
+    var cityStateAllyStrengthCap = 5
+
     /** VP 5.4.8 CvUnitMovement::GetCostsForMove, GetMovementCostMultiplierFromPromotions, GetMovementCostAdderFromPromotions (UnitPromotions_Terrains / _Features IgnoreTerrainCostIn,
      *  HalfMove, ExtraMove, with MOD_BALANCE_SANE_UNIT_MOVEMENT_COST off as in VP): the uniques `Ignores terrain cost in [tileFilter] tiles`, `Half movement in [tileFilter] tiles` and
      *  `[amount] extra movement cost in [tileFilter] tiles` change the cost of entering a tile, in every movement cost, path search and reach calculation. */

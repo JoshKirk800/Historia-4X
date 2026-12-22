@@ -86,7 +86,8 @@ object BattleDamage {
     }
 
     @Readonly @ReturnsNewInstance
-    private fun getGeneralModifiers(combatant: ICombatant, enemy: ICombatant, combatAction: CombatAction, tileToAttackFrom: Tile): Counter<String> {
+    private fun getGeneralModifiers(combatant: ICombatant, enemy: ICombatant, combatAction: CombatAction, tileToAttackFrom: Tile,
+                                    adjacencyBonuses: Boolean = true): Counter<String> {
         val modifiers = Counter<String>()
 
         val conditionalState = getGameContext(combatAction, combatant, enemy)
@@ -96,6 +97,8 @@ object BattleDamage {
 
             val unitUniqueModifiers = getUnitUniqueModifiers(combatant, enemy, conditionalState, tileToAttackFrom)
             modifiers.add(unitUniqueModifiers)
+            if (civInfo.gameInfo.ruleset.modOptions.constants.promotionStrengthColumnsLikeVp)
+                modifiers.add(getVpPromotionStrengthModifiers(combatant, conditionalState, tileToAttackFrom, adjacencyBonuses))
 
             val missingResourcePenalty = getMissingResourcePenalty(combatant, civInfo)
             if (missingResourcePenalty != 0) modifiers["Missing resource"] = missingResourcePenalty
@@ -211,6 +214,33 @@ object BattleDamage {
         return modifiers
     }
 
+    /**
+     *  The strength columns of VP's promotions that apply to attack and defence alike (the ModConstants switch `promotionStrengthColumnsLikeVp`):
+     *  CombatModPerCSAlliance, per allied City-State up to BALANCE_MAX_CS_ALLY_STRENGTH, only when positive and none for a City-State's own units, which have no allies (V:CvUnit.cpp:16321-16323, 17172-17174), and
+     *  NoAdjacentUnitMod, while no military unit of the civilization is next to the tile the unit fights from (V:CvUnit.cpp:16358-16362, 17106-17110: the tile it attacks from,
+     *  or its own when it defends). VP leaves out the second one when the strength is asked without unit adjacency (bIgnoreUnitAdjacency, bQuickAndDirty) - [adjacencyBonuses] false.
+     */
+    @Readonly @ReturnsNewInstance
+    private fun getVpPromotionStrengthModifiers(combatant: MapUnitCombatant, conditionalState: GameContext, tileToAttackFrom: Tile,
+                                                adjacencyBonuses: Boolean): Counter<String> {
+        val modifiers = Counter<String>()
+        val unit = combatant.unit
+        val civInfo = combatant.getCivInfo()
+
+        val perAlly = VpPromotionColumns.combatPerAlliance(unit)
+        if (perAlly > 0) {
+            val allies = minOf(VpPromotionColumns.cityStateAllies(civInfo), civInfo.gameInfo.ruleset.modOptions.constants.cityStateAllyStrengthCap)
+            if (allies > 0) modifiers["City-State allies"] = perAlly * allies
+        }
+
+        val noAdjacent = VpPromotionColumns.noAdjacentUnit(unit)
+        if (noAdjacent != 0 && adjacencyBonuses) {
+            val position = if (conditionalState.combatAction == CombatAction.Attack) tileToAttackFrom else combatant.getTile()
+            if (!VpPromotionColumns.friendlyMilitaryUnitAdjacent(civInfo, position)) modifiers["No adjacent friendly unit"] = noAdjacent
+        }
+        return modifiers
+    }
+
     /** CvUnit::IsNearSapper: a friendly unit of the same domain with the Sapper ability, adjacent to the attacked city and within its radius of the attacker
      *  (but not on the attacker's tile), gives the attacker a bonus against that city. The best one counts. */
     @Readonly
@@ -242,9 +272,15 @@ object BattleDamage {
         ignoreFlanking: Boolean = false,
         quickAndDirty: Boolean = false,
     ): Counter<String> {
-        val modifiers = getGeneralModifiers(attacker, defender, CombatAction.Attack, tileToAttackFrom)
+        val modifiers = getGeneralModifiers(attacker, defender, CombatAction.Attack, tileToAttackFrom, adjacencyBonuses = !(ignoreFlanking || quickAndDirty))
 
         if (attacker is MapUnitCombatant) {
+            val strengthColumns = attacker.getCivInfo().gameInfo.ruleset.modOptions.constants.promotionStrengthColumnsLikeVp
+            // CvUnit::GetMaxAttackStrength, GetMaxRangedCombatStrength: AttackFortifiedMod against a fortified unit (V:CvUnit.cpp:16763-16765, 17453-17455)
+            if (strengthColumns && defender is MapUnitCombatant && VpPromotionColumns.isFortified(defender.unit)) {
+                val fortified = VpPromotionColumns.attackFortified(attacker.unit)
+                if (fortified != 0) modifiers["Attacking fortified unit"] = fortified
+            }
 
             val terrainAttackModifiers = getTerrainAttackModifiers(attacker, defender, tileToAttackFrom)
             modifiers.add(terrainAttackModifiers)
@@ -271,7 +307,9 @@ object BattleDamage {
                 if (sapperBonus != 0) modifiers["Sapper"] = sapperBonus
             }
 
-            if (attacker.isMelee() && defender is MapUnitCombatant && !ignoreFlanking) {
+            // CvUnit::GetMaxRangedCombatStrength: a ranged attack with RangedFlankAttack gets the flanking bonus too (V:CvUnit.cpp:17208)
+            val rangedFlank = strengthColumns && !quickAndDirty && attacker.isRanged() && VpPromotionColumns.rangedFlankAttack(attacker.unit)
+            if ((attacker.isMelee() || rangedFlank) && defender is MapUnitCombatant && !ignoreFlanking) {
                 val flanking = getFlankingBonus(attacker, defender, CombatAction.Attack)
                 if (flanking != 0) modifiers["Flanking"] = flanking
             }
@@ -358,7 +396,15 @@ object BattleDamage {
             if ((defender.unit.isFortified() || defender.unit.isGuarding())
                 && !(defender.unit.civ.gameInfo.ruleset.modOptions.constants.rangedSupportFireUnitsGetNoFortification
                     && defender.unit.hasUnique(UniqueType.ExtraRangedAttack)))
-                modifiers["Fortification"] = BattleConstants.FORTIFICATION_BONUS * defender.unit.getFortificationTurns()
+            {
+                var fortification = BattleConstants.FORTIFICATION_BONUS * defender.unit.getFortificationTurns()
+                // CvUnit::fortifyModifier adds FortifiedModifier to the bonus of a fortified unit (V:CvUnit.cpp:18009) - to a unit that has built up fortification here
+                if (VpPromotionColumns.isFortified(defender.unit)) {
+                    val extra = VpPromotionColumns.fortifiedModifier(defender.unit)
+                    if (extra != 0) fortification = max(0, fortification + extra)
+                }
+                modifiers["Fortification"] = fortification
+            }
         }
 
         return modifiers

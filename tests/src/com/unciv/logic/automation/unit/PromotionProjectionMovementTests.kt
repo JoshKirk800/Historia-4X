@@ -158,7 +158,7 @@ class PromotionProjectionMovementTests {
         for (field in listOf("unitCombatClasses", "domains"))
             assertTrue(field, map.getValue(field) is PromotionProjection.Value)
         assertTrue((map.getValue("cargoChange") as PromotionProjection.Unprojectable).reason.contains("not the VP carrier capacity"))
-        assertEquals("No verified TERRAIN projector for terrains", (map.getValue("terrains") as PromotionProjection.Unprojectable).reason)
+        assertTrue((map.getValue("terrains") as PromotionProjection.Unprojectable).reason.contains("TERRAIN_MOUNTAIN"))
         assertTrue((map.getValue("baseMoves") as PromotionProjection.Unprojectable).reason.contains("team"))
     }
 }

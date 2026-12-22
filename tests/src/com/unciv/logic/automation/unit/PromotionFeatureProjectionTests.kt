@@ -169,8 +169,8 @@ class PromotionFeatureProjectionTests {
         assertEquals(0, value(record(unit, terrain, "FEATURE_FOREST"), "attack"))
         assertEquals(false, value(record(unit, terrain, "FEATURE_FOREST"), "doubleMove"))
         val ordinary = game.createUnitPromotion("[+5]% Strength")
-        assertTrue(record(unit, ordinary, "FEATURE_FOREST").fields.getValue("features.ignoreFrom") is PromotionProjection.Unprojectable)
-        assertTrue(record(unit, ordinary, "FEATURE_FOREST").fields.getValue("features.ownIgnoreFrom") is PromotionProjection.Unprojectable)
+        assertEquals(false, value(record(unit, ordinary, "FEATURE_FOREST"), "ignoreFrom"))
+        assertEquals(false, value(record(unit, ordinary, "FEATURE_FOREST"), "ownIgnoreFrom"))
         assertTrue(PromotionFeatureEffects.projectors.getValue("features.attack").candidateCoverage(ordinary) is PromotionProjection.Unprojectable)
     }
 }

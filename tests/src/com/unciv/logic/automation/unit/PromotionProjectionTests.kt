@@ -171,9 +171,10 @@ class PromotionProjectionTests {
             "hillsDefensePercent" to 172, "maxHitPointsModifier" to 172, "captureDefeatedEnemyChance" to 172,
             "gainsXpFromSpotting" to 172, "goldenAgeValueFromKills" to 172, "capitalDefenseModifier" to 172,
             "xpFromPillaging" to 172, "noSupply" to 172, "nearbyEnemyCombatMod" to 172, "nearbyEnemyCombatRange" to 172,
+            "domains.domain" to 172,
             "adjacent" to 172, "vsUnhappy" to 172, "adjacentEnemySapMovement" to 172, "combatPerLevel" to 172, "adjacentCityDefense" to 172)
-        // Splash I and II (172 promotions) read all their uniques: each adds 161 unprojectable families, the 76 fields of the table above projecting for them.
-        assertEquals(27938, report.sumOf { row -> row.fields.count { it.result is PromotionProjection.Unprojectable } })
+        // The 172 promotions now project domains.domain: 27938 - 172 = 27766 unprojectable fields.
+        assertEquals(27766, report.sumOf { row -> row.fields.count { it.result is PromotionProjection.Unprojectable } })
         for (field in PromotionProjectionCoverage.fieldFamilies.keys) {
             val projected = report.count { row -> row.fields.single { it.field == field }.result is PromotionProjection.Value }
             assertEquals(field, counts[field] ?: 0, projected)
@@ -190,7 +191,7 @@ class PromotionProjectionTests {
         assertTrue(row.fields.single { it.field == "combatPercent" }.result is PromotionProjection.Value)
         assertTrue(row.fields.single { it.field == "splashDamage" }.result is PromotionProjection.Value)
         val missing = row.fields.single { it.field == "unitCombatClasses" }.result as PromotionProjection.Unprojectable
-        assertTrue(missing.reason.contains("unitCombatClasses"))
+        assertTrue(missing.reason.contains("live ruleset identity"))
         assertTrue(!row.admitted)
     }
 

@@ -107,6 +107,27 @@ class GameSerializationTests {
     }
 
     @Test
+    fun `loading an old save preserves a queued tower and its accumulated work`() {
+        game = startGame(BaseRuleset.Civ_V_BNW)
+        Assert.assertTrue(game.broadcastTowerQueueMigrated)
+        val civ = game.getCurrentPlayerCivilization()
+        val city = civ.cities.first()
+        civ.tech.addTechnology("Radio")
+        city.cityConstructions.addBuilding(game.ruleset.buildings.getValue("Museum"))
+        city.cityConstructions.setCurrentConstruction("Broadcast Tower")
+        city.cityConstructions.inProgressConstructions["Broadcast Tower"] = 100
+        game.broadcastTowerQueueMigrated = false // an old save, before the prerequisite changed
+
+        val loaded = UncivFiles.gameInfoFromString(UncivFiles.gameInfoToString(game, forceZip = false))
+        val constructions = loaded.getCurrentPlayerCivilization().cities.first().cityConstructions
+        Assert.assertTrue(loaded.broadcastTowerQueueMigrated)
+        Assert.assertTrue("Broadcast Tower" in constructions.legacyQueuedBuildingPrerequisites)
+        constructions.endTurn(com.unciv.models.stats.Stats())
+        Assert.assertEquals("Broadcast Tower", constructions.currentConstructionName())
+        Assert.assertEquals(100, constructions.getWorkDone("Broadcast Tower"))
+    }
+
+    @Test
     fun canSerializeGame() {
         val json = json().toJson(game)
         Assert.assertTrue("This test will only pass when a game can be serialized", json.isNotEmpty())

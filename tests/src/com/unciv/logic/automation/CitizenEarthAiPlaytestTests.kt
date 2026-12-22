@@ -81,6 +81,35 @@ class CitizenEarthAiPlaytestTests {
     }
 
     @Test
+    fun `spaceship planning never interrupts a city producing the cultural project`() {
+        game.gameInfo.gameParameters.victoryTypes = arrayListOf("Cultural", "Scientific")
+        ai.tech.addTechnology("Nuclear Fusion")
+        aiCity.cityConstructions.addBuilding("Apollo Program")
+        aiCity.cityConstructions.addBuilding(game.createBuilding("Provides [10] [Aluminum]"))
+        SpaceshipProductionAi.doCultureProjectProduction(ai)
+        assertEquals(protocol.name, aiCity.cityConstructions.currentConstructionName())
+        assertEquals(3, SpaceshipProductionAi.numPartsBuildableNow(ai))
+        assertTrue("no other city can build parts", SpaceshipProductionAi.bestCitiesForParts(ai).isEmpty())
+        SpaceshipProductionAi.doSpaceshipProduction(ai)
+        assertEquals(protocol.name, aiCity.cityConstructions.currentConstructionName())
+    }
+
+    @Test
+    fun `spaceship planning assigns parts to another city while the cultural project continues`() {
+        game.gameInfo.gameParameters.victoryTypes = arrayListOf("Cultural", "Scientific")
+        ai.tech.addTechnology("Nuclear Fusion")
+        aiCity.cityConstructions.addBuilding("Apollo Program")
+        aiCity.cityConstructions.addBuilding(game.createBuilding("Provides [10] [Aluminum]"))
+        SpaceshipProductionAi.doCultureProjectProduction(ai)
+        assertEquals(protocol.name, aiCity.cityConstructions.currentConstructionName())
+        val otherCity = game.addCity(ai, game.getTile(4, 0))
+        assertEquals(listOf(otherCity), SpaceshipProductionAi.bestCitiesForParts(ai))
+        SpaceshipProductionAi.doSpaceshipProduction(ai)
+        assertEquals(protocol.name, aiCity.cityConstructions.currentConstructionName())
+        assertEquals("SS Booster", otherCity.cityConstructions.currentConstructionName())
+    }
+
+    @Test
     fun `an AI civilization without the influence plans nothing`() {
         val otherCity = other.cities.first()
         assertFalse(protocol.isBuildable(otherCity.cityConstructions))

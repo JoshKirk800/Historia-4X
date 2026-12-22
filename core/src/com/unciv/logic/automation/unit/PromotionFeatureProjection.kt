@@ -90,7 +90,7 @@ object PromotionFeatureEffects {
         for (effect in effects) {
             if (effect.source == PromotionEffectSource.CIVILIZATION) continue
             if (effect.template == null && (effect.text.contains("feature", ignoreCase = true) ||
-                    slots.any { effect.text.contains("[${it.historiaName}]") }))
+                    effect.text.contains("terrain", ignoreCase = true) || slots.any { effect.text.contains("[${it.historiaName}]") }))
                 return PromotionProjection.Unprojectable("Unrecognized feature effect in ${effect.text}")
             if (effect.template != fieldType(field)) continue
             val filter: String

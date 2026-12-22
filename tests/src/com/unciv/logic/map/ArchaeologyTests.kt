@@ -229,7 +229,10 @@ class ArchaeologyTests {
 
     private fun completeDig(unit: MapUnit, tile: Tile) {
         tile.startWorkingOnImprovement(dig, civ, unit)
-        repeat(20) { if (tile.improvementInProgress != null) tile.doWorkerTurn(unit) }
+        repeat(20) {
+            if (tile.improvementInProgress != null) tile.doWorkerTurn(unit)
+            game.gameInfo.turns++
+        }
     }
 
     @Test

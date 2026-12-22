@@ -147,7 +147,10 @@ class PromotionProjectionTests {
         // Generated independently from unique texts by logs/promotion-projection-l3c-check.py and logs/p6-projection-l6-census.py and logs/p6-projection-l7-census.py and logs/p6-projection-l8-census.py and logs/p6-projection-l9-census.py.
         val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
         val report = PromotionProjectionCoverage.report(game.ruleset)
-        assertEquals(172, report.size)
+        // Six plague promotions and Indomitable add seven rows to the 172-row census. Each projects all 77 fields below;
+        // changing Boarding Party's Water-only strength to unconditional strength changes values but not coverage.
+        val addedPlagueRows = 7
+        assertEquals(172 + addedPlagueRows, report.size)
         assertEquals(237, PromotionProjectionCoverage.fieldFamilies.size)
         assertEquals(0, report.count { it.admitted })
         val counts = mapOf("combatPercent" to 160, "instantHeal" to 172, "attackMod" to 160,
@@ -173,11 +176,12 @@ class PromotionProjectionTests {
             "xpFromPillaging" to 172, "noSupply" to 172, "nearbyEnemyCombatMod" to 172, "nearbyEnemyCombatRange" to 172,
             "domains.domain" to 172,
             "adjacent" to 172, "vsUnhappy" to 172, "adjacentEnemySapMovement" to 172, "combatPerLevel" to 172, "adjacentCityDefense" to 172)
-        // The 172 promotions now project domains.domain: 27938 - 172 = 27766 unprojectable fields.
-        assertEquals(27766, report.sumOf { row -> row.fields.count { it.result is PromotionProjection.Unprojectable } })
+        // The 172 promotions project domains.domain (27938 - 172 = 27766 unprojectable fields); each added plague row
+        // contributes 237 - 77 = 160 unprojectable families and one projected value to each of the 77 listed fields.
+        assertEquals(27766 + addedPlagueRows * 160, report.sumOf { row -> row.fields.count { it.result is PromotionProjection.Unprojectable } })
         for (field in PromotionProjectionCoverage.fieldFamilies.keys) {
             val projected = report.count { row -> row.fields.single { it.field == field }.result is PromotionProjection.Value }
-            assertEquals(field, counts[field] ?: 0, projected)
+            assertEquals(field, counts[field]?.plus(addedPlagueRows) ?: 0, projected)
         }
     }
 

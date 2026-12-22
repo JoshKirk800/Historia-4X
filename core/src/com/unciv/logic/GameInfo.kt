@@ -148,6 +148,9 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
     /** `false` in a game saved before the free promotions of the units were listed as promotions of their base units, see [BackwardCompatibility.addMissingFreePromotions]. */
     var freePromotionsMigrated = false
 
+    /** Old saves may hold Boarding Party II before it acquired its plague-blocking effects. */
+    var boardingBlockersMigrated = false
+
     /**
      * Keep track of a custom location this game was saved to _or_ loaded from, using it as the default custom location for any further save/load attempts.
      */
@@ -288,6 +291,7 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
         toReturn.victoryData = victoryData?.copy()
         toReturn.historyStartTurn = historyStartTurn
         toReturn.freePromotionsMigrated = freePromotionsMigrated
+        toReturn.boardingBlockersMigrated = boardingBlockersMigrated
         toReturn.lastUnitId = lastUnitId
         toReturn.unitNamesTaken.addAll(unitNamesTaken)
         toReturn.archaeologyTriggered = archaeologyTriggered
@@ -892,6 +896,7 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
 
         convertFortify()
         addMissingFreePromotions()
+        com.unciv.logic.map.mapunit.VpPlague.migrateBoardingBlockers(this)
 
         updateCivilizationState()
 

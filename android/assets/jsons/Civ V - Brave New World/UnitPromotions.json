@@ -414,8 +414,38 @@
 
 	// Water melee
 	{
+		"name": "Boarded I",
+		"uniques": ["Unavailable", "[-2] Movement", "VP plague ID [1] priority [0] duration [1]"]
+	},
+	{
+		"name": "Boarded II",
+		"uniques": ["Unavailable", "[-4] Movement", "VP plague ID [1] priority [1] duration [1]"]
+	},
+	{
+		"name": "Dazed",
+		"uniques": ["Unavailable", "[-15]% Strength", "VP plague ID [2] priority [0] duration [5]"]
+	},
+	{
+		"name": "On Fire",
+		"uniques": ["Unavailable", "[+20]% damage taken", "VP plague ID [4] priority [0] duration [1]"]
+	},
+	{
+		"name": "Maimed",
+		"uniques": ["Unavailable", "[-1] Movement", "VP plague ID [5] priority [0] duration [1]"]
+	},
+	{
+		"name": "Prisoners of War",
+		"uniques": ["Unavailable", "Can build [All] improvements at a [-50]% rate", "VP plague ID [3] priority [0] duration [50]"]
+	},
+	{
+		"name": "Indomitable",
+		"prerequisites": ["Targeting III", "Torpedo III"],
+		"uniques": ["[+25]% Strength <when defending>", "Blocks VP promotion [Boarded I]", "Blocks VP promotion [Boarded II]"],
+		"unitTypes": ["Ranged Water", "Submarine"]
+	},
+	{
 		"name": "Boarding Party I",
-		"uniques": ["[+15]% Strength <vs [Water] units>"],
+		"uniques": ["[+15]% Strength", "Inflicts VP plague [Boarded I] on [Water] units with a [100]% chance"],
 		"unitTypes": ["Melee Water"],
         "column": 11,
         "row": 1
@@ -423,7 +453,7 @@
 	{
 		"name": "Boarding Party II",
 		"prerequisites": ["Boarding Party I"],
-		"uniques": ["[+15]% Strength <vs [Water] units>"],
+		"uniques": ["[+15]% Strength", "Blocks VP promotion [Boarded I]", "Blocks VP promotion [Boarded II]"],
 		"unitTypes": ["Melee Water"],
         "column": 11,
         "row": 2
@@ -431,7 +461,7 @@
 	{
 		"name": "Boarding Party III",
 		"prerequisites": ["Boarding Party II"],
-		"uniques": ["[+15]% Strength <vs [Water] units>"],
+		"uniques": ["[+15]% Strength", "Inflicts VP plague [Boarded II] on [Water] units with a [100]% chance"],
 		"unitTypes": ["Melee Water"],
         "column": 11,
         "row": 3

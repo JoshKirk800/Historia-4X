@@ -8,6 +8,7 @@ import com.unciv.models.ruleset.unique.GameContext
 import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.models.ruleset.unit.Promotion
 import yairm210.purity.annotations.Readonly
+import kotlin.math.roundToInt
 
 /**
  *  VP plague promotions (slice P2): which plagues a unit inflicts, the transfer to an opposing unit, the rules a plague or a blocked promotion follows when a unit gains or loses it
@@ -21,6 +22,24 @@ import yairm210.purity.annotations.Readonly
  *  and nowhere else, so a unique of the unit type, a policy or a building gives none), blockers [UniqueType.BlocksVpPromotion].
  */
 object VpPlague {
+    /** Apply the newly added blocks of Boarding Party II once to units saved before the ruleset carried them. */
+    fun migrateBoardingBlockers(game: com.unciv.logic.GameInfo) {
+        if (!game.ruleset.modOptions.constants.plagueLikeVp || game.boardingBlockersMigrated) return
+        game.boardingBlockersMigrated = true
+        val promotion = game.ruleset.unitPromotions["Boarding Party II"] ?: return
+        val blocks = promotion.getMatchingUniques(UniqueType.BlocksVpPromotion, GameContext.IgnoreConditionals)
+            .map { it.params[0] }.filter { it == "Boarded I" || it == "Boarded II" }.toList()
+        for (civ in game.civilizations)
+            for (unit in civ.units.getCivUnits()) {
+                if (promotion.name !in unit.promotions.promotions) continue
+                for (blocked in blocks) {
+                    unit.promotions.vpBlockedPromotions.add(blocked)
+                    if (blocked in unit.promotions.promotions && blocked in game.ruleset.unitPromotions)
+                        unit.promotions.removePromotion(blocked)
+                }
+            }
+    }
+
     /** CvPromotionEntry plague columns: PlagueID, PlaguePriority, PromotionDuration. [id] -1 is VP's "not a plague". */
     class Metadata(val id: Int, val priority: Int, val duration: Int)
 
@@ -84,8 +103,8 @@ object VpPlague {
     /**
      *  The checks of CvUnit::setHasPromotion before a promotion is gained (V:CvUnit.cpp:27846-27862) that [UnitPromotions.addPromotion] runs: `false` stops the gain.
      *  A blocked promotion is refused. A plague is refused when [unit] holds a stronger one of its ID, or when it slows work and [unit] cannot work. Otherwise a plague removes the weaker ones of its ID.
-     *  Work rate: VP refuses a work rate modifier below zero for `workRate(true) <= 1`, i.e. a unit without a work rate (V:CvUnit.cpp:15850-15867); Historia's equivalent is a unit
-     *  that cannot build improvements. The rate of a unit that can work after modifiers (instant builds, VP rate 1) is not modelled: Historia has no such rate.
+     *  Work rate: VP refuses a negative work-rate modifier if the current `workRate(true) <= 1` (V:CvUnit.cpp:15838-15900). Instant-only units have no
+     *  ordinary build action and are refused. Ordinary builders use Historia's unit-wide work-rate modifiers and handicap, without an improvement-specific rate.
      */
     fun mayGain(unit: MapUnit, promotion: Promotion): Boolean {
         if (!canGain(unit, promotion)) return false
@@ -99,8 +118,20 @@ object VpPlague {
         if (isPromotionBlocked(unit, promotion.name)) return false
         val metadata = metadata(promotion) ?: return true
         if (hasPlague(unit, metadata.id, metadata.priority + 1)) return false
-        if (slowsWork(promotion) && !unit.cache.hasUniqueToBuildImprovements) return false
+        if (slowsWork(promotion) && wholeUnitWorkRate(unit) <= 1) return false
         return true
+    }
+
+    /** Historia represents ordinary builders at 100 work per action, instant-only builders at 1 and other units at 0.
+     * Improvement-specific modifiers do not define a unit-wide rate. The handicap follows the existing worker calculation. */
+    private fun wholeUnitWorkRate(unit: MapUnit): Int {
+        if (!unit.cache.hasUniqueToBuildImprovements) return if (unit.hasUnique(UniqueType.ConstructImprovementInstantly)) 1 else 0
+        val context = GameContext(unit.civ, unit = unit)
+        val modifier = unit.getMatchingUniques(UniqueType.ImprovementTimeIncrease, context, checkCivInfoUniques = true)
+            .filter { it.params[0].equals("All", ignoreCase = true) }.sumOf { it.params[1].toInt() }
+        var rate = 100f + modifier
+        if (unit.civ.receivesAiHandicap()) rate *= 1f + unit.civ.gameInfo.getDifficulty().aiWorkRateModifier
+        return rate.roundToInt().coerceAtLeast(0)
     }
 
     /** `GetWorkRateMod() < 0`: an [UniqueType.ImprovementTimeIncrease] with a negative rate. */
@@ -151,7 +182,7 @@ object VpPlague {
      *  Each row of [plaguesToInflict], in that order: the recipient's unit type must match the row's domain (VP compares the recipient's static domain, so an embarked land unit is still Land),
      *  the row must apply on this side, the plague must not be blocked for the recipient, a chance below 100 must be rolled (a chance of 100 or more draws nothing),
      *  and a stronger plague of the same ID refuses it. Then it is added as a free promotion, which applies the rules of [mayGain]; the recipient's movement is cut to its new maximum when above it, whether the add happened or not (as VP).
-     *  A recipient that is already destroyed or without health (VP: delayed death) gets nothing. Both players are told when it newly took (see [notifyTransfer]).
+     *  A recipient that is already destroyed or without health (VP: delayed death) gets nothing. Notifications follow each attempted gain (see [notifyTransfer]).
      *  [roll] gives the d100 (1..100) of a row and receives the source, the recipient and VP's count; the default is [rollPercent].
      */
     fun doPlagueTransfer(source: MapUnit, recipient: MapUnit, attacking: Boolean, roll: (MapUnit, MapUnit, Int) -> Int = { s, r, count -> rollPercent(s, r, count) }) {
@@ -171,17 +202,16 @@ object VpPlague {
             }
             val metadata = metadata(ruleset.unitPromotions[row.plague]!!)
             if (hasPlague(recipient, metadata?.id ?: -1, (metadata?.priority ?: 0) + 1)) continue
-            val held = row.plague in recipient.promotions.promotions
             recipient.promotions.addPromotion(row.plague, isFree = true)
             if (recipient.currentMovement > recipient.getMaxMovement()) recipient.currentMovement = recipient.getMaxMovement().toFloat()
-            if (!held && row.plague in recipient.promotions.promotions) notifyTransfer(source, recipient, row)
+            notifyTransfer(source, recipient, row)
         }
     }
 
     /**
      *  The notifications of CvUnit::DoPlagueTransfer without VP's JFD option, which is off (V:CvUnit.cpp:31736-31760; V:NewCustomModOptions.xml `BALANCE_CORE_JFD`): the recipient's owner is always told,
      *  the source's owner only when the chance was below 100. Both are located at the source and show its unit icon. VP words the source's message with a promotion it never fills in; here both name the promotion.
-     *  Unlike VP, which tells every time, a message goes out only when the recipient did not hold the promotion and holds it now (not when [mayGain] refused it, not when it had it already).
+     *  VP sends these after attempting the gain, including when it was already held or the gain guard refused it.
      */
     private fun notifyTransfer(source: MapUnit, recipient: MapUnit, row: Row) {
         val position = source.getTile().position

@@ -26,6 +26,7 @@ object BackwardCompatibility {
      * This function removes them so the game doesn't crash when it tries to access them.
      */
     fun GameInfo.removeMissingModReferences() {
+        migrateBroadcastTowerQueues()
         migrateRenamedResourcesAndImprovements() // before anything is removed for not being in the ruleset
         tileMap.removeMissingTerrainModReferences(ruleset)
 
@@ -42,6 +43,20 @@ object BackwardCompatibility {
         updateMissingStartingEra()
         removeMissingLeagueReferences()
         migrateCivID()
+    }
+
+    /** Preserve a tower already queued under the former Museum prerequisite; new queue entries still need an Opera House. */
+    fun GameInfo.migrateBroadcastTowerQueues() {
+        if (broadcastTowerQueueMigrated) return
+        broadcastTowerQueueMigrated = true
+        if (gameParameters.baseRuleset != com.unciv.models.metadata.BaseRuleset.Civ_V_BNW.fullName ||
+            ruleset.buildings["Broadcast Tower"]?.requiredBuilding != "Opera House") return
+        for (civ in civilizations) for (city in civ.cities) {
+            val constructions = city.cityConstructions
+            if ("Broadcast Tower" in constructions.constructionQueue &&
+                "Museum" in constructions.builtBuildings && "Opera House" !in constructions.builtBuildings)
+                constructions.legacyQueuedBuildingPrerequisites.add("Broadcast Tower")
+        }
     }
 
     /** Slice T1 of `phaseE/vp-trade-plan.md` took the names of Vox Populi for these objects of Brave New World's ruleset (old name to new name) */

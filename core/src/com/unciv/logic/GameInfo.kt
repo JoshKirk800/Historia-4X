@@ -151,6 +151,9 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
     /** Old saves may hold Boarding Party II before it acquired its plague-blocking effects. */
     var boardingBlockersMigrated = false
 
+    /** Marks saves whose Broadcast Tower queues have been checked for the new prerequisite. */
+    var broadcastTowerQueueMigrated = false
+
     /**
      * Keep track of a custom location this game was saved to _or_ loaded from, using it as the default custom location for any further save/load attempts.
      */
@@ -292,6 +295,7 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
         toReturn.historyStartTurn = historyStartTurn
         toReturn.freePromotionsMigrated = freePromotionsMigrated
         toReturn.boardingBlockersMigrated = boardingBlockersMigrated
+        toReturn.broadcastTowerQueueMigrated = broadcastTowerQueueMigrated
         toReturn.lastUnitId = lastUnitId
         toReturn.unitNamesTaken.addAll(unitNamesTaken)
         toReturn.archaeologyTriggered = archaeologyTriggered

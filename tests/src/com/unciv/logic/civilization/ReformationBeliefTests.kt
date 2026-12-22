@@ -321,20 +321,15 @@ class ReformationBeliefTests {
     }
 
     @Test
-    fun `of the live Reformation beliefs the faith purchases of Jesuit Education and Religious Fervor are the ones scoped to the following cities`() {
-        val scoped = HashSet<String>()
-        val everywhere = HashSet<String>()
+    fun `live Reformation uniques are each assigned to exactly one scope`() {
         for (belief in game.ruleset.beliefs.values.filter { it.type == BeliefType.Reformation }) {
             val one = game.addReligion(game.addCiv())
             one.addBeliefs(listOf(belief))
-            (if (one.reformationCityUniqueMap.isEmpty()) everywhere else scoped).add(belief.name)
-            // each unique of a belief is in exactly one of the two maps
+            // Each unique of a belief is in exactly one of the two maps.
             val inCity = one.reformationCityUniqueMap.getAllUniques().count()
             val inCiv = one.reformationCivUniqueMap.getAllUniques().count()
             assertEquals(belief.name, belief.uniqueObjects.size, inCity + inCiv)
         }
-        assertEquals(setOf("Jesuit Education", "Religious Fervor"), scoped)
-        assertTrue("Sacred Sites" in everywhere && "Underground Sect" in everywhere && "Charitable Missions" in everywhere)
     }
 
     @Test

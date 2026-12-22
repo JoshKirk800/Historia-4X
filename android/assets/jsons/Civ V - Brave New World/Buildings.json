@@ -1647,7 +1647,7 @@
 		"percentStatBonus": {
 			"culture": 33
 		},
-		"requiredBuilding": "Museum",
+		"requiredBuilding": "Opera House",
 		"maintenance": 3,
 		"requiredTech": "Radio",
 		"uniques": [

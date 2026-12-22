@@ -28,6 +28,7 @@ class BuildingEffectsPlaytestTests {
     @Before
     fun setUp() {
         game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
+        game.gameInfo.gameParameters.baseRuleset = BaseRuleset.Civ_V_BNW.fullName
         game.makeHexagonalMap(8)
         civ = game.addCiv(isPlayer = true)
         capital = game.addCity(civ, game.tileMap[0, 0], replacePalace = true)
@@ -140,12 +141,114 @@ class BuildingEffectsPlaytestTests {
     }
 
     @Test
-    fun `the construction icon atlas has the region the theater is drawn from`() {
-        // The building icon is looked up as "BuildingIcons/" + name; a missing region draws the white dot
+    fun `every shipped building has a construction icon`() {
         val atlas = Gdx.files.local("ConstructionIcons.atlas")
         val data = TextureAtlas.TextureAtlasData(atlas, atlas.parent(), false)
         val regions = data.regions.map { it.name }.toSet()
-        assertTrue("BuildingIcons/Theater" in regions)
+        val buildings = com.badlogic.gdx.utils.JsonReader().parse(Gdx.files.local("jsons/Civ V - Brave New World/Buildings.json"))
+        val missing = buildings.map { it.getString("name") }.filter { "BuildingIcons/$it" !in regions }
+        assertTrue("Buildings without icons: $missing", missing.isEmpty())
+    }
+
+    @Test
+    fun `broadcast tower requires an opera house in the same city`() {
+        val tower = game.ruleset.buildings["Broadcast Tower"]!!
+        fun rejected() = tower.getRejectionReasons(capital.cityConstructions).any { it.type == RejectionReasonType.RequiresBuildingInThisCity }
+        capital.build("Museum")
+        second.build("Opera House")
+        assertTrue(rejected())
+        capital.build("Opera House")
+        assertFalse(rejected())
+    }
+
+    @Test
+    fun `arts policies give their theater yields only to cities with a theater`() {
+        capital.build("Theater")
+        val theater = game.ruleset.buildings.getValue("Theater")
+        civ.policies.adopt(game.ruleset.policies.getValue("Flourishing of the Arts"), true)
+        assertEquals(2f, theater.getStats(capital).production, 0.001f)
+        assertEquals(4f, theater.getStats(capital).culture, 0.001f)
+        civ.policies.adopt(game.ruleset.policies.getValue("Creative Expression"), true)
+        assertEquals(7f, theater.getStats(capital).culture, 0.001f)
+        assertEquals(3, civ.goldenAges.pointsPerTurnFromUniques())
+        second.build("Theater")
+        assertEquals(6, civ.goldenAges.pointsPerTurnFromUniques())
+    }
+
+    @Test
+    fun `faith of the masses adds theater culture and permits faith purchase for followers`() {
+        val religion = game.addReligion(civ)
+        religion.addBeliefs(listOf(game.createBelief(com.unciv.models.ruleset.BeliefType.Founder), game.ruleset.beliefs.getValue("Faith of the Masses")))
+        capital.religion.religionThisIsTheHolyCityOf = religion.name
+        capital.religion.addPressure(religion.name, 1000)
+        val theater = game.ruleset.buildings.getValue("Theater")
+        assertEquals(4f, theater.getStats(capital).culture, 0.001f)
+        assertEquals(2f, theater.getStats(second).culture, 0.001f)
+        assertEquals(300, theater.getStatBuyCost(capital, com.unciv.models.stats.Stat.Faith))
+        assertEquals(null, theater.getStatBuyCost(second, com.unciv.models.stats.Stat.Faith))
+    }
+
+    @Test
+    fun `legacy Underground Sect remains loadable but is not an available belief`() {
+        val oldBelief = game.ruleset.beliefs.getValue("Underground Sect")
+        assertTrue(oldBelief.hasUnique(com.unciv.models.ruleset.unique.UniqueType.Unavailable, civ.state))
+        assertFalse(game.ruleset.beliefs.getValue("Faith of the Masses").hasUnique(com.unciv.models.ruleset.unique.UniqueType.Unavailable, civ.state))
+        val reformationCount = game.ruleset.beliefs.values.count { it.type == com.unciv.models.ruleset.BeliefType.Reformation }
+        assertEquals(reformationCount - 1, civ.religionManager.numberOfBeliefsAvailable(com.unciv.models.ruleset.BeliefType.Reformation))
+        val religion = game.addReligion(civ)
+        religion.addBelief(oldBelief)
+        assertTrue(religion.hasBelief("Underground Sect"))
+    }
+
+    @Test
+    fun `an old queued tower keeps its work and can finish without an opera house`() {
+        civ.tech.addTechnology("Radio")
+        capital.build("Museum")
+        val constructions = capital.cityConstructions
+        constructions.setCurrentConstruction("Broadcast Tower")
+        constructions.inProgressConstructions["Broadcast Tower"] = 100
+        game.gameInfo.broadcastTowerQueueMigrated = false
+        with(com.unciv.logic.BackwardCompatibility) { game.gameInfo.migrateBroadcastTowerQueues() }
+        assertTrue(game.gameInfo.clone().broadcastTowerQueueMigrated)
+        assertTrue("Broadcast Tower" in constructions.clone().legacyQueuedBuildingPrerequisites)
+        val json = com.badlogic.gdx.utils.Json()
+        val savedConstructions = json.fromJson(com.unciv.logic.city.CityConstructions::class.java, json.toJson(constructions))
+        assertTrue("Broadcast Tower" in savedConstructions.legacyQueuedBuildingPrerequisites)
+        constructions.endTurn(com.unciv.models.stats.Stats())
+        assertEquals("Broadcast Tower", constructions.currentConstructionName())
+        assertEquals(100, constructions.getWorkDone("Broadcast Tower"))
+        val tower = game.ruleset.buildings.getValue("Broadcast Tower")
+        constructions.inProgressConstructions["Broadcast Tower"] = tower.getProductionCost(civ, capital)
+        constructions.constructIfEnough()
+        assertTrue(constructions.isBuilt("Broadcast Tower"))
+        assertFalse("Broadcast Tower" in constructions.legacyQueuedBuildingPrerequisites)
+    }
+
+    @Test
+    fun `grandfathering does not bypass unrelated construction requirements`() {
+        capital.build("Museum")
+        val constructions = capital.cityConstructions
+        constructions.setCurrentConstruction("Broadcast Tower")
+        game.gameInfo.broadcastTowerQueueMigrated = false
+        with(com.unciv.logic.BackwardCompatibility) { game.gameInfo.migrateBroadcastTowerQueues() }
+        constructions.endTurn(com.unciv.models.stats.Stats())
+        assertFalse(constructions.isBeingConstructedOrEnqueued("Broadcast Tower"))
+    }
+
+    @Test
+    fun `a cancelled old tower is not grandfathered when queued again`() {
+        civ.tech.addTechnology("Radio")
+        capital.build("Museum")
+        val constructions = capital.cityConstructions
+        constructions.setCurrentConstruction("Broadcast Tower")
+        game.gameInfo.broadcastTowerQueueMigrated = false
+        with(com.unciv.logic.BackwardCompatibility) { game.gameInfo.migrateBroadcastTowerQueues() }
+        constructions.editQueue { clear() }
+        assertFalse("Broadcast Tower" in constructions.legacyQueuedBuildingPrerequisites)
+        assertFalse(constructions.canAddToQueue(game.ruleset.buildings.getValue("Broadcast Tower")))
+        constructions.setCurrentConstruction("Broadcast Tower")
+        constructions.endTurn(com.unciv.models.stats.Stats())
+        assertFalse(constructions.isBeingConstructedOrEnqueued("Broadcast Tower"))
     }
 
     @Test

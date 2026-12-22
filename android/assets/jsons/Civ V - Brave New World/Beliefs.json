@@ -359,9 +359,24 @@
         ]
     },
     {
+        "name": "Faith of the Masses",
+        "type": "Reformation",
+        "uniques": [
+            "[+1 Happiness] from every [2] global cities following this religion [in all cities]",
+            "[+2 Culture] from every [Theater] <in [in cities following this religion] cities>",
+            "[+2 Culture] from every [Opera House] <in [in cities following this religion] cities>",
+            "[+2 Culture] from every [Museum] <in [in cities following this religion] cities>",
+            "[+2 Culture] from every [Broadcast Tower] <in [in cities following this religion] cities>",
+            "May buy [Theater] buildings for [300] [Faith] [in cities following this religion]",
+            "May buy [Opera House] buildings for [500] [Faith] [in cities following this religion]",
+            "May buy [Museum] buildings for [600] [Faith] [in cities following this religion]",
+            "May buy [Broadcast Tower] buildings for [800] [Faith] [in cities following this religion]"
+        ]
+    },
+    {
         "name": "Underground Sect",
         "type": "Reformation",
-        "uniques": ["Spies exert [5] times the natural religious pressure on the cities they occupy"]
+        "uniques": ["Unavailable", "Spies exert [5] times the natural religious pressure on the cities they occupy"]
     },
     {
         "name": "Unity of the Prophets",

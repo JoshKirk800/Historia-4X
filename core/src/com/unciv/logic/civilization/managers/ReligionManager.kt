@@ -319,10 +319,13 @@ class ReligionManager : IsPartOfGameInfoSerialization {
 
     @Readonly
     fun numberOfBeliefsAvailable(type: BeliefType): Int {
-        val gameInfo = civInfo.gameInfo
-        val numberOfBeliefs = gameInfo.ruleset.beliefs.values.count { type.includes(it.type) }
-        return numberOfBeliefs - gameInfo.religions.flatMap { it.value.getBeliefs(type) }.filter { type.includes(it.type) }.distinct().count()
-        // We need to do the distinct above, as pantheons and religions founded out of those pantheons might share beliefs
+        return civInfo.gameInfo.ruleset.beliefs.values.count { belief ->
+            type.includes(belief.type)
+                && getReligionWithBelief(belief) == null
+                && belief.getMatchingUniques(UniqueType.OnlyAvailable, GameContext.IgnoreConditionals)
+                    .none { !it.conditionalsApply(civInfo.state) }
+                && belief.getMatchingUniques(UniqueType.Unavailable, civInfo.state).none()
+        }
     }
 
     @Readonly

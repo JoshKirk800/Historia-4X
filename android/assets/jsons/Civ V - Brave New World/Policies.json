@@ -353,6 +353,7 @@
                 "name": "Flourishing of the Arts",
                 "uniques": [
                     "[+33]% [Culture] [in all cities with a world wonder]",
+                    "[+2 Production, +2 Culture] from every [Theater]",
                     "Empire enters golden age"
                 ],
                 "requires": ["Cultural Centers", "Fine Arts"],
@@ -720,7 +721,9 @@
                 "name": "Creative Expression",
                 "uniques": [
                     "Tenet Level 1",
-                    "[+1 Culture] from each Great Work"
+                    "[+1 Culture] from each Great Work",
+                    "[+3 Culture] from every [Theater]",
+                    "[+3] Golden Age points per turn [in all cities] <for every [[Theater] Buildings in this city]>"
                 ],
                 "row": 1,
                 "column": 2

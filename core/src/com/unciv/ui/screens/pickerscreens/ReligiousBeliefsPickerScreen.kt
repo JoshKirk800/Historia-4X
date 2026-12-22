@@ -201,6 +201,7 @@ class ReligiousBeliefsPickerScreen (
         rightSelection.clear()
         val availableBeliefs = ruleset.beliefs.values
             .filter { beliefType.includes(it.type) }
+            .filterNot { belief -> belief.getMatchingUniques(UniqueType.Unavailable, GameContext.IgnoreConditionals).any { it.modifiers.isEmpty() } }
 
         val civReligionManager = currentReligion.foundingCiv.religionManager
 

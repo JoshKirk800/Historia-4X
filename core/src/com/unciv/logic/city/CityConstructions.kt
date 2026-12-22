@@ -97,6 +97,7 @@ class CityConstructions : IsPartOfGameInfoSerialization {
     fun editQueue(edit: MutableList<String>.() -> Unit) {
         val newQueue = ArrayList(constructionQueue)
         newQueue.edit()
+        if (legacyQueuedBuildingPrerequisites.isNotEmpty()) legacyQueuedBuildingPrerequisites.retainAll(newQueue)
         constructionQueue = newQueue
     }
 
@@ -113,6 +114,8 @@ class CityConstructions : IsPartOfGameInfoSerialization {
      *  ([com.unciv.models.ModConstants.buildingInvestments]) with the production that the investment took off each one's cost. A saved game from before them has none */
     val investedBuildings = HashMap<String, Int>()
     val inProgressConstructions = HashMap<String, Int>()
+    /** Old queued buildings allowed to finish despite a prerequisite introduced after they were queued. */
+    val legacyQueuedBuildingPrerequisites = HashSet<String>()
     var currentConstructionIsUserSet = false
     @Volatile
     var constructionQueue: List<String> = ArrayList(queueMaxSize)
@@ -133,6 +136,7 @@ class CityConstructions : IsPartOfGameInfoSerialization {
         toReturn.everBuilt.addAll(everBuilt)
         toReturn.investedBuildings.putAll(investedBuildings)
         toReturn.inProgressConstructions.putAll(inProgressConstructions)
+        toReturn.legacyQueuedBuildingPrerequisites.addAll(legacyQueuedBuildingPrerequisites)
         toReturn.currentConstructionIsUserSet = currentConstructionIsUserSet
         toReturn.constructionQueue = ArrayList(constructionQueue)
         toReturn.productionOverflow = productionOverflow
@@ -476,7 +480,11 @@ class CityConstructions : IsPartOfGameInfoSerialization {
             val validatedQueue = validatedCopyOf(queueSnapshot)
             val published = synchronized(this) {
                 if (constructionQueue !== queueSnapshot) false
-                else { constructionQueue = validatedQueue; true }
+                else {
+                    if (legacyQueuedBuildingPrerequisites.isNotEmpty()) legacyQueuedBuildingPrerequisites.retainAll(validatedQueue)
+                    constructionQueue = validatedQueue
+                    true
+                }
             }
             if (published) break
         }
@@ -504,7 +512,10 @@ class CityConstructions : IsPartOfGameInfoSerialization {
                 }
             }
             val buildable = if (construction is INonPerpetualConstruction)
-                construction.isBuildable(this, validatedQueue) // Count only the entries before this one, not the entry itself
+                construction.getRejectionReasons(this, validatedQueue).none { reason ->
+                    reason.type != RejectionReasonType.RequiresBuildingInThisCity ||
+                        synchronized(this) { constructionName !in legacyQueuedBuildingPrerequisites }
+                } // Count only the entries before this one, not the entry itself
             else construction.isBuildable(this)
             if (buildable)
                 validatedQueue.add(constructionName)

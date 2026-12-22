@@ -244,9 +244,9 @@ class PromotionProjectionTests {
         // Generated independently from unique texts by logs/promotion-projection-l3c-check.py and logs/p6-projection-l6-census.py and logs/p6-projection-l7-census.py and logs/p6-projection-l8-census.py and logs/p6-projection-l9-census.py.
         val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
         val report = PromotionProjectionCoverage.report(game.ruleset)
-        // Six plague promotions and Indomitable add seven rows to the 172-row census. Each projects all 83 fields below;
-        // changing Boarding Party's Water-only strength to unconditional strength changes values but not coverage.
-        val addedPlagueRows = 7
+        // Six plague promotions and Indomitable add seven rows; replacing the synthetic Chu-Ko-Nu ability with Logistics removes one.
+        // The net six rows each project all 83 fields below.
+        val addedPlagueRows = 6
         assertEquals(172 + addedPlagueRows, report.size)
         assertEquals(237, PromotionProjectionCoverage.fieldFamilies.size)
         assertEquals(0, report.count { it.admitted })
@@ -278,11 +278,15 @@ class PromotionProjectionTests {
             "attackFortified" to 172, "noAdjacentUnit" to 172, "combatChange" to 172, "fortifiedModifier" to 172, "combatPerAlliance" to 172,
             "rangedFlankAttack" to 172, "changeDamageValue" to 172, "tileDamageIfNotMoved" to 172, "influenceFromCombatXpTimes100" to 172)
         // The unused feature modifiers and absent origin flags project for every promotion.
-        assertEquals(26218 + addedPlagueRows * 151 - report.size * 6,
+        // Besiege's now attack-only city bonus is representable where the old unconditional city bonus was not: 18 strength fields improve.
+        val improvedStrength = setOf("combatPercent", "attackMod", "defenseMod", "rangedAttackModifier", "attackAboveHealth",
+            "attackBelowHealth", "attackWounded", "cityAttack", "openAttack", "openRangedAttack", "openDefense", "roughAttack",
+            "roughRangedAttack", "roughDefense", "outsideFriendlyLands", "friendlyLandsModifier", "friendlyLandsAttackModifier", "attackFullyHealedMod")
+        assertEquals(26218 + addedPlagueRows * 151 - report.size * 6 - improvedStrength.size,
             report.sumOf { row -> row.fields.count { it.result is PromotionProjection.Unprojectable } })
         for (field in PromotionProjectionCoverage.fieldFamilies.keys) {
             val projected = report.count { row -> row.fields.single { it.field == field }.result is PromotionProjection.Value }
-            assertEquals(field, counts[field]?.plus(addedPlagueRows) ?: 0, projected)
+            assertEquals(field, (counts[field]?.plus(addedPlagueRows) ?: 0) + if (field in improvedStrength) 1 else 0, projected)
         }
     }
 

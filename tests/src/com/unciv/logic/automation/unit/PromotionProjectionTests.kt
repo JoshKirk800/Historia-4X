@@ -144,7 +144,7 @@ class PromotionProjectionTests {
 
     @Test
     fun `real ruleset coverage matches independent JSON census`() {
-        // Generated independently from unique texts by logs/promotion-projection-l3c-check.py and logs/p6-projection-l6-census.py and logs/p6-projection-l7-census.py and logs/p6-projection-l8-census.py.
+        // Generated independently from unique texts by logs/promotion-projection-l3c-check.py and logs/p6-projection-l6-census.py and logs/p6-projection-l7-census.py and logs/p6-projection-l8-census.py and logs/p6-projection-l9-census.py.
         val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
         val report = PromotionProjectionCoverage.report(game.ruleset)
         assertEquals(170, report.size)
@@ -170,8 +170,9 @@ class PromotionProjectionTests {
             "attackFullyHealedMod" to 158, "openFromPercent" to 170, "cityDefensePercent" to 170, "hillsAttackPercent" to 170,
             "hillsDefensePercent" to 170, "maxHitPointsModifier" to 170, "captureDefeatedEnemyChance" to 170,
             "gainsXpFromSpotting" to 170, "goldenAgeValueFromKills" to 170, "capitalDefenseModifier" to 170,
-            "xpFromPillaging" to 170, "noSupply" to 170, "nearbyEnemyCombatMod" to 170, "nearbyEnemyCombatRange" to 170)
-        assertEquals(28466, report.sumOf { row -> row.fields.count { it.result is PromotionProjection.Unprojectable } })
+            "xpFromPillaging" to 170, "noSupply" to 170, "nearbyEnemyCombatMod" to 170, "nearbyEnemyCombatRange" to 170,
+            "adjacent" to 170, "vsUnhappy" to 170, "adjacentEnemySapMovement" to 170, "combatPerLevel" to 170, "adjacentCityDefense" to 170)
+        assertEquals(27616, report.sumOf { row -> row.fields.count { it.result is PromotionProjection.Unprojectable } })
         for (field in PromotionProjectionCoverage.fieldFamilies.keys) {
             val projected = report.count { row -> row.fields.single { it.field == field }.result is PromotionProjection.Value }
             assertEquals(field, counts[field] ?: 0, projected)
@@ -187,8 +188,8 @@ class PromotionProjectionTests {
         assertEquals(promotion.name, row.identity.historiaName)
         assertTrue(row.fields.single { it.field == "combatPercent" }.result is PromotionProjection.Value)
         assertTrue(row.fields.single { it.field == "splashDamage" }.result is PromotionProjection.Value)
-        val missing = row.fields.single { it.field == "adjacentEnemySapMovement" }.result as PromotionProjection.Unprojectable
-        assertTrue(missing.reason.contains("adjacentEnemySapMovement"))
+        val missing = row.fields.single { it.field == "unitCombatClasses" }.result as PromotionProjection.Unprojectable
+        assertTrue(missing.reason.contains("unitCombatClasses"))
         assertTrue(!row.admitted)
     }
 

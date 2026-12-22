@@ -35,7 +35,7 @@ class PromotionProjectionTests {
         for ((index, name) in names.withIndex()) assertEquals(index * 3, (result[name] as PromotionProjection.Value<*>).value)
         assertEquals(37, (result["damage"] as PromotionProjection.Value<*>).value)
         assertEquals(100, (result["maxHitPoints"] as PromotionProjection.Value<*>).value)
-        assertEquals(4, (result["level"] as PromotionProjection.Value<*>).value)
+        assertTrue((result["level"] as PromotionProjection.Unprojectable).reason.contains("stores level separately"))
         assertEquals(true, (result["needAir"] as PromotionProjection.Value<*>).value)
         assertEquals(false, (result["goodyHutsEnabled"] as PromotionProjection.Value<*>).value)
         val prediction = result["playerUnits.isProjectedToDieNextTurn"] as PromotionProjection.Unprojectable
@@ -43,7 +43,7 @@ class PromotionProjectionTests {
         assertTrue((result["baseMoves"] as PromotionProjection.Unprojectable).reason.contains("baseMoves"))
         val coverage = PromotionProjectionCoverage.reportContext(unit)
         assertEquals(result.size, coverage.size)
-        assertEquals(22, coverage.count { it.result is PromotionProjection.Value })
+        assertEquals(25, coverage.count { it.result is PromotionProjection.Value })
     }
 
     @Test

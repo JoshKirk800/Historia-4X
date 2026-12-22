@@ -15,8 +15,9 @@ class CultureRulesetTests {
     private val gnk = RulesetCache[BaseRuleset.Civ_V_GnK.fullName]!!
 
     @Test
-    fun `the culture victory of Brave New World is won by influence, of Gods and Kings by the Utopia Project`() {
-        assertEquals(listOf("Be [Influential] over all other civilizations"), bnw.victories["Cultural"]!!.milestones)
+    fun `the cultural victory requires influence and the Citizen Earth Protocol`() {
+        assertTrue("Be [Influential] over all other civilizations" in bnw.victories["Cultural"]!!.milestones)
+        assertTrue("Build [Citizen Earth Protocol]" in bnw.victories["Cultural"]!!.milestones)
         assertFalse("Utopia Project" in bnw.buildings)
         assertTrue("Build [Utopia Project]" in gnk.victories["Cultural"]!!.milestones)
     }

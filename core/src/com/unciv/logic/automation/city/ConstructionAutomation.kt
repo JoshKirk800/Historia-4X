@@ -11,6 +11,7 @@ import com.unciv.logic.automation.strategy.EconomicMilitaryStrategyTests
 import com.unciv.logic.automation.strategy.MilitaryOperations
 import com.unciv.logic.automation.strategy.ProductionAi
 import com.unciv.logic.automation.strategy.ProductionSanityAi
+import com.unciv.logic.automation.strategy.SpaceshipProductionAi
 import com.unciv.logic.automation.strategy.UnitAiType
 import com.unciv.logic.automation.strategy.UnitAiTypes
 import com.unciv.logic.automation.strategy.WonderProductionAi
@@ -82,7 +83,10 @@ class ConstructionAutomation(val cityConstructions: CityConstructions) {
      *  (CvCitySpecializationAI::DoTurn after a new war or a lost city).
      */
     fun chooseNextConstruction(interruptWonders: Boolean = false): Unit = timeThis("AI.ChooseProduction") {
-        if (!interruptWonders && cityConstructions.getCurrentConstruction() !is PerpetualConstruction) return
+        val current = cityConstructions.getCurrentConstruction()
+        if (!interruptWonders && current !is PerpetualConstruction) return
+        // CvCityAI::AI_chooseProduction (V:CvCityAI.cpp:79-93) leaves a cultural victory project to player-level planning.
+        if (current is Building && SpaceshipProductionAi.isCultureVictoryProject(civInfo, current)) return
 
         val chosen = chooseNextWonder(interruptWonders)?.also { wonder ->
             AiDecisionLog.log(civInfo) { "${city.name} builds wonder ${wonder.name} (next wonder desired)" }

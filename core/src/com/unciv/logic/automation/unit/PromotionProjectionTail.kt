@@ -65,7 +65,7 @@ object PromotionTailProjectors {
             ?: PromotionProjection.Unprojectable("Invalid ${effect.template} amount in ${effect.identity.historiaName}")
 
     /** The plain amounts of [type]; a conditional has no VP mapping. */
-    private fun amounts(type: UniqueType) = { effects: List<PromotionEffect> ->
+    internal fun amounts(type: UniqueType) = { effects: List<PromotionEffect> ->
         var total = 0
         var failure: PromotionProjection.Unprojectable? = null
         for (effect in effects) {
@@ -82,7 +82,7 @@ object PromotionTailProjectors {
         failure ?: PromotionProjection.Value(total)
     }
 
-    private fun flag(type: UniqueType) = { effects: List<PromotionEffect> ->
+    internal fun flag(type: UniqueType) = { effects: List<PromotionEffect> ->
         val matching = effects.filter { it.template == type }
         val conditional = matching.firstOrNull { it.modifiers.isNotEmpty() }
         if (conditional != null)

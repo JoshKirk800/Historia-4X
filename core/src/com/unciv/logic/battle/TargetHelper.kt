@@ -8,6 +8,7 @@ import com.unciv.logic.map.mapunit.movement.PathsToTilesWithinTurn
 import com.unciv.logic.map.tile.Tile
 import com.unciv.models.ruleset.unique.GameContext
 import com.unciv.models.ruleset.unique.UniqueType
+import yairm210.purity.annotations.LocalState
 import yairm210.purity.annotations.Readonly
 
 object TargetHelper {
@@ -26,9 +27,13 @@ object TargetHelper {
             sequenceOf(Pair(unit.currentTile, unit.currentMovement))
         else getTilesToAttackFromWhenUnitMoves(unitDistanceToTiles, unitMustBeSetUp, unit)
 
-        val tilesWithEnemies: HashSet<Tile> = HashSet()
-        val tilesWithoutEnemies: HashSet<Tile> = HashSet()
+        // Eligibility differs when the proposed firing position is embarked.
+        val tilesWithEnemies = Array(2) { HashSet<Tile>() }
+        val tilesWithoutEnemies = Array(2) { HashSet<Tile>() }
         for ((reachableTile, movementLeft) in tilesToAttackFrom) {  // tiles we'll still have energy after we reach there
+            val originIndex = if (unit.isEmbarkedAt(reachableTile)) 1 else 0
+            @LocalState val withEnemies = tilesWithEnemies[originIndex]
+            @LocalState val withoutEnemies = tilesWithoutEnemies[originIndex]
             // If we are a melee unit that is escorting, we only want to be able to attack from this
             // tile if the escorted unit can also move into the tile we are attacking if we kill the enemy unit.
             if (unit.baseUnit.isMelee() && unit.isEscorting()) {
@@ -59,21 +64,21 @@ object TargetHelper {
                             )
                     }
 
-                    tile in tilesWithEnemies -> attackableTiles += AttackableTile(
+                    tile in withEnemies -> attackableTiles += AttackableTile(
                         reachableTile,
                         tile,
                         movementLeft,
                         Battle.getMapCombatantOfTile(tile)
                     )
-                    tile in tilesWithoutEnemies -> continue // avoid checking the same empty tile multiple times
-                    tileContainsAttackableEnemy(unit, tile, tilesToCheck) || unit.isPreparingAirSweep() -> {
-                        tilesWithEnemies += tile
+                    tile in withoutEnemies -> continue // avoid checking the same empty tile multiple times
+                    tileContainsAttackableEnemy(unit, tile, tilesToCheck, reachableTile) || unit.isPreparingAirSweep() -> {
+                        withEnemies += tile
                         attackableTiles += AttackableTile(
                             reachableTile, tile, movementLeft,
                             Battle.getMapCombatantOfTile(tile)
                         )
                     }
-                    else -> tilesWithoutEnemies += tile
+                    else -> withoutEnemies += tile
                 }
             }
         }
@@ -101,17 +106,29 @@ object TargetHelper {
             }
 
     @Readonly
-    private fun tileContainsAttackableEnemy(unit: MapUnit, tile: Tile, tilesToCheck: List<Tile>?): Boolean {
-        if (tile !in (tilesToCheck ?: unit.civ.viewableTiles) || !containsAttackableEnemy(tile, MapUnitCombatant(unit)) )
+    private fun tileContainsAttackableEnemy(unit: MapUnit, tile: Tile, tilesToCheck: List<Tile>?, from: Tile): Boolean {
+        if (tile !in (tilesToCheck ?: unit.civ.viewableTiles) || !containsAttackableEnemy(tile, MapUnitCombatant(unit), from))
             return false
         val mapCombatant = Battle.getMapCombatantOfTile(tile)
 
         return (!unit.baseUnit.isMelee() || mapCombatant !is MapUnitCombatant || !mapCombatant.unit.isCivilian() || unit.movement.canPassThrough(tile))
     }
 
+    /** V:CvUnit.cpp:4998-5250 canMoveInto and V:CvUnit.cpp:14564-14632 isNativeDomain:
+     *  normal embarkation does not make water native for a land melee attack. Historia's water-walking unique and
+     *  its explicit attack-while-embarked unique remain supported; the latter is an intentional exception to VP. */
     @Readonly
-    fun containsAttackableEnemy(tile: Tile, combatant: ICombatant): Boolean {
-        if (combatant is MapUnitCombatant && combatant.unit.isEmbarked() && !combatant.hasUnique(UniqueType.AttackOnSea)) {
+    fun canAttackDomain(combatant: ICombatant, tile: Tile, from: Tile = combatant.getTile()): Boolean {
+        if (combatant !is MapUnitCombatant) return true
+        val unit = combatant.unit
+        if (!unit.baseUnit.isLandUnit || !combatant.isMelee() || !tile.isWater || tile.isCityCenter()) return true
+        return unit.cache.canMoveOnWater || unit.isEmbarkedAt(from) && combatant.hasUnique(UniqueType.AttackOnSea)
+    }
+
+    @Readonly
+    fun containsAttackableEnemy(tile: Tile, combatant: ICombatant, from: Tile = combatant.getTile()): Boolean {
+        if (!canAttackDomain(combatant, tile, from)) return false
+        if (combatant is MapUnitCombatant && combatant.unit.isEmbarkedAt(from) && !combatant.hasUnique(UniqueType.AttackOnSea)) {
             // Can't attack water units while embarked, only land
             if (tile.isWater || combatant.isRanged())
                 return false
@@ -127,12 +144,6 @@ object TargetHelper {
         if (tileCombatant is CityCombatant && tileCombatant.city.hasJustBeenConquered) return false
         if (!combatant.getCivInfo().isAtWarWith(tileCombatant.getCivInfo())) return false
 
-        if (combatant is MapUnitCombatant && combatant.isLandUnit() && combatant.isMelee() && tile.isWater &&
-            !combatant.getCivInfo().tech.unitsCanEmbark && !combatant.unit.cache.canMoveOnWater
-        )
-            return false
-
-        
         if (combatant is MapUnitCombatant) {
             val gameContext = GameContext(
                 unit = combatant.unit, tile = tile, 

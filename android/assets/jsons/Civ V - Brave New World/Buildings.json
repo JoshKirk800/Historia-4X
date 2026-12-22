@@ -68,6 +68,7 @@
 			"Great Engineer": 1
 		},
 		"uniques": [
+			"Requires [2] adopted Policies",
 			"[+10]% [Food] [in all cities]",
 			"[+15]% Production when constructing [Military Strategy] units [in this city]",
 			"[+15]% Production when constructing [Ranged Gunpowder] units [in this city]",
@@ -166,6 +167,7 @@
 		"isWonder": true,
 		"requiredTech": "Writing",
 		"uniques": [
+			"Requires [4] adopted Policies",
 			"Free Technology",
 			"Gain a free [Library] [in this city]",
 			"Has [2] [Literature] Great Work slots"
@@ -259,6 +261,7 @@
 		},
 		"quote": "'The whole earth is the tomb of heroic men and their story is not given only on stone over their clay but abides everywhere without visible symbol woven into the stuff of other men's lives.' - Pericles",
 		"uniques": [
+			"Requires [2] adopted Policies",
 			"Gain a free [Stone Works] [in this city]",
 			"[+10]% [Production] [in this city] <during We Love The King Day>",
 			"[+10]% [Gold] [in this city] <during We Love The King Day>",
@@ -303,6 +306,7 @@
 		"faith": 1,
 		"quote": "'He spoke, the son of Kronos, and nodded his head with the dark brows, and the immortally anointed hair of the great god swept from his divine head, and all Olympos was shaken' - The Iliad",
 		"uniques": [
+			"Requires [2] adopted Policies",
 			"Reduces [Distress] by [1] [in this city]",
 			"Gain a free [Barracks] [in this city]",
 			"[+25]% Strength <for [All] units> <vs cities> <when attacking>"
@@ -335,6 +339,7 @@
 		},
 		"quote": "'They that go down to the sea in ships, that do business in great waters; these see the works of the Lord, and his wonders in the deep.' - The Bible, Psalms 107:23-24",
 		"uniques": [
+			"Requires [4] adopted Policies",
 			"Must be next to [Coast]",
 			"Gain a free [Lighthouse] [in this city]",
 			"[+1] Sight <for [{Military} {Water}] units>",
@@ -362,6 +367,7 @@
 	},
 	{
 		"name": "Caravansary",
+		"requiredBuilding": "Market",
 		"cost": 120,
 		"hurryCostModifier": 25,
 		"uniques": [
@@ -450,6 +456,7 @@
 		"culture": 1,
 		"quote": "'I think that if ever a mortal heard the word of God it would be in a garden at the cool of the day.' - F. Frankfort Moore",
 		"uniques": [
+			"Requires [4] adopted Policies",
 			"Gain a free [Garden] [in this city]"
 		]
 	},
@@ -461,6 +468,7 @@
 		"culture": 1,
 		"quote": "'Regard your soldiers as your children, and they will follow you into the deepest valleys; look on them as your own beloved sons, and they will stand by you even unto death.' - Sun Tzu",
 		"uniques": [
+			"Requires [4] adopted Policies",
 			"Gain [8] [Culture] <upon defeating a [Military] unit> <(modified by game speed)> <for every [Era scaler]>",
 			"[5] Unit Supply in this city"
 		]
@@ -493,6 +501,7 @@
 		},
 		"quote": "'The ancient Oracle said that I was the wisest of all the Greeks. It is because I alone, of all the Greeks, know that I know nothing' - Socrates",
 		"uniques": [
+			"Requires [5] adopted Policies",
 			"Only available <when religion is enabled>",
 			"Reduces [Illiteracy] by [1] [in this city]",
 			"Gain a free [Temple] [in this city]",
@@ -575,6 +584,7 @@
 		},
 		"quote": "'...who drinks the water I shall give him, says the Lord, will have a spring inside him welling up for eternal life. Let them bring me to your holy mountain in the place where you dwell. Across the desert and through the mountain to the Canyon of the Crescent Moon...' - Indiana Jones",
 		"uniques": [
+			"Requires [2] adopted Policies",
 			"Must be next to [Desert]",
 			"[+1] Trade Route slots",
 			"[+6 Culture] [in this city] <after discovering [Archaeology]>",
@@ -605,6 +615,7 @@
 		},
 		"isWonder": true,
 		"uniques": [
+			"Requires [5] adopted Policies",
 			"Enemy [Land] units must spend [1] extra movement points when inside your territory <before discovering [Dynamite]> <Suppress warning [*contains a conditional on a unit movement unique*]>",
 			"Gain a free [Walls] [in this city]",
 			"[3] Unit Supply in this city"
@@ -639,6 +650,7 @@
 		},
 		"quote": "'Why man, he doth bestride the narrow world like a colossus, and we petty men walk under his huge legs, and peep about to find ourselves dishonorable graves.' - William Shakespeare, Julius Caesar",
 		"uniques": [
+			"Requires [4] adopted Policies",
 			"Must be next to [Coast]",
 			"[+1] Gold on incoming [International] trade routes for their origin <in this city>",
 			"[+2] Gold from incoming [International] trade routes <in this city>",
@@ -668,6 +680,7 @@
 		"faith": 5,
 		"isWonder": true,
 		"uniques": [
+			"Requires [7] adopted Policies",
 			"Only available <when religion is enabled>",
 			"Can only be built <in [Holy] cities>",
 			"[3] free [Missionary] units appear"
@@ -704,6 +717,7 @@
 		"faith": 3,
 		"isWonder": true,
 		"uniques": [
+			"Requires [5] adopted Policies",
 			"Gain a free [Temple] [in this city]",
 			"Free [Great Prophet] appears",
 			"Only available <when religion is enabled>"
@@ -738,6 +752,7 @@
 		},
 		"quote": "'The katun is established at Chichen Itza. The settlement of the Itza shall take place there. The quetzal shall come, the green bird shall come. Ah Kantenal shall come. It is the word of God. The Itza shall come.' - The Books of Chilam Balam",
 		"uniques": [
+			"Requires [10] adopted Policies",
 			"[+50]% Golden Age length",
 			"Reduces the empire size need modifier by [10] [in all cities]"
 		]
@@ -769,6 +784,7 @@
 		},
 		"isWonder": true,
 		"uniques": [
+			"Requires [7] adopted Policies",
 			"[+25]% [Gold] from Trade Routes",
 			"Must have an owned [{non-[Natural Wonder]} {Mountain}] within [2] tiles"
 		],
@@ -891,6 +907,7 @@
 		"faith": 1,
 		"quote": "'The temple is like no other building in the world. It has towers and decoration and all the refinements which the human genius can conceive of.' - Antonio da Magdalena",
 		"uniques": [
+			"Requires [7] adopted Policies",
 			"Only available <when religion is enabled>",
 			"Gain a free [Mandir] [in this city]",
 			"Free [Great Prophet] appears"
@@ -948,7 +965,8 @@
 		"requiredTech": "Physics",
 		"quote": "'Architecture has recorded the great ideas of the human race. Not only every religious symbol, but every human thought has its page in that vast book.' - Victor Hugo",
 		"cost": 400,
-		"uniques": []
+		"uniques": [
+			"Requires [8] adopted Policies",]
 	},
 	{
 		"name": "Armory",
@@ -1026,6 +1044,7 @@
 		"culture": 1,
 		"isWonder": true,
 		"uniques": [
+			"Requires [11] adopted Policies",
 			"[+25]% [Culture] [in all cities]",
 			"Has [2] [Art/Artifact] Great Work slots"
 		],
@@ -1115,6 +1134,7 @@
 	},
 	{
 		"name": "Constabulary",
+		"requiredBuilding": "Jail",
 		"cost": 160,
 		"maintenance": 1,
 		"hurryCostModifier": 25,
@@ -1157,6 +1177,7 @@
 		"culture": 1,
 		"quote": "'Don't clap too hard - it's a very old building.' - John Osbourne",
 		"uniques": [
+			"Requires [10] adopted Policies",
 			"[+15]% Great Person generation [in this city]",
 			"[+10]% Great Person generation [in all cities]",
 			"Free Great Person"
@@ -1176,6 +1197,7 @@
 		"culture": 2,
 		"isWonder": true,
 		"uniques": [
+			"Requires [10] adopted Policies",
 			"Free [Great Writer] appears",
 			"Has [2] [Literature] Great Work slots",
 			"Reduces [Boredom] by [1] [in this city]",
@@ -1193,6 +1215,7 @@
 			"Great Engineer": 2
 		},
 		"uniques": [
+			"Requires [10] adopted Policies",
 			"[+15]% Strength <for [All] units> <when fighting in [Friendly Land] tiles>",
 			"Gain a free [Castle] [in this city]",
 			"[5] Unit Supply in this city"
@@ -1223,6 +1246,7 @@
 		"culture": 1,
 		"isWonder": true,
 		"uniques": [
+			"Requires [11] adopted Policies",
 			"Empire enters golden age"
 		],
 		"requiredTech": "Architecture",
@@ -1243,6 +1267,7 @@
 		},
 		"quote": "'Things always seem fairer when we look back at them, and it is out of that inaccessible tower of the past that Longing leans and beckons.' - James Russell Lowell",
 		"uniques": [
+			"Requires [12] adopted Policies",
 			"Reduces [Illiteracy] by [1] [in this city]",
 			"Free [Great Scientist] appears"
 		]
@@ -1262,6 +1287,7 @@
 		"culture": 2,
 		"isWonder": true,
 		"uniques": [
+			"Requires [11] adopted Policies",
 			"Free [Great Artist] appears",
 			"Only available <after adopting [Aesthetics]>",
 			"Has [3] [Art/Artifact] Great Work slots",
@@ -1327,6 +1353,7 @@
 		"culture": 1,
 		"isWonder": true,
 		"uniques": [
+			"Requires [18] adopted Policies",
 			"Free Social Policy",
 			"[+50]% Production when constructing [Armored] units [in this city]",
 			"Only available <after adopting [Order]>",
@@ -1521,6 +1548,7 @@
 		},
 		"quote": "'Pale Death beats equally at the poor man's gate and at the palaces of kings.' - Horace",
 		"uniques": [
+			"Requires [16] adopted Policies",
 			"Free [Great General] appears",
 			"[10] Unit Supply in this city"
 		]
@@ -1605,6 +1633,7 @@
 		},
 		"quote": "'We live only to discover beauty, all else is a form of waiting' - Kahlil Gibran",
 		"uniques": [
+			"Requires [15] adopted Policies",
 			"[-10]% Culture cost of adopting new Policies"
 		]
 	},
@@ -1688,6 +1717,7 @@
 		"culture": 1,
 		"isWonder": true,
 		"uniques": [
+			"Requires [18] adopted Policies",
 			"[+1 Production] from every specialist [in all cities]",
 			"Only available <after adopting [Freedom]>",
 			"Free Social Policy"
@@ -1705,6 +1735,7 @@
 		"happiness": 1,
 		"quote": "'This loss (of freedom) means the fading from human life of values infinitely precious to it. There only remain ironbound conditions of employment and trivial amusements for leisure.' - A.N. Whitehead",
 		"uniques": [
+			"Requires [20] adopted Policies",
 			"Must be next to [Coast]",
 			"Only available <after adopting [Autocracy]>",
 			"[+1 Happiness] per [2] social policies adopted",
@@ -1724,6 +1755,7 @@
 		},
 		"quote": "'...the location is one of the most beautiful to be found, holy and unapproachable, a worthy temple for the divine friend who has brought salvation and true blessing to the world.' - King Ludwig II of Bavaria",
 		"uniques": [
+			"Requires [14] adopted Policies",
 			"Must have an owned [{non-[Natural Wonder]} {Mountain}] within [2] tiles",
 			"[+1 Happiness, +1 Gold, +1 Culture] from every [Castle]"
 		]
@@ -1754,6 +1786,7 @@
 		"culture": 5,
 		"isWonder": true,
 		"uniques": [
+			"Requires [20] adopted Policies",
 			"[-10]% Culture cost of adopting new Policies"
 		],
 		"requiredTech": "Plastics",
@@ -1826,6 +1859,7 @@
 			"culture": 50
 		},
 		"uniques": [
+			"Requires [26] adopted Policies",
 			"Free Social Policy",
 			"Must be next to [Coast]",
 			"Has [2] [Music] Great Work slots"
@@ -1859,6 +1893,7 @@
 		"culture": 1,
 		"quote": "'Distrust and caution are the parents of security.' - Benjamin Franklin",
 		"uniques": [
+			"Requires [24] adopted Policies",
 			"Only available <when espionage is enabled>",
 			"[+10 Science] from every [Research Lab]"
 		]
@@ -1870,6 +1905,7 @@
 			"Great Merchant": 1
 		},
 		"uniques": [
+			"Requires [25] adopted Policies",
 			"[+1] population [in all cities]",
 			"[+1 Happiness] [in all cities]",
 			"Gain a free [Broadcast Tower] [in all cities]"
@@ -1889,6 +1925,7 @@
 		},
 		"quote": "'The wonder is, not that the field of stars is so vast, but that man has measured it.' - Anatole France",
 		"uniques": [
+			"Requires [27] adopted Policies",
 			"[+25]% Production when constructing [Spaceship part] units [in all cities]",
 			"Gain a free [Spaceship Factory] [in this city]",
 			"Free [Great Scientist] appears"
@@ -2560,6 +2597,7 @@
 		"faith": 4,
 		"quote": "'Seek the truth, hear the truth, learn the truth, love the truth, speak the truth, hold the truth, and defend the truth unto death.' - Jan Hus",
 		"uniques": [
+			"Requires [8] adopted Policies",
 			"Can only be built <in [Holy] cities>",
 			"Only available <when religion is enabled>"
 		]
@@ -2576,6 +2614,7 @@
 		},
 		"quote": "'I sell here, Sir, what all the world desires to have: Power.' - Matthew Boulton",
 		"uniques": [
+			"Requires [14] adopted Policies",
 			"Provides [4] [Coal]",
 			"Gain a free [Factory] [in this city]"
 		]
@@ -2588,6 +2627,7 @@
 		"culture": 1,
 		"quote": "'One of the hallmarks of a great nation is its ability to rise to its feet after a fall.'",
 		"uniques": [
+			"Requires [22] adopted Policies",
 			"Gain a free [Police Station] [in this city]",
 			"[100]% Unit Supply from the citizens of this city"
 		]
@@ -2601,6 +2641,7 @@
 		"culture": 1,
 		"quote": "'When you look at a vacuum in a quantum theory of fields, it isn't exactly nothing.' - Dr. Peter Higgs",
 		"uniques": [
+			"Requires [27] adopted Policies",
 			"Free Technology",
 			"Free Technology"
 		]

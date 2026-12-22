@@ -50,6 +50,10 @@ object PromotionAi {
 
     /** CvUnit::AI_promote: takes the best valued promotion while the unit has the XP, then looks again */
     fun promote(unit: MapUnit, random: Random) {
+        if (unit.civ.gameInfo.ruleset.modOptions.constants.promotionChoiceLikeVp) {
+            promoteWithVpSelector(unit)
+            return
+        }
         val rules = unit.civ.gameInfo.ruleset.ai
         while (unit.promotions.XP >= unit.promotions.xpForNextPromotion()) {
             var best: Promotion? = null
@@ -63,6 +67,25 @@ object PromotionAi {
                 }
             }
             unit.promotions.addPromotion((best ?: return).name)
+        }
+    }
+
+    /** VP's selector over Historia's scores, not its scorer; level counts paid Historia promotions. */
+    private fun promoteWithVpSelector(unit: MapUnit) {
+        val game = unit.civ.gameInfo
+        val rules = game.ruleset.ai
+        while (!unit.isDestroyed && unit.promotions.XP >= unit.promotions.xpForNextPromotion()) {
+            val effects = UnitEffects(unit, rules)
+            val candidates = unit.promotions.getAvailablePromotions().filter { promotion ->
+                rules.promotionAiOf(promotion.name)?.let { canTake(unit, it) } != false
+            }.asIterable()
+            val position = unit.getTile().position
+            val best = PromotionSelectorVp.select(candidates, game.ruleset.unitPromotions.values,
+                1 + unit.promotions.numberOfPromotions,
+                { promotion -> rawValue(unit, rules.promotionAiOf(promotion.name), effects, promotion) },
+                { promotion, bound -> promotionDraw(game.tileMap.mapParameters.seed.toUInt(), game.turns,
+                    position.x.toInt(), position.y.toInt(), promotionNameNumber(promotion.name), bound) }) ?: return
+            unit.promotions.addPromotion(best.name)
         }
     }
 
@@ -125,13 +148,17 @@ object PromotionAi {
      *  [effects] is the unit's, needed with a [def].
      */
     private fun rate(unit: MapUnit, def: PromotionAiDef?, effects: UnitEffects?, promotion: Promotion, random: Random): Int {
-        var value = 0
-        if (def != null && effects != null) {
-            if (!canTake(unit, def)) return 0
-            value = rowValue(unit, effects, def)
-        }
-        value += vpUniqueValue(unit, promotion)
+        if (def != null && effects != null && !canTake(unit, def)) return 0
+        var value = rawValue(unit, def, effects, promotion)
         if (value > 0) value += random.nextInt(ROLL_RANGE)
+        return value
+    }
+
+    /** Successor scoring intentionally bypasses the candidate-only canTake guard. */
+    private fun rawValue(unit: MapUnit, def: PromotionAiDef?, effects: UnitEffects?, promotion: Promotion): Int {
+        var value = 0
+        if (def != null && effects != null) value = rowValue(unit, effects, def)
+        value += vpUniqueValue(unit, promotion)
         return value
     }
 

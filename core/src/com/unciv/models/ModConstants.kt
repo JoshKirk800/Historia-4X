@@ -45,6 +45,9 @@ class ModConstants {
      * there is no production caller, so this switch changes nothing yet. */
     var promotionValueLikeVp: Boolean = false
 
+    /** Use VP-style promotion selection over Historia's existing scores. OFF until scorer and content closure. */
+    var promotionChoiceLikeVp: Boolean = false
+
     /** VP 5.4.8 IsPromotionValidForCivilianUnitType checks the specific civilian unit type. */
     var civilianPromotionApplicabilityLikeVp = false
 

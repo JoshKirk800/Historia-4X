@@ -126,8 +126,6 @@ class PromotionProjectionHealingTests {
             (PromotionProjectionCoverage.projectors.getValue("extraAttacks").candidate(unit, invalid) as PromotionProjection.Unprojectable).reason)
         assertEquals("Unmapped No movement cost to pillage modifiers in ${flag.name}",
             (PromotionProjectionCoverage.projectors.getValue("freePillageMoves").candidate(unit, flag) as PromotionProjection.Unprojectable).reason)
-        assertEquals("VP total attacks include an unresolved friendly promotion aura",
-            PromotionContextProjector.unavailable("numAttacks").reason)
     }
 
     @Test

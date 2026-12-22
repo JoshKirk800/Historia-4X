@@ -44,7 +44,7 @@ class PromotionProjectionTests {
         assertTrue((result["baseMoves"] as PromotionProjection.Unprojectable).reason.contains("baseMoves"))
         val coverage = PromotionProjectionCoverage.reportContext(unit)
         assertEquals(result.size, coverage.size)
-        assertEquals(32, coverage.count { it.result is PromotionProjection.Value })
+        assertEquals(44, coverage.count { it.result is PromotionProjection.Value })
     }
 
     @Test
@@ -416,8 +416,6 @@ class PromotionProjectionTests {
             (heal.candidate(unit, wrongHeal) as PromotionProjection.Unprojectable).reason)
         assertTrue(heal.candidateCoverage(wrongHeal) is PromotionProjection.Unprojectable)
         assertEquals("Instant heal is a candidate action, not an owned effect", (heal.own(unit) as PromotionProjection.Unprojectable).reason)
-        assertEquals("VP defense modifier includes an unresolved friendly promotion aura",
-            (PromotionProjectionCoverage.projectors.getValue("ownDefenseModifier").own(unit) as PromotionProjection.Unprojectable).reason)
     }
 
     @Test
@@ -436,10 +434,11 @@ class PromotionProjectionTests {
         assertTrue(free.name in unit.promotions.promotions)
         val attack = PromotionProjectionCoverage.projectors.getValue("ownAttackModifier")
         assertEquals(12, (attack.own(unit) as PromotionProjection.Value<*>).value)
-        assertTrue(PromotionProjectionCoverage.projectors.getValue("ownDefenseModifier").own(unit)
-            is PromotionProjection.Unprojectable)
+        val defense = PromotionProjectionCoverage.projectors.getValue("ownDefenseModifier")
+        assertEquals(0, (defense.own(unit) as PromotionProjection.Value<*>).value)
         unit.promotions.addPromotion(game.createUnitPromotion("[+5]% Strength <when defending>").name, isFree = true)
         assertEquals(12, (attack.own(unit) as PromotionProjection.Value<*>).value)
+        assertEquals(5, (defense.own(unit) as PromotionProjection.Value<*>).value)
     }
 
     @Test

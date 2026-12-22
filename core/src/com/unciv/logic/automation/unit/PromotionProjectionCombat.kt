@@ -146,10 +146,10 @@ object PromotionCombatProjectors {
         "ownAttackModifier" to PromotionUnitContextField { unit -> attack.own(unit) },
         "rangedAttackModifier" to PromotionCombatClassification.strength("rangedAttackModifier"),
         "defenseMod" to defense,
-        // getDefenseModifier also includes friendly area promotions, whose VP mapping is unavailable.
-        "ownDefenseModifier" to PromotionUnitContextField<Int> {
-            PromotionProjection.Unprojectable("VP defense modifier includes an unresolved friendly promotion aura")
-        },
+        // The scorer reads getDefenseModifier() (V:CvUnit.cpp:32591), which adds GetGiveDefenseModToUnit only with MOD_API_AREA_EFFECT_PROMOTIONS
+        // (V:CvUnit.cpp:19723-19730); the pinned CustomModOptions row API_AREA_EFFECT_PROMOTIONS is 0 (Community Patch NewCustomModOptions.xml:722), and
+        // no pinned promotion has GiveDefenseMod. What is left is the stored sum of the promotions' DefenseMod (V:CvUnit.cpp:28199).
+        "ownDefenseModifier" to PromotionUnitContextField { unit -> defense.own(unit) },
         "damageTakenMod" to Amount(UniqueType.DamageTakenModifier, enabled = {
             it.civ.gameInfo.ruleset.modOptions.constants.combatHealthStrengthLikeVp
         }),

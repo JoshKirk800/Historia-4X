@@ -84,7 +84,7 @@ object PromotionContextProjector {
     private fun flavor(flavor: Flavor) = direct { it.civ.ai.personality(flavor) }
 
     /** VP uses the unit entry's domain (V:CvUnit.cpp:14652-14656), not the current tile or embarked state. */
-    private fun domain(unit: MapUnit): PromotionProjection<PromotionValueVpDomain> = when (unit.baseUnit.type.getMovementType()) {
+    internal fun domain(unit: MapUnit): PromotionProjection<PromotionValueVpDomain> = when (unit.baseUnit.type.getMovementType()) {
         UnitMovementType.Land -> PromotionProjection.Value(PromotionValueVpDomain.LAND)
         UnitMovementType.Water -> PromotionProjection.Value(PromotionValueVpDomain.SEA)
         UnitMovementType.Air -> PromotionProjection.Value(PromotionValueVpDomain.AIR)
@@ -104,7 +104,7 @@ object PromotionContextProjector {
      * 20618-20622, 34201); the pinned database has no era combat rows. The generated ruleset writes Combat as `strength`, except
      * that an air unit without Combat takes its ranged strength (tools/rulegen/units.py), so only land and sea units are decided.
      */
-    private fun isCombatUnit(unit: MapUnit): PromotionProjection<Boolean> = when (val result = domain(unit)) {
+    internal fun isCombatUnit(unit: MapUnit): PromotionProjection<Boolean> = when (val result = domain(unit)) {
         is PromotionProjection.Unprojectable -> result
         is PromotionProjection.Value -> when (result.value) {
             PromotionValueVpDomain.LAND, PromotionValueVpDomain.SEA -> PromotionProjection.Value(unit.baseUnit.strength > 0)
@@ -167,13 +167,10 @@ object PromotionContextProjector {
         return PromotionProjection.Value(result)
     }
 
-    private fun domainExclusion(unit: MapUnit, field: String): PromotionProjection<Boolean> = when (val result = domain(unit)) {
+    private fun canAirPatrol(unit: MapUnit): PromotionProjection<Boolean> = when (val result = domain(unit)) {
         is PromotionProjection.Unprojectable -> result
-        is PromotionProjection.Value -> when (field) {
-            "everFortifiable" -> if (result.value != PromotionValueVpDomain.LAND) PromotionProjection.Value(false) else unavailable(field)
-            "canAirPatrol" -> if (result.value != PromotionValueVpDomain.AIR) PromotionProjection.Value(false) else unavailable(field)
-            else -> unavailable(field)
-        }
+        is PromotionProjection.Value ->
+            if (result.value != PromotionValueVpDomain.AIR) PromotionProjection.Value(false) else unavailable("canAirPatrol")
     }
 
     private fun ownAmount(unit: MapUnit, type: UniqueType, includeCivilization: Boolean): PromotionProjection<Int> {
@@ -214,10 +211,8 @@ object PromotionContextProjector {
         },
         "seaDomain" to domainFlag { it == PromotionValueVpDomain.SEA },
         "airDomain" to domainFlag { it == PromotionValueVpDomain.AIR },
-        // VP can never fortify at sea or in the air, nor air patrol outside the air domain
-        // (V:CvUnit.cpp:17997-18000, V:CvUnit.cpp:6696-6710). Other cases need more evidence.
-        "everFortifiable" to PromotionUnitContextField { domainExclusion(it, "everFortifiable") },
-        "canAirPatrol" to PromotionUnitContextField { domainExclusion(it, "canAirPatrol") },
+        // VP can never air patrol outside the air domain (V:CvUnit.cpp:6696-6710); an air unit's canAirDefend needs more evidence.
+        "canAirPatrol" to PromotionUnitContextField { canAirPatrol(it) },
         "plotOwnerAtWar" to direct { it.currentTile.getOwner()?.isAtWarWith(it.civ) == true },
         "needAir" to direct { it.civ.ai.isMilitaryStrategyActive("MILITARYAISTRATEGY_NEED_AIR") },
         "goodyHutsEnabled" to direct { !it.civ.gameInfo.tileMap.mapParameters.noRuins },
@@ -239,7 +234,7 @@ object PromotionContextProjector {
                 is PromotionProjection.Unprojectable -> extra
             }
         },
-    )
+    ) + PromotionUnitScalarProjectors.projectors
 
     fun project(unit: MapUnit): Map<String, PromotionProjection<*>> =
         PromotionProjectionCoverage.fieldFamilies.filterValues { it == PromotionProjectionFamily.CONTEXT }.keys.associateWith { field ->
@@ -250,19 +245,10 @@ object PromotionContextProjector {
         when (field) {
             "level" -> "VP stores level separately; promotion count cannot reconstruct conversion or leader promotion history"
             "baseMoves" -> "VP baseMoves(false) includes team, trait and monopoly modifiers not represented by getMaxMovement"
-            "canAttackRanged" -> "VP ranged attack capability is not established by range or ranged strength"
-            "mounted" -> "The VP unit type mounted flag is not established by a Historia unit filter"
-            "everFortifiable" -> "Current fortify eligibility is not VP ever-fortifiable"
-            "baseCombatStrength" -> "VP runtime base combat strength is not established by unit type strength"
-            "allies", "allianceCap" -> "VP city-state alliance count and strength cap lack a verified mapping"
-            "range" -> "Historia range has not been proven equivalent to VP GetRange"
-            "numAttacks" -> "VP total attacks include an unresolved friendly promotion aura"
-            "canMoveAfterAttacking" -> "Owned effects and VP move-after-attack semantics need a verified mapping"
-            "ignoreTerrainCost" -> "Conditional and scoped terrain-cost effects need a verified VP mapping"
             "canAirPatrol" -> "VP air patrol eligibility is not current interception action eligibility"
-            "ownNumInterceptions" -> "VP base interception count and unit eligibility need a verified mapping"
-            "canAirSweep" -> "VP air sweep eligibility is not established by Historia action eligibility"
-            "visibilityRange" -> "VP visibility range and Historia current tile sight are not proven equivalent"
+            "visibilityRange" ->
+                "VP visibility adds the game handicap vision bonus (HANDICAP_IMMORTAL and HANDICAP_DEITY have one for AI and City-State units, " +
+                    "V:CvUnit.cpp:14692-14699) and has embarked and trade rules; Historia's sight has none of these"
             else -> "No verified context mapping for $field"
         }
     )

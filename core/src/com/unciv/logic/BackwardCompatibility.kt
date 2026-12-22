@@ -8,6 +8,7 @@ import com.unciv.logic.civilization.managers.TechManager
 import com.unciv.models.ruleset.ModOptions
 import com.unciv.models.ruleset.PerpetualConstruction
 import com.unciv.models.ruleset.Ruleset
+import com.unciv.models.ruleset.unique.UniqueType
 import yairm210.purity.annotations.Readonly
 
 /**
@@ -282,6 +283,30 @@ object BackwardCompatibility {
                     unit.turnsFortified = turns.toInt()
                     unit.action = "Fortify$heal"
                 }
+            }
+        }
+    }
+
+    /**
+     *  A unit gets the free promotions of its base unit when it is made (TileMap.placeUnitNearTile), so a unit made while the ruleset wrote the effects of a
+     *  Vox Populi free promotion as uniques of the base unit (Cover I of the Catapult, Armor Plating I of the Tank, ...) has no such promotion in its set,
+     *  and loses the effect when the ruleset lists the promotion instead. Gives such a unit the free promotions of its base unit that it lacks.
+     *
+     *  Promotions that replace themselves after combat ([UniqueType.PostCombatRandomPromotion]) are left out: a unit that no longer has one has used it up.
+     *  A promotion is only ever added here, never given back XP or counted as chosen, as for any free promotion.
+     */
+    fun GameInfo.addMissingFreePromotions() {
+        for (civInfo in civilizations) {
+            for (unit in civInfo.units.getCivUnits()) {
+                var added = false
+                for (name in unit.baseUnit.promotions) {
+                    if (name in unit.promotions.promotions) continue
+                    val promotion = ruleset.unitPromotions[name] ?: continue
+                    if (promotion.hasUnique(UniqueType.PostCombatRandomPromotion)) continue
+                    unit.promotions.promotions.add(name)
+                    added = true
+                }
+                if (added) unit.updateUniques()
             }
         }
     }

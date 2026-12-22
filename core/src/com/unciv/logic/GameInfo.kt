@@ -5,6 +5,7 @@ import com.unciv.Constants
 import com.unciv.GUI
 import com.unciv.UncivGame
 import com.unciv.json.json
+import com.unciv.logic.BackwardCompatibility.addMissingFreePromotions
 import com.unciv.logic.BackwardCompatibility.convertFortify
 import com.unciv.logic.BackwardCompatibility.ensureUnitIds
 import com.unciv.logic.BackwardCompatibility.migrateGreatGeneralPools
@@ -886,6 +887,7 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
 
 
         convertFortify()
+        addMissingFreePromotions()
 
         updateCivilizationState()
 

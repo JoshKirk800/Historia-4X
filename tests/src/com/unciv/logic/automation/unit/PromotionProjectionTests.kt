@@ -143,14 +143,14 @@ class PromotionProjectionTests {
 
     @Test
     fun `real ruleset coverage matches independent JSON census`() {
-        // Generated independently from unique texts by logs/promotion-projection-l3c-check.py.
+        // Generated independently from unique texts by logs/promotion-projection-l3c-check.py and logs/p6-projection-l6-census.py.
         val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
         val report = PromotionProjectionCoverage.report(game.ruleset)
         assertEquals(170, report.size)
         assertEquals(237, PromotionProjectionCoverage.fieldFamilies.size)
         assertEquals(0, report.count { it.admitted })
-        val counts = mapOf("combatPercent" to 80, "instantHeal" to 170, "attackMod" to 84,
-            "rangedAttackModifier" to 81, "defenseMod" to 86, "damageTakenMod" to 170,
+        val counts = mapOf("combatPercent" to 158, "instantHeal" to 170, "attackMod" to 158,
+            "rangedAttackModifier" to 158, "defenseMod" to 158, "damageTakenMod" to 170,
             "maxHitPointsChange" to 170, "extraFlankPower" to 170,
             "damageReductionCityAssault" to 170, "extraAttacks" to 170, "rangeChange" to 170,
             "sameTileHealChange" to 170, "adjacentTileHealChange" to 170, "alwaysHeal" to 170,
@@ -158,8 +158,12 @@ class PromotionProjectionTests {
             "amphib" to 170, "river" to 170, "landAirDefenseValue" to 170, "interceptionCombatModifier" to 170,
             "interceptChanceChange" to 170, "airInterceptRangeChange" to 170, "airSweepCombatModifier" to 170,
             "evasionChange" to 170, "numInterceptionChange" to 170, "interceptionDefenseDamageModifier" to 170,
-            "plagueApplyChances" to 170, "blockedPromotionCount" to 170, "splashDamage" to 170, "aoeDamageOnKill" to 170)
-        assertEquals(35369, report.sumOf { row -> row.fields.count { it.result is PromotionProjection.Unprojectable } })
+            "plagueApplyChances" to 170, "blockedPromotionCount" to 170, "splashDamage" to 170, "aoeDamageOnKill" to 170,
+            "attackAboveHealth" to 158, "attackBelowHealth" to 158, "attackWounded" to 158, "cityAttack" to 158,
+            "openAttack" to 153, "openRangedAttack" to 153, "openDefense" to 154, "roughAttack" to 157,
+            "roughRangedAttack" to 157, "roughDefense" to 157, "outsideFriendlyLands" to 157,
+            "hpHealedIfDefeatEnemy" to 170, "extraWithdrawal" to 170, "flankAttack" to 162, "ignoreZoc" to 170)
+        assertEquals(32676, report.sumOf { row -> row.fields.count { it.result is PromotionProjection.Unprojectable } })
         for (field in PromotionProjectionCoverage.fieldFamilies.keys) {
             val projected = report.count { row -> row.fields.single { it.field == field }.result is PromotionProjection.Value }
             assertEquals(field, counts[field] ?: 0, projected)
@@ -248,8 +252,8 @@ class PromotionProjectionTests {
         assertEquals(listOf(UniqueType.Strength, UniqueType.Strength), effects.map { it.template })
         assertEquals(listOf("vs units above half health"), effects[0].modifiers)
         assertEquals(listOf("when fighting in [Foreign Land] tiles"), effects[1].modifiers)
-        val result = PromotionCombatPercentProjector.total(effects) as PromotionProjection.Unprojectable
-        assertTrue(result.reason.contains("Conditional strength"))
+        // Each condition is another field's: the generic subtotal takes neither.
+        assertEquals(0, (PromotionCombatPercentProjector.total(effects) as PromotionProjection.Value).value)
     }
 
     @Test
@@ -268,9 +272,9 @@ class PromotionProjectionTests {
         val promotion = game.createUnitPromotion("[+5]% Strength", "[+2] Movement <when attacking>",
             "[+15]% Strength <vs units above half health>")
         val effects = PromotionEffectProvenance.candidate(promotion)
-        val subtotal = unconditionalStrengthTotals(effects) as PromotionProjection.Value
+        val subtotal = PromotionStrengthClassifier.totals(effects, "combatPercent") as PromotionProjection.Value
         assertEquals(5, subtotal.value.total)
-        assertTrue(unconditionalStrengthTotals(listOf(effects[0].copy(parameters = listOf("invalid"))))
+        assertTrue(PromotionStrengthClassifier.totals(listOf(effects[0].copy(parameters = listOf("invalid"))), "combatPercent")
             is PromotionProjection.Unprojectable)
         val separate = game.createUnitPromotion("[+5]% Strength", "[+2] Movement <when attacking>")
         assertEquals(5, (PromotionCombatPercentProjector.total(PromotionEffectProvenance.candidate(separate))
@@ -293,7 +297,7 @@ class PromotionProjectionTests {
         status.setTransients(unit)
         unit.statusMap[statusPromotion.name] = status
         unit.updateUniques()
-        val totals = unconditionalStrengthTotals(PromotionEffectProvenance.own(unit)) as PromotionProjection.Value
+        val totals = PromotionStrengthClassifier.totals(PromotionEffectProvenance.own(unit), "combatPercent") as PromotionProjection.Value
         assertEquals(6, totals.value.bySource[PromotionEffectSource.GLOBAL_UNIT])
         assertEquals(7, totals.value.bySource[PromotionEffectSource.STATUS])
     }
@@ -342,7 +346,7 @@ class PromotionProjectionTests {
         assertTrue(candidate("instantHeal", "[This Unit] heals [50] HP", "[This Unit] heals [50] HP", skip)
             is PromotionProjection.Unprojectable)
         assertEquals(false, (candidate("instantHeal", "[+5] Movement") as PromotionProjection.Value<*>).value)
-        assertTrue(candidate("attackMod", "[+15]% Strength <vs units above half health>") is PromotionProjection.Unprojectable)
+        assertEquals(0, (candidate("attackMod", "[+15]% Strength <vs units above half health>") as PromotionProjection.Value<*>).value)
     }
 
     @Test
@@ -425,7 +429,7 @@ class PromotionProjectionTests {
         assertTrue(PromotionProjectionCoverage.projectors.getValue("ownDefenseModifier").own(unit)
             is PromotionProjection.Unprojectable)
         unit.promotions.addPromotion(game.createUnitPromotion("[+5]% Strength <when defending>").name, isFree = true)
-        assertTrue(attack.own(unit) is PromotionProjection.Unprojectable)
+        assertEquals(12, (attack.own(unit) as PromotionProjection.Value<*>).value)
     }
 
     @Test
@@ -446,7 +450,7 @@ class PromotionProjectionTests {
         val unit = game.addUnit(base.name, civ, game.getTile(0, 0))
         unit.promotions.addPromotion(promotion.name, isFree = true)
         val snapshot = PromotionEffectProvenance.own(unit)
-        val totals = unconditionalStrengthTotals(snapshot) as PromotionProjection.Value
+        val totals = PromotionStrengthClassifier.totals(snapshot, "combatPercent") as PromotionProjection.Value
         assertEquals(15, totals.value.total)
         assertEquals(2, totals.value.bySource[PromotionEffectSource.UNIT])
         assertEquals(4, totals.value.bySource[PromotionEffectSource.UNIT_TYPE])

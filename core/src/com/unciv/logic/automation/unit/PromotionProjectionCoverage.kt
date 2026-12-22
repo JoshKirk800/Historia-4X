@@ -92,8 +92,8 @@ object PromotionProjectionCoverage {
         mapOf("combatPercent" to PromotionCombatPercentProjector, "terrains.movementCost" to PromotionTerrainMovementCost,
             "features.movementCost" to PromotionFeatureMovementCost) +
             PromotionContextProjector.projectors +
-            PromotionCombatProjectors.projectors + PromotionHealingProjectors.projectors + PromotionMovementProjectors.projectors +
-            PromotionTerrainEffects.projectors + PromotionFeatureEffects.projectors + PromotionMatchupEffects.projectors
+            PromotionCombatProjectors.projectors + PromotionCombatClassification.projectors + PromotionHealingProjectors.projectors +
+            PromotionMovementProjectors.projectors + PromotionTerrainEffects.projectors + PromotionFeatureEffects.projectors + PromotionMatchupEffects.projectors
 
     /** Context availability depends on the live unit, not the candidate promotion. */
     fun reportContext(unit: MapUnit): List<PromotionFieldCoverage> = fieldFamilies.mapNotNull { (field, family) ->
@@ -134,7 +134,7 @@ object PromotionProjectionCoverage {
     }
 }
 
-/** Unconditional strength is a structural subtotal; additional conditional strength remains separate. */
+/** The generic strength subtotal: conditional strength is summed by the field that reads its condition (see [PromotionStrengthClassifier]). */
 object PromotionCombatPercentProjector : PromotionFieldProjector<Int> {
     override fun candidate(unit: MapUnit, promotion: Promotion): PromotionProjection<Int> =
         total(PromotionEffectProvenance.candidate(promotion))
@@ -147,12 +147,6 @@ object PromotionCombatPercentProjector : PromotionFieldProjector<Int> {
             is PromotionProjection.Unprojectable -> result
         }
 
-    fun total(effects: List<PromotionEffect>): PromotionProjection<Int> {
-        if (effects.any { it.template == com.unciv.models.ruleset.unique.UniqueType.Strength && it.modifiers.isNotEmpty() })
-            return PromotionProjection.Unprojectable("Conditional strength needs a verified field mapping")
-        return when (val result = unconditionalStrengthTotals(effects)) {
-            is PromotionProjection.Value -> PromotionProjection.Value(result.value.total)
-            is PromotionProjection.Unprojectable -> result
-        }
-    }
+    fun total(effects: List<PromotionEffect>): PromotionProjection<Int> =
+        PromotionStrengthClassifier.total(effects, "combatPercent")
 }

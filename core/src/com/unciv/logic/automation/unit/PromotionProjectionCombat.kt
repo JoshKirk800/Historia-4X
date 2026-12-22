@@ -8,15 +8,13 @@ import com.unciv.models.ruleset.unit.Promotion
 object PromotionCombatProjectors {
     private class Amount(
         private val type: UniqueType,
-        private val modifier: String? = null,
         private val enabled: (MapUnit) -> Boolean = { true },
     ) : PromotionFieldProjector<Int> {
         private fun total(effects: List<PromotionEffect>): PromotionProjection<Int> {
             var total = 0
             for (effect in effects) {
                 if (effect.template != type) continue
-                if (modifier != null && effect.modifiers.isEmpty()) continue
-                if (effect.modifiers != listOfNotNull(modifier))
+                if (effect.modifiers.isNotEmpty())
                     return PromotionProjection.Unprojectable("Unmapped $type modifiers in ${effect.identity.historiaName}")
                 val amount = effect.parameters.singleOrNull()?.toIntOrNull()
                     ?: return PromotionProjection.Unprojectable("Invalid $type amount in ${effect.identity.historiaName}")
@@ -130,8 +128,8 @@ object PromotionCombatProjectors {
         }
     }
 
-    private val attack = Amount(UniqueType.Strength, "when attacking")
-    private val defense = Amount(UniqueType.Strength, "when defending")
+    private val attack = PromotionCombatClassification.strength("attackMod")
+    private val defense = PromotionCombatClassification.strength("defenseMod")
     private val splash = Amount(UniqueType.SplashDamageVpPromotion, enabled = {
         it.civ.gameInfo.ruleset.modOptions.constants.splashDamageLikeVp
     })
@@ -146,7 +144,7 @@ object PromotionCombatProjectors {
         "instantHeal" to InstantHeal,
         "attackMod" to attack,
         "ownAttackModifier" to PromotionUnitContextField { unit -> attack.own(unit) },
-        "rangedAttackModifier" to Amount(UniqueType.Strength, "when making a ranged attack"),
+        "rangedAttackModifier" to PromotionCombatClassification.strength("rangedAttackModifier"),
         "defenseMod" to defense,
         // getDefenseModifier also includes friendly area promotions, whose VP mapping is unavailable.
         "ownDefenseModifier" to PromotionUnitContextField<Int> {

@@ -48,17 +48,6 @@ fun sumPromotionEffects(
     return PromotionProjection.Value(PromotionEffectTotals(totals.toMap(), totals.values.sum()))
 }
 
-/** Structural subtotal, not a VP scorer field: conditional strength is retained separately. */
-fun unconditionalStrengthTotals(effects: List<PromotionEffect>): PromotionProjection<PromotionEffectTotals> =
-    sumPromotionEffects(effects) { effect ->
-        if (effect.template != UniqueType.Strength || effect.modifiers.isNotEmpty()) PromotionProjection.Value(null)
-        else {
-            val amount = effect.parameters.singleOrNull()?.toIntOrNull()
-            if (amount == null) PromotionProjection.Unprojectable("Invalid strength amount in ${effect.identity.historiaName}: ${effect.text}")
-            else PromotionProjection.Value(amount)
-        }
-    }
-
 /** Later field readers implement this contract without consulting legacy PromotionAiDef weights. */
 interface PromotionFieldProjector<T> {
     fun candidate(unit: MapUnit, promotion: Promotion): PromotionProjection<T>

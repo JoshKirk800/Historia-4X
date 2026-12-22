@@ -352,7 +352,7 @@ class PlotDanger(private val civ: Civilization, previouslyKnown: Set<Int> = empt
             return AirInterception.interceptionDamageLikeVp(interceptor,
                 SimCombatant(target, targetTile, target.health.coerceAtLeast(1)), targetTile, EXPECTED_RANDOMNESS).coerceAtMost(target.health)
         val damage = BattleDamage.calculateDamageToDefender(MapUnitCombatant(interceptor), SimCombatant(target, targetTile, target.health.coerceAtLeast(1)),
-            targetTile, EXPECTED_RANDOMNESS, fullHealthScale = true)
+            targetTile, EXPECTED_RANDOMNESS, fullHealthScale = true, damageChange = false)
         val factor = (1f + interceptor.interceptDamagePercentBonus() / 100f) * target.receivedInterceptDamageFactor()
         return (damage * factor).toInt().coerceAtMost(target.health)
     }

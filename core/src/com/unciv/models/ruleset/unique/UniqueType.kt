@@ -1054,6 +1054,21 @@ enum class UniqueType(
     RangedFlankAttack("Ranged attacks get the flanking bonus", UniqueTarget.Unit,
         docDescription = "A ranged unit's attack on a unit gets the flanking bonus, as a melee attack does: for each enemy combat unit next to the target (other than the attacker) of the same domain, " +
             "10% (changed by `% to Flank Attack bonuses`, and counted by `extra flanking power` with the switch `flankPowerLikeVp`). Not in the tactical simulation. Only read with the ModConstants switch `promotionStrengthColumnsLikeVp`."),
+    /** VP 5.4.8 UnitPromotions.ChangeDamageValue (CvUnit::setPromotionActive, V:CvUnit.cpp:28115), read by CvUnit::getMeleeCombatDamageCity (V:CvUnit.cpp:5297), CvUnit::getMeleeCombatDamage (V:CvUnit.cpp:5372, 5399),
+     *  CvUnit::GetRangeCombatDamage (V:CvUnit.cpp:17792), CvUnit::GetAirStrikeDefenseDamage (V:CvUnit.cpp:17868-17906) and CvCity::rangeCombatDamage (V:CvCity.cpp:33329). */
+    ChangeDamageValue("[amount] damage taken in each combat", UniqueTarget.Unit,
+        docDescription = "Added to the damage this unit takes in every fight it is dealt damage in (a negative amount protects it), after the percentage modifiers, and the damage is never below 0: melee attacks and retaliation, " +
+            "ranged attacks (also by cities), air strikes and air sweeps, and what an air unit takes from the unit it bombs. Not the damage a city takes, not the damage an air unit takes from a city or from interception, " +
+            "not splash or tile damage, not terrain or enemy-territory damage. Amounts stack additively. Only read with the ModConstants switch `promotionCombatResultColumnsLikeVp`."),
+    /** VP 5.4.8 UnitPromotions.TileDamageIfNotMoved (CvUnit::setPromotionActive, V:CvUnit.cpp:28026; CvUnitCombat::ResolveRangedUnitVsCombat, V:CvUnitCombat.cpp:865-867, 1000-1002; CvUnit::DoExtraPlotDamage, V:CvUnit.cpp:22241-22271). */
+    TileDamageIfNotMoved("Ranged attacks deal [amount] extra damage to every enemy unit on the target tile when the unit has not moved", UniqueTarget.Unit,
+        docDescription = "When this ranged (not air) unit attacks without having moved or attacked this turn, every enemy unit on the target tile (also those in a city, not trade units, no fortification exception) takes " +
+            "the lesser of this amount and the damage the attack deals, before the attack's own damage. A unit that would be killed by the attack anyway is left to it. " +
+            "Amounts stack additively. Only read with the ModConstants switch `promotionCombatResultColumnsLikeVp`."),
+    /** VP 5.4.8 UnitPromotions.InfluenceFromCombatXpTimes100 (CvUnit::setPromotionActive, V:CvUnit.cpp:28117; CvUnit::changeExperienceTimes100, V:CvUnit.cpp:21996-22030). */
+    InfluenceFromCombatXp("[relativeAmount]% of the experience from combat is gained as influence with the nearest City-State", UniqueTarget.Unit,
+        docDescription = "A major civilization's unit that gains experience in combat also gives its civilization influence with the nearest City-State it has met (not at war, not permanently allied, not unable to have an ally) equal to this " +
+            "percentage of the experience, before the experience cap. Amounts stack additively; only a positive total counts. Only read with the ModConstants switch `promotionCombatResultColumnsLikeVp`."),
     /** VP 5.4.8 UnitPromotions_Terrains / _Features.IgnoreTerrainCostIn (CvUnit::isIgnoreTerrainCostIn, isIgnoreFeatureCostIn; CvUnitMovement::GetCostsForMove). */
     IgnoresTerrainCostIn("Ignores terrain cost in [tileFilter] tiles", UniqueTarget.Unit,
         docDescription = "Entering a matching tile costs 1 movement instead of the terrain's cost (the river crossing still takes the whole turn), before the unit's half-movement and extra movement cost " +

@@ -14,10 +14,10 @@ import com.unciv.models.ruleset.unit.Promotion
  * - VP's pinned database and loader never populate it (see [inert]), so every promotion has zero or false there and Historia, whose
  *   ruleset is the source of the promotion data, has nothing to carry: those are projected as zero;
  * - VP's data does populate it and Historia has no effect for it: it is not registered and its reason is in
- *   [PromotionProjectionCoverage] (rough from, recon change, extra XP on kill, goody hut yield, conditional promotions; the combat columns
- *   tile damage, damage value, combat XP influence; the ranged defense filter). The strength columns attack fortified, ranged flank, no adjacent
- *   unit, combat change, fortified modifier and City-State alliance strength have a Historia unique each (read behind
- *   `promotionStrengthColumnsLikeVp`) and are projected in [PromotionCombatProjectors] and here (ranged flank).
+ *   [PromotionProjectionCoverage] (rough from, recon change, extra XP on kill, goody hut yield, conditional promotions; the ranged defense filter).
+ *   The strength columns attack fortified, ranged flank, no adjacent unit, combat change, fortified modifier and City-State alliance strength have
+ *   a Historia unique each (read behind `promotionStrengthColumnsLikeVp`) and are projected in [PromotionCombatProjectors] and here (ranged flank);
+ *   so have the combat result columns tile damage, damage value and combat XP influence (behind `promotionCombatResultColumnsLikeVp`).
  *
  * `Strength` shaped columns (friendly lands, fully healed attack) are read by [PromotionStrengthClassifier], which also owns their
  * conditional shapes.

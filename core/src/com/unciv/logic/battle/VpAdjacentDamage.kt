@@ -63,8 +63,30 @@ fun vpAdjacentVictims(attacker: MapUnit, targetTile: Tile, requireRangeStrike: B
  */
 fun dealVpAdjacentDamage(attacker: MapUnit, targetTile: Tile, amount: Int, requireRangeStrike: Boolean = true) {
     if (amount < 1) return
+    damageVpVictims(attacker, vpAdjacentVictims(attacker, targetTile, requireRangeStrike), amount, "splash damage")
+}
+
+/**
+ * Snapshot the victims of CvUnit::DoExtraPlotDamage (V:CvUnit.cpp:22241-22271): every unit on [targetTile], also in a city and the
+ * primary defender, whose civilization is at war with the attacker and that is not a trade unit. A fortification does not spare a unit.
+ */
+fun vpTileVictims(attacker: MapUnit, targetTile: Tile): List<MapUnit> =
+    targetTile.getUnits().filter { attacker.civ.isAtWarWith(it.civ) && !it.civ.tradeRoutes.isTradeUnit(it.baseUnit) }.toList()
+
+/**
+ * Apply CvUnit::DoExtraPlotDamage of TileDamageIfNotMoved (V:CvUnit.cpp:22241-22271) without another combat or attack XP; kill yields as for splash damage.
+ * The original hits the primary defender too, and its attack kills it anyway when [amount] is as high as its health: that unit ([primary]) is
+ * left to the attack so that it is destroyed once, which ends in the same state.
+ */
+fun dealVpTileDamage(attacker: MapUnit, targetTile: Tile, amount: Int, primary: MapUnit?) {
+    if (amount < 1) return
+    val victims = vpTileVictims(attacker, targetTile).filter { it !== primary || amount < it.health }
+    damageVpVictims(attacker, victims, amount, "tile damage")
+}
+
+private fun damageVpVictims(attacker: MapUnit, victims: List<MapUnit>, amount: Int, kind: String) {
     val attackerCombatant = MapUnitCombatant(attacker)
-    for (victim in vpAdjacentVictims(attacker, targetTile, requireRangeStrike)) {
+    for (victim in victims) {
         val defender = MapUnitCombatant(victim)
         val lethal = amount >= victim.health
         if (lethal && victim.isMilitary()) {
@@ -74,7 +96,7 @@ fun dealVpAdjacentDamage(attacker: MapUnit, targetTile: Tile, amount: Int, requi
         val position = victim.currentTile.position
         defender.takeDamage(amount)
         victim.civ.addNotification(
-            "An enemy [${attacker.name}] damaged our [${victim.name}] with splash damage",
+            "An enemy [${attacker.name}] damaged our [${victim.name}] with $kind",
             LocationAction(position, attacker.currentTile.position), NotificationCategory.War,
             attacker.name, if (lethal) NotificationIcon.Death else NotificationIcon.War, victim.name
         )

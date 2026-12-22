@@ -566,6 +566,13 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
                         ))
                     }
                 }
+                UniqueType.ConditionalInfluentialWithAll, UniqueType.ConditionalContentIdeology,
+                UniqueType.ConditionalTierThreeTenets -> {
+                    if (built)
+                        yield(RejectionReasonType.CanOnlyBeBuiltInSpecificCities.toInstance(unique.text, shouldShow = true))
+                    else
+                        yield(RejectionReasonType.ShouldNotBeDisplayed.toInstance())
+                }
                 else -> {
                     if (built)
                         yield(RejectionReasonType.CanOnlyBeBuiltInSpecificCities.toInstance(unique.text))

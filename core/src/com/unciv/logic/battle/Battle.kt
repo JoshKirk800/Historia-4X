@@ -53,6 +53,7 @@ object Battle {
      * should skip calling this and treat the attack as always still possible.
      */
     fun movePreparingAttack(attacker: MapUnitCombatant, attackableTile: AttackableTile, tryHealPillage: Boolean = false): Boolean {
+        if (!attacker.unit.isNuclearWeapon() && !TargetHelper.canAttackDomain(attacker, attackableTile.tileToAttack, attackableTile.tileToAttackFrom)) return false
         val tilesMovedThrough = attacker.unit.movement.getDistanceToTiles().getPathToTile(attackableTile.tileToAttackFrom)
         attacker.unit.movement.moveToTile(attackableTile.tileToAttackFrom)
         /**
@@ -116,6 +117,7 @@ object Battle {
     }
 
     fun attack(attacker: ICombatant, defender: ICombatant): DamageDealt {
+        if (!TargetHelper.canAttackDomain(attacker, defender.getTile())) return DamageDealt.None
         debug("%s %s attacked %s %s", attacker.getCivInfo().civID, attacker.getName(), defender.getCivInfo().civID, defender.getName())
         val attackedTile = defender.getTile()
         recordForArchaeology(attacker, defender, attackedTile)

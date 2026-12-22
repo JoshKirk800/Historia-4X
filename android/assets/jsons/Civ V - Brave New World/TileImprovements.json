@@ -17,7 +17,7 @@
 		"terrainsCanBeBuiltOn": ["Forest"],
 		"production": 1,
 		"turnsToBuild": 7,
-		"techRequired": "Construction",
+		"techRequired": "Metal Casting",
 		"uniques": ["[+1 Production] <after discovering [Scientific Theory]>", "Pillaging this improvement yields approximately [+10 Gold]"],
 		"shortcutKey": "L"
 	},
@@ -219,8 +219,10 @@
 	{
 		"name": "Manufactory",
 		"terrainsCanBeBuiltOn": ["Land"],
-		"production": 4,
-		"uniques": ["Great Improvement", "Can be built on tiles with any resource", "[+1 Production] <after discovering [Chemistry]>", "Will not be replaced by automated units",
+		"production": 6,
+		"uniques": ["Great Improvement", "Can be built on tiles with any resource",
+            "[+3 Production] <after discovering [Metal Casting]>", "[+3 Production] <after discovering [Fertilizer]>", "[+3 Production] <after discovering [Combined Arms]>",
+            "Will not be replaced by automated units",
             "Removes removable features when built", "Pillaging this improvement yields approximately [+20 Gold]"]
 	},
 	{
@@ -253,6 +255,38 @@
 	},
 
 	//Civilization unique improvements
+	// Oppidum: Celts.sql:60-160 of Vox Populi; built by a Great Scientist, Merchant, Engineer or General. Not written: NoTwoAdjacent, the +2 Production/Gold/Science of the New Deal
+	{
+		"name": "Oppidum",
+		"uniqueTo": "Celts",
+		"terrainsCanBeBuiltOn": ["Land"],
+		"food": 2,
+		"production": 1,
+		"gold": 1,
+		"science": 1,
+		"culture": 1,
+		"faith": 1,
+		"uniques": ["Great Improvement", "Can be built on tiles with any resource", "Removes removable features when built", "Will not be replaced by automated units",
+			"Gives a defensive bonus of [100]%",
+			"[+1 Production, +1 Culture] <after discovering [Metal Casting]>",
+			"[+1 Gold, +1 Science] <after discovering [Physics]>",
+			"[+1 Food, +1 Culture] <after discovering [Guilds]>",
+			"[+1 Science, +1 Culture] <after discovering [Chemistry]>",
+			"[+1 Food, +1 Faith] <after discovering [Architecture]>",
+			"[+1 Gold, +1 Culture] <after discovering [Railroads]>",
+			"[+1 Food, +1 Science] <after discovering [Fertilizer]>",
+			"[+1 Production, +1 Gold] <after discovering [Electricity]>",
+			"[+1 Gold, +1 Culture] <after discovering [Flight]>",
+			"[+1 Food, +1 Science] <after discovering [Refrigeration]>",
+			"[+1 Production, +1 Science] <after discovering [Electronics]>",
+			"[+1 Production, +1 Faith] for each adjacent [Grassland]",
+			"[+1 Production, +1 Faith] for each adjacent [Plains]",
+			"[+1 Production, +1 Faith] for each adjacent [Desert]",
+			"[+1 Production, +1 Faith] for each adjacent [Tundra]",
+			"[+1 Production, +1 Faith] for each adjacent [Snow]",
+			"[+1 Production, +1 Faith] for each adjacent [Coast]",
+			"Pillaging this improvement yields approximately [+20 Gold]"]
+	},
 	{
 		"name": "Moai",
 		"uniqueTo": "Polynesia",

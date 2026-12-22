@@ -13,7 +13,9 @@ import com.unciv.models.ruleset.unit.Promotion
  *
  * - exact: no condition (combatPercent), `when attacking`, `when defending`, `when making a ranged attack`,
  *   `vs units above half health` and `vs units at or below half health` alone, `vs [Wounded] units` and `vs cities`
- *   with `when attacking`. VP applies attackWounded and cityAttack only when attacking (V:CvUnit.cpp:16597-16803,
+ *   with `when attacking`, and `vs fully healed units` (attackFullyHealedMod, added to the attack strength only against a unit with no
+ *   damage, V:CvUnit.cpp:16771,17461; Historia's condition is true only for an attack on a fully healed unit, never against a city).
+ *   VP applies attackWounded and cityAttack only when attacking (V:CvUnit.cpp:16597-16803,
  *   V:CvUnit.cpp:17450-17467, 17547-17556), whereas Historia's `vs` conditions also hold while defending against such an enemy;
  *   the half-health pair follows the attacked unit's damage in both engines.
  * - unrepresented: the effect belongs to a VP field that Historia's condition cannot reproduce. It makes that field
@@ -44,6 +46,7 @@ object PromotionStrengthClassifier {
     private const val ABOVE = "vs units above half health"
     private const val BELOW = "vs units at or below half health"
     private const val CITIES = "vs cities"
+    private const val FULLY_HEALED = "vs fully healed units"
 
     private const val GROUND_REASON = "VP open and rough ground is a see-through plot flag, not Historia's Rough terrain, and VP leaves cities out"
     private const val LANDS_REASON = "VP tests the battle plot for melee and the shooter's own plot for ranged, Historia the attacked tile"
@@ -75,6 +78,7 @@ object PromotionStrengthClassifier {
             condition == RANGED && plain -> Slot.Exact("rangedAttackModifier")
             condition == ABOVE && plain -> Slot.Exact("attackAboveHealth")
             condition == BELOW && plain -> Slot.Exact("attackBelowHealth")
+            condition == FULLY_HEALED && !defending -> Slot.Exact("attackFullyHealedMod")
             condition == CITIES && attacking -> Slot.Exact("cityAttack")
             condition == CITIES -> Slot.Unknown("$CITIES: $DEFENDING_REASON")
             versusFilter == "Wounded" && attacking -> Slot.Exact("attackWounded")
@@ -227,7 +231,8 @@ object PromotionCombatClassification {
 
     val projectors: Map<String, PromotionFieldProjector<*>> = buildMap {
         for (field in listOf("openAttack", "openRangedAttack", "openDefense", "roughAttack", "roughRangedAttack", "roughDefense",
-            "outsideFriendlyLands", "attackAboveHealth", "attackBelowHealth", "attackWounded", "cityAttack")) {
+            "outsideFriendlyLands", "attackAboveHealth", "attackBelowHealth", "attackWounded", "cityAttack",
+            "friendlyLandsModifier", "friendlyLandsAttackModifier", "attackFullyHealedMod")) {
             val projector = StrengthField(field)
             put(field, projector)
             put(ownName(field), PromotionUnitContextField { projector.own(it) })

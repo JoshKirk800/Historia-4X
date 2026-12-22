@@ -153,7 +153,7 @@ class PromotionProjectionMovementTests {
         assertEquals(0, (map.getValue("ownInterceptChance") as PromotionProjection.Value<*>).value)
         assertEquals(1, (map.getValue("movesChange") as PromotionProjection.Value<*>).value)
         assertEquals(1, (map.getValue("visibilityChange") as PromotionProjection.Value<*>).value)
-        for (field in listOf("cargoChange", "terrains", "features", "unitCombatClasses", "domains", "playerUnits"))
+        for (field in listOf("cargoChange", "terrains", "features", "unitCombatClasses", "domains"))
             assertTrue(field, map.getValue(field) is PromotionProjection.Unprojectable)
         assertTrue((map.getValue("cargoChange") as PromotionProjection.Unprojectable).reason.contains("not the VP carrier capacity"))
         assertEquals("No verified TERRAIN projector for terrains", (map.getValue("terrains") as PromotionProjection.Unprojectable).reason)

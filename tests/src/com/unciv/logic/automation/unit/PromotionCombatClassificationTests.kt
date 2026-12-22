@@ -7,7 +7,6 @@ import com.unciv.models.ruleset.unit.Promotion
 import com.unciv.testing.GdxTestRunner
 import com.unciv.testing.TestGame
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -163,7 +162,9 @@ class PromotionCombatClassificationTests {
         assertTrue(projector("openAttack").candidateCoverage(open) is PromotionProjection.Unprojectable)
         val foreign = game.createUnitPromotion("[+10]% Strength <when fighting in [Foreign Land] tiles>")
         assertTrue(reason(candidate(game, unit, "outsideFriendlyLands", foreign)).contains("attacked tile"))
-        assertNull(PromotionProjectionCoverage.projectors["friendlyLandsModifier"])
+        val friendly = game.createUnitPromotion("[+10]% Strength <when fighting in [Friendly Land] tiles>")
+        for (field in listOf("friendlyLandsModifier", "friendlyLandsAttackModifier"))
+            assertTrue(reason(candidate(game, unit, field, friendly)).contains("attacked tile"))
     }
 
     @Test

@@ -57,12 +57,10 @@ fun plotSeed(x: Int, y: Int): VpSeeder = VpSeeder.of((x.toUInt() * 17u + y.toUIn
 /**
  * Promotion draw (V:CvUnit.cpp:32089-32091); the source guards it with `if (iValue > 0)`.
  *
- * Integration contract: VP's map seed is uint32; use the low 32 bits of Historia's
- * MapParameters.seed Long, and verify stability across save/load. VP uses non-negative odd-r
- * coordinates (V:CvGameCoreUtils.h:99-109), while Historia uses axial coordinates that can be
- * negative: this helper performs no conversion. VP uses getGameTurn(), including start-era
- * offsets. Promotion index is the VP UnitPromotions database ID (419 rows, IDs 0–610, not dense),
- * not an index into a Historia list. All inputs are explicit; no random stream is consumed.
+ * VP uses a uint32 map seed, odd-r coordinates, getGameTurn and a database promotion ID. The Historia selector
+ * instead supplies the low 32 seed bits, its stored hex coordinates (including negatives), current turn, and
+ * FNV-1a of the untranslated promotion name. Name collisions share a draw; candidates remain distinct.
+ * All inputs are explicit; no random stream is consumed.
  */
 fun promotionDraw(mapSeed: UInt, gameTurn: Int, plotX: Int, plotY: Int, promotionIndex: Int, value: Int): Int {
     require(value > 0)

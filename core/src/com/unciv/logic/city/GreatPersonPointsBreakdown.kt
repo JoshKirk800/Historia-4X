@@ -111,7 +111,8 @@ class GreatPersonPointsBreakdown private constructor(private val ruleset: Rulese
 
         // And last, the GPP-type-specific GreatPersonEarnedFaster Unique
         val stateForConditionals = city.state
-        city.civ.forEachMatchingUnique(UniqueType.GreatPersonEarnedFaster, stateForConditionals) { unique ->
+        // Building_SpecificGreatPersonRateModifier applies in the building's city (V:CvCity.cpp:14282-14289).
+        city.forEachMatchingUnique(UniqueType.GreatPersonEarnedFaster, stateForConditionals) { unique ->
             val gppName = unique.params[0]
             if (gppName in allNames) { // No sense applying a percentage without base points
                 val bonusEntry = Entry(getUniqueSourceName(unique), guessPediaLink(unique))

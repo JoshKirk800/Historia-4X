@@ -395,8 +395,7 @@
 			"[1] Unit Supply in this city"
 		]
 	},
-	// Circus Maximus and Ulticur: Buildings of Vox Populi, layered database. Not written: the +2 Tourism a Colosseum gets (tourism is P5), NationalPopRequired 15 (one of the
-	// population gates of the audit, left for the owner), and the Ulticur's GlobalHappinessPerMajorWar and GlobalMilitaryProductionModPerMajorWar (no Unciv form)
+	// Circus Maximus and Ulticur: Buildings of Vox Populi, layered database. Ulticur's GlobalHappinessPerMajorWar and GlobalMilitaryProductionModPerMajorWar have no Unciv form.
 	{
 		"name": "Circus Maximus",
 		"nationalPopulationRequired": 15,
@@ -412,6 +411,7 @@
 			"Cost increases by [25] per owned city",
 			"Reduces [Boredom] by [1] [in this city]",
 			"[+2 Gold] from every [Arena]",
+			"[+2] Tourism [in all cities] <in cities with a [Arena]>",
 			"[+10]% [Gold] [in this city] <during We Love The King Day>",
 			"[+10]% [Culture] [in this city] <during We Love The King Day>"
 		]
@@ -1004,17 +1004,37 @@
 		"requiredTech": "Astronomy",
 		"cost": 200
 	},
+	// Theater is VP's BUILDING_AMPHITHEATER (Buildings and Building_* tables in the VP 5.4.8 database).
+	{
+		"name": "Theater",
+		"cost": 200,
+		"requiredTech": "Drama and Poetry",
+		"requiredBuilding": "Monument",
+		"culture": 2,
+		"themingBonuses": [
+			{ "name": "National Literature", "bonus": 4, "aiPriority": 1, "requiresOwner": true },
+			{ "name": "International Literature", "bonus": 4, "aiPriority": 1, "requiresAnyButOwner": true }
+		],
+		"uniques": [
+			"Has [2] [Literature] Great Work slots",
+			"[Great Writer] is earned [33]% faster <in this city>",
+			"[+1 Culture, +1 Gold] from [Dyes] tiles [in this city]",
+			"[+1 Culture, +1 Gold] from [Silk] tiles [in this city]",
+			"[+2 Culture] [in this city] <for every [Themed [Theater] Buildings in this city]>"
+		]
+	},
 	{
 		"name": "Opera House",
-		"culture": 1,
-		"hurryCostModifier": 10,
-		"maintenance": 1,
+		"culture": 3,
+		"percentStatBonus": { "culture": 5 },
 		"requiredTech": "Acoustics",
+		"requiredBuilding": "Theater",
 		"uniques": [
-			"Destroyed when the city is captured",
-			"Has [1] [Music] Great Work slots"
+			"Has [1] [Music] Great Work slots",
+			"[Great Musician] is earned [33]% faster <in this city>",
+			"[+1] Tourism from each Great Work [in this city]"
 		],
-		"cost": 200
+		"cost": 600
 	},
 	{
 		"name": "Ceilidh Hall",
@@ -2095,8 +2115,7 @@
 			"[+2 Production] from every [Armory]"
 		]
 	},
-	// Bath, Bastu and Jail: Buildings of Vox Populi, layered database. Not written: the Theater's +1 Gold +1 Culture (the ruleset has no Theater yet), and the Jail's
-	// 25 border culture for every spy mission (YieldFromSpyAttack CULTURE_LOCAL has no Unciv form)
+	// Bath, Bastu and Jail: Buildings of Vox Populi, layered database (Building_BuildingClassLocalYieldChanges and Building_YieldFromSpyAttack).
 	{
 		"name": "Bath",
 		"cost": 200,
@@ -2105,8 +2124,9 @@
 		"culture": 2,
 		"uniques": [
 			"Must be next to [Fresh water]",
-			"[+1 Gold, +1 Culture] from every [Temple]",
-			"[+1 Gold, +1 Culture] from every [Garden]",
+			"[+1 Gold, +1 Culture] from every [Temple] <in this city>",
+			"[+1 Gold, +1 Culture] from every [Garden] <in this city>",
+			"[+1 Gold, +1 Culture] from every [Theater] <in this city>",
 			"[+10]% [Culture] [in this city] <during a Golden Age>"
 		]
 	},
@@ -2121,8 +2141,9 @@
 		"culture": 3,
 		"uniques": [
 			"Gain [12] [Culture] <upon expending a [Great Person] unit> <in this city> <(modified by game speed)> <for every [Era scaler]>",
-			"[+1 Gold, +1 Culture] from every [Temple]",
-			"[+1 Gold, +1 Culture] from every [Garden]",
+			"[+1 Gold, +1 Culture] from every [Temple] <in this city>",
+			"[+1 Gold, +1 Culture] from every [Garden] <in this city>",
+			"[+1 Gold, +1 Culture] from every [Theater] <in this city>",
 			"[+10]% [Culture] [in this city] <during a Golden Age>",
 			"[+0.5 Science] [in this city] <for every [Worked [Tundra] Tiles in this city]>"
 		]
@@ -2135,7 +2156,8 @@
 		"production": 2,
 		"uniques": [
 			"[+20] City Security [in this city]",
-			"[+2 Production] from [Quarry] tiles [in this city]"
+			"[+2 Production] from [Quarry] tiles [in this city]",
+			"Gain [25] border culture <upon performing a spy mission> <in this city> <(modified by game speed)> <for every [Era scaler]>"
 		]
 	},
 	{

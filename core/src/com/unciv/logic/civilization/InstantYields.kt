@@ -258,7 +258,7 @@ object InstantYields {
     }
 
     /** The uniques whose copies [totalOf] joins: their first parameter is the amount; the tourism is changed by the speed as Culture is */
-    private val joinedByCutTotal = setOf(UniqueType.OneTimeGainStat, UniqueType.OneTimeGainTourismTowardsEventCityOwner)
+    private val joinedByCutTotal = setOf(UniqueType.OneTimeGainStat, UniqueType.OneTimeGainBorderCulture, UniqueType.OneTimeGainTourismTowardsEventCityOwner)
 
     /**
      *  The `Gain [amount] [stat] <(modified by game speed)>` [unique] (or `[amount] Tourism towards the owner of the city of the event`) that [fire] triggers [copies] times,
@@ -268,7 +268,8 @@ object InstantYields {
      */
     private fun totalOf(unique: Unique, copies: Int, civ: Civilization): Unique {
         val type = unique.type ?: return unique
-        val stat = if (type == UniqueType.OneTimeGainTourismTowardsEventCityOwner) Stat.Culture else Stat.safeValueOf(unique.params[1]) ?: return unique
+        val stat = if (type == UniqueType.OneTimeGainTourismTowardsEventCityOwner || type == UniqueType.OneTimeGainBorderCulture)
+            Stat.Culture else Stat.safeValueOf(unique.params[1]) ?: return unique
         val eraModifiers = unique.getModifiers(UniqueType.ForEveryCountable).count { it.params[0] == Countables.EraScaler.text }
         var era = 1
         if (eraModifiers > 0) {
@@ -284,7 +285,7 @@ object InstantYields {
     /** Whether [unique] is one of the effects that Vox Populi's `processBuilding` hands out only the first time a building is built in a city (V:CvCity.cpp:14830-14853) */
     @Readonly
     fun isGain(unique: Unique) = when (unique.type) {
-        UniqueType.OneTimeGainStat, UniqueType.OneTimeGainStatRange, UniqueType.OneTimeGainStatOfTriggeringAmount,
+        UniqueType.OneTimeGainStat, UniqueType.OneTimeGainBorderCulture, UniqueType.OneTimeGainStatRange, UniqueType.OneTimeGainStatOfTriggeringAmount,
         UniqueType.OneTimeGainGoldenAgePoints, UniqueType.OneTimeGainTourism, UniqueType.OneTimeGainTourismOfTriggeringAmount, UniqueType.OneTimeGainPopulation -> true
         else -> false
     }

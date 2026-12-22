@@ -27,6 +27,7 @@ object BackwardCompatibility {
      */
     fun GameInfo.removeMissingModReferences() {
         migrateRenamedResourcesAndImprovements() // before anything is removed for not being in the ruleset
+        renameCompletedPromotions() // old promotion names must survive missing-reference cleanup
         tileMap.removeMissingTerrainModReferences(ruleset)
 
         removeUnitsAndPromotions()
@@ -322,6 +323,44 @@ object BackwardCompatibility {
                 unit.updateUniques()
                 unit.keepDamageAfterMaxHealthChange(maximumBefore)
             }
+        }
+    }
+
+    private val completedPromotionRenames = mapOf("Medic" to "Medic I", "[Chu-Ko-Nu] ability" to "Logistics")
+
+    /** Run before missing-reference cleanup, before the units have transients. */
+    private fun GameInfo.renameCompletedPromotions() {
+        if (completedPromotionsMigrated || "Medic I" !in ruleset.unitPromotions || "Medic" in ruleset.unitPromotions) return
+        for (tile in tileMap.values) for (unit in tile.getUnits()) {
+            for ((old, replacement) in completedPromotionRenames) {
+                if (replacement in ruleset.unitPromotions && unit.promotions.promotions.remove(old))
+                    unit.promotions.promotions.add(replacement)
+            }
+        }
+    }
+
+    /** Migrate the old promotion names and former flat unit effects once. */
+    fun GameInfo.migrateCompletedPromotions() {
+        if (completedPromotionsMigrated) return
+        completedPromotionsMigrated = true
+        if ("Medic I" !in ruleset.unitPromotions || "Medic" in ruleset.unitPromotions) return
+        val moved = setOf("Indirect Fire", "Medic I", "Medic II")
+        val addedToUnits = mapOf("Battering Ram" to "Besiege")
+        for (civ in civilizations) for (unit in civ.units.getCivUnits()) {
+            var changed = false
+            for ((old, replacement) in completedPromotionRenames) {
+                if (replacement !in ruleset.unitPromotions || !unit.promotions.promotions.remove(old)) continue
+                unit.promotions.promotions.add(replacement)
+                changed = true
+            }
+            for (name in unit.baseUnit.promotions) {
+                if (name !in moved || name !in ruleset.unitPromotions) continue
+                changed = unit.promotions.promotions.add(name) || changed
+            }
+            val added = addedToUnits[unit.baseUnit.name]
+            if (added != null && added in unit.baseUnit.promotions && added in ruleset.unitPromotions)
+                changed = unit.promotions.promotions.add(added) || changed
+            if (changed) unit.updateUniques()
         }
     }
 

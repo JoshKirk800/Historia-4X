@@ -112,7 +112,7 @@
 
 	{
 		"name": "Volley",
-		"prerequisites": ["Accuracy I","Barrage I"],
+		"prerequisites": ["Accuracy I", "Barrage I"],
 		"uniques": ["[+50]% Strength <vs cities>"],
 		"unitTypes": ["Siege"],
         "column": 3,
@@ -138,12 +138,8 @@
 		"column": 3
 	},
 	{
-		"name": "Indirect Fire",
-		"prerequisites": ["Accuracy III", "Barrage III", "Bombardment II", "Targeting II"],
-		"uniques": ["Ranged attacks may be performed over obstacles"],
-		"unitTypes": ["Archery","Ranged Gunpowder","Siege","Ranged Water"],
-        "column": 3,
-        "row": 4
+		"name": "Indirect Fire", // VP PromotionChanges.sql:739; free-only
+		"uniques": ["Unavailable", "[-10]% Strength <when making a ranged attack>", "Ranged attacks may be performed over obstacles"]
 	},
 
 	// Melee, Mounted+Armor
@@ -259,9 +255,9 @@
         "row": 2
 	},
 	{
-		"name": "Besiege", // Not called "Siege" in order to not conflict with siege type units for translations
-		"prerequisites": ["Shock II","Drill II"],
-		"uniques": ["[+50]% Strength <vs cities>"],
+		"name": "Besiege", // VP PromotionChanges.sql:64; named to avoid conflict with siege unit type
+		"prerequisites": ["Drill II", "Buffalo Loins"],
+		"uniques": ["[-10]% Strength", "[+100]% Strength <vs cities> <when attacking>"],
 		"unitTypes": ["Sword","Gunpowder"],
         "column": 6,
         "row": 3
@@ -320,18 +316,18 @@
 		"column": 6
 	},
 	{
-		"name": "Medic",
-		"prerequisites": ["Shock I", "Drill I", "Scouting II", "Survivalism II"],
-		"uniques": ["All adjacent units heal [+5] HP when healing", "[-50]% weight to this choice for AI decisions"],
-		"unitTypes": ["Sword","Gunpowder","Mounted","Scout"],
+		"name": "Medic I", // VP PromotionChanges.sql:58-59
+		"prerequisites": ["Shock II", "Survivalism II", "Barrage I", "Trailblazer II", "Boarding Party II"],
+		"uniques": ["Units on this tile heal [5] HP when healing", "All adjacent units heal [+5] HP when healing", "[-50]% weight to this choice for AI decisions"],
+		"unitTypes": ["Sword","Gunpowder","Mounted","Scout","Archery","Ranged Gunpowder","Melee Water"],
         "column": 10, // after scout base
         "row": 1
 	},
 	{
 		"name": "Medic II",
-		"prerequisites": ["Medic"],
-		"uniques": ["[+5] HP when healing <in [Foreign Land] tiles>", "All adjacent units heal [+5] HP when healing"],
-		"unitTypes": ["Sword","Gunpowder","Mounted","Scout"],
+		"prerequisites": ["Medic I"],
+		"uniques": ["[+5] HP when healing <in [Foreign Land] tiles>", "Units on this tile heal [5] HP when healing", "All adjacent units heal [+5] HP when healing"],
+		"unitTypes": ["Sword","Gunpowder","Mounted","Scout","Archery","Ranged Gunpowder","Melee Water"],
         "column": 10,
         "row": 2
 	},
@@ -637,9 +633,9 @@
 
 	// Mixed Water
 	{
-		"name" : "Supply",
-		"prerequisites": ["Bombardment II", "Targeting II", "Boarding Party II", "Coastal Raider II", "Wolfpack II", "Flight Deck II", "Armor Plating II"],
-		"uniques": ["May heal outside of friendly territory", "[+15] HP when healing <in [Foreign Land] tiles>"],
+		"name": "Supply", // VP PromotionChanges.sql:307
+		"prerequisites": ["Targeting III", "Bombardment III", "Torpedo I", "Flight Deck III", "Armor Plating III", "Boarding Party III"],
+		"uniques": ["May heal outside of friendly territory", "[+5] HP when healing"],
 		"unitTypes": ["Melee Water", "Ranged Water", "Submarine", "Aircraft Carrier"],
         "column": 16,
         "row": 4
@@ -881,9 +877,9 @@
 
 	{
 		"name": "March",
-		"prerequisites": ["Accuracy II","Barrage II","Shock III","Drill III"],
+		"prerequisites": ["Accuracy II", "Barrage II", "Shock III", "Drill III"],
 		"uniques": ["Unit will heal every turn, even if it performs an action"],
-		"unitTypes": ["Sword","Gunpowder","Archery","Ranged Gunpowder","Siege","Mounted"],
+		"unitTypes": ["Sword", "Gunpowder", "Archery", "Ranged Gunpowder", "Siege", "Mounted"],
         "column": 10,
         "row": 3
 	},
@@ -928,11 +924,10 @@
 		"column": 24
 	},
 	{
-		"name": "Logistics",
-		"prerequisites": ["Accuracy III","Barrage III","Targeting III", "Wolfpack III",
-			"Bombardment III", "Coastal Raider III","Boarding Party III","Siege III", "Mobility II", "Anti-Armor II"],
-		"uniques": ["[1] additional attacks per turn", "Can move after attacking"],
-		"unitTypes": ["Archery","Ranged Gunpowder","Siege","Melee Water","Ranged Water","Submarine","Bomber","Helicopter"],
+		"name": "Logistics", // VP PromotionChanges.sql:114
+		"prerequisites": ["Accuracy III", "Indomitable", "Field III", "Broadside"],
+		"uniques": ["[-20]% Strength <when making a ranged attack>", "[1] additional attacks per turn"],
+		"unitTypes": ["Archery", "Ranged Gunpowder", "Siege", "Ranged Water"],
         "column": 24,
         "row": 5
 	},
@@ -1024,8 +1019,8 @@
 
 	// Uniques that should be kept on upgrades
 	{
-		"name": "Morale", // Heroic Epic
-		"uniques": ["[+15]% Strength"]
+		"name": "Morale", // VP PromotionChanges.sql:650; PromotionSweeps.sql:553-556, 609-630
+		"uniques": ["[+10]% Strength", "Lost when the unit is gifted"]
 	},
 	{
 		"name": "Great Generals I", // only for Companion Cavalry, Keshik and their subsequent upgrades
@@ -1117,16 +1112,12 @@
 		"uniques": ["[+33]% Strength <vs [Fighter] units>"]
 	},
 	{
-		"name": "[Chu-Ko-Nu] ability",
-		"uniques": ["[1] additional attacks per turn", "Can move after attacking"]
-	},
-	{
 		"name": "[Privateer] ability",
 		"uniques": ["May capture killed [Water] units"]
 	},
 	{
-		"name": "Native Tongue",
-		"uniques": ["May choose the reward when entering Ancient Ruins"]
+		"name": "Native Tongue", // VP PromotionSweeps.sql:553-555, 609-630
+		"uniques": ["May choose the reward when entering Ancient Ruins", "Lost when the unit is gifted"]
 	},
 	{
 		"name": "Mystic Blade",
@@ -1202,7 +1193,7 @@
 	},
 	{
 		"name": "War Canoes",
-		"uniques": ["[+100]% Strength <when defending> <when [Embarked]>", "[+2] Sight <when [Embarked]>"]
+		"uniques": ["[+100]% Strength <when defending> <when [Embarked]>", "[+1] Sight <when [Embarked]>"]
 	},
 	{	// For barbarian water units
 		"name": "Unable to pillage tiles",

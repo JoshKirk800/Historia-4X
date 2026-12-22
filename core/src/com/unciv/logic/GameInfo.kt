@@ -10,6 +10,7 @@ import com.unciv.logic.BackwardCompatibility.convertFortify
 import com.unciv.logic.BackwardCompatibility.ensureUnitIds
 import com.unciv.logic.BackwardCompatibility.migrateGreatGeneralPools
 import com.unciv.logic.BackwardCompatibility.migrateGreatPersonPointsToCities
+import com.unciv.logic.BackwardCompatibility.migrateCompletedPromotions
 import com.unciv.logic.BackwardCompatibility.migrateToTileHistory
 import com.unciv.logic.BackwardCompatibility.removeMissingModReferences
 import com.unciv.logic.GameInfoPreview.Companion.randomGameId
@@ -147,6 +148,9 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
 
     /** `false` in a game saved before the free promotions of the units were listed as promotions of their base units, see [BackwardCompatibility.addMissingFreePromotions]. */
     var freePromotionsMigrated = false
+
+    /** Old saves need the renamed Medic and newly listed free promotions once. */
+    var completedPromotionsMigrated = false
 
     /** Old saves may hold Boarding Party II before it acquired its plague-blocking effects. */
     var boardingBlockersMigrated = false
@@ -291,6 +295,7 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
         toReturn.victoryData = victoryData?.copy()
         toReturn.historyStartTurn = historyStartTurn
         toReturn.freePromotionsMigrated = freePromotionsMigrated
+        toReturn.completedPromotionsMigrated = completedPromotionsMigrated
         toReturn.boardingBlockersMigrated = boardingBlockersMigrated
         toReturn.lastUnitId = lastUnitId
         toReturn.unitNamesTaken.addAll(unitNamesTaken)
@@ -896,6 +901,7 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
 
         convertFortify()
         addMissingFreePromotions()
+        migrateCompletedPromotions()
         com.unciv.logic.map.mapunit.VpPlague.migrateBoardingBlockers(this)
 
         updateCivilizationState()

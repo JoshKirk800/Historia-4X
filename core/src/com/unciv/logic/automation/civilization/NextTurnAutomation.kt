@@ -238,6 +238,7 @@ object NextTurnAutomation {
     fun automateCities(civView: CivView) {
         val civInfo = civView.getCiv()
         SpaceshipProductionAi.doSpaceshipProduction(civInfo)
+        SpaceshipProductionAi.doCultureProjectProduction(civInfo)
         for (city in civInfo.cities) city.cityConstructions.chooseNextConstruction()
     }
 

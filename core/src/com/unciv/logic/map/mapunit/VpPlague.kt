@@ -88,11 +88,18 @@ object VpPlague {
      *  that cannot build improvements. The rate of a unit that can work after modifiers (instant builds, VP rate 1) is not modelled: Historia has no such rate.
      */
     fun mayGain(unit: MapUnit, promotion: Promotion): Boolean {
+        if (!canGain(unit, promotion)) return false
+        val metadata = metadata(promotion)
+        if (metadata != null) removePlague(unit, metadata.id, metadata.priority)
+        return true
+    }
+
+    /** Read-only gain guards from CvUnit::setHasPromotion (V:CvUnit.cpp:27846-27862); unlike [mayGain], never removes weaker plagues. */
+    fun canGain(unit: MapUnit, promotion: Promotion): Boolean {
         if (isPromotionBlocked(unit, promotion.name)) return false
         val metadata = metadata(promotion) ?: return true
         if (hasPlague(unit, metadata.id, metadata.priority + 1)) return false
         if (slowsWork(promotion) && !unit.cache.hasUniqueToBuildImprovements) return false
-        removePlague(unit, metadata.id, metadata.priority)
         return true
     }
 

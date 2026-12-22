@@ -257,6 +257,8 @@
         // ConquestConstants. combatCaptureHealthIsDamage stays true, as in the source: a captured unit keeps 25% of its health (CvUnit::createCaptureUnit passes COMBAT_CAPTURE_HEALTH to setDamage)
         "conquestLikeVp": true,
         // CvBarbarians (the BARBARIAN_* defines of Vox Populi): the defaults of BarbarianConstants
-        "barbariansLikeVp": true
+        "barbariansLikeVp": true,
+        // CvUnit::setPromotionActive / CvUnit::getSplashDamage: Splash I and II and the Ship of the Line splash on the tiles next to a ranged target. aoeDamageOnKillLikeVp stays off: no promotion of the ruleset carries it yet
+        "splashDamageLikeVp": true
     },
 }

@@ -7,6 +7,8 @@ import com.unciv.logic.battle.CombatAction
 import com.unciv.logic.battle.MapUnitCombatant
 import com.unciv.logic.city.City
 import com.unciv.logic.civilization.Civilization
+import com.unciv.logic.civilization.managers.InfluenceLevel
+import com.unciv.logic.civilization.managers.PublicOpinionType
 import com.unciv.logic.civilization.managers.ReligionState
 import com.unciv.logic.civilization.managers.TradeRouteValue
 import com.unciv.models.ruleset.validation.ModCompatibility
@@ -211,6 +213,22 @@ object Conditionals {
                 checkOnCiv { policies.isAdopted(conditional.params[0]) || religionManager.religion?.hasBelief(conditional.params[0]) == true }
             UniqueType.ConditionalBeforePolicyOrBelief ->
                 checkOnCiv { !policies.isAdopted(conditional.params[0]) && religionManager.religion?.hasBelief(conditional.params[0]) != true }
+            // CvPlayer::canCreate (V:CvPlayer.cpp:14872-14928): visibility needs Popular; production also needs
+            // Influential, an ideology with Content opinion, and the required level-three tenets.
+            UniqueType.ConditionalPopularWithAll -> checkOnCiv {
+                culture.getOtherMajorCivs().all { (culture.getInfluenceLevel(it) ?: InfluenceLevel.Unknown) >= InfluenceLevel.Popular }
+            }
+            UniqueType.ConditionalInfluentialWithAll -> checkOnCiv {
+                culture.getOtherMajorCivs().all { culture.isInfluentialOver(it) }
+            }
+            UniqueType.ConditionalContentIdeology -> checkOnCiv {
+                policies.getIdeology() != null && culture.publicOpinion.type == PublicOpinionType.Content
+            }
+            UniqueType.ConditionalTierThreeTenets -> checkOnCiv {
+                policies.getIdeology()?.let { ideology ->
+                    policies.getAdoptedTenets(ideology).count { it.tenetLevel == 3 } >= conditional.params[0].toInt()
+                } ?: false
+            }
             UniqueType.ConditionalBeforePantheon ->
                 checkOnCiv { religionManager.religionState == ReligionState.None }
             UniqueType.ConditionalAfterPantheon ->

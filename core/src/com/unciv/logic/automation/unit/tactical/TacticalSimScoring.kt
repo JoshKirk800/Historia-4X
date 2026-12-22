@@ -544,7 +544,7 @@ class SimScoring(private val w: SimWorld) {
         val result = SimAssignment(AssignmentType.MeleeAttack, unit.index, unit.plot, enemyPlot, 0f, unit.strategy, pos.previousPlotScore(unit.index))
         val simUnit = w.units[unit.index]
         val mu = simUnit.unit
-        if (simUnit.ranged || !pos.isEnemyPlot(enemyPlot) || !w.canMeleeAttack(unit.index, w.plots[enemyPlot])) return result
+        if (simUnit.ranged || !pos.isEnemyPlot(enemyPlot) || !w.canMeleeAttack(unit.index, w.plots[enemyPlot], w.plots[unit.plot])) return result
         // How often we can attack this turn depends on the moves left
         val maxAttacks = max(0, min(kotlin.math.ceil(unit.moves - SimPosition.EPSILON).toInt(), unit.attacks))
         if (maxAttacks == 0) return result

@@ -1,5 +1,6 @@
 package com.unciv.view
 
+import com.unciv.Constants
 import com.unciv.logic.city.City
 import com.unciv.logic.civilization.Civilization
 import com.unciv.logic.map.MapPathing
@@ -180,6 +181,17 @@ class TileView internal constructor(private val tile: Tile, val tileMapView: Til
     val improvementInProgress: String? get() = tile.improvementInProgress
     val improvement: String? get() = tile.improvement
     val turnsToImprovement: Int get() = tile.turnsToImprovement
+    /** A current visible worker's estimate, or zero when no worker can make progress. */
+    @Readonly fun getImprovementTurnsForDisplay(): Int {
+        if (!tile.ruleset.modOptions.constants.plagueLikeVp) return tile.turnsToImprovement
+        val improvement = tile.getTileImprovementInProgress() ?: return 0
+        fun suitable(unit: MapUnit?) = unit != null && unit.civ == viewer && unit.cache.hasUniqueToBuildImprovements &&
+            (improvement.name == Constants.repair || unit.canBuildImprovement(improvement, tile))
+        val worker = if (suitable(tile.civilianUnit)) tile.civilianUnit else tile.militaryUnit.takeIf { suitable(it) }
+        if (worker == null) return 0
+        val estimate = tile.getTurnsToImprovement(worker)
+        return if (estimate == Int.MAX_VALUE) 0 else estimate
+    }
     val tileHeight: Int get() = tile.tileHeight
     @Readonly fun getImprovementToRepair(): TileImprovement? = tile.getImprovementToRepair()
     @Readonly fun isMarkedForCreatesOneImprovement(): Boolean = tile.isMarkedForCreatesOneImprovement()

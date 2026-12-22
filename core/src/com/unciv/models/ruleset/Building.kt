@@ -61,6 +61,17 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
     @Readonly fun isAnyWonder() = isWonder || isNationalWonder
     var requiredBuilding: String? = null
 
+    /** VP Buildings.NationalPopRequired and NumCityCostMod (CvPlayer::GetScalingNationalPopulationRequired). */
+    var nationalPopulationRequired = 0
+    var nationalPopulationPerCityPercent = 0
+
+    @Readonly
+    fun nationalPopulationThreshold(civ: Civilization): Int {
+        val scaled = nationalPopulationRequired * (100 + civ.cities.size * nationalPopulationPerCityPercent) / 100
+        val modifier = if (civ.gameInfo.gameParameters.oneCityChallenge) 50 else 100
+        return max(0, scaled * modifier / 100)
+    }
+
     /** A strategic resource that will be consumed by this building */
     var requiredResource: String? = null
 
@@ -467,6 +478,13 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
                 yield(RejectionReasonType.NationalWonderAlreadyBuilt.toInstance())
         }
 
+        // VP CvPlayer::canConstruct and GetScalingNationalPopulationRequired (V:CvPlayer.cpp:14653-14665,36223-36248).
+        if (nationalPopulationRequired > 0) {
+            val required = nationalPopulationThreshold(civ)
+            if (civ.cities.sumOf { it.population.population } < required)
+                yield(RejectionReasonType.PopulationRequirement.toInstance("Requires [$required] total population"))
+        }
+
         if (requiredBuilding != null && !cityConstructions.containsBuildingOrEquivalent(requiredBuilding!!)) {
             yield(RejectionReasonType.RequiresBuildingInThisCity.toInstance("Requires a [${civ.getEquivalentBuilding(requiredBuilding!!)}] in this city"))
         }
@@ -565,6 +583,13 @@ class Building : RulesetStatsObject(), INonPerpetualConstruction {
                             extraData = RejectionReason.RequiresBuildingInAllCitiesExtraData(building, missingCities)
                         ))
                     }
+                }
+                UniqueType.ConditionalInfluentialWithAll, UniqueType.ConditionalContentIdeology,
+                UniqueType.ConditionalTierThreeTenets -> {
+                    if (built)
+                        yield(RejectionReasonType.CanOnlyBeBuiltInSpecificCities.toInstance(unique.text, shouldShow = true))
+                    else
+                        yield(RejectionReasonType.ShouldNotBeDisplayed.toInstance())
                 }
                 else -> {
                     if (built)

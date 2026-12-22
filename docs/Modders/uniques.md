@@ -5627,6 +5627,28 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
 	Applicable to: Conditional
 
+??? example  "&lt;when Popular with all other major civilizations&gt;"
+	True while this civilization's influence level is at least Popular over every other living major civilization (the Citizen Earth Protocol is shown from then on, V:CvPlayer.cpp:14877-14891)
+
+	Applicable to: Conditional
+
+??? example  "&lt;when Influential with all other major civilizations&gt;"
+	True while this civilization is Influential over every other living major civilization (V:CvPlayer.cpp:14896-14903)
+
+	Applicable to: Conditional
+
+??? example  "&lt;while following an ideology with a content populace&gt;"
+	True while this civilization follows an ideology and the public opinion of its people is Content (V:CvPlayer.cpp:14905-14919)
+
+	Applicable to: Conditional
+
+??? example  "&lt;with at least [positiveAmount] level 3 tenets&gt;"
+	True while this civilization has adopted that many level 3 tenets of its ideology (V:CvPlayer.cpp:14920-14928)
+
+	Example: "&lt;with at least [3] level 3 tenets&gt;"
+
+	Applicable to: Conditional
+
 ??? example  "&lt;before founding a Pantheon&gt;"
 	Applicable to: Conditional
 

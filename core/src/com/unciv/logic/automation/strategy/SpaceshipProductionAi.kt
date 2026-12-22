@@ -4,6 +4,7 @@ import com.unciv.logic.automation.diplomacy.VictoryProgressAi
 import com.unciv.logic.city.City
 import com.unciv.logic.civilization.Civilization
 import com.unciv.models.ruleset.Building
+import com.unciv.models.ruleset.MilestoneType
 import com.unciv.models.ruleset.Victory
 import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.models.ruleset.ai.AiDefine
@@ -18,6 +19,34 @@ import kotlin.math.roundToInt
  *  Aluminum the AI keeps for the parts and for the buildings of its [coreCities] (read by the building and unit sanity).
  */
 object SpaceshipProductionAi {
+
+    /** Buildings required by an enabled influence victory that also requires a content ideology. */
+    private fun cultureVictoryProjects(civ: Civilization): Sequence<Building> =
+        civ.gameInfo.ruleset.victories.values.asSequence()
+            .filter { it.name in civ.gameInfo.gameParameters.victoryTypes }
+            .filter { victory -> victory.milestoneObjects.any { it.type == MilestoneType.InfluentialOverAllCivs } &&
+                victory.milestoneObjects.any { it.type == MilestoneType.IdeologyContent } }
+            .flatMap { it.milestoneObjects.asSequence() }
+            .filter { it.type == MilestoneType.BuiltBuilding }
+            .mapNotNull { civ.gameInfo.ruleset.buildings[it.params[0]] }
+
+    fun isCultureVictoryProject(civ: Civilization, building: Building): Boolean =
+        cultureVictoryProjects(civ).any { it.name == building.name }
+
+    /** CvPlayerAI::GetBestCityForUtopiaProject (V:CvPlayerAI.cpp:2469-2518) and AI_doSpaceshipAndUtopiaProduction (V:CvPlayerAI.cpp:2522-2565):
+     *  assign the eligible project to the fastest safe city. A city that already builds it keeps it, where Vox Populi moves it to the best city each turn. */
+    fun doCultureProjectProduction(civ: Civilization) {
+        if (civ.isHuman() || !civ.isMajorCiv) return
+        for (project in cultureVictoryProjects(civ)) {
+            if (civ.cities.any { it.cityConstructions.currentConstructionName() == project.name }) continue
+            val best = civ.cities.asSequence().filter { city ->
+                !city.isPuppet && !city.isInResistance() && !city.isBeingRazed &&
+                    !CityDangerAi.isUnderSiege(city) && !CityDangerAi.isInDangerOfFalling(city, extraCareful = false) &&
+                    !producingPart(city) && project.isBuildable(city.cityConstructions)
+            }.minByOrNull { ProductionAi.turnsLeft(it, project) } ?: continue
+            best.cityConstructions.setCurrentConstruction(project.name)
+        }
+    }
 
     /** The space race this game has: a victory with spaceship parts to add, enabled */
     private fun spaceRace(civ: Civilization): Victory? = civ.gameInfo.ruleset.victories.values.firstOrNull {
@@ -129,11 +158,14 @@ object SpaceshipProductionAi {
         if (stillNeeded <= 0 || buildableNow <= 0) return emptyList()
         val parts = parts(civ)
         val anyPart = parts.firstOrNull() ?: return emptyList()
+        // VP excludes a city producing a project for the culture victory (V:CvPlayerAI.cpp:2296-2305).
+        val culturalProjects = cultureVictoryProjects(civ).map { it.name }.toSet()
 
         val considered = civ.cities.filter { city ->
             !city.isPuppet && !CityDangerAi.isUnderSiege(city) && !city.isInResistance() && !city.isBeingRazed
                 && !CityDangerAi.isInDangerOfFalling(city, extraCareful = false)
                 && city.getCenterTile().aerialDistanceTo(capital.getCenterTile()) <= 40
+                && city.cityConstructions.currentConstructionName() !in culturalProjects
                 && !(city.cityConstructions.getCurrentConstruction().let { it is Building && it.isWonder })
         }
         if (considered.isEmpty()) return emptyList()

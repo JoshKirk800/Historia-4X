@@ -455,13 +455,28 @@ object UnitActionsFromUniques {
     internal fun getRepairTurns(unit: MapUnit): Int {
         val tile = unit.currentTile
         if (!tile.isPillaged()) return 0
-        if (tile.improvementInProgress == Constants.repair) return tile.turnsToImprovement
+        if (tile.improvementInProgress == Constants.repair) return tile.getTurnsToImprovement(unit)
+        if (unit.civ.gameInfo.ruleset.modOptions.constants.plagueLikeVp) {
+            val repair = tile.ruleset.tileImprovements[Constants.repair]!!
+            val rate = if (unit.civ.gameInfo.gameParameters.godMode) 100 else repair.getWorkerRate(unit.civ, unit)
+            if (rate <= 0) return Int.MAX_VALUE
+            val work = getRepairBaseWork(unit).toLong() * 100
+            return ((work + rate - 1) / rate).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+        }
         val repairTurns = tile.ruleset.tileImprovements[Constants.repair]!!.getTurnsToBuild(unit.civ, unit)
 
         val pillagedImprovement = tile.getImprovementToRepair()!!
         val turnsToBuild = pillagedImprovement.getTurnsToBuild(unit.civ, unit)
         // cap repair to number of turns to build original improvement
         return repairTurns.coerceAtMost(turnsToBuild)
+    }
+
+    @Readonly
+    private fun getRepairBaseWork(unit: MapUnit): Int {
+        if (unit.civ.gameInfo.gameParameters.godMode) return 1
+        val tile = unit.currentTile
+        val repair = tile.ruleset.tileImprovements[Constants.repair]!!
+        return minOf(repair.getBaseWork(unit.civ, tile), tile.getImprovementToRepair()!!.getBaseWork(unit.civ, tile))
     }
 
     internal fun getRepairActions(unit: MapUnit, tile: Tile) =
@@ -498,7 +513,8 @@ object UnitActionsFromUniques {
             title = "${UnitActionType.Repair} [${unit.currentTile.getImprovementToRepair()!!.name}] - [${turnsToBuild}${Fonts.turn}]",
             associatedUnique = uniques.first(),
             action = {
-                tile.queueImprovement(Constants.repair, turnsToBuild)
+                val work = if (civ.gameInfo.ruleset.modOptions.constants.plagueLikeVp) getRepairBaseWork(unit) else turnsToBuild
+                tile.queueImprovement(Constants.repair, work)
                 unit.action = null
             }.takeIf { couldConstruct }
         )

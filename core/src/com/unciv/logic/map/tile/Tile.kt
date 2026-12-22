@@ -88,6 +88,16 @@ class Tile : IsPartOfGameInfoSerialization, TileInterface<Tile> {
          * VP stores build progress on the plot, not on the worker (V:CvPlot.cpp:12750-12784). */
         var workProgress: Int = 0
             private set
+        /** Last game turn in which this entry received work; absent in old saves. */
+        var lastWorkedTurn: Int = -1
+            private set
+        val remainingWork: Long get() = turnsToImprovement.toLong() * 100 - workProgress
+
+        fun workOnTurn(amount: Int, turn: Int): Boolean {
+            if (amount <= 0 || lastWorkedTurn == turn) return true
+            lastWorkedTurn = turn
+            return contributeWork(amount)
+        }
 
         /** Apply fixed-point work to this entry. Legacy turns are full 100-unit amounts. */
         fun contributeWork(amount: Int): Boolean {
@@ -108,6 +118,7 @@ class Tile : IsPartOfGameInfoSerialization, TileInterface<Tile> {
         fun clone(improvement: String = this.improvement): ImprovementQueueEntry {
             @LocalState val copy = ImprovementQueueEntry(improvement, turnsToImprovement)
             copy.workProgress = workProgress
+            copy.lastWorkedTurn = lastWorkedTurn
             return copy
         }
     }
@@ -259,6 +270,30 @@ class Tile : IsPartOfGameInfoSerialization, TileInterface<Tile> {
 
     val improvementInProgress get() = improvementQueue.firstOrNull()?.improvement
     val turnsToImprovement get() = improvementQueue.firstOrNull()?.turnsToImprovement ?: 0
+
+    @Readonly
+    private fun workerRate(worker: MapUnit, improvement: TileImprovement): Int =
+        if (worker.civ.gameInfo.gameParameters.godMode) 100 else improvement.getWorkerRate(worker.civ, worker)
+
+    /** Remaining actions for this worker, rounded up; Int.MAX_VALUE means no positive rate. */
+    @Readonly
+    fun getTurnsToImprovement(worker: MapUnit): Int {
+        val entry = improvementQueue.firstOrNull() ?: return 0
+        if (!worker.civ.gameInfo.ruleset.modOptions.constants.plagueLikeVp) return entry.turnsToImprovement
+        val improvement = ruleset.tileImprovements[entry.improvement] ?: return entry.turnsToImprovement
+        val rate = workerRate(worker, improvement)
+        if (rate <= 0) return Int.MAX_VALUE
+        return ((entry.remainingWork + rate - 1) / rate).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+    }
+
+    @Readonly
+    fun canFinishImprovementThisTurn(worker: MapUnit): Boolean {
+        val entry = improvementQueue.firstOrNull() ?: return false
+        if (!worker.civ.gameInfo.ruleset.modOptions.constants.plagueLikeVp) return entry.turnsToImprovement <= 1
+        if (entry.lastWorkedTurn == worker.civ.gameInfo.turns) return false
+        val improvement = ruleset.tileImprovements[entry.improvement] ?: return false
+        return workerRate(worker, improvement).toLong() >= entry.remainingWork
+    }
 
     @Transient
     internal var stateThisTile: GameContext = GameContext.EmptyState
@@ -583,10 +618,9 @@ class Tile : IsPartOfGameInfoSerialization, TileInterface<Tile> {
         if (improvement != null && improvement.name in resource.getImprovements()
                 && (improvement.techRequired == null || civInfo.tech.isResearched(improvement.techRequired!!))
             ) return true
-        // TODO: Generic-ify to unique
-        return (resource.resourceType == ResourceType.Strategic &&
-            improvement != null &&
-            improvement.isGreatImprovement())
+        // CvImprovementEntry::IsConnectsResource (V:CvImprovementClasses.cpp:1753-1764).
+        return improvement != null && (improvement.connectsAllResources ||
+            (resource.resourceType == ResourceType.Strategic && improvement.isGreatImprovement()))
     }
 
     // This should be the only adjacency function
@@ -1253,6 +1287,7 @@ class Tile : IsPartOfGameInfoSerialization, TileInterface<Tile> {
     /** Adds an entry to the [improvementQueue], by looking up the time it takes using [civInfo] and [unit] */
     fun queueImprovement(improvement: TileImprovement, civInfo: Civilization, unit: MapUnit) {
         val turns = if (civInfo.gameInfo.gameParameters.godMode) 1
+            else if (civInfo.gameInfo.ruleset.modOptions.constants.plagueLikeVp) improvement.getBaseWork(civInfo, this)
             else improvement.getTurnsToBuild(civInfo, unit, this)
         queueImprovement(improvement.name, turns)
     }
@@ -1268,7 +1303,11 @@ class Tile : IsPartOfGameInfoSerialization, TileInterface<Tile> {
         if (isMarkedForCreatesOneImprovement()) return false
         if (improvementQueue.isEmpty()) return false
 
-        if (improvementQueue.first().countDown()) return false
+        val entry = improvementQueue.first()
+        if (worker.civ.gameInfo.ruleset.modOptions.constants.plagueLikeVp) {
+            val improvement = ruleset.tileImprovements[entry.improvement] ?: return false
+            if (entry.workOnTurn(workerRate(worker, improvement), worker.civ.gameInfo.turns)) return false
+        } else if (entry.countDown()) return false
         val queueEntry = improvementQueue.removeAt(0)
 
         if (worker.civ.isCurrentPlayer())

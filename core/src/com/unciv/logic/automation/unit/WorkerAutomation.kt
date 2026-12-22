@@ -156,7 +156,7 @@ class WorkerAutomation(val civInfo: Civilization, val cachedForTurn: Int) {
             if (!isBuilding(unit)) return
             val tile = unit.getTile()
             val build = tile.getTileImprovementInProgress() ?: return
-            if (tile.turnsToImprovement > 1 || !unit.hasMovement() || civ.ai.plotDanger.get(unit) > 0) return
+            if (!tile.canFinishImprovementThisTurn(unit) || !unit.hasMovement() || civ.ai.plotDanger.get(unit) > 0) return
             val assigned = civ.assignedBuilderDirectives[unit.id] ?: return
             if (assigned.position != tile.position || assigned.improvement != build.name || !build.isRoad()) return
             if (tile.doWorkerTurn(unit)) tile.getCity()?.shouldReassignPopulation = true

@@ -4210,8 +4210,44 @@
       "kind": "Building",
       "name": "Circus Maximus",
       "flavors": {
-        "Happiness": 100,
-        "Wonder": 25
+        "Happiness": 20,
+        "Gold": 25,
+        "Culture": 25
+      }
+    },
+    {
+      "kind": "Building",
+      "name": "Ulticur",
+      "flavors": {
+        "Happiness": 40,
+        "Gold": 30,
+        "Culture": 30,
+        "Offense": 20,
+        "MilitaryTraining": 20
+      }
+    },
+    {
+      "kind": "Building",
+      "name": "Bath",
+      "flavors": {
+        "Culture": 20
+      }
+    },
+    {
+      "kind": "Building",
+      "name": "Bastu",
+      "flavors": {
+        "Culture": 40,
+        "Growth": 10,
+        "Science": 10
+      }
+    },
+    {
+      "kind": "Building",
+      "name": "Jail",
+      "flavors": {
+        "Espionage": 25,
+        "Production": 10
       }
     },
     {
@@ -14462,7 +14498,7 @@
     "Destroyer": 684,
     "Ironclad": 407,
     "Frigate": 173,
-    "Ship of the Line": 164,
+    "Ship of the Line": 195,
     "Caravel": 89,
     "Trireme": 31,
     "Giant Death Robot": 1745,

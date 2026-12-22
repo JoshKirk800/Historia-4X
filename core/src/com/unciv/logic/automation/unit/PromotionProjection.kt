@@ -48,17 +48,6 @@ fun sumPromotionEffects(
     return PromotionProjection.Value(PromotionEffectTotals(totals.toMap(), totals.values.sum()))
 }
 
-/** Structural subtotal, not a VP scorer field: conditional strength is retained separately. */
-fun unconditionalStrengthTotals(effects: List<PromotionEffect>): PromotionProjection<PromotionEffectTotals> =
-    sumPromotionEffects(effects) { effect ->
-        if (effect.template != UniqueType.Strength || effect.modifiers.isNotEmpty()) PromotionProjection.Value(null)
-        else {
-            val amount = effect.parameters.singleOrNull()?.toIntOrNull()
-            if (amount == null) PromotionProjection.Unprojectable("Invalid strength amount in ${effect.identity.historiaName}: ${effect.text}")
-            else PromotionProjection.Value(amount)
-        }
-    }
-
 /** Later field readers implement this contract without consulting legacy PromotionAiDef weights. */
 interface PromotionFieldProjector<T> {
     fun candidate(unit: MapUnit, promotion: Promotion): PromotionProjection<T>
@@ -75,10 +64,14 @@ class PromotionUnitContextField<T>(private val read: (MapUnit) -> PromotionProje
         PromotionProjection.Unprojectable("Context requires a live unit")
 }
 
-/** Partial record for an owner unit actually present in Historia's unit list. */
+/** An owner unit actually present in Historia's unit list, as the leadership loop reads it (V:CvUnit.cpp:33621-33630). */
 data class PromotionOwnerUnitRecord(
     val domain: PromotionProjection<PromotionValueVpDomain>,
     val isProjectedToDieNextTurn: Boolean,
+    val isCombatUnit: PromotionProjection<Boolean>,
+    val isGreatGeneral: PromotionProjection<Boolean>,
+    val isGreatAdmiral: PromotionProjection<Boolean>,
+    val isDelayedDeath: Boolean,
 )
 
 /**
@@ -105,11 +98,74 @@ object PromotionContextProjector {
         }
     }
 
-    /** Present owner units only; VP's list can also contain delayed deaths. The death estimate is
-     *  last turn's damage strictly greater than current health (V:CvUnit.cpp:6344-6347).
-     *  Leader roles, combat status and delayed-death status are not yet represented. */
-    fun ownerRecords(unit: MapUnit): List<PromotionOwnerUnitRecord> =
-        unit.civ.units.getCivUnits().map { PromotionOwnerUnitRecord(domain(it), it.isProjectedToDieNextTurn()) }.toList()
+    /**
+     * VP's IsCombatUnit is a positive runtime base combat (V:CvUnit.cpp:31425-31428). It starts at the unit entry's Combat
+     * (V:CvUnit.cpp:1571) and only gains from era, pillage, stack and cargo bonuses of that same Combat (V:CvUnit.cpp:10737,
+     * 20618-20622, 34201); the pinned database has no era combat rows. The generated ruleset writes Combat as `strength`, except
+     * that an air unit without Combat takes its ranged strength (tools/rulegen/units.py), so only land and sea units are decided.
+     */
+    private fun isCombatUnit(unit: MapUnit): PromotionProjection<Boolean> = when (val result = domain(unit)) {
+        is PromotionProjection.Unprojectable -> result
+        is PromotionProjection.Value -> when (result.value) {
+            PromotionValueVpDomain.LAND, PromotionValueVpDomain.SEA -> PromotionProjection.Value(unit.baseUnit.strength > 0)
+            else -> PromotionProjection.Unprojectable("Historia air strength does not show whether the VP unit entry has Combat")
+        }
+    }
+
+    /**
+     * VP's leaders are the non-combat units whose entry has the general or admiral AI type, or that hold a promotion with the great
+     * general or admiral flag (V:CvUnit.cpp:24735-24745, 24763-24773). The generator gives exactly the great people with that AI the
+     * unique `Is part of Great Person group [General]` or `[Admiral]`. The flag promotions are free promotions of those same units
+     * in the pinned database, so a unit without the group has no leader role; a promotion-borne flag on another unit has no Historia form.
+     */
+    private fun isLeader(unit: MapUnit, group: String): PromotionProjection<Boolean> {
+        val matching = unit.baseUnit.uniqueObjects.filter { it.type == UniqueType.GPPointPool && it.params.firstOrNull() == group }
+        if (matching.isEmpty()) return PromotionProjection.Value(false)
+        if (matching.any { it.modifiers.isNotEmpty() })
+            return PromotionProjection.Unprojectable("Conditional great person group $group in ${unit.baseUnit.name}")
+        return when (val combat = isCombatUnit(unit)) {
+            is PromotionProjection.Unprojectable -> combat
+            is PromotionProjection.Value -> PromotionProjection.Value(!combat.value)
+        }
+    }
+
+    /**
+     * Every unit of the owner that Historia keeps. A unit is on the map or in a cargo, so VP's not-on-map delay never applies, and
+     * Historia removes a killed unit at once where VP keeps one in its list until the combat is resolved, so a delayed death is
+     * never present. The death estimate is last turn's damage strictly greater than current health (V:CvUnit.cpp:6344-6347).
+     */
+    fun ownerRecords(unit: MapUnit): List<PromotionOwnerUnitRecord> = unit.civ.units.getCivUnits().map {
+        PromotionOwnerUnitRecord(domain(it), it.isProjectedToDieNextTurn(), isCombatUnit(it),
+            isLeader(it, "General"), isLeader(it, "Admiral"), isDelayedDeath = false)
+    }.toList()
+
+    /** All records only when every member can be projected together; one unprojectable member is not skipped. */
+    private fun <T> everyRecord(unit: MapUnit, read: (PromotionOwnerUnitRecord) -> PromotionProjection<T>): PromotionProjection<List<T>> {
+        val values = ArrayList<T>()
+        for (record in ownerRecords(unit)) when (val result = read(record)) {
+            is PromotionProjection.Unprojectable -> return result
+            is PromotionProjection.Value -> values.add(result.value)
+        }
+        return PromotionProjection.Value(values)
+    }
+
+    private inline fun <T> PromotionProjection<T>.orReturn(fail: (PromotionProjection.Unprojectable) -> Nothing): T = when (this) {
+        is PromotionProjection.Value -> value
+        is PromotionProjection.Unprojectable -> fail(this)
+    }
+
+    private fun records(unit: MapUnit): PromotionProjection<List<PromotionValueVpPlayerUnit>> {
+        val result = ArrayList<PromotionValueVpPlayerUnit>()
+        for (record in ownerRecords(unit)) result.add(PromotionValueVpPlayerUnit(
+            domain = record.domain.orReturn { return it },
+            isGreatGeneral = record.isGreatGeneral.orReturn { return it },
+            isGreatAdmiral = record.isGreatAdmiral.orReturn { return it },
+            isDelayedDeath = record.isDelayedDeath,
+            isProjectedToDieNextTurn = record.isProjectedToDieNextTurn,
+            isCombatUnit = record.isCombatUnit.orReturn { return it },
+        ))
+        return PromotionProjection.Value(result)
+    }
 
     private fun domainExclusion(unit: MapUnit, field: String): PromotionProjection<Boolean> = when (val result = domain(unit)) {
         is PromotionProjection.Unprojectable -> result
@@ -147,6 +203,15 @@ object PromotionContextProjector {
         "damage" to direct { it.getMaxHealth() - it.health },
         "maxHitPoints" to direct { it.getMaxHealth() },
         "otherDomain" to PromotionUnitContextField { domain(it) },
+        "playerUnits" to PromotionUnitContextField { records(it) },
+        "playerUnits.domain" to PromotionUnitContextField { unit -> everyRecord(unit) { it.domain } },
+        "playerUnits.isCombatUnit" to PromotionUnitContextField { unit -> everyRecord(unit) { it.isCombatUnit } },
+        "playerUnits.isGreatGeneral" to PromotionUnitContextField { unit -> everyRecord(unit) { it.isGreatGeneral } },
+        "playerUnits.isGreatAdmiral" to PromotionUnitContextField { unit -> everyRecord(unit) { it.isGreatAdmiral } },
+        "playerUnits.isDelayedDeath" to PromotionUnitContextField { unit -> everyRecord(unit) { PromotionProjection.Value(it.isDelayedDeath) } },
+        "playerUnits.isProjectedToDieNextTurn" to PromotionUnitContextField { unit ->
+            everyRecord(unit) { PromotionProjection.Value(it.isProjectedToDieNextTurn) }
+        },
         "seaDomain" to domainFlag { it == PromotionValueVpDomain.SEA },
         "airDomain" to domainFlag { it == PromotionValueVpDomain.AIR },
         // VP can never fortify at sea or in the air, nor air patrol outside the air domain
@@ -188,13 +253,8 @@ object PromotionContextProjector {
             "canAttackRanged" -> "VP ranged attack capability is not established by range or ranged strength"
             "mounted" -> "The VP unit type mounted flag is not established by a Historia unit filter"
             "everFortifiable" -> "Current fortify eligibility is not VP ever-fortifiable"
-            "baseCombatStrength", "playerUnits.isCombatUnit" -> "VP runtime base combat strength is not established by unit type strength"
+            "baseCombatStrength" -> "VP runtime base combat strength is not established by unit type strength"
             "allies", "allianceCap" -> "VP city-state alliance count and strength cap lack a verified mapping"
-            "playerUnits", "playerUnits.domain", "otherDomain", "seaDomain", "airDomain" ->
-                "VP domain and owner unit record mapping is incomplete"
-            "playerUnits.isGreatGeneral", "playerUnits.isGreatAdmiral" -> "VP leader role mapping is not established for all unit types"
-            "playerUnits.isDelayedDeath" -> "Pending delayed death is not the same as the destroyed state"
-            "playerUnits.isProjectedToDieNextTurn" -> "Owner records are unavailable until every member can be projected together"
             "range" -> "Historia range has not been proven equivalent to VP GetRange"
             "numAttacks" -> "VP total attacks include an unresolved friendly promotion aura"
             "canMoveAfterAttacking" -> "Owned effects and VP move-after-attack semantics need a verified mapping"

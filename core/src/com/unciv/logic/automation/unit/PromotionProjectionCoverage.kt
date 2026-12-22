@@ -92,8 +92,9 @@ object PromotionProjectionCoverage {
         mapOf("combatPercent" to PromotionCombatPercentProjector, "terrains.movementCost" to PromotionTerrainMovementCost,
             "features.movementCost" to PromotionFeatureMovementCost) +
             PromotionContextProjector.projectors +
-            PromotionCombatProjectors.projectors + PromotionHealingProjectors.projectors + PromotionMovementProjectors.projectors +
-            PromotionTerrainEffects.projectors + PromotionFeatureEffects.projectors + PromotionMatchupEffects.projectors
+            PromotionCombatProjectors.projectors + PromotionCombatClassification.projectors + PromotionHealingProjectors.projectors +
+            PromotionMovementProjectors.projectors + PromotionTerrainEffects.projectors + PromotionFeatureEffects.projectors + PromotionMatchupEffects.projectors +
+            PromotionTailProjectors.projectors
 
     /** Context availability depends on the live unit, not the candidate promotion. */
     fun reportContext(unit: MapUnit): List<PromotionFieldCoverage> = fieldFamilies.mapNotNull { (field, family) ->
@@ -109,9 +110,18 @@ object PromotionProjectionCoverage {
 
     private fun unavailable(field: String, family: PromotionProjectionFamily): PromotionProjection.Unprojectable =
         PromotionProjection.Unprojectable(when (field) {
-            "movesChange" -> "VP movement delta and Historia movement effects are not proven equivalent"
-            "visibilityChange" -> "Embarked-only and terrain sight cannot be represented as unconditional VP visibility"
-            "cargoChange" -> "Filtered aircraft slots are not VP general cargo capacity"
+            "healOnPillage", "ownHealOnPillage" -> "Historia has no effect for VP's full heal on pillage (CvUnit::getPillageHealAmount, V:CvUnit.cpp:10388)"
+            // VP's pinned database gives each of these a value on a promotion that Historia has no effect to carry.
+            "roughFromPercent", "ownRoughFromPercent" ->
+                "Historia has no effect for VP's RoughFromMod (PROMOTION_WOODSMAN, 10; CvUnit::setPromotionActive, V:CvUnit.cpp:28222)"
+            "reconChange" -> "Historia has no effect for VP's air recon range change (PROMOTION_AIR_RECON_RANGE_1 and 2; V:CvUnit.cpp:28171)"
+            "extraXpOnKill" -> "Historia has no effect for VP's extra XP on kill (PROMOTION_EPIC, 5; CvPlayer::DoYieldsFromKill, V:CvPlayer.cpp:18412-18414)"
+            "goodyHutYieldBonus" ->
+                "Historia has no effect for VP's goody hut yield bonus (PROMOTION_LOST_CODEX, 25; CvPlayer::receiveGoody, V:CvPlayer.cpp:12474)"
+            "minEffectiveHealth", "requiresLeadership", "isConditionalPromotion" ->
+                "Historia has no conditional promotion: VP's minimum effective health (PROMOTION_INVINCIBLE, PROMOTION_AGINCOURT, 100) " +
+                    "and leadership requirement (PROMOTION_LEGATUS_LEGIONIS, PROMOTION_PRAEFECTUS_CASTRORUM) deactivate the promotion " +
+                    "(CvUnit::arePromotionConditionsFulfilled, V:CvUnit.cpp:27795-27817)"
             else -> "No verified $family projector for $field"
         })
 
@@ -134,7 +144,7 @@ object PromotionProjectionCoverage {
     }
 }
 
-/** Unconditional strength is a structural subtotal; additional conditional strength remains separate. */
+/** The generic strength subtotal: conditional strength is summed by the field that reads its condition (see [PromotionStrengthClassifier]). */
 object PromotionCombatPercentProjector : PromotionFieldProjector<Int> {
     override fun candidate(unit: MapUnit, promotion: Promotion): PromotionProjection<Int> =
         total(PromotionEffectProvenance.candidate(promotion))
@@ -147,12 +157,6 @@ object PromotionCombatPercentProjector : PromotionFieldProjector<Int> {
             is PromotionProjection.Unprojectable -> result
         }
 
-    fun total(effects: List<PromotionEffect>): PromotionProjection<Int> {
-        if (effects.any { it.template == com.unciv.models.ruleset.unique.UniqueType.Strength && it.modifiers.isNotEmpty() })
-            return PromotionProjection.Unprojectable("Conditional strength needs a verified field mapping")
-        return when (val result = unconditionalStrengthTotals(effects)) {
-            is PromotionProjection.Value -> PromotionProjection.Value(result.value.total)
-            is PromotionProjection.Unprojectable -> result
-        }
-    }
+    fun total(effects: List<PromotionEffect>): PromotionProjection<Int> =
+        PromotionStrengthClassifier.total(effects, "combatPercent")
 }

@@ -70,6 +70,84 @@ object PromotionHealingProjectors {
             }
     }
 
+    private enum class Territory { FRIENDLY, NEUTRAL, ENEMY }
+
+    /**
+     * Where a `[N] HP when healing` effect applies, in VP's three stored counters (CvUnit::getExtraFriendlyHeal/NeutralHeal/EnemyHeal,
+     * set by V:CvUnit.cpp:28185-28187 and added by territory in CvUnit::healRate, V:CvUnit.cpp:8014-8061). The generator writes one unique
+     * for all three equal columns, the Friendly Land form for the friendly one, and the Foreign Land form when neutral and enemy are equal
+     * (`tools/rulegen/units.py`; unequal neutral and enemy is a generator problem), so only these three shapes are a counter. A
+     * different condition, such as Enemy Land alone, is not a VP column and is not summed into a neighbour.
+     * VP adds the neutral extra on any city of another team, allied or not, while Historia's Foreign Land excludes an allied city; this
+     * is a live healing difference for a later fix, not part of the stored counter.
+     */
+    private fun territories(modifiers: List<String>): Set<Territory>? = when (modifiers) {
+        emptyList<String>() -> Territory.values().toSet()
+        listOf("in [Foreign Land] tiles") -> setOf(Territory.NEUTRAL, Territory.ENEMY)
+        listOf("in [Friendly Land] tiles") -> setOf(Territory.FRIENDLY)
+        else -> null
+    }
+
+    private fun amountOf(effect: PromotionEffect): Int? = effect.parameters.singleOrNull()?.toIntOrNull()
+
+    private class TerritoryHeal(private val territory: Territory) : PromotionFieldProjector<Int> {
+        private fun total(effects: List<PromotionEffect>): PromotionProjection<Int> {
+            var total = 0
+            for (effect in effects) {
+                if (effect.template != UniqueType.Heal) continue
+                val covered = territories(effect.modifiers)
+                    ?: return PromotionProjection.Unprojectable("Heal condition of ${effect.identity.historiaName} is not a VP territory heal column")
+                val amount = amountOf(effect)
+                    ?: return PromotionProjection.Unprojectable("Invalid Heal amount in ${effect.identity.historiaName}")
+                if (territory in covered) total += amount
+            }
+            return PromotionProjection.Value(total)
+        }
+        override fun candidate(unit: MapUnit, promotion: Promotion) = total(PromotionEffectProvenance.candidate(promotion))
+        override fun own(unit: MapUnit) = total(
+            PromotionEffectProvenance.own(unit).filter { it.source != PromotionEffectSource.CIVILIZATION })
+        override fun candidateCoverage(promotion: Promotion): PromotionProjection<Unit> =
+            when (val result = total(PromotionEffectProvenance.candidate(promotion))) {
+                is PromotionProjection.Value -> PromotionProjection.Value(Unit)
+                is PromotionProjection.Unprojectable -> result
+            }
+    }
+
+    /**
+     * VP's CityAttackPlunderModifier is the percentage of the damage a unit does to a city that it takes as gold
+     * (CvUnitCombat::ApplyPostCityCombatEffects, V:CvUnitCombat.cpp:4357-4374), summed by CvUnit::setPromotionActive (V:CvUnit.cpp:28163). The generator
+     * writes it as exactly `Earn [N]% of the damage done to [City] units as [Gold]`. Historia adds the percentages first and truncates once
+     * (Battle.plunderFromDamage), like VP's counter. A plunder of any other filter or stockpile can also match a city or pay another
+     * stockpile, so it is not this counter and stays unprojectable.
+     */
+    private class CityPlunder : PromotionFieldProjector<Int> {
+        private fun total(effects: List<PromotionEffect>): PromotionProjection<Int> {
+            var total = 0
+            for (effect in effects) {
+                if (effect.template != UniqueType.DamageUnitsPlunder) continue
+                if (effect.modifiers.isNotEmpty() || effect.parameters.getOrNull(1) != "City" || effect.parameters.getOrNull(2) != "Gold")
+                    return PromotionProjection.Unprojectable("Plunder of ${effect.identity.historiaName} is not VP city plunder")
+                total += effect.parameters.firstOrNull()?.toIntOrNull()
+                    ?: return PromotionProjection.Unprojectable("Invalid plunder amount in ${effect.identity.historiaName}")
+            }
+            return PromotionProjection.Value(total)
+        }
+        override fun candidate(unit: MapUnit, promotion: Promotion) = total(PromotionEffectProvenance.candidate(promotion))
+        override fun own(unit: MapUnit) = total(
+            PromotionEffectProvenance.own(unit).filter { it.source != PromotionEffectSource.CIVILIZATION })
+        override fun candidateCoverage(promotion: Promotion): PromotionProjection<Unit> =
+            when (val result = total(PromotionEffectProvenance.candidate(promotion))) {
+                is PromotionProjection.Value -> PromotionProjection.Value(Unit)
+                is PromotionProjection.Unprojectable -> result
+            }
+    }
+
+    private val friendlyHeal = TerritoryHeal(Territory.FRIENDLY)
+    private val neutralHeal = TerritoryHeal(Territory.NEUTRAL)
+    private val enemyHeal = TerritoryHeal(Territory.ENEMY)
+    private val plunder = CityPlunder()
+    private val ignoreLos = Flag(UniqueType.IndirectFire)
+
     private val city = Amount(UniqueType.CityAssaultDamageReduction) {
         it.civ.gameInfo.ruleset.modOptions.constants.combatHealthStrengthLikeVp
     }
@@ -96,5 +174,16 @@ object PromotionHealingProjectors {
         "ownHealOutsideFriendly" to PromotionUnitContextField { outside.own(it) },
         "freePillageMoves" to pillage,
         "ownFreePillageMoves" to PromotionUnitContextField { pillage.own(it) },
+        "friendlyHealChange" to friendlyHeal,
+        "ownFriendlyHeal" to PromotionUnitContextField { friendlyHeal.own(it) },
+        "neutralHealChange" to neutralHeal,
+        "ownNeutralHeal" to PromotionUnitContextField { neutralHeal.own(it) },
+        "enemyHealChange" to enemyHeal,
+        "ownEnemyHeal" to PromotionUnitContextField { enemyHeal.own(it) },
+        "cityAttackPlunder" to plunder,
+        "ownCityAttackPlunder" to PromotionUnitContextField { plunder.own(it) },
+        "rangeAttackIgnoreLos" to ignoreLos,
+        "ownRangeAttackIgnoreLos" to PromotionUnitContextField { ignoreLos.own(it) },
+        "candidateMoveAfterAttacking" to Flag(UniqueType.CanMoveAfterAttacking),
     )
 }

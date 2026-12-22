@@ -95,6 +95,8 @@ object PromotionMatchupEffects {
             if (effect.modifiers.any { it != match && it != "when attacking" && it != "when defending" } ||
                 effect.modifiers.size !in 1..2 || effect.modifiers.contains("when attacking") && effect.modifiers.contains("when defending"))
                 return PromotionProjection.Unprojectable("Additional matchup condition in ${effect.text}")
+            // Wounded is target health, not a VP unit-combat class; its strength field remains separately checked.
+            if (filter == "Wounded") continue
             val amount = effect.parameters.singleOrNull()?.toIntOrNull()
                 ?: return PromotionProjection.Unprojectable("Invalid matchup amount in ${effect.text}")
             val actual = when {

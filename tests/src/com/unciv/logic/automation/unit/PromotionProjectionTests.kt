@@ -213,9 +213,13 @@ class PromotionProjectionTests {
             }
             ruleset.terrains[name] = terrain
         }
-        assertEquals(listOf(1, 1, 2, 1, 2, 1, 1, 3, 1), PromotionTerrainMovementCost.read(ruleset).map {
-            (it as PromotionProjection.Value).value
-        })
+        val projected = PromotionTerrainMovementCost.read(ruleset)
+        assertEquals(listOf(1, 1, 2, 1, 2, 1, 1), projected.take(7).map { (it as PromotionProjection.Value).value })
+        // Equal graphical-row numbers do not prove equal plot movement: VP adds the underlying terrain or feature.
+        for (index in listOf(7, 8)) {
+            val reason = (projected[index] as PromotionProjection.Unprojectable).reason
+            assertTrue(reason.contains("underlying terrain or feature"))
+        }
         ruleset.terrains.getValue("Lakes").movementCost = 2
         assertTrue(PromotionTerrainMovementCost.read(ruleset)[5] is PromotionProjection.Unprojectable)
         ruleset.terrains.remove("Lakes")

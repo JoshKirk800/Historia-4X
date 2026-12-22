@@ -74,7 +74,10 @@ class ArchaeologyParityDetailsTests {
             assertEquals("$feature build time", baseline + additional, dig.getTurnsToBuild(builder, unit, plot))
             plot.startWorkingOnImprovement(dig, builder, unit)
             assertEquals("$feature queued time", baseline + additional, plot.turnsToImprovement)
-            repeat(baseline + additional) { if (plot.improvementInProgress != null) plot.doWorkerTurn(unit) }
+            repeat(baseline + additional) {
+                if (plot.improvementInProgress != null) plot.doWorkerTurn(unit)
+                game.gameInfo.turns++
+            }
             assertFalse("$feature removed on completion", feature in plot.terrainFeatures)
         }
     }

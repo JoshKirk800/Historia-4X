@@ -214,11 +214,12 @@ class VpPlagueCombatTests {
     }
 
     @Test
-    fun aMeleeAttackOnACivilianCapturesItWithoutAilment() = scenario {
+    fun aMeleeAttackOnACivilianCapturesItWithoutCombatTransfer() = scenario {
         val attacker = swordsman(a, -2, 0, concussiveHit)
         val worker = unit("Worker", b, -1)
         fight(attacker, worker)
-        assertEquals(emptySet<String>(), worker.held())
+        assertFalse("capture does not transfer Dazed", worker.has(dazed))
+        assertTrue("capture gives POW", worker.has(pow))
         assertTrue("captured", worker.isDestroyed || worker.civ == a)
         assertTrue(a.units.getCivUnits().none { it.has(dazed) })
     }
@@ -464,17 +465,17 @@ class VpPlagueCombatTests {
     // region switch, rolls, notifications
 
     @Test
-    fun anAilmentThatTheRecipientCannotGainIsNotAnnouncedAndOneThatItGainsIs() = scenario(humanA = true, humanB = true) {
+    fun attemptedTransferIsAnnouncedEvenWhenTheRecipientCannotGainIt() = scenario(humanA = true, humanB = true) {
         fun Civilization.told() = notifications.filter { "Status Effect" in it.text }
         val attacker = archer(a, -3, 0, enslave)
         val soldier = swordsman(b, -1)
         fight(attacker, soldier)
         assertEquals("a unit that cannot build does not take a work rate plague", emptySet<String>(), soldier.held())
-        assertEquals(emptyList<String>(), b.told().map { it.text })
+        assertEquals(1, b.told().size)
         val worker = unit("Worker", b, 1)
         fight(attacker, worker)
         assertEquals(setOf(pow), worker.held())
-        assertEquals(1, b.told().size)
+        assertEquals(2, b.told().size)
     }
 
     @Test
@@ -573,9 +574,9 @@ class VpPlagueCombatTests {
                 LocationAction::class.java.getDeclaredField("location").apply { isAccessible = true }.get(it)
             }
             assertEquals("located at the source", attacker.getTile().position, location)
-            // already infected: nothing more is said
+            // VP also notifies when the recipient already has the plague.
             fight(attacker, defender)
-            assertEquals(1, b.told().size)
+            assertEquals(2, b.told().size)
         }
         scenario(humanA = true, humanB = true) {
             val attacker = swordsman(a, -2, 0, halfMaim)

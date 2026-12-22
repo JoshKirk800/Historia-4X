@@ -10,6 +10,7 @@ import com.unciv.models.metadata.BaseRuleset
 import com.unciv.testing.GdxTestRunner
 import com.unciv.testing.TestGame
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -145,7 +146,28 @@ class RoadRemovalTests {
         val automation = civ.getWorkerAutomation()
         assertTrue(automation.executeWorkerMove(worker))
         assertEquals("Remove Road", plot.improvementInProgress)
-        repeat(2) { UnitTurnManager(worker).endTurn() }
+        repeat(2) {
+            UnitTurnManager(worker).endTurn()
+            game.gameInfo.turns++
+        }
+        assertEquals(RoadStatus.None, plot.roadStatus)
+    }
+
+    @Test
+    fun `manual work and end turn do not both contribute in one game turn`() {
+        capital()
+        val plot = tile(1, 0)
+        plot.roadStatus = RoadStatus.Road
+        val worker = game.addUnit("Worker", civ, plot)
+        val removal = game.ruleset.tileImprovements.getValue("Remove Road")
+        assertTrue(worker.canBuildImprovement(removal, plot))
+        plot.queueImprovement("Remove Road", 2)
+        assertFalse(plot.doWorkerTurn(worker))
+        UnitTurnManager(worker).endTurn()
+        assertEquals("the end-turn action must not repeat the work", 1, plot.getTurnsToImprovement(worker))
+        assertEquals(RoadStatus.Road, plot.roadStatus)
+        game.gameInfo.turns++
+        UnitTurnManager(worker).endTurn()
         assertEquals(RoadStatus.None, plot.roadStatus)
     }
 

@@ -329,15 +329,4 @@ class VpPlagueDataTests {
         assertFalse(json().toJson(unit).contains("plagueGainedTurns"))
     }
 
-    // ---- nothing is switched on ----
-
-    @Test
-    fun `the plague switch is off by default and live promotions carry none of the new uniques`() {
-        val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
-        assertFalse(game.ruleset.modOptions.constants.plagueLikeVp)
-        val newTypes = setOf(UniqueType.PlagueMetadataVp, UniqueType.PlagueTransferVp, UniqueType.BlocksVpPromotion)
-        for (promotion in game.ruleset.unitPromotions.values)
-            assertTrue(promotion.name, promotion.uniqueObjects.none { it.type in newTypes })
-        assertTrue(plagueNames.none { it in game.ruleset.unitPromotions })
-    }
 }

@@ -128,6 +128,30 @@ class VpWorkerProgressTests {
     }
 
     @Test
+    fun `a normal worker and its replacement contribute only once per turn to the same job`() = scene { world ->
+        // CvPlot::changeBuildProgress (V:CvPlot.cpp:12765-12779) blocks a second contribution to an existing build in the same game turn.
+        val first = world.unit("Worker")
+        val second = world.unit("Worker")
+        val tile = first.getTile()
+        tile.queueImprovement("Farm", 2)
+        assertFalse(tile.doWorkerTurn(first))
+        assertEquals(1, tile.getTurnsToImprovement(first))
+        first.removeFromTile()
+        second.removeFromTile()
+        second.putInTile(tile)
+        assertFalse("a replacement cannot add more to this job in the same turn", tile.doWorkerTurn(second))
+        assertEquals(1, tile.getTurnsToImprovement(second))
+        world.game.gameInfo.turns++
+        assertTrue("the replacement finishes on the next turn", tile.doWorkerTurn(second))
+        assertEquals("Farm", tile.improvement)
+        second.removeFromTile()
+        first.putInTile(tile)
+        tile.queueImprovement("Road", 1)
+        assertTrue("a newly started build may receive work in that same turn", tile.doWorkerTurn(first))
+        assertEquals(RoadStatus.Road, tile.roadStatus)
+    }
+
+    @Test
     fun `same turn work remains blocked after clone and serialization`() = scene { world ->
         val worker = world.unit("Worker")
         worker.promotions.addPromotion(VpPlagueFixture.pow, isFree = true)

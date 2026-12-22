@@ -99,6 +99,32 @@ class PromotionAiTests {
     }
 
     @Test
+    fun `plague transfers and blocked promotions use VP flavors only while enabled`() {
+        val transfer = game.createUnitPromotion(
+            "Inflicts VP plague [Boarded I] on [Water] units with a [100]% chance",
+            "Inflicts VP plague [Boarded II] on [Water] units with a [50]% chance")
+        val blocker = game.createUnitPromotion("Blocks VP promotion [Boarded I]", "Blocks VP promotion [Boarded II]")
+        val ship = unit("Swordsman")
+        val constants = game.ruleset.modOptions.constants
+        val old = constants.plagueLikeVp
+        try {
+            constants.plagueLikeVp = false
+            assertEquals(0, value(ship, transfer.name))
+            assertEquals(0, value(ship, blocker.name))
+            constants.plagueLikeVp = true
+            // offense 5, defense 3, city defense clamped 0 -> 1: 150 * 9 * 0.08 = 108
+            assertValue(108, value(ship, transfer.name), "two transfer rows")
+            // (2*5 + 3) * 2 blocks * 4 = 104
+            assertValue(104, value(ship, blocker.name), "two blocked promotions")
+            civ.ai.setPersonalityFlavor(Flavor.Offense, 30)
+            civ.ai.setPersonalityFlavor(Flavor.Defense, 0)
+            assertValue(150 * (20 + 1 + 1) * 8 / 100, value(ship, transfer.name), "clamped transfer flavors")
+        } finally {
+            constants.plagueLikeVp = old
+        }
+    }
+
+    @Test
     fun `splash damage is rated by the sum of the candidate and the unit's own, with the flavors clamped to 1 to 20`() {
         // CvUnit::AI_promotionValue (V:CvUnit.cpp:32752-32770). Offense 5, defense 3, city defense 0 (taken as 1).
         // A shooter: (5 + own) x (5 + 3 + 1) x 1.5 x range 2; the others: (5 + own) x (2 x 5 + 3) x 1.5

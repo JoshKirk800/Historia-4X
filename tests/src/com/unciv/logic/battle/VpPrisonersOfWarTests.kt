@@ -87,6 +87,23 @@ class VpPrisonersOfWarTests {
     }
 
     @Test
+    fun aSlowingPlagueRequiresCurrentWorkRateAboveOne() {
+        scene {
+            val worker = owned("Worker", b)
+            val slow = game.createUnitPromotion("Can build [All] improvements at a [-98]% rate")
+            worker.promotions.addPromotion(slow.name, isFree = true)
+            assertTrue("Historia's 100 - 98 = 2: the guard admits the worker", VpPlague.canGain(worker, game.ruleset.unitPromotions.getValue(pow)))
+            val slower = game.createUnitPromotion("Can build [All] improvements at a [-1]% rate")
+            worker.promotions.addPromotion(slower.name, isFree = true)
+            assertFalse("100 - 98 - 1 = 1: VP refuses a further penalty", VpPlague.canGain(worker, game.ruleset.unitPromotions.getValue(pow)))
+            worker.promotions.addPromotion(pow, isFree = true)
+            assertFalse(worker.has(pow))
+            val engineer = owned("Great Engineer", b)
+            assertFalse("an instant-only builder has VP work rate 1", VpPlague.canGain(engineer, game.ruleset.unitPromotions.getValue(pow)))
+        }
+    }
+
+    @Test
     fun aCombatUnitIsNotGivenThePromotion() {
         scene {
             val warrior = owned("Warrior", b)

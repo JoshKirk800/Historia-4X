@@ -1,5 +1,6 @@
 package com.unciv.logic.automation.unit
 
+import com.unciv.logic.battle.VpPromotionColumns
 import com.unciv.logic.map.mapunit.MapUnit
 import com.unciv.models.ruleset.unique.UniqueType
 
@@ -16,8 +17,10 @@ import com.unciv.models.ruleset.unique.UniqueType
  *   unit is created (V:CvUnit.cpp:17029), so it is the entry's RangedCombat, which the generator writes as `rangedStrength`.
  * - baseCombatStrength: VP starts at the entry's Combat and changes it by pillage, stack and cargo bonuses and by CombatChange promotions
  *   (V:CvUnit.cpp:1571, 10737, 20618, 28025, 34201). The pinned database has one pillage bonus (PROMOTION_MINGGHAN), no stack or cargo
- *   combat and no era rows, and Historia has no effect for any of them (CombatChange is a named missing effect), so a Historia unit has the
- *   entry's strength. An air unit takes its ranged strength when its Combat is 0, which hides the entry's Combat: unprojectable.
+ *   combat and no era rows, and Historia has no effect for any of them but CombatChange (`[amount] base combat strength`, read with
+ *   `promotionStrengthColumnsLikeVp`, which adds the unit's held sum), so a Historia unit has the entry's strength plus that sum.
+ *   Historia's strength readers other than combat (garrison and defender choice, the Impi's half strength, `baseUnit.strength` readers) do not add
+ *   it: not built. An air unit takes its ranged strength when its Combat is 0, which hides the entry's Combat: unprojectable.
  * - numAttacks: one attack for a unit with a base combat or ranged strength, none otherwise (V:CvUnit.cpp:1574), plus the promotions' ExtraAttacks
  *   (V:CvUnit.cpp:23657, 28223). The aura term of getNumAttacks (V:CvUnit.cpp:23641-23648) is read only with MOD_API_AREA_EFFECT_PROMOTIONS,
  *   which the pinned CustomModOptions row sets to 0 (Community Patch NewCustomModOptions.xml:722); VP's loader table has no other writer.
@@ -30,15 +33,12 @@ import com.unciv.models.ruleset.unique.UniqueType
  * - allies: the player's alive allied City-States (CvPlayer::RefreshCSAlliesFriends, V:CvPlayer.cpp:31521-31543), refreshed when an alliance
  *   changes and at the start of each turn of a major civilization (V:CvMinorCivAI.cpp:11027-11032, V:CvPlayer.cpp:10192); a City-State that dies
  *   in the middle of a turn is still counted by VP until the next refresh, which Historia does not model. A City-State or barbarian owner has 0.
- * - allianceCap: VP's BALANCE_MAX_CS_ALLY_STRENGTH define, 5 (V:CvGlobals.cpp:1627; the pinned Defines row). Historia has no counterpart: its
- *   only user, VP's CombatModPerCSAlliance, has no Historia effect and stays unprojectable.
+ * - allianceCap: VP's BALANCE_MAX_CS_ALLY_STRENGTH define, 5 (V:CvGlobals.cpp:1627; the pinned Defines row), which is the ModConstants
+ *   `cityStateAllyStrengthCap` that the Historia effect of VP's CombatModPerCSAlliance (`[relativeAmount]% Strength per allied City-State`) reads.
  */
 object PromotionUnitScalarProjectors {
     /** BaseUnit.range when the ruleset gives none; also what the generator writes for a VP Range of 0 or 2. */
     private const val HISTORIA_DEFAULT_RANGE = 2
-
-    /** The pinned Defines row BALANCE_MAX_CS_ALLY_STRENGTH. */
-    private const val VP_MAX_CS_ALLY_STRENGTH = 5
 
     private fun held(unit: MapUnit) =
         PromotionEffectProvenance.own(unit).filter { it.source != PromotionEffectSource.CIVILIZATION }
@@ -66,7 +66,9 @@ object PromotionUnitScalarProjectors {
         is PromotionProjection.Unprojectable -> domain
         is PromotionProjection.Value -> if (domain.value == PromotionValueVpDomain.AIR) PromotionProjection.Unprojectable(
             "Historia air strength does not show whether the VP unit entry has Combat"
-        ) else PromotionProjection.Value(unit.baseUnit.strength)
+        ) else sum(unit, UniqueType.BaseCombatChange).map {
+            unit.baseUnit.strength + if (unit.civ.gameInfo.ruleset.modOptions.constants.promotionStrengthColumnsLikeVp) it else 0
+        }
     }
 
     private fun numAttacks(unit: MapUnit): PromotionProjection<Int> {
@@ -111,9 +113,6 @@ object PromotionUnitScalarProjectors {
         is PromotionProjection.Unprojectable -> fail(this)
     }
 
-    private fun allies(unit: MapUnit): Int =
-        if (!unit.civ.isMajorCiv) 0 else unit.civ.gameInfo.getAliveCityStates().count { it.allyCiv == unit.civ }
-
     private fun mounted(unit: MapUnit): PromotionProjection<Boolean> =
         if (!unit.civ.gameInfo.ruleset.modOptions.constants.mountedUnitFlagLikeVp) PromotionProjection.Value(false)
         else flag(unit, UniqueType.IsMountedUnit)
@@ -129,7 +128,9 @@ object PromotionUnitScalarProjectors {
         "ignoreTerrainCost" to PromotionUnitContextField { flag(it, UniqueType.IgnoresTerrainCost) },
         "everFortifiable" to PromotionUnitContextField { everFortifiable(it) },
         "canAirSweep" to PromotionUnitContextField { canAirSweep(it) },
-        "allies" to PromotionUnitContextField { PromotionProjection.Value(allies(it)) },
-        "allianceCap" to PromotionUnitContextField { PromotionProjection.Value(VP_MAX_CS_ALLY_STRENGTH) },
+        "allies" to PromotionUnitContextField { PromotionProjection.Value(VpPromotionColumns.cityStateAllies(it.civ)) },
+        "allianceCap" to PromotionUnitContextField {
+            PromotionProjection.Value(it.civ.gameInfo.ruleset.modOptions.constants.cityStateAllyStrengthCap)
+        },
     )
 }

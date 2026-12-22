@@ -60,8 +60,9 @@ open class MapUnitCombatant(val unit: MapUnit) : ICombatant {
         val state = GameContext(this, defender, this.getTile(), CombatAction.Attack)
         var extraStrength = 0
         unit.forEachMatchingUnique(UniqueType.StrengthAmount, state) { extraStrength += it.params[0].toInt() }
+        // CvUnit::GetMaxAttackStrength: the melee strength is CvUnit::GetBaseCombatStrength, the stored base strength plus the CombatChange of the promotions (V:CvUnit.cpp:16800, 28025)
         return if (isRanged()) unit.baseUnit.rangedStrength + extraStrength
-        else unit.baseUnit.strength + extraStrength
+        else unit.baseUnit.strength + extraStrength + VpPromotionColumns.combatChange(unit)
     }
 
     override fun getDefendingStrength(attacker: ICombatant?): Int {
@@ -76,7 +77,8 @@ open class MapUnitCombatant(val unit: MapUnit) : ICombatant {
         else if (isRanged() && attackedByRanged && (!unit.baseUnit.isWaterUnit ||
                 unit.civ.gameInfo.ruleset.modOptions.constants.combatHealthStrengthLikeVp))
             unit.baseUnit.rangedStrength + extraStrength
-        else unit.baseUnit.strength + extraStrength
+        // CvUnit::GetMaxDefenseStrength: GetBaseCombatStrength, with the CombatChange of the promotions (V:CvUnit.cpp:16816, 28025)
+        else unit.baseUnit.strength + extraStrength + VpPromotionColumns.combatChange(unit)
     }
 
     override fun getUnitType(): UnitType {

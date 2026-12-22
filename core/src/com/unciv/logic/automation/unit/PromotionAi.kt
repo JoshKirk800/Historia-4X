@@ -455,6 +455,16 @@ object PromotionAi {
             if (evasion != 0) value += evasion * (offense + 2 * air) * 0.5
         }
 
+        if (constants.plagueLikeVp) {
+            // CvUnit::AI_promotionValue, V:CvUnit.cpp:32600-32622; each transfer row and blocked promotion counts.
+            val plagueOffense = offense.coerceIn(1, 20)
+            val plagueDefense = defense.coerceIn(1, 20)
+            val chances = uniques.filter { it.type == UniqueType.PlagueTransferVp }.sumOf { it.params[2].toInt() }
+            value += chances * (plagueOffense + plagueDefense + cityDefense.coerceIn(1, 20)) * 0.08
+            val blocked = uniques.count { it.type == UniqueType.BlocksVpPromotion }
+            value += (2 * plagueOffense + plagueDefense) * blocked * 4.0
+        }
+
         if (constants.splashDamageLikeVp) {
             val splash = total(uniques, UniqueType.SplashDamageVpPromotion)
             if (splash != 0) {

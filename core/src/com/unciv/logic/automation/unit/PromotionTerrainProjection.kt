@@ -9,7 +9,9 @@ import com.unciv.models.ruleset.unique.UniqueType
  * Compares live movement costs with the VP 5.4.8 Terrains.Movement column in ID order.
  * A different live cost is not evidence that VP's movement valuation applies to the live terrain.
  * CvUnit::AI_promotionValue reads this metadata before scoring ignore-cost effects
- * (V:CvUnit.cpp:33117-33208).
+ * (V:CvUnit.cpp:33117-33208). Hill and mountain are plot types, however: movement uses the
+ * underlying terrain or feature plus HILLS_EXTRA_MOVEMENT (V:CvUnitMovement.cpp:294-314),
+ * not the graphical terrain row. A single live terrain cost cannot establish equivalence.
  */
 object PromotionTerrainMovementCost : PromotionFieldProjector<List<Int>> {
     private val vpMovementCosts = listOf(1, 1, 2, 1, 2, 1, 1, 3, 1)
@@ -21,6 +23,9 @@ object PromotionTerrainMovementCost : PromotionFieldProjector<List<Int>> {
             val different = slot.historiaNames.firstOrNull { ruleset.terrains[it]?.movementCost != expected }
             when {
                 missing != null -> PromotionProjection.Unprojectable("No Historia terrain $missing for ${slot.vpType}")
+                slot.vpType == "TERRAIN_HILL" || slot.vpType == "TERRAIN_MOUNTAIN" -> PromotionProjection.Unprojectable(
+                    "VP ${slot.vpType} is a plot type: its cost depends on underlying terrain or feature, not the graphical terrain row"
+                )
                 different != null -> PromotionProjection.Unprojectable("Movement cost of $different differs from ${slot.vpType}")
                 else -> PromotionProjection.Value(expected)
             }

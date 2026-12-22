@@ -39,12 +39,22 @@ object PromotionFeatureCrosswalk {
     )
 }
 
-/** CvUnit::AI_promotionValue uses Features.Movement in ID order (V:CvUnit.cpp:33210-33306). */
+/**
+ * CvUnit::AI_promotionValue uses Features.Movement in ID order (V:CvUnit.cpp:33210-33306).
+ * VP also checks the feature's Impassable flag when entering plots (V:CvPlot.cpp:14807-14816),
+ * so equal movement numbers alone cannot establish a usable feature mapping.
+ */
 object PromotionFeatureMovementCost : PromotionFieldProjector<List<Int>> {
+    private val vpImpassable = setOf("FEATURE_ICE", "FEATURE_FUJI", "FEATURE_VOLCANO", "FEATURE_GIBRALTAR",
+        "FEATURE_POTOSI", "FEATURE_SRI_PADA", "FEATURE_MT_SINAI", "FEATURE_MT_KAILASH", "FEATURE_LAKE_VICTORIA",
+        "FEATURE_KILIMANJARO")
+
     fun read(ruleset: Ruleset): List<PromotionProjection<Int>> = PromotionFeatureCrosswalk.slots.map { slot ->
         val feature = ruleset.terrains[slot.historiaName]
         when {
             feature == null -> PromotionProjection.Unprojectable("No Historia feature ${slot.historiaName} for ${slot.vpType}")
+            feature.impassable != (slot.vpType in vpImpassable) ->
+                PromotionProjection.Unprojectable("Passability of ${slot.historiaName} differs from ${slot.vpType}")
             feature.movementCost != slot.movementCost -> PromotionProjection.Unprojectable("Movement cost of ${slot.historiaName} differs from ${slot.vpType}")
             else -> PromotionProjection.Value(slot.movementCost)
         }

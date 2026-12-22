@@ -66,8 +66,9 @@ object TileDescription {
 
         if (tileView.improvementInProgress != null && isViewableToPlayer) {
             // Negative turnsToImprovement is used for UniqueType.CreatesOneImprovement
+            val turns = tileView.getImprovementTurnsForDisplay()
             val line = "{${tileView.improvementInProgress}}" +
-                    if (tileView.turnsToImprovement > 0) " - ${tileView.turnsToImprovement}${Fonts.turn}" else " ({Under construction})"
+                    if (turns > 0) " - $turns${Fonts.turn}" else " ({Under construction})"
             lineList += FormattedLine(line, link = "Improvement/${tileView.improvementInProgress}")
         }
 

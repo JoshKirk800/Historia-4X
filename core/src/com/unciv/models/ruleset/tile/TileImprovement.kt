@@ -33,7 +33,9 @@ class TileImprovement : RulesetStatsObject() {
 
     override fun legacyRequiredTechs() = if (techRequired == null) emptySequence() else sequenceOf(techRequired!!)
 
-    /** Job-only whole work units, before the worker's modifiers. */
+    /** Job-only whole work units, before the worker's modifiers. Unlike VP's finer CvPlot::getBuildTime units
+     * (V:CvPlot.cpp:3358-3444), Historia rounds this threshold to whole turns. The ON path then rounds the
+     * worker's remaining actions up, so a four-turn job at 125% takes four actions rather than OFF's rounded three. */
     @Readonly
     fun getBaseWork(civInfo: Civilization, tile: Tile): Int {
         val featureTime = if (name == civInfo.gameInfo.ruleset.modOptions.constants.archaeologicalDigImprovement)

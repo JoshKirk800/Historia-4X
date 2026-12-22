@@ -260,6 +260,7 @@
         "barbariansLikeVp": true,
         // CvUnit::setPromotionActive / CvUnit::getSplashDamage: Splash I and II and the Ship of the Line splash on the tiles next to a ranged target. aoeDamageOnKillLikeVp stays off: no promotion of the ruleset carries it yet
         "splashDamageLikeVp": true,
-        "prisonersOfWarPromotion": "Prisoners of War"
+        "prisonersOfWarPromotion": "Prisoners of War",
+        "plagueLikeVp": true
     },
 }

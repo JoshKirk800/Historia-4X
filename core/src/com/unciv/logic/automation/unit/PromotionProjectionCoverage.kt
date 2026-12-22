@@ -89,8 +89,10 @@ object PromotionProjectionCoverage {
 
     /** Field implementations are registered here as their mappings are verified. */
     val projectors: Map<String, PromotionFieldProjector<*>> =
-        mapOf("combatPercent" to PromotionCombatPercentProjector) + PromotionContextProjector.projectors +
-            PromotionCombatProjectors.projectors + PromotionHealingProjectors.projectors + PromotionMovementProjectors.projectors
+        mapOf("combatPercent" to PromotionCombatPercentProjector, "terrains.movementCost" to PromotionTerrainMovementCost) +
+            PromotionContextProjector.projectors +
+            PromotionCombatProjectors.projectors + PromotionHealingProjectors.projectors + PromotionMovementProjectors.projectors +
+            PromotionTerrainEffects.projectors
 
     /** Context availability depends on the live unit, not the candidate promotion. */
     fun reportContext(unit: MapUnit): List<PromotionFieldCoverage> = fieldFamilies.mapNotNull { (field, family) ->

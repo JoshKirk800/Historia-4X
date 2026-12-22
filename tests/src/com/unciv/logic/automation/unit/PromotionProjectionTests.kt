@@ -181,6 +181,36 @@ class PromotionProjectionTests {
     }
 
     @Test
+    fun `terrain movement projection preserves VP ids and rejects missing or different targets`() {
+        val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
+        val names = PromotionTerrainCrosswalk.slots.map { it.vpType }
+        assertEquals(listOf("TERRAIN_GRASS", "TERRAIN_PLAINS", "TERRAIN_DESERT", "TERRAIN_TUNDRA", "TERRAIN_SNOW",
+            "TERRAIN_COAST", "TERRAIN_OCEAN", "TERRAIN_MOUNTAIN", "TERRAIN_HILL"), names)
+        assertEquals(listOf("Coast", "Lakes"), PromotionTerrainCrosswalk.slots[5].historiaNames)
+        val ruleset = Ruleset()
+        for (slot in PromotionTerrainCrosswalk.slots) for (name in slot.historiaNames) {
+            val terrain = com.unciv.models.ruleset.tile.Terrain()
+            terrain.name = name
+            terrain.movementCost = when (slot.vpType) {
+                "TERRAIN_DESERT", "TERRAIN_SNOW" -> 2
+                "TERRAIN_MOUNTAIN" -> 3
+                else -> 1
+            }
+            ruleset.terrains[name] = terrain
+        }
+        assertEquals(listOf(1, 1, 2, 1, 2, 1, 1, 3, 1), PromotionTerrainMovementCost.read(ruleset).map {
+            (it as PromotionProjection.Value).value
+        })
+        ruleset.terrains.getValue("Lakes").movementCost = 2
+        assertTrue(PromotionTerrainMovementCost.read(ruleset)[5] is PromotionProjection.Unprojectable)
+        ruleset.terrains.remove("Lakes")
+        assertTrue(PromotionTerrainCrosswalk.resolve(ruleset.terrains.keys) is PromotionProjection.Unprojectable)
+        val missing = PromotionTerrainMovementCost.read(ruleset)[5] as PromotionProjection.Unprojectable
+        assertTrue(missing.reason.contains("No Historia terrain Lakes"))
+        assertTrue(PromotionTerrainCrosswalk.resolve(game.ruleset.terrains.keys) is PromotionProjection.Value)
+    }
+
+    @Test
     fun `source order requires an explicit complete crosswalk`() {
         val names = listOf("Hill", "Grassland")
         assertTrue(resolvePromotionIndexOrder(PromotionIndexFamily.TERRAIN, names, null) is PromotionProjection.Unprojectable)

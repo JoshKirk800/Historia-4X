@@ -5,6 +5,7 @@ import com.unciv.Constants
 import com.unciv.GUI
 import com.unciv.UncivGame
 import com.unciv.json.json
+import com.unciv.logic.BackwardCompatibility.addMissingFreePromotions
 import com.unciv.logic.BackwardCompatibility.convertFortify
 import com.unciv.logic.BackwardCompatibility.ensureUnitIds
 import com.unciv.logic.BackwardCompatibility.migrateGreatGeneralPools
@@ -143,6 +144,9 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
      *  @see [com.unciv.logic.map.tile.TileHistory]
      */
     var historyStartTurn = -1
+
+    /** `false` in a game saved before the free promotions of the units were listed as promotions of their base units, see [BackwardCompatibility.addMissingFreePromotions]. */
+    var freePromotionsMigrated = false
 
     /**
      * Keep track of a custom location this game was saved to _or_ loaded from, using it as the default custom location for any further save/load attempts.
@@ -283,6 +287,7 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
         toReturn.customSaveLocation = customSaveLocation
         toReturn.victoryData = victoryData?.copy()
         toReturn.historyStartTurn = historyStartTurn
+        toReturn.freePromotionsMigrated = freePromotionsMigrated
         toReturn.lastUnitId = lastUnitId
         toReturn.unitNamesTaken.addAll(unitNamesTaken)
         toReturn.archaeologyTriggered = archaeologyTriggered
@@ -886,6 +891,7 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
 
 
         convertFortify()
+        addMissingFreePromotions()
 
         updateCivilizationState()
 

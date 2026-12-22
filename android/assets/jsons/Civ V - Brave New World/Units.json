@@ -61,7 +61,7 @@
 		"cost": 90,
 		"requiredTech": "Agriculture",
 		"obsoleteTech": "Scientific Theory",
-		"uniques": ["May upgrade to [Archer] through ruins-like effects", "Never appears as a Barbarian unit"],
+		"uniques": ["May upgrade to [Archer] through ruins-like effects", "Never appears as a Barbarian unit", "[+1] Sight"],
 		"promotions": ["Ignore terrain cost"],
 		"attackSound": "nonmetalhit",
 		"purchaseCooldown": 1
@@ -537,10 +537,10 @@
 		"obsoleteTech": "Combustion",
 		"upgradesTo": "Lancer",
 		"requiredResource": "Horses",
+		"promotions": ["Cover I"],
 		"uniques": [
 			"Never appears as a Barbarian unit",
 			"Can move after attacking",
-			"[+25]% Strength <vs [Ranged] units> <when defending>",
 			"[-25]% Strength <vs cities> <when attacking>",
 			"[+30]% Strength <when fighting in [Open terrain] tiles>",
 			"Can only be purchased in cities with [Barracks]"
@@ -558,14 +558,15 @@
 		"requiredTech": "Masonry",
 		"obsoleteTech": "Physics",
 		"upgradesTo": "Trebuchet",
+		"promotions": ["Cover I"],
 		"uniques": [
 			"Never appears as a Barbarian unit",
 			"No defensive terrain bonus",
 			"[+100]% Strength <vs cities> <when attacking>",
 			"[-33]% Strength <vs [Land] units> <when attacking>",
 			"Must set up to ranged attack",
-			"[+25]% Strength <vs [Ranged] units> <when defending>",
-			"Can only be purchased in cities with [Barracks]"
+			"Can only be purchased in cities with [Barracks]",
+			"[-1] Sight"
 		],
 		"attackSound": "throw"
 	},
@@ -587,7 +588,8 @@
 			"Units on this tile heal [5] HP when healing",
 			"[+5] HP when healing <in [Foreign Land] tiles>",
 			"All adjacent units heal [+5] HP when healing",
-			"Can only be purchased in cities with [Barracks]"
+			"Can only be purchased in cities with [Barracks]",
+			"[+1] Sight"
 		],
 		"attackSound": "throw"
 	},
@@ -604,8 +606,7 @@
 		"obsoleteTech": "Physics",
 		"upgradesTo": "Trebuchet",
 		"uniques": ["[+200]% Strength <vs cities> <when attacking>", "No defensive terrain bonus",
-			"Must set up to ranged attack", "[-1] Sight",
-			"Can only be purchased in cities with [Barracks]"
+			"Must set up to ranged attack", "Can only be purchased in cities with [Barracks]"
 		],
 		"attackSound": "throw",
 		"purchaseCooldown": 1
@@ -782,12 +783,11 @@
 		"requiredTech": "Gunpowder",
 		"obsoleteTech": "Dynamite",
 		"upgradesTo": "Cruiser",
+		"promotions": ["Bombardment I"],
 		"uniques": [
 			"Can move after attacking",
 			"[-25]% Strength <vs [Land] units> <when attacking>",
 			"Half movement in [Ocean] tiles",
-			"[+10]% Strength <when making a ranged attack>",
-			"[+30]% Strength <vs cities> <when attacking>",
 			"Can only be purchased in cities with [Harbor]"
 		],
 		"attackSound": "arrow"
@@ -844,8 +844,8 @@
 		"requiredResource": "Horses",
 		"upgradesTo": "Cavalry",
 		"obsoleteTech": "Military Science",
-		"uniques": ["Can move after attacking","No defensive terrain bonus", "Founds a new city <on foreign continents>", "[+2] Sight",
-			"Can only be purchased in cities with [Harbor]"
+		"uniques": ["Can move after attacking","No defensive terrain bonus", "Founds a new city <on foreign continents>", "Can only be purchased in cities with [Harbor]",
+			"[+1] Sight"
 		],
 		"promotions": ["[Conquistador] ability"],
 		"attackSound": "horse",
@@ -980,14 +980,15 @@
 		"requiredTech": "Physics",
 		"obsoleteTech": "Gunpowder",
 		"upgradesTo": "Cannon",
+		"promotions": ["Cover I"],
 		"uniques": [
 			"Never appears as a Barbarian unit",
 			"No defensive terrain bonus",
 			"[+100]% Strength <vs cities> <when attacking>",
 			"[-33]% Strength <vs [Land] units> <when attacking>",
 			"Must set up to ranged attack",
-			"[+25]% Strength <vs [Ranged] units> <when defending>",
-			"Can only be purchased in cities with [Barracks]"
+			"Can only be purchased in cities with [Barracks]",
+			"[-1] Sight"
 		],
 		"attackSound": "throw"
 	},
@@ -1052,11 +1053,10 @@
 		"requiredTech": "Metal Casting",
 		"upgradesTo": "Lancer",
 		"obsoleteTech": "Economics",
-		"promotions": ["Amphibious"],
+		"promotions": ["Formation I", "Amphibious", "Charge I"],
 		"attackSound": "metalhit",
 		"purchaseCooldown": 1,
 		"uniques": [
-			"[+50]% Strength <vs [Mounted] units>",
 			"Can only be purchased in cities with [Barracks]"
 		]
 		//Danish unique unit. Can attack from the sea without any penalty, and moves faster.
@@ -1073,7 +1073,7 @@
 		"requiredTech": "Astronomy",
 		"upgradesTo": "Ironclad",
 		"obsoleteTech": "Industrialization",
-		"uniques": ["[+1] Sight", "Withdraws before melee combat <with [80]% chance>",
+		"uniques": ["Withdraws before melee combat <with [80]% chance>",
 			"Can only be purchased in cities with [Harbor]"
 		],
 		"attackSound": "cannon",
@@ -1298,13 +1298,12 @@
 		"obsoleteTech": "Combined Arms",
 		"upgradesTo": "Landship",
 		"requiredResource": "Horses",
+		"promotions": ["Formation I"],
 		"uniques": [
 			"Never appears as a Barbarian unit",
 			"No defensive terrain bonus",
 			"Can move after attacking",
 			"[-33]% Strength <vs cities> <when attacking>",
-			"[+15]% Strength <when fighting in [Open terrain] tiles> <when defending>",
-			"[+33]% Strength <vs [Mounted] units>",
 			"Heavy Charge",
 			"Can only be purchased in cities with [Armory]",
 			"Can only be purchased in cities with [Stable]"
@@ -1321,8 +1320,7 @@
 		"cost": 185,
 		"requiredTech": "Metallurgy",
 		"requiredResource": "Horses",
-		"uniques": ["Can move after attacking","No defensive terrain bonus","[-33]% Strength <vs cities> <when attacking>",
-			"[+1] Sight"],
+		"uniques": ["Can move after attacking","No defensive terrain bonus","[-33]% Strength <vs cities> <when attacking>"],
 		"promotions": ["[Sipahi] ability","Formation I"],
 		"upgradesTo": "Anti-Tank Gun",
 		"obsoleteTech": "Combined Arms",
@@ -1341,7 +1339,8 @@
 		"requiredResource": "Horses",
 		"uniques": ["Can move after attacking","No defensive terrain bonus","[-33]% Strength <vs cities> <when attacking>",
 			"Can only be purchased in cities with [Armory]",
-			"Can only be purchased in cities with [Stable]"
+			"Can only be purchased in cities with [Stable]",
+			"[+1] Sight"
 		],
 		"promotions": ["[Hakkapeliitta] ability","Formation I"],
 		"upgradesTo": "Anti-Tank Gun",
@@ -1361,14 +1360,15 @@
 		"obsoleteTech": "Rifling",
 		"upgradesTo": "Field Gun",
 		"requiredResource": "Iron",
+		"promotions": ["Cover I"],
 		"uniques": [
 			"Never appears as a Barbarian unit",
 			"No defensive terrain bonus",
 			"[+100]% Strength <vs cities> <when attacking>",
 			"[-33]% Strength <vs [Land] units> <when attacking>",
 			"Must set up to ranged attack",
-			"[+25]% Strength <vs [Ranged] units> <when defending>",
-			"Can only be purchased in cities with [Armory]"
+			"Can only be purchased in cities with [Armory]",
+			"[-1] Sight"
 		],
 		"attackSound": "cannon"
 	},
@@ -1578,6 +1578,7 @@
 		"obsoleteTech": "Advanced Ballistics",
 		"upgradesTo": "Rocket Artillery",
 		"requiredResource": "Iron",
+		"promotions": ["Cover I"],
 		"uniques": [
 			"Never appears as a Barbarian unit",
 			"[3] air defense",
@@ -1585,10 +1586,10 @@
 			"[+100]% Strength <vs cities> <when attacking>",
 			"[-33]% Strength <vs [Land] units> <when attacking>",
 			"Must set up to ranged attack",
-			"[+25]% Strength <vs [Ranged] units> <when defending>",
 			"[-10]% Strength <when making a ranged attack>",
 			"Ranged attacks may be performed over obstacles",
-			"Can only be purchased in cities with [Military Academy]"
+			"Can only be purchased in cities with [Military Academy]",
+			"[-1] Sight"
 		],
 		"attackSound": "artillery"
 	},
@@ -1618,7 +1619,8 @@
 			"[-75]% Strength <vs cities> <when attacking>",
 			"Invisible to non-adjacent units",
 			"Can enter ice tiles",
-			"Can only be purchased in cities with [Seaport]"
+			"Can only be purchased in cities with [Seaport]",
+			"[+1] Sight"
 		],
 		"attackSound": "torpedo"
 	},
@@ -1725,7 +1727,8 @@
 		"requiredTech": "Electronics",
 		"uniques": ["Cannot attack", "Can carry [2] [Aircraft] units",
 			"Can only be purchased in cities with [Seaport]",
-			"Can only be purchased in cities with [Military Academy]"
+			"Can only be purchased in cities with [Military Academy]",
+			"[+1] Sight"
 		],
 		"purchaseCooldown": 1
 	},
@@ -1748,7 +1751,8 @@
 			"[-10]% Strength <when making a ranged attack>",
 			"Ranged attacks may be performed over obstacles",
 			"Can only be purchased in cities with [Seaport]",
-			"Can only be purchased in cities with [Military Academy]"
+			"Can only be purchased in cities with [Military Academy]",
+			"[+1] Sight"
 		],
 		"attackSound": "shipguns"
 	},
@@ -1795,12 +1799,10 @@
 		"obsoleteTech": "Advanced Ballistics",
 		"interceptRange": 3,
 		"upgradesTo": "Mobile SAM",
+		"promotions": ["Air Supremacy I", "Interceptor I", "Interceptor II"],
 		"uniques": [
 			"Never appears as a Barbarian unit",
 			"[20] air defense",
-			"[+100]% Strength <vs [Air] units>",
-			"[15]% chance to intercept air attacks",
-			"[15]% chance to intercept air attacks",
 			"Can only be purchased in cities with [Military Academy]"
 		],
 		"attackSound": "machinegun"
@@ -1816,11 +1818,11 @@
 		"obsoleteTech": "Combined Arms",
 		"upgradesTo": "Tank",
 		"requiredResource": "Oil",
+		"promotions": ["Armor Plating I"],
 		"uniques": [
 			"[3] air defense",
 			"No defensive terrain bonus",
 			"Can move after attacking",
-			"[+25]% Strength <when defending>",
 			"Can only be purchased in cities with [Military Academy]"
 		],
 		"attackSound": "tankshot"
@@ -1839,7 +1841,8 @@
 			"[15] air defense",
 			"[+33]% Strength <vs [Submarine] units> <when attacking>",
 			"[+25]% Strength <vs [Submarine] units> <when defending>",
-			"Can only be purchased in cities with [Seaport]"
+			"Can only be purchased in cities with [Seaport]",
+			"[+1] Sight"
 		],
 		"attackSound": "shipguns"
 	},
@@ -1948,7 +1951,8 @@
 		"requiredTech": "Radar",
 		"upgradesTo": "XCOM Squad",
 		"uniques": ["May Paradrop to [Land] tiles up to [9] tiles away <in [{Friendly} {Land}] tiles>", "Never appears as a Barbarian unit", "No movement cost to pillage",
-			"Can only be purchased in cities with [Military Academy]"
+			"Can only be purchased in cities with [Military Academy]",
+			"[+1] Sight"
 		],
 		"attackSound": "shot",
 		"purchaseCooldown": 1
@@ -1961,16 +1965,15 @@
 		"cost": 2600,
 		"purchaseCooldown": 1,
 		"requiredTech": "Lasers",
+		"promotions": ["Amphibious"],
 		"uniques": [
 			"Never appears as a Barbarian unit",
 			"[25] air defense",
-			"Eliminates combat penalty for attacking across a coast",
-			"Eliminates combat penalty for attacking over a river",
-			"Ignores terrain cost in [Marsh] tiles",
 			"[+25]% Strength <when attacking>",
 			"May Paradrop to [Land] tiles up to [40] tiles away <in [{Friendly} {Land}] tiles>",
 			"[5] XP when pillaging",
-			"Can only be purchased in cities with [Military Base]"
+			"Can only be purchased in cities with [Military Base]",
+			"[+1] Sight"
 		],
 		"attackSound": "shot"
 	},
@@ -1985,12 +1988,12 @@
 		"obsoleteTech": "Advanced Ballistics",
 		"upgradesTo": "Modern Armor",
 		"requiredResource": "Oil",
+		"promotions": ["Armor Plating I"],
 		"uniques": [
 			"Never appears as a Barbarian unit",
 			"[3] air defense",
 			"No defensive terrain bonus",
 			"Can move after attacking",
-			"[+25]% Strength <when defending>",
 			"Can only be purchased in cities with [Military Academy]"
 		],
 		"attackSound": "tankshot"
@@ -2056,16 +2059,17 @@
 		"purchaseCooldown": 1,
 		"requiredTech": "Advanced Ballistics",
 		"requiredResource": "Iron",
+		"promotions": ["Cover I"],
 		"uniques": [
 			"Never appears as a Barbarian unit",
 			"[35] air defense",
 			"No defensive terrain bonus",
 			"[+100]% Strength <vs cities> <when attacking>",
 			"[-33]% Strength <vs [Land] units> <when attacking>",
-			"[+25]% Strength <vs [Ranged] units> <when defending>",
 			"[-10]% Strength <when making a ranged attack>",
 			"Ranged attacks may be performed over obstacles",
-			"Can only be purchased in cities with [Military Base]"
+			"Can only be purchased in cities with [Military Base]",
+			"[-1] Sight"
 		],
 		"attackSound": "artillery"
 	},
@@ -2078,13 +2082,10 @@
 		"purchaseCooldown": 1,
 		"requiredTech": "Advanced Ballistics",
 		"interceptRange": 4,
+		"promotions": ["Air Supremacy I", "Interceptor I", "Interceptor II", "Interceptor III"],
 		"uniques": [
 			"Never appears as a Barbarian unit",
 			"[40] air defense",
-			"[+100]% Strength <vs [Air] units>",
-			"[15]% chance to intercept air attacks",
-			"[15]% chance to intercept air attacks",
-			"[15]% chance to intercept air attacks",
 			"Can only be purchased in cities with [Military Base]"
 		],
 		"attackSound": "missile"
@@ -2170,7 +2171,8 @@
 			"Can enter ice tiles",
 			"Can carry [2] [Missile] units",
 			"Can only be purchased in cities with [Seaport]",
-			"Can only be purchased in cities with [Military Base]"
+			"Can only be purchased in cities with [Military Base]",
+			"[+2] Sight"
 		],
 		"attackSound": "torpedo"
 	},
@@ -2203,15 +2205,16 @@
 		"requiredTech": "Lasers",
 		"interceptRange": 3,
 		"requiredResource": "Iron",
+		"promotions": ["Armor Plating I"],
 		"uniques": [
 			"Never appears as a Barbarian unit",
 			"[20] air defense",
-			"[+25]% Strength <when defending>",
 			"[-10]% Strength <when making a ranged attack>",
 			"Ranged attacks may be performed over obstacles",
 			"Can carry [3] [Missile] units",
 			"Can only be purchased in cities with [Seaport]",
-			"Can only be purchased in cities with [Military Base]"
+			"Can only be purchased in cities with [Military Base]",
+			"[+1] Sight"
 		],
 		"attackSound": "shipguns"
 	},
@@ -2225,12 +2228,12 @@
 		"requiredTech": "Advanced Ballistics",
 		"upgradesTo": "Giant Death Robot",
 		"requiredResource": "Oil",
+		"promotions": ["Armor Plating I"],
 		"uniques": [
 			"Never appears as a Barbarian unit",
 			"[10] air defense",
 			"No defensive terrain bonus",
 			"Can move after attacking",
-			"[+25]% Strength <when defending>",
 			"Can only be purchased in cities with [Military Base]"
 		],
 		"attackSound": "tankshot"
@@ -2263,14 +2266,11 @@
 		"purchaseCooldown": 1,
 		"requiredTech": "Robotics",
 		"requiredResource": "Uranium",
+		"promotions": ["Armor Plating I", "Amphibious"],
 		"uniques": [
 			"[30] air defense",
 			"No defensive terrain bonus",
 			"Can move after attacking",
-			"[+25]% Strength <when defending>",
-			"Eliminates combat penalty for attacking across a coast",
-			"Eliminates combat penalty for attacking over a river",
-			"Ignores terrain cost in [Marsh] tiles",
 			"Before engaging in combat performs an extra ranged attack with [50]% of melee combat strength",
 			"[+25]% Strength <when attacking>",
 			"[+100] maximum hit points",
@@ -2293,7 +2293,6 @@
 			"Never appears as a Barbarian unit",
 			"Does not use unit supply",
 			"Aircraft",
-			"[+4] Sight",
 			"Can see over obstacles",
 			"[25]% chance to evade interception",
 			"[+50] maximum hit points",
@@ -2405,7 +2404,8 @@
 			"Religious Unit",
 			"Only available <when religion is enabled>",
 			"May enter foreign tiles without open borders",
-			"Can instantly construct a [Holy site] improvement <by consuming this unit> <if it hasn't used other actions yet>"
+			"Can instantly construct a [Holy site] improvement <by consuming this unit> <if it hasn't used other actions yet>",
+			"[-1] Sight"
 		]
 	},
 	{
@@ -2476,7 +2476,8 @@
 			"Can Spread Religion <for [4] movement> <[2] times> <after which this unit is consumed>",
 			"Religious Unit",
 			"Only available <when religion is enabled>",
-			"May enter foreign tiles without open borders, but loses [250] religious strength each turn it ends there"
+			"May enter foreign tiles without open borders, but loses [250] religious strength each turn it ends there",
+			"[-1] Sight"
 		]
 	},
 	{
@@ -2617,6 +2618,7 @@
 		"obsoleteTech": "Ballistics",
 		"upgradesTo": "Artillery",
 		"requiredResource": "Iron",
+		"promotions": ["Cover I"],
 		"uniques": [
 			"Never appears as a Barbarian unit",
 			"[1] air defense",
@@ -2624,10 +2626,10 @@
 			"[+100]% Strength <vs cities> <when attacking>",
 			"[-33]% Strength <vs [Land] units> <when attacking>",
 			"Must set up to ranged attack",
-			"[+25]% Strength <vs [Ranged] units> <when defending>",
 			"[-10]% Strength <when making a ranged attack>",
 			"Ranged attacks may be performed over obstacles",
-			"Can only be purchased in cities with [Armory]"
+			"Can only be purchased in cities with [Armory]",
+			"[-1] Sight"
 		]
 	},
 	{
@@ -2641,13 +2643,14 @@
 		"obsoleteTech": "Stealth",
 		"interceptRange": 2,
 		"upgradesTo": "Sensor Combat Ship",
+		"promotions": ["Interceptor I"],
 		"uniques": [
 			"[25] air defense",
 			"[+33]% Strength <vs [Submarine] units> <when attacking>",
 			"[+25]% Strength <vs [Submarine] units> <when defending>",
-			"[15]% chance to intercept air attacks",
 			"Can only be purchased in cities with [Seaport]",
-			"Can only be purchased in cities with [Military Academy]"
+			"Can only be purchased in cities with [Military Academy]",
+			"[+1] Sight"
 		]
 	},
 	{
@@ -2659,15 +2662,15 @@
 		"purchaseCooldown": 1,
 		"requiredTech": "Stealth",
 		"interceptRange": 3,
+		"promotions": ["Interceptor I", "Interceptor II"],
 		"uniques": [
 			"[35] air defense",
 			"[+66]% Strength <vs [Submarine] units> <when attacking>",
 			"[+50]% Strength <vs [Submarine] units> <when defending>",
-			"[15]% chance to intercept air attacks",
-			"[15]% chance to intercept air attacks",
 			"Can carry [3] [Missile] units",
 			"Can only be purchased in cities with [Seaport]",
-			"Can only be purchased in cities with [Military Base]"
+			"Can only be purchased in cities with [Military Base]",
+			"[+1] Sight"
 		]
 	},
 	{
@@ -2723,7 +2726,8 @@
 			"[10] air defense",
 			"[-10]% Strength <when making a ranged attack>",
 			"Ranged attacks may be performed over obstacles",
-			"Can only be purchased in cities with [Seaport]"
+			"Can only be purchased in cities with [Seaport]",
+			"[+1] Sight"
 		]
 	},
 	{
@@ -2750,7 +2754,8 @@
 			"Can enter ice tiles",
 			"Can carry [1] [Missile] units",
 			"Can only be purchased in cities with [Seaport]",
-			"Can only be purchased in cities with [Military Academy]"
+			"Can only be purchased in cities with [Military Academy]",
+			"[+1] Sight"
 		]
 	},
 	{
@@ -2830,6 +2835,7 @@
 		"obsoleteTech": "Advanced Ballistics",
 		"upgradesTo": "Artillery",
 		"requiredResource": "Iron",
+		"promotions": ["Cover I"],
 		"uniques": [
 			"Never appears as a Barbarian unit",
 			"[1] air defense",
@@ -2837,13 +2843,13 @@
 			"[+100]% Strength <vs cities> <when attacking>",
 			"[-33]% Strength <vs [Land] units> <when attacking>",
 			"Must set up to ranged attack",
-			"[+25]% Strength <vs [Ranged] units> <when defending>",
 			"[-10]% Strength <when making a ranged attack>",
 			"Ranged attacks may be performed over obstacles",
 			"Can move after attacking",
 			"[+33]% Strength <vs [Sword] units> <when attacking>",
 			"[+33]% Strength <vs [Gunpowder] units> <when attacking>",
-			"Can only be purchased in cities with [Armory]"
+			"Can only be purchased in cities with [Armory]",
+			"[-1] Sight"
 		]
 	},
 	{

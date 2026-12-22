@@ -389,18 +389,45 @@
 			"[1] Unit Supply in this city"
 		]
 	},
+	// Circus Maximus and Ulticur: Buildings of Vox Populi, layered database. Not written: the +2 Tourism a Colosseum gets (tourism is P5), NationalPopRequired 15 (one of the
+	// population gates of the audit, left for the owner), and the Ulticur's GlobalHappinessPerMajorWar and GlobalMilitaryProductionModPerMajorWar (no Unciv form)
 	{
 		"name": "Circus Maximus",
-		"cost": 125,
-		"happiness": 2,
-		"culture": 1,
 		"isNationalWonder": true,
+		"cost": 80,
+		"requiredTech": "Metal Casting",
+		"requiredBuilding": "Arena",
+		"culture": 1,
+		"happiness": 2,
 		"uniques": [
+			"Provides [2] [Horses]",
+			"Cost increases by [25] per owned city",
 			"Reduces [Boredom] by [1] [in this city]",
-			"Only available <if [Arena] is constructed in all [non-[Puppeted]] cities>",
-			"Cost increases by [30] per owned city"
-		],
-		"requiredTech": "Trade"
+			"[+2 Gold] from every [Arena]",
+			"[+10]% [Gold] [in this city] <during We Love The King Day>",
+			"[+10]% [Culture] [in this city] <during We Love The King Day>"
+		]
+	},
+	{
+		"name": "Ulticur",
+		"replaces": "Circus Maximus",
+		"uniqueTo": "The Huns",
+		"isNationalWonder": true,
+		"cost": 80,
+		"requiredTech": "Metal Casting",
+		"requiredBuilding": "Arena",
+		"production": 3,
+		"culture": 3,
+		"happiness": 2,
+		"uniques": [
+			"Provides [4] [Horses]",
+			"Cost increases by [10] per owned city",
+			"Reduces [Boredom] by [1] [in this city]",
+			"[+2 Gold, +3 Production] from every [Arena]",
+			"[+2 Production, +2 Gold] from every [Stable]",
+			"[+10]% [Gold] [in this city] <during We Love The King Day>",
+			"[+10]% [Culture] [in this city] <during We Love The King Day>"
+		]
 	},
 	{
 		"name": "Courthouse",
@@ -781,7 +808,7 @@
 			"[+1 Production] from [Forest] tiles [in this city]",
 			"Allows [Production] trade routes between your cities <in this city>"
 		],
-		"requiredTech": "Metal Casting"
+		"requiredTech": "Calendar"
 	},
 	{
 		"name": "Forge",
@@ -2014,6 +2041,49 @@
 			"[+2 Production] from every [Barracks]",
 			"[+2 Production] from every [Forge]",
 			"[+2 Production] from every [Armory]"
+		]
+	},
+	// Bath, Bastu and Jail: Buildings of Vox Populi, layered database. Not written: the Theater's +1 Gold +1 Culture (the ruleset has no Theater yet), and the Jail's
+	// 25 border culture for every spy mission (YieldFromSpyAttack CULTURE_LOCAL has no Unciv form)
+	{
+		"name": "Bath",
+		"cost": 200,
+		"maintenance": 1,
+		"requiredTech": "Metal Casting",
+		"culture": 2,
+		"uniques": [
+			"Must be next to [Fresh water]",
+			"[+1 Gold, +1 Culture] from every [Temple]",
+			"[+1 Gold, +1 Culture] from every [Garden]",
+			"[+10]% [Culture] [in this city] <during a Golden Age>"
+		]
+	},
+	{
+		"name": "Bastu",
+		"replaces": "Bath",
+		"uniqueTo": "Sweden",
+		"cost": 200,
+		"maintenance": 1,
+		"requiredTech": "Metal Casting",
+		"food": 3,
+		"culture": 3,
+		"uniques": [
+			"Gain [12] [Culture] <upon expending a [Great Person] unit> <in this city> <(modified by game speed)> <for every [Era scaler]>",
+			"[+1 Gold, +1 Culture] from every [Temple]",
+			"[+1 Gold, +1 Culture] from every [Garden]",
+			"[+10]% [Culture] [in this city] <during a Golden Age>",
+			"[+0.5 Science] [in this city] <for every [Worked [Tundra] Tiles in this city]>"
+		]
+	},
+	{
+		"name": "Jail",
+		"cost": 200,
+		"maintenance": 1,
+		"requiredTech": "Metal Casting",
+		"production": 2,
+		"uniques": [
+			"[+20] City Security [in this city]",
+			"[+2 Production] from [Quarry] tiles [in this city]"
 		]
 	},
 	{

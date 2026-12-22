@@ -1043,19 +1043,19 @@
 	{
 		"name": "Berserker",
 		"unitType": "Sword",
-		"replaces": "Longswordsman",
+		"replaces": "Pikeman",
 		"uniqueTo": "Denmark",
 		"movement": 3,
-		"strength": 21,
+		"strength": 17,
 		"cost": 135,
 		"requiredTech": "Metal Casting",
-		"upgradesTo": "Musketman",
-		"obsoleteTech": "Metallurgy",
-		"requiredResource": "Iron",
+		"upgradesTo": "Lancer",
+		"obsoleteTech": "Economics",
 		"promotions": ["Amphibious"],
 		"attackSound": "metalhit",
 		"purchaseCooldown": 1,
 		"uniques": [
+			"[+50]% Strength <vs [Mounted] units>",
 			"Can only be purchased in cities with [Barracks]"
 		]
 		//Danish unique unit. Can attack from the sea without any penalty, and moves faster.
@@ -2338,6 +2338,7 @@
 		"uniques": [
             "Can hurry technology research",
             "Can instantly construct a [Academy] improvement <by consuming this unit>",
+            "Can instantly construct a [Oppidum] improvement <by consuming this unit>",
             "Is part of Great Person group [Scientist]",
             "[This Unit] gets a name from the [Scientist] group",
             "Great Person - [Science]", "Unbuildable", "Uncapturable"],
@@ -2350,6 +2351,7 @@
 		"unitType": "Civilian",
 		"uniques": ["Can undertake a trade mission with City-State, giving a large sum of gold and [30] Influence",
             "Can instantly construct a [Town] improvement <by consuming this unit>",
+            "Can instantly construct a [Oppidum] improvement <by consuming this unit>",
             "Is part of Great Person group [Merchant]",
             "[This Unit] gets a name from the [Merchant] group",
 			"Great Person - [Gold]", "Unbuildable", "Uncapturable"],
@@ -2372,6 +2374,7 @@
 		"unitType": "Civilian",
 		"uniques": ["Can speed up construction of a building",
             "Can instantly construct a [Manufactory] improvement <by consuming this unit>",
+            "Can instantly construct a [Oppidum] improvement <by consuming this unit>",
             "Is part of Great Person group [Engineer]",
             "[This Unit] gets a name from the [Engineer] group",
             "Great Person - [Production]", "Unbuildable", "Uncapturable"],
@@ -2409,6 +2412,7 @@
 		"uniques": [
             "[+15]% Strength bonus for [{Military} {Land}] units within [2] tiles",
             "Can instantly construct a [Citadel] improvement <by consuming this unit>",
+            "Can instantly construct a [Oppidum] improvement <by consuming this unit>",
 			"Can be earned through combat <for [Land] units>",
             "Is part of Great Person group [General]",
             "[This Unit] gets a name from the [General] group",

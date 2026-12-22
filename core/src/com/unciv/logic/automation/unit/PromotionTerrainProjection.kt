@@ -97,6 +97,7 @@ object PromotionTerrainEffects {
             val terrain: String
             val amount: Int
             if (fieldType(field) == UniqueType.Strength) {
+                if (PromotionStrengthClassifier.classify(effect.modifiers) is PromotionStrengthClassifier.Slot.Unrepresented) continue
                 val terrainModifiers = effect.modifiers.filter { fightTerrain.matches(it) }
                 if (terrainModifiers.isEmpty()) {
                     val mentionsTerrain = effect.modifiers.any { modifier ->

@@ -106,6 +106,7 @@ object PromotionFeatureEffects {
             val filter: String
             val amount: Int
             if (field == Field.STRENGTH) {
+                if (PromotionStrengthClassifier.classify(effect.modifiers) is PromotionStrengthClassifier.Slot.Unrepresented) continue
                 val matches = effect.modifiers.filter { fight.matches(it) }
                 if (matches.isEmpty()) {
                     if (effect.modifiers.any { modifier -> slots.any { modifier.contains("[${it.historiaName}]") } })

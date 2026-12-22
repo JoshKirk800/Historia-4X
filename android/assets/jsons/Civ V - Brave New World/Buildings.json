@@ -432,6 +432,7 @@
 			"Cost increases by [10] per owned city",
 			"Reduces [Boredom] by [1] [in this city]",
 			"[+2 Gold, +3 Production] from every [Arena]",
+			"[+2] Tourism [in all cities] <in cities with a [Arena]>",
 			"[+2 Production, +2 Gold] from every [Stable]",
 			"[+10]% [Gold] [in this city] <during We Love The King Day>",
 			"[+10]% [Culture] [in this city] <during We Love The King Day>"
@@ -929,7 +930,8 @@
 		"uniques": [
 			"Reduces the empire size need modifier by [5] [in this city]",
 			"Destroyed when the city is captured",
-			"[5]% Unit Supply from the citizens of this city"
+			"[5]% Unit Supply from the citizens of this city",
+			"[+1] Tourism [in this city] <for every [[Jail] Buildings in this city]>"
 		],
 		"cost": 160
 	},

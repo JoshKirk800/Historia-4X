@@ -3898,6 +3898,27 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
 	Applicable to: Unit
 
+??? example  "[amount] damage taken in each combat"
+	Added to the damage this unit takes in every fight it is dealt damage in (a negative amount protects it), after the percentage modifiers, and the damage is never below 0: melee attacks and retaliation, ranged attacks (also by cities), air strikes and air sweeps, and what an air unit takes from the unit it bombs. Not the damage a city takes, not the damage an air unit takes from a city or from interception, not splash or tile damage, not terrain or enemy-territory damage. Amounts stack additively. Only read with the ModConstants switch `promotionCombatResultColumnsLikeVp`.
+
+	Example: "[3] damage taken in each combat"
+
+	Applicable to: Unit
+
+??? example  "Ranged attacks deal [amount] extra damage to every enemy unit on the target tile when the unit has not moved"
+	When this ranged (not air) unit attacks without having moved or attacked this turn, every enemy unit on the target tile (also those in a city, not trade units, no fortification exception) takes the lesser of this amount and the damage the attack deals, before the attack's own damage. A unit that would be killed by the attack anyway is left to it. Amounts stack additively. Only read with the ModConstants switch `promotionCombatResultColumnsLikeVp`.
+
+	Example: "Ranged attacks deal [3] extra damage to every enemy unit on the target tile when the unit has not moved"
+
+	Applicable to: Unit
+
+??? example  "[relativeAmount]% of the experience from combat is gained as influence with the nearest City-State"
+	A major civilization's unit that gains experience in combat also gives its civilization influence with the nearest City-State it has met (not at war, not permanently allied, not unable to have an ally) equal to this percentage of the experience, before the experience cap. Amounts stack additively; only a positive total counts. Only read with the ModConstants switch `promotionCombatResultColumnsLikeVp`.
+
+	Example: "[+20]% of the experience from combat is gained as influence with the nearest City-State"
+
+	Applicable to: Unit
+
 ??? example  "Ignores terrain cost in [tileFilter] tiles"
 	Entering a matching tile costs 1 movement instead of the terrain's cost (the river crossing still takes the whole turn), before the unit's half-movement and extra movement cost uniques apply. Only read with the ModConstants switch `terrainMovementPromotionsLikeVp`.
 

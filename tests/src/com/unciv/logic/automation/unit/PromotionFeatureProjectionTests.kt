@@ -51,6 +51,23 @@ class PromotionFeatureProjectionTests {
     }
 
     @Test
+    fun `equal feature movement costs do not hide different passability`() {
+        val ruleset = com.unciv.models.ruleset.Ruleset()
+        val crater = com.unciv.models.ruleset.tile.Terrain().apply {
+            name = "Barringer Crater"
+            movementCost = 2
+            impassable = true
+        }
+        ruleset.terrains[crater.name] = crater
+        val result = PromotionFeatureMovementCost.read(ruleset)[7] as PromotionProjection.Unprojectable
+        assertTrue(result.reason.contains("Passability"))
+        crater.impassable = false
+        assertEquals(PromotionProjection.Value(2), PromotionFeatureMovementCost.read(ruleset)[7])
+        crater.movementCost = 1
+        assertTrue(PromotionFeatureMovementCost.read(ruleset)[7] is PromotionProjection.Unprojectable)
+    }
+
+    @Test
     fun `live jaguar and mohawk strength goes in feature rows and owned counters`() {
         val (game, unit) = scene()
         val jaguar = game.ruleset.unitPromotions.getValue("[Jaguar] ability")

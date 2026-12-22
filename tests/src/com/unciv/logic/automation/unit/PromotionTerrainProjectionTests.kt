@@ -165,11 +165,13 @@ class PromotionTerrainProjectionTests {
                 val terrain = com.unciv.models.ruleset.tile.Terrain().apply { this.name = name; movementCost = costs[index] }
                 game.ruleset.terrains[name] = terrain
             }
-            assertEquals(PromotionProjection.Value(costs), PromotionTerrainMovementCost.own(unit))
+            val own = PromotionTerrainMovementCost.own(unit) as PromotionProjection.Unprojectable
+            assertTrue(own.reason.contains("TERRAIN_MOUNTAIN"))
             val candidate = game.createUnitPromotion("[+1]% Strength")
-            assertEquals(PromotionProjection.Value(costs), PromotionTerrainMovementCost.candidate(unit, candidate))
+            assertEquals(own, PromotionTerrainMovementCost.candidate(unit, candidate))
             game.ruleset.terrains.getValue("Lakes").movementCost = 9
-            assertTrue(PromotionTerrainMovementCost.own(unit) is PromotionProjection.Unprojectable)
+            val different = PromotionTerrainMovementCost.own(unit) as PromotionProjection.Unprojectable
+            assertTrue(different.reason.contains("Lakes"))
         } finally {
             for ((name, terrain) in originals) game.ruleset.terrains[name] = terrain
         }

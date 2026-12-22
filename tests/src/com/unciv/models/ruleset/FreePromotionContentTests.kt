@@ -5,6 +5,9 @@ import com.unciv.UncivGame
 import com.unciv.logic.BackwardCompatibility
 import com.unciv.logic.BackwardCompatibility.addMissingFreePromotions
 import com.unciv.logic.GameStarter
+import com.unciv.logic.battle.BattleDamage
+import com.unciv.logic.battle.CityCombatant
+import com.unciv.logic.battle.MapUnitCombatant
 import com.unciv.logic.civilization.Civilization
 import com.unciv.logic.civilization.PlayerType
 import com.unciv.logic.files.UncivFiles
@@ -16,6 +19,7 @@ import com.unciv.models.metadata.GameSettings
 import com.unciv.models.metadata.GameSetupInfo
 import com.unciv.models.metadata.Player
 import com.unciv.models.ruleset.unique.UniqueType
+import com.unciv.models.ruleset.unit.Promotion
 import com.unciv.testing.BaseTestRunner
 import com.unciv.testing.TestGame
 import com.unciv.testing.UncivMapSizes
@@ -36,13 +40,15 @@ class FreePromotionContentTests {
 
     /** unit -> its free promotions that are promotions of UnitPromotions.json (Unit_FreePromotions of Vox Populi 5.4.8, in the order of the database) */
     private val converted = mapOf(
-        "Missile Cruiser" to listOf("Armor Plating I"), "Giant Death Robot" to listOf("Armor Plating I", "Amphibious"),
+        "Missile Cruiser" to listOf("Armor Plating I", "Indirect Fire"), "Giant Death Robot" to listOf("Armor Plating I", "Amphibious"),
         "Modern Armor" to listOf("Armor Plating I"), "Tank" to listOf("Armor Plating I"), "Landship" to listOf("Armor Plating I"),
         "Mobile SAM" to listOf("Air Supremacy I", "Interceptor I", "Interceptor II", "Interceptor III"),
         "Anti-Aircraft Gun" to listOf("Air Supremacy I", "Interceptor I", "Interceptor II"),
         "Fleet Destroyer" to listOf("Interceptor I"), "Sensor Combat Ship" to listOf("Interceptor I", "Interceptor II"),
-        "Rocket Artillery" to listOf("Cover I"), "Artillery" to listOf("Cover I"), "Cannon" to listOf("Cover I"), "Trebuchet" to listOf("Cover I"),
-        "Catapult" to listOf("Cover I"), "Cataphract" to listOf("Cover I"), "Field Gun" to listOf("Cover I"), "Licorne" to listOf("Cover I"),
+        "Rocket Artillery" to listOf("Cover I", "Indirect Fire"), "Artillery" to listOf("Cover I", "Indirect Fire"), "Cannon" to listOf("Cover I"), "Trebuchet" to listOf("Cover I"),
+        "Catapult" to listOf("Cover I"), "Cataphract" to listOf("Cover I"), "Field Gun" to listOf("Cover I", "Indirect Fire"), "Licorne" to listOf("Cover I", "Indirect Fire"),
+        "Battleship" to listOf("Indirect Fire"), "Dreadnought" to listOf("Indirect Fire"), "Atlatlist" to listOf("Indirect Fire"),
+        "Battering Ram" to listOf("Cover I", "Besiege"), "Chu-Ko-Nu" to listOf("Logistics"),
         "Winged Hussar" to listOf("Formation I"), "Great Galleass" to listOf("Bombardment I"), "XCOM Squad" to listOf("Amphibious"),
         "Ship of the Line" to listOf("Splash I", "Splash II"),
         "Berserker" to listOf("Formation I", "Amphibious", "Charge I"),
@@ -85,7 +91,11 @@ class FreePromotionContentTests {
         for (unit in ruleset.units.values) {
             for (promotion in unit.promotions) {
                 val effects = ruleset.unitPromotions[promotion]?.uniques ?: continue
-                assertEquals("${unit.name} writes the effects of $promotion again", emptyList<String>(), effects.filter { it in unit.uniques })
+                val repeated = effects.filter { it in unit.uniques }
+                if (unit.name == "Siege Tower" && promotion == "Medic I") {
+                    // Medic II's flat effects remain until its territory-healing rule is complete.
+                    assertEquals(setOf("Units on this tile heal [5] HP when healing", "All adjacent units heal [+5] HP when healing"), repeated.toSet())
+                } else assertEquals("${unit.name} writes the effects of $promotion again", emptyList<String>(), repeated)
             }
         }
     }
@@ -118,12 +128,224 @@ class FreePromotionContentTests {
     }
 
     @Test
-    fun `Indirect Fire and Medic II stay uniques of their units because the promotions of the ruleset lack part of their effect`() {
-        // CannotBeChosen = 1 promotions with a -10% ranged attack (Indirect Fire) and a 5 HP heal on the tile (Medic II) that UnitPromotions.json does not have
-        for (name in listOf("Artillery", "Battleship", "Siege Tower")) assertTrue(name, ruleset.units[name]!!.promotions.none { it == "Indirect Fire" || it == "Medic II" })
-        assertTrue("[-10]% Strength <when making a ranged attack>" in ruleset.units["Artillery"]!!.uniques)
-        assertTrue("Ranged attacks may be performed over obstacles" in ruleset.units["Artillery"]!!.uniques)
-        assertTrue("Units on this tile heal [5] HP when healing" in ruleset.units["Siege Tower"]!!.uniques)
+    fun `old promotions and former flat unit abilities migrate once without losing experience`() {
+        val (world, civ) = world()
+        val artillery = created(world, civ, "Artillery")
+        val tower = created(world, civ, "Siege Tower")
+        val archer = created(world, civ, "Chu-Ko-Nu")
+        val ram = created(world, civ, "Battering Ram")
+        val unrelatedType = world.createBaseUnit("Sword")
+        unrelatedType.promotions = linkedSetOf("Besiege")
+        val unrelated = world.addUnit(unrelatedType.name, civ, world.getTile(2, 0))
+        artillery.promotions.promotions.remove("Indirect Fire")
+        tower.promotions.promotions.removeAll(listOf("Medic I", "Medic II"))
+        archer.promotions.promotions.remove("Logistics")
+        archer.promotions.promotions.add("[Chu-Ko-Nu] ability")
+        archer.promotions.promotions.add("Medic")
+        archer.promotions.XP = 30
+        ram.promotions.promotions.remove("Besiege")
+        world.gameInfo.completedPromotionsMigrated = false
+
+        with(BackwardCompatibility) { world.gameInfo.migrateCompletedPromotions() }
+
+        assertTrue("Indirect Fire" in artillery.promotions.promotions)
+        assertEquals(setOf("Medic I"), tower.promotions.promotions)
+        assertEquals(setOf("Logistics", "Medic I"), archer.promotions.promotions)
+        assertEquals(30, archer.promotions.XP)
+        assertEquals(0, archer.promotions.numberOfPromotions)
+        assertTrue("Besiege" in ram.promotions.promotions)
+        assertFalse("an unrelated unit's lost Besiege is not restored", "Besiege" in unrelated.promotions.promotions)
+        assertEquals(1, times(artillery, "[-10]% Strength <when making a ranged attack>"))
+        assertEquals(2, times(tower, "Units on this tile heal [5] HP when healing"))
+
+        artillery.promotions.removePromotion("Indirect Fire")
+        with(BackwardCompatibility) { world.gameInfo.migrateCompletedPromotions() }
+        assertFalse("a promotion lost after migration stays lost", "Indirect Fire" in artillery.promotions.promotions)
+    }
+
+    @Test
+    fun `migration gives nothing that the ruleset or the unit does not list`() {
+        val (world, civ) = world()
+        val artillery = created(world, civ, "Artillery")
+        val ram = created(world, civ, "Battering Ram")
+        val archer = created(world, civ, "Chu-Ko-Nu")
+        artillery.promotions.promotions.remove("Indirect Fire")
+        ram.promotions.promotions.remove("Besiege")
+        archer.promotions.promotions.remove("Logistics")
+        archer.promotions.promotions.add("[Chu-Ko-Nu] ability")
+        val ramType = world.ruleset.units["Battering Ram"]!!
+        val missing = listOf("Indirect Fire", "Besiege", "Logistics").associateWith { world.ruleset.unitPromotions.remove(it)!! }
+        try {
+            world.gameInfo.completedPromotionsMigrated = false
+            with(BackwardCompatibility) { world.gameInfo.migrateCompletedPromotions() }
+            assertFalse("a promotion the ruleset lacks is not given", "Indirect Fire" in artillery.promotions.promotions)
+            assertFalse("a promotion neither listed by the unit nor defined is not given", "Besiege" in ram.promotions.promotions)
+            assertTrue("no replacement exists to rename to", "[Chu-Ko-Nu] ability" in archer.promotions.promotions)
+            assertFalse("Logistics" in archer.promotions.promotions)
+            assertTrue(world.gameInfo.completedPromotionsMigrated)
+        } finally {
+            world.ruleset.unitPromotions.putAll(missing)
+        }
+
+        ram.promotions.promotions.remove("Besiege")
+        ramType.promotions.remove("Besiege")
+        try {
+            world.gameInfo.completedPromotionsMigrated = false
+            with(BackwardCompatibility) { world.gameInfo.migrateCompletedPromotions() }
+            assertFalse("a unit type that no longer lists Besiege does not get it", "Besiege" in ram.promotions.promotions)
+        } finally {
+            ramType.promotions.add("Besiege")
+        }
+    }
+
+    @Test
+    fun `the migration marker survives cloning`() {
+        val (world, _) = world()
+        world.gameInfo.completedPromotionsMigrated = true
+        assertTrue(world.gameInfo.clone().completedPromotionsMigrated)
+    }
+
+    @Test
+    fun `completed promotions carry their effects and AI weight`() {
+        val (world, civ) = world()
+        val medic = world.ruleset.unitPromotions["Medic I"]!!
+        assertEquals(-50, medic.getMatchingUniques(UniqueType.AiChoiceWeight).sumOf { it.params[0].toInt() })
+        for (name in listOf("Artillery", "Atlatlist", "Field Gun"))
+            assertTrue("$name shoots over obstacles", created(world, civ, name).hasUnique(UniqueType.IndirectFire))
+        assertTrue(world.ruleset.unitPromotions["Indirect Fire"]!!.hasUnique(UniqueType.IndirectFire))
+    }
+
+    @Test
+    fun `existing old promotion definitions preserve only their own names without blocking other migrations`() {
+        for ((existing, replaced, replacement) in listOf(
+            Triple("Medic", "[Chu-Ko-Nu] ability", "Logistics"),
+            Triple("[Chu-Ko-Nu] ability", "Medic", "Medic I"),
+        )) {
+            val (world, civ) = world()
+            val unit = world.addUnit("Warrior", civ, world.getTile(0, 0))
+            val artillery = created(world, civ, "Artillery")
+            artillery.promotions.promotions.remove("Indirect Fire")
+            unit.promotions.promotions.addAll(listOf(existing, replaced))
+            world.ruleset.unitPromotions[existing] = Promotion().apply { name = existing }
+            try {
+                world.gameInfo.completedPromotionsMigrated = false
+                with(BackwardCompatibility) { world.gameInfo.migrateCompletedPromotions() }
+                assertTrue("$existing is still defined", existing in unit.promotions.promotions)
+                assertFalse("$replaced no longer exists", replaced in unit.promotions.promotions)
+                assertTrue("$replacement replaces only the missing name", replacement in unit.promotions.promotions)
+                assertTrue("a defined old name must not block unit grants", "Indirect Fire" in artillery.promotions.promotions)
+            } finally {
+                world.ruleset.unitPromotions.remove(existing)
+            }
+        }
+    }
+
+    @Test
+    fun `indirect fire logistics and besiege affect actual attacks`() {
+        val (world, civ) = world()
+        val enemy = world.addCiv()
+        val attacker = world.addUnit("Archer", civ, world.getTile(0, 0))
+        val defender = world.addUnit("Warrior", enemy, world.getTile(1, 0))
+        fun rangedModifiers() = BattleDamage.getAttackModifiers(
+            MapUnitCombatant(attacker), MapUnitCombatant(defender), attacker.getTile()).values.sum()
+        val before = rangedModifiers()
+        attacker.promotions.addPromotion("Indirect Fire", isFree = true)
+        assertEquals(before - 10, rangedModifiers())
+        attacker.promotions.addPromotion("Logistics", isFree = true)
+        assertEquals(before - 30, rangedModifiers())
+        assertEquals(2, attacker.maxAttacksPerTurn())
+
+        val swordsman = world.addUnit("Warrior", civ, world.getTile(-1, 0))
+        val city = world.addCity(enemy, world.getTile(-2, 0))
+        fun cityModifiers() = BattleDamage.getAttackModifiers(
+            MapUnitCombatant(swordsman), CityCombatant(city), swordsman.getTile()).values.sum()
+        val againstCity = cityModifiers()
+        swordsman.promotions.addPromotion("Besiege", isFree = true)
+        assertEquals(againstCity + 90, cityModifiers())
+    }
+
+    @Test
+    fun `promotion choices respect the corrected prerequisites`() {
+        val (world, civ) = world()
+        val archer = world.addUnit("Archer", civ, world.getTile(0, 0))
+        fun available() = archer.promotions.getAvailablePromotions().map { it.name }.toSet()
+        archer.promotions.addPromotion("Barrage I", isFree = true)
+        assertTrue("Medic I" in available())
+        assertFalse("Logistics" in available())
+        assertFalse("Indirect Fire" in available())
+        archer.promotions.addPromotion("Accuracy III", isFree = true)
+        assertTrue("Logistics" in available())
+        val swordsman = world.addUnit("Warrior", civ, world.getTile(1, 0))
+        assertFalse("Medic II needs Medic I", swordsman.promotions.getAvailablePromotions().any { it.name == "Medic II" })
+        swordsman.promotions.addPromotion("Medic I", isFree = true)
+        assertTrue(swordsman.promotions.getAvailablePromotions().any { it.name == "Medic II" })
+    }
+
+    @Test
+    fun `morale and native tongue are lost when a unit is gifted`() {
+        val (world, civ) = world()
+        val recipient = world.addCiv()
+        val unit = world.addUnit("Warrior", civ, world.getTile(0, 0))
+        unit.promotions.addPromotion("Morale", isFree = true)
+        unit.promotions.addPromotion("Native Tongue", isFree = true)
+        val before = BattleDamage.getAttackModifiers(MapUnitCombatant(unit),
+            MapUnitCombatant(world.addUnit("Warrior", recipient, world.getTile(1, 0))), unit.getTile()).values.sum()
+        unit.gift(recipient, keepsPromotions = false)
+        assertFalse("Morale" in unit.promotions.promotions)
+        assertFalse("Native Tongue" in unit.promotions.promotions)
+        assertEquals(10, before)
+    }
+
+    @Test
+    fun `war canoes adds one sight while embarked`() {
+        val (world, civ) = world(water = true)
+        val unit = world.addUnit("Warrior", civ, world.getTile(0, 0))
+        assertTrue(unit.isEmbarked())
+        val before = unit.getVisibilityRange()
+        unit.promotions.addPromotion("War Canoes", isFree = true)
+        assertEquals(before + 1, unit.getVisibilityRange())
+    }
+
+    @Test
+    fun `supply adds five healing in neutral waters`() {
+        val (world, civ) = world(water = true)
+        val ship = world.addUnit("Trireme", civ, world.getTile(0, 0))
+        val before = ship.healingAmountForTile(ship.getTile(), noTerrainDamage = true)
+        ship.promotions.addPromotion("Supply", isFree = true)
+        assertEquals(before + 5, ship.healingAmountForTile(ship.getTile(), noTerrainDamage = true))
+    }
+
+    @Test
+    fun `a new Siege Tower retains both healing contributions`() {
+        val (world, civ) = world()
+        val patient = world.addUnit("Warrior", civ, world.getTile(-2, 0))
+        val tile = world.getTile(0, 0)
+        val before = patient.healingAmountForTile(tile, noTerrainDamage = true)
+        val tower = created(world, civ, "Siege Tower")
+        assertTrue("Medic I" in tower.promotions.promotions)
+        assertEquals(before + 10, patient.healingAmountForTile(tile, noTerrainDamage = true))
+        assertFalse("Medic II remains flat until its territory rule is complete", "Medic II" in tower.promotions.promotions)
+    }
+
+    @Test
+    fun `Medic I heals same-tile and adjacent units`() {
+        val (world, civ) = world()
+        val constants = world.ruleset.modOptions.constants
+        val previous = constants.unitHealingLikeVp
+        try {
+            constants.unitHealingLikeVp = true
+            val patient = world.addUnit("Warrior", civ, world.getTile(-2, 0))
+            val tower = world.addUnit("Siege Tower", civ, world.getTile(0, 0))
+            val sameTile = world.getTile(0, 0)
+            val adjacentTile = world.getTile(1, 0)
+            val sameBefore = patient.healingAmountForTile(sameTile, noTerrainDamage = true)
+            val adjacentBefore = patient.healingAmountForTile(adjacentTile, noTerrainDamage = true)
+            tower.promotions.addPromotion("Medic I", isFree = true)
+            assertEquals(sameBefore + 5, patient.healingAmountForTile(sameTile, noTerrainDamage = true))
+            assertEquals(adjacentBefore + 5, patient.healingAmountForTile(adjacentTile, noTerrainDamage = true))
+        } finally {
+            constants.unitHealingLikeVp = previous
+        }
     }
 
     @Test
@@ -232,12 +454,23 @@ class FreePromotionContentTests {
                 reloaded.getCivilization("Rome").units.getUnitById(tank.id)!!.promotions.promotions)
 
             game.freePromotionsMigrated = false   // a save made before the ruleset listed the promotion of the Tank
+            game.completedPromotionsMigrated = false
+            val archer = rome.units.placeUnitNearTile(tank.getTile().position, "Chu-Ko-Nu")!!
+            archer.promotions.promotions.clear()
+            archer.promotions.promotions.addAll(listOf("[Chu-Ko-Nu] ability", "Medic"))
+            archer.promotions.XP = 30
             val loaded = UncivFiles.gameInfoFromString(UncivFiles.gameInfoToString(game, forceZip = false))
 
             val loadedTank = loaded.getCivilization("Rome").units.getUnitById(tank.id)!!
             assertTrue(loaded.freePromotionsMigrated)
             assertEquals(setOf("Armor Plating I"), loadedTank.promotions.promotions)
             assertEquals(1, times(loadedTank, "[+25]% Strength <when defending>"))
+            val loadedArcher = loaded.getCivilization("Rome").units.getUnitById(archer.id)!!
+            assertTrue(loaded.completedPromotionsMigrated)
+            assertEquals(setOf("Logistics", "Medic I"), loadedArcher.promotions.promotions)
+            assertEquals(30, loadedArcher.promotions.XP)
+            assertEquals(1, times(loadedArcher, "[-20]% Strength <when making a ranged attack>"))
+            assertEquals(1, times(loadedArcher, "Units on this tile heal [5] HP when healing"))
         } finally {
             settingsBackup.save()
         }

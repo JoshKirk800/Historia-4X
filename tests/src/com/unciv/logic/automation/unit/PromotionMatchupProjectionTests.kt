@@ -38,9 +38,10 @@ class PromotionMatchupProjectionTests {
             "UNITCOMBAT_MISSILE", "UNITCOMBAT_NUKE", "UNITCOMBAT_SETTLER", "UNITCOMBAT_WORKER", "UNITCOMBAT_WORKBOAT",
             "UNITCOMBAT_CARAVAN", "UNITCOMBAT_CARGO", "UNITCOMBAT_MISSIONARY", "UNITCOMBAT_INQUISITOR", "UNITCOMBAT_DIPLOMACY",
             "UNITCOMBAT_ARCHAEOLOGIST", "UNITCOMBAT_SPECIAL_PEOPLE", "UNITCOMBAT_SPACESHIP"), records.map { it.combatClass.vpType })
-        assertTrue(records[0].fields.getValue("unitCombatClasses.unitCombatModifierPercent") is PromotionProjection.Unprojectable)
+        assertEquals(0, classValue(records[14], "unitCombatModifierPercent"))
         assertEquals(0, classValue(records[2], "unitCombatModifierPercent"))
-        for ((type, filter) in listOf("UNITCOMBAT_MOUNTED" to "Mounted", "UNITCOMBAT_ARMOR" to "Armored",
+        for ((type, filter) in listOf("UNITCOMBAT_SIEGE" to "Siege", "UNITCOMBAT_BOMBER" to "Bomber",
+            "UNITCOMBAT_ARMOR" to "Armored",
             "UNITCOMBAT_NAVALRANGED" to "Ranged Water", "UNITCOMBAT_FIGHTER" to "Fighter",
             "UNITCOMBAT_NAVALMELEE" to "Melee Water", "UNITCOMBAT_SUBMARINE" to "Submarine",
             "UNITCOMBAT_CARRIER" to "Aircraft Carrier")) {
@@ -51,34 +52,35 @@ class PromotionMatchupProjectionTests {
         assertEquals(listOf(PromotionValueVpDomain.SEA, PromotionValueVpDomain.AIR, PromotionValueVpDomain.LAND,
             PromotionValueVpDomain.IMMOBILE, PromotionValueVpDomain.HOVER), domains.map { it.domain })
         assertEquals(PromotionValueVpDomain.AIR, domainValue(domains[1], "domain"))
-        assertTrue(domains[3].fields.getValue("domains.domainModifierPercent") is PromotionProjection.Unprojectable)
-        assertTrue(domains[4].fields.getValue("domains.domainAttackPercent") is PromotionProjection.Unprojectable)
-        val classResult = PromotionProjectionCoverage.project(unit, promotion).getValue("unitCombatClasses.unitCombatModifierPercent")
-        assertTrue((classResult as PromotionProjection.Unprojectable).reason.contains("combat class identities"))
-        val domainResult = PromotionProjectionCoverage.project(unit, promotion).getValue("domains.domainModifierPercent")
-        assertTrue((domainResult as PromotionProjection.Unprojectable).reason.contains("Immobile and hover"))
-        val fighter = game.ruleset.unitTypes.remove("Fighter")!!
-        try {
-            assertTrue(klass(unit, promotion, "UNITCOMBAT_FIGHTER").fields.getValue("unitCombatClasses.unitCombatModifierPercent")
-                is PromotionProjection.Unprojectable)
-        } finally { game.ruleset.unitTypes["Fighter"] = fighter }
+        assertEquals(0, domainValue(domains[3], "domainModifierPercent"))
+        assertEquals(0, domainValue(domains[4], "domainAttackPercent"))
+        val projected = PromotionProjectionCoverage.project(unit, promotion)
+        val classes = (projected.getValue("unitCombatClasses") as PromotionProjection.Value<*>).value as List<*>
+        val projectedDomains = (projected.getValue("domains") as PromotionProjection.Value<*>).value as List<*>
+        assertEquals(27, classes.size)
+        assertEquals(5, projectedDomains.size)
+        assertEquals(PromotionValueVpDomainEntry(PromotionValueVpDomain.HOVER), projectedDomains[4])
+        assertEquals(PromotionValueVpClassEntry(), classes[14])
+        assertEquals(listOf(PromotionValueVpDomain.SEA, PromotionValueVpDomain.AIR, PromotionValueVpDomain.LAND,
+            PromotionValueVpDomain.IMMOBILE, PromotionValueVpDomain.HOVER),
+            (projected.getValue("domains.domain") as PromotionProjection.Value<*>).value)
     }
 
     @Test
     fun `live formation ambush and fighter modifiers retain class slots`() {
         val (game, unit) = scene()
         val formation = game.ruleset.unitPromotions.getValue("Formation I")
-        val mounted = klass(unit, formation, "UNITCOMBAT_MOUNTED")
-        assertEquals(33, classValue(mounted, "unitCombatModifierPercent"))
-        assertEquals(0, classValue(mounted, "unitCombatModifierPercentAttack"))
-        assertEquals(0, classValue(mounted, "unitCombatModifierPercentDefense"))
-        assertEquals(0, classValue(mounted, "combatModPerAdjacentUnitCombatModifierPercent"))
-        assertEquals(0, classValue(klass(unit, formation, "UNITCOMBAT_ARMOR"), "unitCombatModifierPercent"))
+        val mixed = klass(unit, formation, "UNITCOMBAT_MOUNTED").fields.getValue("unitCombatClasses.unitCombatModifierPercent")
+        assertTrue((mixed as PromotionProjection.Unprojectable).reason.contains("selects only part"))
+        assertTrue(PromotionProjectionCoverage.project(unit, formation).getValue("unitCombatClasses") is PromotionProjection.Unprojectable)
         val ambush = game.ruleset.unitPromotions.getValue("Ambush I")
         assertEquals(33, classValue(klass(unit, ambush, "UNITCOMBAT_ARMOR"), "unitCombatModifierPercent"))
+        val whole = (PromotionProjectionCoverage.project(unit, ambush).getValue("unitCombatClasses") as PromotionProjection.Value<*>).value as List<*>
+        assertEquals(33, (whole[6] as PromotionValueVpClassEntry).unitCombatModifierPercent)
+        assertEquals(0, (whole[2] as PromotionValueVpClassEntry).unitCombatModifierPercent)
         val fighter = game.ruleset.unitPromotions.getValue("[Zero] ability")
         assertEquals(33, classValue(klass(unit, fighter, "UNITCOMBAT_FIGHTER"), "unitCombatModifierPercent"))
-        val entry = PromotionValueVpClassEntry(unitCombatModifierPercent = classValue(mounted, "unitCombatModifierPercent") as Int)
+        val entry = PromotionValueVpClassEntry(unitCombatModifierPercent = classValue(klass(unit, ambush, "UNITCOMBAT_ARMOR"), "unitCombatModifierPercent") as Int)
         val input = PromotionValueVpInput(offense = 2, defense = 3, canAttackRanged = true, seaDomain = true, airInterceptRange = 1)
         // (33*7*.15 + 33*8*.15) * .6 * .8 * 1.5 = 53.46.
         assertEquals(53.46, PromotionValueVp.partialValue(input.copy(unitCombatClasses = listOf(entry))) -
@@ -88,15 +90,46 @@ class PromotionMatchupProjectionTests {
     @Test
     fun `class generic attack and defense stay distinct and signed`() {
         val (game, unit) = scene()
-        val promotion = game.createUnitPromotion("[+10]% Strength <vs [Mounted] units>",
-            "[-3]% Strength <vs [Mounted] units>", "[+7]% Strength <vs [Mounted] units> <when attacking>",
-            "[+4]% Strength <vs [Mounted] units> <when defending>")
-        val mounted = klass(unit, promotion, "UNITCOMBAT_MOUNTED")
+        val promotion = game.createUnitPromotion("[+10]% Strength <vs [Armored] units>",
+            "[-3]% Strength <vs [Armored] units>", "[+7]% Strength <vs [Armored] units> <when attacking>",
+            "[+4]% Strength <vs [Armored] units> <when defending>")
+        val mounted = klass(unit, promotion, "UNITCOMBAT_ARMOR")
         assertEquals(7, classValue(mounted, "unitCombatModifierPercent"))
         assertEquals(7, classValue(mounted, "unitCombatModifierPercentAttack"))
         assertEquals(4, classValue(mounted, "unitCombatModifierPercentDefense"))
+        val whole = (PromotionProjectionCoverage.project(unit, promotion).getValue("unitCombatClasses") as PromotionProjection.Value<*>).value as List<*>
+        assertEquals(PromotionValueVpClassEntry(unitCombatModifierPercent = 7, unitCombatModifierPercentAttack = 7,
+            unitCombatModifierPercentDefense = 4), whole[6])
         assertEquals(0, classValue(mounted, "combatModPerAdjacentUnitCombatAttackModifier"))
         assertEquals(0, classValue(mounted, "combatModPerAdjacentUnitCombatDefenseModifier"))
+    }
+
+    @Test
+    fun `a matching unit needs a verified class and cannot split that class`() {
+        val (game, unit) = scene()
+        val promotion = game.createUnitPromotion("[+17]% Strength <vs [Armored] units>")
+        val added = game.createBaseUnit("Armored")
+        fun result() = PromotionProjectionCoverage.project(unit, promotion).getValue("unitCombatClasses")
+        assertTrue(result() is PromotionProjection.Unprojectable)
+        added.vpCombatClass = "NO_VP_COUNTERPART"
+        assertTrue(result() is PromotionProjection.Unprojectable)
+        added.vpCombatClass = "NO_VP_COMBAT_CLASS"
+        assertTrue(result() is PromotionProjection.Unprojectable)
+        added.vpCombatClass = "UNITCOMBAT_ARMOR"
+        val entries = (result() as PromotionProjection.Value<*>).value as List<*>
+        assertEquals(17, (entries[6] as PromotionValueVpClassEntry).unitCombatModifierPercent)
+        added.vpCombatClass = "UNITCOMBAT_ARCHER"
+        assertTrue(result() is PromotionProjection.Unprojectable)
+    }
+
+    @Test
+    fun `ruleset unit class metadata preserves distinct VP identities`() {
+        val (game, _) = scene()
+        assertEquals("UNITCOMBAT_WORKER", game.ruleset.units.getValue("Worker").vpCombatClass)
+        assertEquals("UNITCOMBAT_SETTLER", game.ruleset.units.getValue("Settler").vpCombatClass)
+        assertEquals("UNITCOMBAT_ARCHER", game.ruleset.units.getValue("Keshik").vpCombatClass)
+        assertEquals("UNITCOMBAT_MOUNTED", game.ruleset.units.getValue("Horseman").vpCombatClass)
+        assertEquals("NO_VP_COUNTERPART", game.ruleset.units.getValue("Marauder").vpCombatClass)
     }
 
     @Test
@@ -113,6 +146,9 @@ class PromotionMatchupProjectionTests {
         val air = game.ruleset.unitPromotions.getValue("Air Supremacy I")
         val row = domain(unit, air, PromotionValueVpDomain.AIR)
         assertEquals(100, domainValue(row, "domainModifierPercent"))
+        val whole = (PromotionProjectionCoverage.project(unit, air).getValue("domains") as PromotionProjection.Value<*>).value as List<*>
+        assertEquals(PromotionValueVpDomainEntry(PromotionValueVpDomain.AIR, domainModifierPercent = 100), whole[1])
+        assertEquals(PromotionValueVpDomainEntry(PromotionValueVpDomain.HOVER), whole[4])
         val entry = PromotionValueVpDomainEntry(PromotionValueVpDomain.AIR, domainModifierPercent = 100)
         val input = PromotionValueVpInput(antiAir = 4)
         // (100*2)*3*4*.5 = 1200.
@@ -124,12 +160,17 @@ class PromotionMatchupProjectionTests {
         assertEquals(6, domainValue(sea, "domainModifierPercent"))
         assertEquals(7, domainValue(sea, "domainDefensePercent"))
         assertEquals(0, domainValue(sea, "domainAttackPercent"))
+        val seaWhole = (PromotionProjectionCoverage.project(unit, signed).getValue("domains") as PromotionProjection.Value<*>).value as List<*>
+        assertEquals(PromotionValueVpDomainEntry(PromotionValueVpDomain.SEA, domainModifierPercent = 6, domainDefensePercent = 7), seaWhole[0])
     }
 
     @Test
     fun `unsupported filters and adjacency do not become zero`() {
         val (game, unit) = scene()
-        for (text in listOf("[+10]% Strength <vs [Ranged] units>",
+        for (text in listOf("[+10]% Strength <vs [Imaginary] units>",
+            "[bad]% Strength <vs [Armored] units>",
+            "[+10]% Strength <vs [Armored] units> <when fortified>",
+            "[+10]% Strength <vs [Ranged] units>",
             "[+10]% Strength <vs [Mounted] units> <when fortified>",
             "[+10]% Strength <vs [Mounted] units> <when attacking> <when fortified>",
             "Unknown domain effect <vs [Mounted] units>", "[bad]% Strength <vs [Mounted] units>")) {

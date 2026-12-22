@@ -56,6 +56,8 @@ class BaseUnit : RulesetObject(), INonPerpetualConstruction {
     var range: Int = 2
     var interceptRange = 0
     var unitType: String = ""
+    /** Pinned VP Units.CombatClass. NO_VP_COMBAT_CLASS marks a classless VP unit; NO_VP_COUNTERPART or null means unverified. */
+    var vpCombatClass: String? = null
 
     val type by lazy { ruleset.unitTypes[unitType]
         ?: throw Exception("Unit $name has unit type $unitType which is not present in ruleset!") }

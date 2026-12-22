@@ -177,10 +177,10 @@ class PromotionProjectionTests {
             "domains.domain" to 172,
             "adjacent" to 172, "vsUnhappy" to 172, "adjacentEnemySapMovement" to 172, "combatPerLevel" to 172, "adjacentCityDefense" to 172,
             "attackFortified" to 172, "noAdjacentUnit" to 172, "combatChange" to 172, "fortifiedModifier" to 172, "combatPerAlliance" to 172,
-            "rangedFlankAttack" to 172)
-        // The 172 promotions project domains.domain (27938 - 172 = 27766 unprojectable fields) and the six strength columns of L9d
-        // (27766 - 6 * 172 = 26734). Each added plague row projects all 83 listed fields: 237 - 83 = 154 unprojectable families.
-        assertEquals(26734 + addedPlagueRows * 154, report.sumOf { row -> row.fields.count { it.result is PromotionProjection.Unprojectable } })
+            "rangedFlankAttack" to 172, "changeDamageValue" to 172, "tileDamageIfNotMoved" to 172, "influenceFromCombatXpTimes100" to 172)
+        // The 172 promotions have 26734 - 3 * 172 = 26218 unprojectable fields after the result columns.
+        // Each added plague row projects 86 fields: 237 - 86 = 151 unprojectable families.
+        assertEquals(26218 + addedPlagueRows * 151, report.sumOf { row -> row.fields.count { it.result is PromotionProjection.Unprojectable } })
         for (field in PromotionProjectionCoverage.fieldFamilies.keys) {
             val projected = report.count { row -> row.fields.single { it.field == field }.result is PromotionProjection.Value }
             assertEquals(field, counts[field]?.plus(addedPlagueRows) ?: 0, projected)

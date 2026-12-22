@@ -5,6 +5,7 @@
 	/* Ancient Era */
 	{
 		"name": "Worker",
+		"vpCombatClass": "UNITCOMBAT_WORKER",
 		"unitType": "Civilian",
 		"movement": 2,
 		"requiredTech": "Agriculture",
@@ -14,6 +15,7 @@
 	},
 	{
 		"name": "Archaeologist",
+		"vpCombatClass": "UNITCOMBAT_ARCHAEOLOGIST",
 		"unitType": "Civilian",
 		"movement": 4,
 		"cost": 450,
@@ -32,6 +34,7 @@
 	},
 	{
 		"name": "Settler",
+		"vpCombatClass": "UNITCOMBAT_SETTLER",
 		"unitType": "Civilian",
 		"movement": 2,
 		"cost": 106,
@@ -43,6 +46,7 @@
 	},
 	{
 		"name": "Caravan",
+		"vpCombatClass": "UNITCOMBAT_CARAVAN",
 		"unitType": "Civilian",
 		"movement": 1,
 		"cost": 90,
@@ -55,6 +59,7 @@
 	},
 	{
 		"name": "Scout",
+		"vpCombatClass": "UNITCOMBAT_RECON",
 		"unitType": "Scout",
 		"movement": 2,
 		"strength": 5,
@@ -68,6 +73,7 @@
 	},
 	{
 		"name": "Pathfinder",
+		"vpCombatClass": "UNITCOMBAT_RECON",
 		"unitType": "Scout",
 		"replaces": "Scout",
 		"uniqueTo": "Shoshone",
@@ -82,6 +88,7 @@
 	},
 	{
 		"name": "Warrior",
+		"vpCombatClass": "UNITCOMBAT_MELEE",
 		"unitType": "Sword",
 		"movement": 2,
 		"strength": 8,
@@ -98,6 +105,7 @@
 	},
 	{
 		"name": "Maori Warrior",
+		"vpCombatClass": "UNITCOMBAT_MELEE",
 		"unitType": "Sword",
 		"uniqueTo": "Polynesia",
 		"replaces": "Warrior",
@@ -116,6 +124,7 @@
 	},
 	{
 		"name": "Jaguar",
+		"vpCombatClass": "UNITCOMBAT_MELEE",
 		"unitType": "Sword",
 		"uniqueTo": "Aztecs",
 		"replaces": "Warrior",
@@ -134,6 +143,7 @@
 	},
 	{
 		"name": "Brute",
+		"vpCombatClass": "UNITCOMBAT_MELEE",
 		"unitType": "Sword",
 		"uniqueTo": "Barbarians",
 		"replaces": "Warrior",
@@ -147,6 +157,7 @@
 	},
 	{
 		"name": "Archer",
+		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Archery",
 		"movement": 2,
 		"strength": 5,
@@ -160,6 +171,7 @@
 	},
 	{
 		"name": "Bowman",
+		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Archery",
 		"movement": 2,
 		"strength": 7,
@@ -175,6 +187,7 @@
 	},
 	{
 		"name": "Slinger",
+		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Archery",
 		"uniqueTo": "Inca",
 		"replaces": "Archer",
@@ -191,6 +204,7 @@
 	},
 	{
 		"name": "Atlatlist",
+		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Archery",
 		"movement": 2,
 		"strength": 5,
@@ -209,6 +223,7 @@
 	},
 	{
 		"name": "Skirmisher",
+		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Archery",
 		"uniqueTo": "Barbarians",
 		"replaces": "Archer",
@@ -227,6 +242,7 @@
 	},
 	{
 		"name": "Work Boats",
+		"vpCombatClass": "UNITCOMBAT_WORKBOAT",
 		"unitType": "Civilian Water",
 		"movement": 4,
 		"cost": 40,
@@ -237,6 +253,7 @@
 	},
 	{
 		"name": "Cargo Ship",
+		"vpCombatClass": "UNITCOMBAT_CARGO",
 		"unitType": "Civilian Water",
 		"movement": 1,
 		"cost": 140,
@@ -250,6 +267,7 @@
 	},
 	{
 		"name": "Trireme",
+		"vpCombatClass": "UNITCOMBAT_NAVALMELEE",
 		"unitType": "Melee Water",
 		"movement": 4,
 		"strength": 10,
@@ -265,6 +283,7 @@
 	},
 	{
 		"name": "Quinquereme",
+		"vpCombatClass": "UNITCOMBAT_NAVALMELEE",
 		"unitType": "Melee Water",
 		"uniqueTo": "Carthage",
 		"replaces": "Trireme",
@@ -282,6 +301,7 @@
 	},
 	{
 		"name": "Dromon",
+		"vpCombatClass": "UNITCOMBAT_NAVALRANGED",
 		"unitType": "Ranged Water",
 		"uniqueTo": "Byzantium",
 		"replaces": "Trireme",
@@ -300,6 +320,7 @@
 	},
 	{
 		"name": "Galley",
+		"vpCombatClass": "UNITCOMBAT_NAVALMELEE",
 		"unitType": "Melee Water",
 		"uniqueTo": "Barbarians",
 		"movement": 3,
@@ -314,6 +335,7 @@
 	},
 	{
 		"name": "Chariot Archer",
+		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Archery",
 		"movement": 4,
 		"strength": 6,
@@ -329,6 +351,7 @@
 	},
 	{
 		"name": "War Chariot",
+		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Archery",
 		"uniqueTo": "Egypt",
 		"replaces": "Chariot Archer",
@@ -345,6 +368,7 @@
 	},
 	{
 		"name": "Horse Archer",
+		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Archery",
 		"uniqueTo": "The Huns",
 		"replaces": "Chariot Archer",
@@ -364,6 +388,7 @@
 	},
 	{
 		"name": "War Elephant",
+		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Archery",
 		"uniqueTo": "India",
 		"replaces": "Chariot Archer",
@@ -379,6 +404,7 @@
 	},
 	{
 		"name": "Spearman",
+		"vpCombatClass": "UNITCOMBAT_MELEE",
 		"unitType": "Sword",
 		"movement": 2,
 		"strength": 11,
@@ -392,6 +418,7 @@
 	},
 	{
 		"name": "Hoplite",
+		"vpCombatClass": "UNITCOMBAT_MELEE",
 		"unitType": "Sword",
 		"replaces": "Spearman",
 		"uniqueTo": "Greece",
@@ -407,6 +434,7 @@
 	},
 	{
 		"name": "Persian Immortal",
+		"vpCombatClass": "UNITCOMBAT_MELEE",
 		"unitType": "Sword",
 		"replaces": "Spearman",
 		"uniqueTo": "Persia",
@@ -423,6 +451,7 @@
 	},
 	{
 		"name": "Battering Ram",
+		"vpCombatClass": "UNITCOMBAT_MELEE",
 		"unitType": "Sword", // You might expect this to be a siege unit, but apparently it is not
 		"replaces": "Spearman",
 		"uniqueTo": "The Huns",
@@ -440,6 +469,7 @@
 	},
 	{
 		"name": "Pictish Warrior",
+		"vpCombatClass": "UNITCOMBAT_MELEE",
 		"unitType": "Sword",
 		"replaces": "Spearman",
 		"uniqueTo": "Celts",
@@ -456,6 +486,7 @@
 	},
 	{
 		"name": "Marauder",
+		"vpCombatClass": "NO_VP_COUNTERPART",
 		"unitType": "Sword",
 		"replaces": "Spearman",
 		"uniqueTo": "Barbarians",
@@ -472,6 +503,7 @@
 	/* Classical Era */
 	{
 		"name": "Horseman",
+		"vpCombatClass": "UNITCOMBAT_MOUNTED",
 		"unitType": "Mounted",
 		"movement": 4,
 		"strength": 14,
@@ -490,6 +522,7 @@
 	},
 	{
 		"name": "Companion Cavalry",
+		"vpCombatClass": "UNITCOMBAT_MOUNTED",
 		"unitType": "Mounted",
 		"uniqueTo": "Greece",
 		"replaces": "Horseman",
@@ -508,6 +541,7 @@
 	},
 	{
 		"name": "African Forest Elephant",
+		"vpCombatClass": "UNITCOMBAT_MOUNTED",
 		"unitType": "Mounted",
 		"uniqueTo": "Carthage",
 		"replaces": "Horseman",
@@ -525,6 +559,7 @@
 	},
 	{
 		"name": "Cataphract",
+		"vpCombatClass": "UNITCOMBAT_MOUNTED",
 		"unitType": "Mounted",
 		"uniqueTo": "Byzantium",
 		"replaces": "Knight",
@@ -548,6 +583,7 @@
 	},
 	{
 		"name": "Catapult",
+		"vpCombatClass": "UNITCOMBAT_SIEGE",
 		"unitType": "Siege",
 		"movement": 2,
 		"strength": 5,
@@ -570,6 +606,7 @@
 	},
 	{
 		"name": "Siege Tower",
+		"vpCombatClass": "NO_VP_COMBAT_CLASS",
 		"unitType": "Civilian",
 		"uniqueTo": "Assyria",
 		"movement": 4,
@@ -592,6 +629,7 @@
 	},
 	{
 		"name": "Ballista",
+		"vpCombatClass": "UNITCOMBAT_SIEGE",
 		"unitType": "Siege",
 		"replaces": "Catapult",
 		"uniqueTo": "Rome",
@@ -611,6 +649,7 @@
 	},
 	{
 		"name": "Composite Bowman",
+		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Archery",
 		"movement": 2,
 		"strength": 7,
@@ -627,6 +666,7 @@
 	},
 	{
 		"name": "Swordsman",
+		"vpCombatClass": "UNITCOMBAT_MELEE",
 		"unitType": "Sword",
 		"movement": 2,
 		"strength": 14,
@@ -643,6 +683,7 @@
 	},
 	{
 		"name": "Legion",
+		"vpCombatClass": "UNITCOMBAT_MELEE",
 		"unitType": "Sword",
 		"uniqueTo": "Rome",
 		"replaces": "Swordsman",
@@ -661,6 +702,7 @@
 	},
 	{
 		"name": "Mohawk Warrior",
+		"vpCombatClass": "UNITCOMBAT_MELEE",
 		"unitType": "Sword",
 		"uniqueTo": "Iroquois",
 		"replaces": "Swordsman",
@@ -679,6 +721,7 @@
 	},
 	{
 		"name": "Kris Swordsman",
+		"vpCombatClass": "UNITCOMBAT_MELEE",
 		"unitType": "Sword",
 		"replaces": "Swordsman",
 		"uniqueTo": "Indonesia",
@@ -700,6 +743,7 @@
 	// Medieval Era
 	{
 		"name": "Pikeman",
+		"vpCombatClass": "UNITCOMBAT_MELEE",
 		"unitType": "Sword",
 		"movement": 2,
 		"strength": 16,
@@ -715,6 +759,7 @@
 	},
 	{
 		"name": "Impi",
+		"vpCombatClass": "UNITCOMBAT_MELEE",
 		"unitType": "Sword",
 		"replaces": "Pikeman",
 		"uniqueTo": "Zulu",
@@ -733,6 +778,7 @@
 	},
 	{
 		"name": "Landsknecht",
+		"vpCombatClass": "UNITCOMBAT_MELEE",
 		"unitType": "Sword",
 		"movement": 2,
 		"strength": 16,
@@ -749,6 +795,7 @@
 	},
 	{
 		"name": "Galleass",
+		"vpCombatClass": "UNITCOMBAT_NAVALRANGED",
 		"unitType": "Ranged Water",
 		"movement": 4,
 		"strength": 14,
@@ -769,6 +816,7 @@
 	},
 	{
 		"name": "Great Galleass",
+		"vpCombatClass": "UNITCOMBAT_NAVALRANGED",
 		"unitType": "Ranged Water",
 		"uniqueTo": "Venice",
 		"replaces": "Galleass",
@@ -793,6 +841,7 @@
 	},
 	{
 		"name": "Knight",
+		"vpCombatClass": "UNITCOMBAT_MOUNTED",
 		"unitType": "Mounted",
 		"movement": 4,
 		"strength": 24,
@@ -813,6 +862,7 @@
 	},
 	{
 		"name": "Camel Archer",
+		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Archery",
 		"replaces": "Knight",
 		"uniqueTo": "Arabia",
@@ -833,6 +883,7 @@
 	},
 	{
 		"name": "Conquistador",
+		"vpCombatClass": "UNITCOMBAT_RECON",
 		"unitType": "Mounted",
 		"replaces": "Knight",
 		"uniqueTo": "Spain",
@@ -854,6 +905,7 @@
 	},
 	{
 		"name": "Naresuan's Elephant",
+		"vpCombatClass": "UNITCOMBAT_MOUNTED",
 		"unitType": "Mounted",
 		"uniqueTo": "Siam",
 		"replaces": "Knight",
@@ -878,6 +930,7 @@
 	},
 	{
 		"name": "Mandekalu Cavalry",
+		"vpCombatClass": "UNITCOMBAT_MOUNTED",
 		"unitType": "Mounted",
 		"replaces": "Knight",
 		"uniqueTo": "Songhai",
@@ -896,6 +949,7 @@
 	},
 	{
 		"name": "Keshik",
+		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Archery",
 		"replaces": "Knight",
 		"uniqueTo": "Mongolia",
@@ -915,6 +969,7 @@
 	},
 	{
 		"name": "Crossbowman",
+		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Archery",
 		"movement": 2,
 		"strength": 13,
@@ -931,6 +986,7 @@
 	},
 	{
 		"name": "Chu-Ko-Nu",
+		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Archery",
 		"uniqueTo": "China",
 		"movement": 2,
@@ -950,6 +1006,7 @@
 	},
 	{
 		"name": "Longbowman",
+		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Archery",
 		"range": 2,
 		"movement": 2,
@@ -970,6 +1027,7 @@
 	},
 	{
 		"name": "Trebuchet",
+		"vpCombatClass": "UNITCOMBAT_SIEGE",
 		"unitType": "Siege",
 		"movement": 2,
 		"strength": 8,
@@ -992,6 +1050,7 @@
 	},
 	{
 		"name": "Hwach'a",
+		"vpCombatClass": "UNITCOMBAT_SIEGE",
 		"unitType": "Siege",
 		"replaces": "Trebuchet",
 		"uniqueTo": "Korea",
@@ -1007,6 +1066,7 @@
 	},
 	{
 		"name": "Longswordsman",
+		"vpCombatClass": "UNITCOMBAT_MELEE",
 		"unitType": "Sword",
 		"movement": 2,
 		"strength": 21,
@@ -1023,6 +1083,7 @@
 	},
 	{
 		"name": "Samurai",
+		"vpCombatClass": "UNITCOMBAT_MELEE",
 		"unitType": "Sword",
 		"replaces": "Longswordsman",
 		"uniqueTo": "Japan",
@@ -1042,6 +1103,7 @@
 	},
 	{
 		"name": "Berserker",
+		"vpCombatClass": "UNITCOMBAT_MELEE",
 		"unitType": "Sword",
 		"replaces": "Longswordsman",
 		"uniqueTo": "Denmark",
@@ -1065,6 +1127,7 @@
 
 	{
 		"name": "Caravel",
+		"vpCombatClass": "UNITCOMBAT_NAVALMELEE",
 		"unitType": "Melee Water",
 		"movement": 4,
 		"strength": 20,
@@ -1080,6 +1143,7 @@
 	},
 	{
 		"name": "Nau",
+		"vpCombatClass": "UNITCOMBAT_NAVALMELEE",
 		"unitType": "Melee Water",
 		"replaces": "Caravel",
 		"uniqueTo": "Portugal",
@@ -1097,6 +1161,7 @@
 	},
 	{
 		"name": "Turtle Ship",
+		"vpCombatClass": "UNITCOMBAT_NAVALMELEE",
 		"unitType": "Melee Water",
 		"replaces": "Caravel",
 		"uniqueTo": "Korea",
@@ -1114,6 +1179,7 @@
 	},
 	{
 		"name": "Musketman",
+		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Gunpowder",
 		"movement": 2,
 		"strength": 24,
@@ -1129,6 +1195,7 @@
 	},
 	{
 		"name": "Musketeer",
+		"vpCombatClass": "UNITCOMBAT_MELEE",
 		"unitType": "Gunpowder",
 		"replaces": "Musketman",
 		"uniqueTo": "France",
@@ -1146,6 +1213,7 @@
 	},
 	{
 		"name": "Janissary",
+		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Gunpowder",
 		"replaces": "Musketman",
 		"uniqueTo": "The Ottomans",
@@ -1164,6 +1232,7 @@
 	},
 	{
 		"name": "Minuteman",
+		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Gunpowder",
 		"replaces": "Musketman",
 		"uniqueTo": "America",
@@ -1182,6 +1251,7 @@
 	},
 	{
 		"name": "Tercio",
+		"vpCombatClass": "UNITCOMBAT_MELEE",
 		"unitType": "Gunpowder",
 		"replaces": "Musketman",
 		"uniqueTo": "Spain",
@@ -1199,6 +1269,7 @@
 	},
 	{
 		"name": "Privateer",
+		"vpCombatClass": "UNITCOMBAT_NAVALMELEE",
 		"unitType": "Melee Water",
 		"movement": 5,
 		"strength": 25,
@@ -1212,6 +1283,7 @@
 	},
 	{
 		"name": "Sea Beggar",
+		"vpCombatClass": "UNITCOMBAT_NAVALMELEE",
 		"unitType": "Melee Water",
 		"replaces": "Privateer",
 		"uniqueTo": "The Netherlands",
@@ -1230,6 +1302,7 @@
 	},
 	{
 		"name": "Frigate",
+		"vpCombatClass": "UNITCOMBAT_NAVALRANGED",
 		"unitType": "Ranged Water",
 		"movement": 4,
 		"strength": 25,
@@ -1246,6 +1319,7 @@
 	},
 	{
 		"name": "Ship of the Line",
+		"vpCombatClass": "UNITCOMBAT_NAVALRANGED",
 		"unitType": "Ranged Water",
 		"replaces": "Frigate",
 		"uniqueTo": "England",
@@ -1265,6 +1339,7 @@
 	},
 	{
 		"name": "Lancer",
+		"vpCombatClass": "UNITCOMBAT_MOUNTED",
 		"unitType": "Mounted",
 		"movement": 4,
 		"strength": 37,
@@ -1286,6 +1361,7 @@
 	},
 	{
 		"name": "Winged Hussar",
+		"vpCombatClass": "UNITCOMBAT_MOUNTED",
 		"unitType": "Mounted",
 		"uniqueTo": "Poland",
 		"replaces": "Lancer",
@@ -1312,6 +1388,7 @@
 	},
 	{
 		"name": "Sipahi",
+		"vpCombatClass": "UNITCOMBAT_MOUNTED",
 		"unitType": "Mounted",
 		"replaces": "Lancer",
 		"uniqueTo": "The Ottomans",
@@ -1330,6 +1407,7 @@
 	},
 	{
 		"name": "Hakkapeliitta",
+		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Mounted",
 		"replaces": "Lancer",
 		"uniqueTo": "Sweden",
@@ -1350,6 +1428,7 @@
 	},
 	{
 		"name": "Cannon",
+		"vpCombatClass": "UNITCOMBAT_SIEGE",
 		"unitType": "Siege",
 		"movement": 2,
 		"strength": 11,
@@ -1376,6 +1455,7 @@
 
 	{
 		"name": "Gatling Gun",
+		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Ranged Gunpowder",
 		"range": 1,
 		"movement": 2,
@@ -1393,6 +1473,7 @@
 	},
 	{
 		"name": "Rifleman",
+		"vpCombatClass": "UNITCOMBAT_GUN",
 		"unitType": "Gunpowder",
 		"movement": 2,
 		"strength": 34,
@@ -1408,6 +1489,7 @@
 	},
 	{
 		"name": "Norwegian Ski Infantry",
+		"vpCombatClass": "UNITCOMBAT_GUN",
 		"unitType": "Gunpowder",
 		"replaces": "Rifleman",
 		"uniqueTo": "Denmark",
@@ -1423,6 +1505,7 @@
 	},
 	{
 		"name": "Carolean",
+		"vpCombatClass": "UNITCOMBAT_GUN",
 		"unitType": "Gunpowder",
 		"replaces": "Rifleman",
 		"uniqueTo": "Sweden",
@@ -1441,6 +1524,7 @@
 	},
 	{
 		"name": "Mehal Sefari",
+		"vpCombatClass": "UNITCOMBAT_GUN",
 		"unitType": "Gunpowder",
 		"replaces": "Rifleman",
 		"uniqueTo": "Ethiopia",
@@ -1456,6 +1540,7 @@
 	},
 	{
 		"name": "Cavalry",
+		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Mounted",
 		"movement": 4,
 		"strength": 34,
@@ -1473,6 +1558,7 @@
 	},
 	{
 		"name": "Berber Cavalry",
+		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Mounted",
 		"replaces": "Cavalry",
 		"uniqueTo": "Morocco",
@@ -1493,6 +1579,7 @@
 	},
 	{
 		"name": "Comanche Riders",
+		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Mounted",
 		"replaces": "Cavalry",
 		"uniqueTo": "Shoshone",
@@ -1508,6 +1595,7 @@
 	},
 	{
 		"name": "Cossack",
+		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Mounted",
 		"replaces": "Cavalry",
 		"uniqueTo": "Russia",
@@ -1528,6 +1616,7 @@
 	},
 	{
 		"name": "Hussar",
+		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Mounted",
 		"replaces": "Cavalry",
 		"uniqueTo": "Austria",
@@ -1549,6 +1638,7 @@
 	},
 	{
 		"name": "Ironclad",
+		"vpCombatClass": "UNITCOMBAT_NAVALMELEE",
 		"unitType": "Melee Water",
 		"movement": 5,
 		"strength": 55,
@@ -1566,6 +1656,7 @@
 	},
 	{
 		"name": "Artillery",
+		"vpCombatClass": "UNITCOMBAT_SIEGE",
 		"unitType": "Siege",
 		"movement": 2,
 		"strength": 27,
@@ -1596,6 +1687,7 @@
 
 	{
 		"name": "Submarine",
+		"vpCombatClass": "UNITCOMBAT_SUBMARINE",
 		"unitType": "Submarine",
 		"movement": 4,
 		"strength": 40,
@@ -1623,6 +1715,7 @@
 	},
 	{
 		"name": "Great War Infantry",
+		"vpCombatClass": "UNITCOMBAT_GUN",
 		"unitType": "Gunpowder",
 		"movement": 2,
 		"strength": 50,
@@ -1634,6 +1727,7 @@
 	},
 	{
 		"name": "Foreign Legion",
+		"vpCombatClass": "UNITCOMBAT_GUN",
 		"unitType": "Gunpowder",
 		"movement": 2,
 		"strength": 42,
@@ -1648,6 +1742,7 @@
 	},
 	{
 		"name": "Triplane",
+		"vpCombatClass": "UNITCOMBAT_FIGHTER",
 		"unitType": "Fighter",
 		"movement": 1,
 		"strength": 35,
@@ -1668,6 +1763,7 @@
 	},
 	{
 		"name": "Great War Bomber",
+		"vpCombatClass": "UNITCOMBAT_BOMBER",
 		"unitType": "Bomber",
 		"movement": 1,
 		"strength": 50,
@@ -1683,6 +1779,7 @@
 	},
 	{
 		"name": "Infantry",
+		"vpCombatClass": "UNITCOMBAT_GUN",
 		"unitType": "Gunpowder",
 		"movement": 2,
 		"strength": 62,
@@ -1701,6 +1798,7 @@
 	},
 	{
 		"name": "Pracinha",
+		"vpCombatClass": "UNITCOMBAT_GUN",
 		"unitType": "Gunpowder",
 		"replaces": "Infantry",
 		"uniqueTo": "Brazil",
@@ -1716,6 +1814,7 @@
 	},
 	{
 		"name": "Carrier",
+		"vpCombatClass": "UNITCOMBAT_CARRIER",
 		"unitType": "Aircraft Carrier",
 		"movement": 5,
 		"strength": 40,
@@ -1729,6 +1828,7 @@
 	},
 	{
 		"name": "Battleship",
+		"vpCombatClass": "UNITCOMBAT_NAVALRANGED",
 		"unitType": "Ranged Water",
 		"movement": 5,
 		"strength": 60,
@@ -1752,6 +1852,7 @@
 	},
 	{
 		"name": "Machine Gun",
+		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Ranged Gunpowder",
 		"range": 1,
 		"movement": 2,
@@ -1769,6 +1870,7 @@
 	},
 	{
 		"name": "Bazooka",
+		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Ranged Gunpowder",
 		"range": 1,
 		"movement": 2,
@@ -1784,6 +1886,7 @@
 	},
 	{
 		"name": "Anti-Aircraft Gun",
+		"vpCombatClass": "UNITCOMBAT_GUN",
 		"unitType": "Gunpowder",
 		"movement": 2,
 		"strength": 40,
@@ -1805,6 +1908,7 @@
 	},
 	{
 		"name": "Landship",
+		"vpCombatClass": "UNITCOMBAT_ARMOR",
 		"unitType": "Armored",
 		"movement": 4,
 		"strength": 60,
@@ -1825,6 +1929,7 @@
 	},
 	{
 		"name": "Destroyer",
+		"vpCombatClass": "UNITCOMBAT_NAVALMELEE",
 		"unitType": "Melee Water",
 		"movement": 5,
 		"strength": 70,
@@ -1846,6 +1951,7 @@
 
 	{
 		"name": "Marine",
+		"vpCombatClass": "UNITCOMBAT_RECON",
 		"unitType": "Gunpowder",
 		"movement": 2,
 		"strength": 65,
@@ -1857,6 +1963,7 @@
 	},
 	{
 		"name": "Fighter",
+		"vpCombatClass": "UNITCOMBAT_FIGHTER",
 		"unitType": "Fighter",
 		"movement": 1,
 		"strength": 45,
@@ -1877,6 +1984,7 @@
 	},
 	{
 		"name": "Zero",
+		"vpCombatClass": "UNITCOMBAT_FIGHTER",
 		"unitType": "Fighter",
 		"replaces": "Fighter",
 		"uniqueTo": "Japan",
@@ -1899,6 +2007,7 @@
 	},
 	{
 		"name": "Bomber",
+		"vpCombatClass": "UNITCOMBAT_BOMBER",
 		"unitType": "Bomber",
 		"movement": 1,
 		"strength": 65,
@@ -1917,6 +2026,7 @@
 	},
 	{
 		"name": "B17",
+		"vpCombatClass": "UNITCOMBAT_BOMBER",
 		"unitType": "Bomber",
 		"replaces": "Bomber",
 		"uniqueTo": "America",
@@ -1939,6 +2049,7 @@
 	},
 	{
 		"name": "Paratrooper",
+		"vpCombatClass": "UNITCOMBAT_RECON",
 		"unitType": "Gunpowder",
 		"movement": 2,
 		"strength": 65,
@@ -1953,6 +2064,7 @@
 	},
 	{
 		"name": "XCOM Squad",
+		"vpCombatClass": "UNITCOMBAT_RECON",
 		"unitType": "Scout",
 		"movement": 3,
 		"strength": 75,
@@ -1974,6 +2086,7 @@
 	},
 	{
 		"name": "Tank",
+		"vpCombatClass": "UNITCOMBAT_ARMOR",
 		"unitType": "Armored",
 		"movement": 5,
 		"strength": 75,
@@ -1995,6 +2108,7 @@
 	},
 	{
 		"name": "Panzer",
+		"vpCombatClass": "UNITCOMBAT_ARMOR",
 		"unitType": "Armored",
 		"uniqueTo": "Germany",
 		"replaces": "Tank",
@@ -2010,6 +2124,7 @@
 	},
 	{
 		"name": "Anti-Tank Gun",
+		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Gunpowder",
 		"movement": 2,
 		"strength": 50,
@@ -2021,6 +2136,7 @@
 	},
 	{
 		"name": "Atomic Bomb",
+		"vpCombatClass": "UNITCOMBAT_NUKE",
 		"unitType": "Atomic Bomber",
 		"movement": 1,
 		"range": 6,
@@ -2045,6 +2161,7 @@
 	},
 	{
 		"name": "Rocket Artillery",
+		"vpCombatClass": "UNITCOMBAT_SIEGE",
 		"unitType": "Siege",
 		"movement": 2,
 		"strength": 37,
@@ -2069,6 +2186,7 @@
 	},
 	{
 		"name": "Mobile SAM",
+		"vpCombatClass": "UNITCOMBAT_GUN",
 		"unitType": "Gunpowder",
 		"movement": 3,
 		"strength": 55,
@@ -2089,6 +2207,7 @@
 	},
 	{
 		"name": "Guided Missile",
+		"vpCombatClass": "UNITCOMBAT_MISSILE",
 		"unitType": "Missile",
 		"movement": 1,
 		"strength": 180,
@@ -2109,6 +2228,7 @@
 	},
 	{
 		"name": "Nuclear Missile",
+		"vpCombatClass": "UNITCOMBAT_NUKE",
 		"requiredResource": "Uranium",
 		"unitType": "Missile",
 		"movement": 1,
@@ -2129,6 +2249,7 @@
 		// "Hovering unit" unique gives ability to get into impassable tiles - and only that (no vision bonus or flying over ocean)
 		// Unit embarks like any other ground unit and has penalty for attacking over river or from embarked state
 		"name": "Helicopter Gunship",
+		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Helicopter",
 		"movement": 6,
 		"strength": 60,
@@ -2147,6 +2268,7 @@
 	// Information Era
 	{
 		"name": "Nuclear Submarine",
+		"vpCombatClass": "UNITCOMBAT_SUBMARINE",
 		"unitType": "Submarine",
 		"movement": 6,
 		"strength": 60,
@@ -2174,6 +2296,7 @@
 	},
 	{
 		"name": "Mechanized Infantry",
+		"vpCombatClass": "UNITCOMBAT_GUN",
 		"unitType": "Gunpowder",
 		"movement": 3,
 		"strength": 80,
@@ -2191,6 +2314,7 @@
 	},
 	{
 		"name": "Missile Cruiser",
+		"vpCombatClass": "UNITCOMBAT_NAVALRANGED",
 		"unitType": "Ranged Water",
 		"movement": 6,
 		"strength": 75,
@@ -2215,6 +2339,7 @@
 	},
 	{
 		"name": "Modern Armor",
+		"vpCombatClass": "UNITCOMBAT_ARMOR",
 		"unitType": "Armored",
 		"movement": 5,
 		"strength": 100,
@@ -2235,6 +2360,7 @@
 	},
 	{
 		"name": "Jet Fighter",
+		"vpCombatClass": "UNITCOMBAT_FIGHTER",
 		"unitType": "Fighter",
 		"movement": 1,
 		"strength": 75,
@@ -2254,6 +2380,7 @@
 	},
 	{
 		"name": "Giant Death Robot",
+		"vpCombatClass": "UNITCOMBAT_ARMOR",
 		"unitType": "Armored",
 		"movement": 8,
 		"strength": 125,
@@ -2278,6 +2405,7 @@
 	},
 	{
 		"name": "Stealth Bomber",
+		"vpCombatClass": "UNITCOMBAT_BOMBER",
 		"unitType": "Bomber",
 		"movement": 1,
 		"strength": 80,
@@ -2306,6 +2434,7 @@
 
 	{
 		"name": "Great Artist",
+		"vpCombatClass": "UNITCOMBAT_SPECIAL_PEOPLE",
 		"unitType": "Civilian",
 		"uniques": [
             "Empire enters a [8]-turn Golden Age <by consuming this unit>",
@@ -2318,6 +2447,7 @@
 	},
 	{
 		"name": "Great Writer",
+		"vpCombatClass": "UNITCOMBAT_SPECIAL_PEOPLE",
 		"unitType": "Civilian",
 		"uniques": ["Can generate a large amount of culture", "Is part of Great Person group [Writer]", "Great Person - [Culture]", "Unbuildable", "Uncapturable", "Create a Great Work <by consuming this unit>", "[This Unit] gets a name from the [Writer] group"],
 		"movement": 2,
@@ -2326,6 +2456,7 @@
 	},
 	{
 		"name": "Great Musician",
+		"vpCombatClass": "UNITCOMBAT_SPECIAL_PEOPLE",
 		"unitType": "Civilian",
 		"uniques": ["Create a Great Work <by consuming this unit>", "[This Unit] gets a name from the [Musician] group", "Is part of Great Person group [Musician]", "Great Person - [Culture]", "Unbuildable", "Uncapturable", "Perform a concert tour: [10] times our Tourism towards the civilization whose territory we are in, [20]% of that towards each other civilization we have met <by consuming this unit>"],
 		"movement": 2,
@@ -2334,6 +2465,7 @@
 	},
 	{
 		"name": "Great Scientist",
+		"vpCombatClass": "UNITCOMBAT_SPECIAL_PEOPLE",
 		"unitType": "Civilian",
 		"uniques": [
             "Can hurry technology research",
@@ -2347,6 +2479,7 @@
 	},
 	{
 		"name": "Great Merchant",
+		"vpCombatClass": "UNITCOMBAT_SPECIAL_PEOPLE",
 		"unitType": "Civilian",
 		"uniques": ["Can undertake a trade mission with City-State, giving a large sum of gold and [30] Influence",
             "Can instantly construct a [Town] improvement <by consuming this unit>",
@@ -2359,6 +2492,7 @@
 	},
 	{
 		"name": "Merchant of Venice",
+		"vpCombatClass": "UNITCOMBAT_SPECIAL_PEOPLE",
 		"unitType": "Civilian",
 		"replaces": "Great Merchant",
 		"uniqueTo": "Venice",
@@ -2369,6 +2503,7 @@
 	},
 	{
 		"name": "Great Engineer",
+		"vpCombatClass": "UNITCOMBAT_SPECIAL_PEOPLE",
 		"unitType": "Civilian",
 		"uniques": ["Can speed up construction of a building",
             "Can instantly construct a [Manufactory] improvement <by consuming this unit>",
@@ -2381,6 +2516,7 @@
 	},
 	{
 		"name": "Great Prophet",
+		"vpCombatClass": "UNITCOMBAT_SPECIAL_PEOPLE",
 		"unitType": "Civilian",
 		"movement": 4,
 		"purchaseCooldown": 1,
@@ -2405,6 +2541,7 @@
 	},
 	{
 		"name": "Great General",
+		"vpCombatClass": "UNITCOMBAT_SPECIAL_PEOPLE",
 		"unitType": "Civilian",
 		"uniques": [
             "[+15]% Strength bonus for [{Military} {Land}] units within [2] tiles",
@@ -2420,6 +2557,7 @@
 	},
 	{
 		"name": "Khan",
+		"vpCombatClass": "UNITCOMBAT_SPECIAL_PEOPLE",
 		"unitType": "Civilian",
 		"uniqueTo": "Mongolia",
 		"replaces": "Great General",
@@ -2438,6 +2576,7 @@
 	},
 	{
 		"name": "Great Admiral",
+		"vpCombatClass": "UNITCOMBAT_SPECIAL_PEOPLE",
 		"unitType": "Civilian Water",
 		"uniques": [
             // Repair Fleet. The filter is "Water or Embarked", written as non-[non-Water and non-Embarked]; hidden because that reads badly in the Civilopedia
@@ -2459,6 +2598,7 @@
 
 	{
 		"name": "Missionary",
+		"vpCombatClass": "UNITCOMBAT_MISSIONARY",
 		"unitType": "Civilian",
 		"movement": 4,
 		"purchaseCooldown": 1,
@@ -2475,6 +2615,7 @@
 	},
 	{
 		"name": "Inquisitor",
+		"vpCombatClass": "UNITCOMBAT_INQUISITOR",
 		"unitType": "Civilian",
 		"movement": 3,
 		"purchaseCooldown": 1,
@@ -2496,6 +2637,7 @@
 	// Can be destroyed by any hostile military unit walking in their tile.
 	{
 		"name": "SS Booster",
+		"vpCombatClass": "UNITCOMBAT_SPACESHIP",
 		"unitType": "Civilian",
 		"movement": 2,
 		"cost": 8000,
@@ -2517,6 +2659,7 @@
 	},
 	{
 		"name": "SS Cockpit",
+		"vpCombatClass": "UNITCOMBAT_SPACESHIP",
 		"unitType": "Civilian",
 		"movement": 2,
 		"cost": 8000,
@@ -2538,6 +2681,7 @@
 	},
 	{
 		"name": "SS Engine",
+		"vpCombatClass": "UNITCOMBAT_SPACESHIP",
 		"unitType": "Civilian",
 		"movement": 2,
 		"cost": 8000,
@@ -2559,6 +2703,7 @@
 	},
 	{
 		"name": "SS Stasis Chamber",
+		"vpCombatClass": "UNITCOMBAT_SPACESHIP",
 		"unitType": "Civilian",
 		"movement": 2,
 		"cost": 8000,
@@ -2582,6 +2727,7 @@
 	// Vox Populi units (P6 M4, `rulegen applymilitary`)
 	{
 		"name": "Barbarian Horseman",
+		"vpCombatClass": "UNITCOMBAT_MOUNTED",
 		"unitType": "Mounted",
 		"uniqueTo": "Barbarians",
 		"replaces": "Horseman",
@@ -2601,6 +2747,7 @@
 	},
 	{
 		"name": "Field Gun",
+		"vpCombatClass": "UNITCOMBAT_SIEGE",
 		"unitType": "Siege",
 		"movement": 2,
 		"strength": 17,
@@ -2626,6 +2773,7 @@
 	},
 	{
 		"name": "Fleet Destroyer",
+		"vpCombatClass": "UNITCOMBAT_NAVALMELEE",
 		"unitType": "Melee Water",
 		"movement": 5,
 		"strength": 80,
@@ -2646,6 +2794,7 @@
 	},
 	{
 		"name": "Sensor Combat Ship",
+		"vpCombatClass": "UNITCOMBAT_NAVALMELEE",
 		"unitType": "Melee Water",
 		"movement": 6,
 		"strength": 90,
@@ -2666,6 +2815,7 @@
 	},
 	{
 		"name": "Liburna",
+		"vpCombatClass": "UNITCOMBAT_NAVALRANGED",
 		"unitType": "Ranged Water",
 		"movement": 4,
 		"strength": 7,
@@ -2686,6 +2836,7 @@
 	},
 	{
 		"name": "Cruiser",
+		"vpCombatClass": "UNITCOMBAT_NAVALRANGED",
 		"unitType": "Ranged Water",
 		"movement": 4,
 		"strength": 40,
@@ -2703,6 +2854,7 @@
 	},
 	{
 		"name": "Dreadnought",
+		"vpCombatClass": "UNITCOMBAT_NAVALRANGED",
 		"unitType": "Ranged Water",
 		"movement": 4,
 		"strength": 50,
@@ -2722,6 +2874,7 @@
 	},
 	{
 		"name": "Attack Submarine",
+		"vpCombatClass": "UNITCOMBAT_SUBMARINE",
 		"unitType": "Submarine",
 		"movement": 5,
 		"strength": 50,
@@ -2749,6 +2902,7 @@
 	},
 	{
 		"name": "Rocket Missile",
+		"vpCombatClass": "UNITCOMBAT_MISSILE",
 		"unitType": "Missile",
 		"movement": 1,
 		"strength": 120,
@@ -2767,6 +2921,7 @@
 	},
 	{
 		"name": "Iron Chariot",
+		"vpCombatClass": "UNITCOMBAT_MOUNTED",
 		"unitType": "Mounted",
 		"uniqueTo": "Assyria",
 		"movement": 4,
@@ -2791,6 +2946,7 @@
 	},
 	{
 		"name": "Fusta",
+		"vpCombatClass": "UNITCOMBAT_NAVALRANGED",
 		"unitType": "Ranged Water",
 		"uniqueTo": "Venice",
 		"movement": 5,
@@ -2812,6 +2968,7 @@
 	},
 	{
 		"name": "Licorne",
+		"vpCombatClass": "UNITCOMBAT_SIEGE",
 		"unitType": "Siege",
 		"uniqueTo": "Russia",
 		"replaces": "Field Gun",
@@ -2842,6 +2999,7 @@
 	},
 	{
 		"name": "Inquisition",
+		"vpCombatClass": "UNITCOMBAT_INQUISITOR",
 		"unitType": "Civilian",
 		"uniqueTo": "Spain",
 		"replaces": "Inquisitor",

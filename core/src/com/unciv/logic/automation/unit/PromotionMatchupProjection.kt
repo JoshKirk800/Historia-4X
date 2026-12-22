@@ -57,9 +57,10 @@ data class PromotionDomainRecord(val domain: PromotionValueVpDomain, val fields:
  *
  * Only exact `Strength <vs [filter] units>` shapes with at most one attack/defense condition are
  * classified. VP's adjacent arrays count particular adjacent unit classes, not a target-class bonus;
- * a conditional mentioning adjacency is therefore unresolved rather than misclassified. Mapping a
- * live type name to a VP class identifies the slot, not proof that every unit belongs to the same
- * class in both rulesets. Unmapped filters and missing live types remain unresolved.
+ * a conditional mentioning adjacency is therefore unresolved rather than misclassified. Target filters
+ * are checked against every live unit's pinned VP combat-class metadata. A filter which splits a class,
+ * or selects a unit with no verified VP counterpart, is unresolved instead of inventing a class bonus.
+ * Immobile and hover receive no bonus from Historia's land, water or air domain filters.
  */
 object PromotionMatchupEffects {
     private enum class Part { GENERIC, ATTACK, DEFENSE, ADJACENT_GENERIC, ADJACENT_ATTACK, ADJACENT_DEFENSE }
@@ -72,7 +73,7 @@ object PromotionMatchupEffects {
     private fun amounts(unit: MapUnit, promotion: Promotion, domain: Boolean, part: Part): PromotionProjection<List<Int>> {
         val classes = PromotionMatchupCrosswalk.classes
         val filters = PromotionMatchupCrosswalk.domainFilters
-        val totals = HashMap<String, Int>()
+        val totals = IntArray(if (domain) PromotionMatchupCrosswalk.domains.size else classes.size)
         val adjacentPart = part == Part.ADJACENT_GENERIC || part == Part.ADJACENT_ATTACK || part == Part.ADJACENT_DEFENSE
         for (effect in PromotionEffectProvenance.candidate(promotion)) {
             if (effect.template == null && (effect.text.contains("unit combat", true) || effect.text.contains("domain", true) ||
@@ -89,11 +90,8 @@ object PromotionMatchupEffects {
             if (matched.isEmpty()) continue
             val match = matched.singleOrNull() ?: return PromotionProjection.Unprojectable("Multiple matchup filters in ${effect.text}")
             val filter = vs.matchEntire(match)!!.groupValues[1]
-            val classSlot = classes.firstOrNull { it.historiaFilter == filter }
             val domainSlot = filters[filter]
-            if (classSlot == null && domainSlot == null)
-                return PromotionProjection.Unprojectable("Unmapped matchup filter $filter in ${effect.text}")
-            if (domain && domainSlot == null || !domain && classSlot == null) continue
+            if (domain && domainSlot == null || !domain && domainSlot != null) continue
             if (effect.modifiers.any { it != match && it != "when attacking" && it != "when defending" } ||
                 effect.modifiers.size !in 1..2 || effect.modifiers.contains("when attacking") && effect.modifiers.contains("when defending"))
                 return PromotionProjection.Unprojectable("Additional matchup condition in ${effect.text}")
@@ -104,28 +102,66 @@ object PromotionMatchupEffects {
                 "when defending" in effect.modifiers -> Part.DEFENSE
                 else -> Part.GENERIC
             }
-            if (part == actual) totals[filter] = (totals[filter] ?: 0) + amount
+            if (part != actual) continue
+            if (domain) {
+                totals[PromotionMatchupCrosswalk.domains.indexOf(domainSlot)] += amount
+                continue
+            }
+            val members = IntArray(classes.size)
+            val matching = IntArray(classes.size)
+            var matchedAny = false
+            for (target in unit.civ.gameInfo.ruleset.units.values) {
+                val index = classes.indexOfFirst { it.vpType == target.vpCombatClass }
+                val matches = target.matchesFilter(filter)
+                if (index < 0) {
+                    if (matches) return PromotionProjection.Unprojectable("No verified VP combat class for ${target.name} matching $filter")
+                    continue
+                }
+                members[index]++
+                if (matches) { matching[index]++; matchedAny = true }
+            }
+            if (!matchedAny) return PromotionProjection.Unprojectable("Unmapped matchup filter $filter in ${effect.text}")
+            for (index in classes.indices) {
+                if (matching[index] == 0) continue
+                if (matching[index] != members[index])
+                    return PromotionProjection.Unprojectable("Filter $filter selects only part of ${classes[index].vpType}")
+                totals[index] += amount
+            }
         }
-        if (domain) return PromotionProjection.Value(PromotionMatchupCrosswalk.domains.map { target ->
-            val filter = filters.entries.firstOrNull { it.value == target }?.key
-            totals[filter] ?: 0
-        })
-        val missing = classes.firstOrNull { it.historiaFilter != null && it.historiaFilter !in unit.civ.gameInfo.ruleset.unitTypes }
-        if (missing != null) return PromotionProjection.Unprojectable("No Historia unit type ${missing.historiaFilter} for ${missing.vpType}")
-        return PromotionProjection.Value(classes.map { totals[it.historiaFilter] ?: 0 })
+        return PromotionProjection.Value(totals.toList())
     }
 
     private class Amount(private val domain: Boolean, private val part: Part) : PromotionFieldProjector<List<Int>> {
-        override fun candidate(unit: MapUnit, promotion: Promotion): PromotionProjection<List<Int>> {
-            if (!domain && PromotionMatchupCrosswalk.classes.any { it.historiaFilter == null })
-                return PromotionProjection.Unprojectable("Not all VP combat class identities have verified live filters")
-            if (domain) return PromotionProjection.Unprojectable("Immobile and hover domains have no verified live filters")
-            return amounts(unit, promotion, domain, part)
-        }
+        override fun candidate(unit: MapUnit, promotion: Promotion): PromotionProjection<List<Int>> =
+            amounts(unit, promotion, domain, part)
         override fun own(unit: MapUnit): PromotionProjection<List<Int>> = PromotionProjection.Unprojectable("Matchup fields describe the candidate promotion")
         override fun candidateCoverage(promotion: Promotion): PromotionProjection<Unit> = PromotionProjection.Unprojectable("Matchup effects require live ruleset identity")
     }
+    private class Records(private val domain: Boolean) : PromotionFieldProjector<List<*>> {
+        override fun candidate(unit: MapUnit, promotion: Promotion): PromotionProjection<List<*>> {
+            val parts = Part.entries.take(if (domain) 3 else 6).map { amounts(unit, promotion, domain, it) }
+            parts.filterIsInstance<PromotionProjection.Unprojectable>().firstOrNull()?.let { return it }
+            val values = parts.map { (it as PromotionProjection.Value).value }
+            if (domain) return PromotionProjection.Value(PromotionMatchupCrosswalk.domains.mapIndexed { index, identity ->
+                PromotionValueVpDomainEntry(identity, values[0][index], values[1][index], values[2][index])
+            })
+            return PromotionProjection.Value(PromotionMatchupCrosswalk.classes.indices.map { index ->
+                PromotionValueVpClassEntry(values[0][index], values[1][index], values[2][index],
+                    values[3][index], values[4][index], values[5][index])
+            })
+        }
+        override fun own(unit: MapUnit): PromotionProjection<List<*>> = PromotionProjection.Unprojectable("Matchup fields describe the candidate promotion")
+        override fun candidateCoverage(promotion: Promotion): PromotionProjection<Unit> = PromotionProjection.Unprojectable("Matchup effects require live ruleset identity")
+    }
+
     val projectors: Map<String, PromotionFieldProjector<*>> = buildMap {
+        put("unitCombatClasses", Records(false))
+        put("domains", Records(true))
+        put("domains.domain", object : PromotionFieldProjector<List<PromotionValueVpDomain>> {
+            override fun candidate(unit: MapUnit, promotion: Promotion) = own(unit)
+            override fun own(unit: MapUnit) = PromotionProjection.Value(PromotionMatchupCrosswalk.domains)
+            override fun candidateCoverage(promotion: Promotion) = PromotionProjection.Value(Unit)
+        })
         for ((index, name) in classNames.withIndex()) put("unitCombatClasses.$name", Amount(false, Part.entries[index]))
         for ((index, name) in domainNames.withIndex()) put("domains.$name", Amount(true, Part.entries[index]))
     }
@@ -135,8 +171,7 @@ object PromotionMatchupEffects {
         return PromotionMatchupCrosswalk.classes.mapIndexed { index, identity ->
             val fields = classNames.mapIndexed { fieldIndex, name ->
                 val result = values[fieldIndex]
-                val value = if (identity.historiaFilter == null) PromotionProjection.Unprojectable("No verified live filter for ${identity.vpType}")
-                else when (result) {
+                val value = when (result) {
                     is PromotionProjection.Unprojectable -> result
                     is PromotionProjection.Value -> PromotionProjection.Value(result.value[index])
                 }
@@ -150,9 +185,7 @@ object PromotionMatchupEffects {
         val values = Part.entries.take(3).map { amounts(unit, promotion, true, it) }
         return PromotionMatchupCrosswalk.domains.mapIndexed { index, domain ->
             PromotionDomainRecord(domain, domainNames.mapIndexed { fieldIndex, name ->
-                val value = if (domain == PromotionValueVpDomain.IMMOBILE || domain == PromotionValueVpDomain.HOVER)
-                    PromotionProjection.Unprojectable("No verified live filter for $domain")
-                else when (val result = values[fieldIndex]) {
+                val value = when (val result = values[fieldIndex]) {
                     is PromotionProjection.Unprojectable -> result
                     is PromotionProjection.Value -> PromotionProjection.Value(result.value[index])
                 }

@@ -6,6 +6,7 @@ import com.unciv.models.ruleset.unique.GameContext
 import com.unciv.models.ruleset.unique.Unique
 import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.models.ruleset.unit.Promotion
+import com.unciv.models.ruleset.unit.UnitMovementType
 
 /** A missing value is never interchangeable with a zero or false. */
 sealed class PromotionProjection<out T> {
@@ -74,14 +75,50 @@ class PromotionUnitContextField<T>(private val read: (MapUnit) -> PromotionProje
         PromotionProjection.Unprojectable("Context requires a live unit")
 }
 
+/** Partial record for an owner unit actually present in Historia's unit list. */
+data class PromotionOwnerUnitRecord(
+    val domain: PromotionProjection<PromotionValueVpDomain>,
+    val isProjectedToDieNextTurn: Boolean,
+)
+
 /**
  * Raw values only: AI_promotionValue clamps personality flavors itself (V:CvUnit.cpp:32133-33635).
- * Level assumes one plus purchased promotions. VP stores m_iLevel (CvUnit::setLevel and changeLevel,
- * V:CvUnit.cpp:22051-22086); conversion can reduce it (V:CvUnit.cpp:2060). Not all callers were traced.
+ * VP stores level independently and conversion may reduce it (V:CvUnit.cpp:2060,
+ * V:CvUnit.cpp:22051-22086); purchased-promotion count does not reconstruct it.
  */
 object PromotionContextProjector {
     private fun <T> direct(read: (MapUnit) -> T) = PromotionUnitContextField { unit -> PromotionProjection.Value(read(unit)) }
     private fun flavor(flavor: Flavor) = direct { it.civ.ai.personality(flavor) }
+
+    /** VP uses the unit entry's domain (V:CvUnit.cpp:14652-14656), not the current tile or embarked state. */
+    private fun domain(unit: MapUnit): PromotionProjection<PromotionValueVpDomain> = when (unit.baseUnit.type.getMovementType()) {
+        UnitMovementType.Land -> PromotionProjection.Value(PromotionValueVpDomain.LAND)
+        UnitMovementType.Water -> PromotionProjection.Value(PromotionValueVpDomain.SEA)
+        UnitMovementType.Air -> PromotionProjection.Value(PromotionValueVpDomain.AIR)
+        null -> PromotionProjection.Unprojectable("Unit type has no mapped movement domain")
+    }
+
+    private fun domainFlag(test: (PromotionValueVpDomain) -> Boolean) = PromotionUnitContextField { unit ->
+        when (val result = domain(unit)) {
+            is PromotionProjection.Value -> PromotionProjection.Value(test(result.value))
+            is PromotionProjection.Unprojectable -> result
+        }
+    }
+
+    /** Present owner units only; VP's list can also contain delayed deaths. The death estimate is
+     *  last turn's damage strictly greater than current health (V:CvUnit.cpp:6344-6347).
+     *  Leader roles, combat status and delayed-death status are not yet represented. */
+    fun ownerRecords(unit: MapUnit): List<PromotionOwnerUnitRecord> =
+        unit.civ.units.getCivUnits().map { PromotionOwnerUnitRecord(domain(it), it.isProjectedToDieNextTurn()) }.toList()
+
+    private fun domainExclusion(unit: MapUnit, field: String): PromotionProjection<Boolean> = when (val result = domain(unit)) {
+        is PromotionProjection.Unprojectable -> result
+        is PromotionProjection.Value -> when (field) {
+            "everFortifiable" -> if (result.value != PromotionValueVpDomain.LAND) PromotionProjection.Value(false) else unavailable(field)
+            "canAirPatrol" -> if (result.value != PromotionValueVpDomain.AIR) PromotionProjection.Value(false) else unavailable(field)
+            else -> unavailable(field)
+        }
+    }
 
     private fun ownAmount(unit: MapUnit, type: UniqueType, includeCivilization: Boolean): PromotionProjection<Int> {
         val effects = PromotionEffectProvenance.own(unit).filter {
@@ -109,7 +146,13 @@ object PromotionContextProjector {
         "air" to flavor(Flavor.Air), "antiAir" to flavor(Flavor.Antiair),
         "damage" to direct { it.getMaxHealth() - it.health },
         "maxHitPoints" to direct { it.getMaxHealth() },
-        "level" to direct { it.promotions.numberOfPromotions + 1 },
+        "otherDomain" to PromotionUnitContextField { domain(it) },
+        "seaDomain" to domainFlag { it == PromotionValueVpDomain.SEA },
+        "airDomain" to domainFlag { it == PromotionValueVpDomain.AIR },
+        // VP can never fortify at sea or in the air, nor air patrol outside the air domain
+        // (V:CvUnit.cpp:17997-18000, V:CvUnit.cpp:6696-6710). Other cases need more evidence.
+        "everFortifiable" to PromotionUnitContextField { domainExclusion(it, "everFortifiable") },
+        "canAirPatrol" to PromotionUnitContextField { domainExclusion(it, "canAirPatrol") },
         "plotOwnerAtWar" to direct { it.currentTile.getOwner()?.isAtWarWith(it.civ) == true },
         "needAir" to direct { it.civ.ai.isMilitaryStrategyActive("MILITARYAISTRATEGY_NEED_AIR") },
         "goodyHutsEnabled" to direct { !it.civ.gameInfo.tileMap.mapParameters.noRuins },
@@ -140,6 +183,7 @@ object PromotionContextProjector {
 
     fun unavailable(field: String): PromotionProjection.Unprojectable = PromotionProjection.Unprojectable(
         when (field) {
+            "level" -> "VP stores level separately; promotion count cannot reconstruct conversion or leader promotion history"
             "baseMoves" -> "VP baseMoves(false) includes team, trait and monopoly modifiers not represented by getMaxMovement"
             "canAttackRanged" -> "VP ranged attack capability is not established by range or ranged strength"
             "mounted" -> "The VP unit type mounted flag is not established by a Historia unit filter"

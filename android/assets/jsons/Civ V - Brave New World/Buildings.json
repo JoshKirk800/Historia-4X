@@ -399,6 +399,8 @@
 	// population gates of the audit, left for the owner), and the Ulticur's GlobalHappinessPerMajorWar and GlobalMilitaryProductionModPerMajorWar (no Unciv form)
 	{
 		"name": "Circus Maximus",
+		"nationalPopulationRequired": 15,
+		"nationalPopulationPerCityPercent": 25,
 		"isNationalWonder": true,
 		"cost": 80,
 		"requiredTech": "Metal Casting",
@@ -626,6 +628,8 @@
 	},
 	{
 		"name": "Heroic Epic",
+		"nationalPopulationRequired": 12,
+		"nationalPopulationPerCityPercent": 25,
 		"isNationalWonder": true,
 		"cost": 60,
 		"requiredTech": "Iron Working",
@@ -728,6 +732,8 @@
 	},
 	{
 		"name": "Grand Temple",
+		"nationalPopulationRequired": 19,
+		"nationalPopulationPerCityPercent": 25,
 		"isNationalWonder": true,
 		"cost": 120,
 		"requiredTech": "Theology",
@@ -938,11 +944,14 @@
 		},
 		"quote": "'Justice is an unassailable fortress, built on the brow of a mountain which cannot be overthrown by the violence of torrents, nor demolished by the force of armies.' - Joseph Addison",
 		"uniques": [
+			"Only available <after adopting [Honor Complete]>",
 			"Gain a free [Castle] [in this city]"
 		]
 	},
 	{
 		"name": "Ironworks",
+		"nationalPopulationRequired": 22,
+		"nationalPopulationPerCityPercent": 25,
 		"isNationalWonder": true,
 		"cost": 140,
 		"requiredTech": "Machinery",
@@ -1154,6 +1163,7 @@
 		"culture": 1,
 		"quote": "'Most of us can, as we choose, make of this world either a palace or a prison' - John Lubbock",
 		"uniques": [
+			"Only available <after adopting [Liberty Complete]>",
 			"Reduces [Poverty] by [1] [in this city]",
 			"[Gold] cost of purchasing items in cities [-15]%"
 		]
@@ -1342,6 +1352,7 @@
 		"cityHealth": 100,
 		"quote": "'When we build, let us think that we build forever.' - John Ruskin",
 		"uniques": [
+			"Only available <after adopting [Piety Complete]>",
 			"Gain a free [Arsenal] [in this city]",
 			"Free [Great Engineer] appears",
 			"[5]% Unit Supply from the citizens of all cities"
@@ -1482,7 +1493,7 @@
 		"isWonder": true,
 		"uniques": [
 			"Free [Great Artist] appears",
-			"Only available <after adopting [Exploration]>",
+			"Only available <after adopting [Aesthetics Complete]>",
 			"Has [4] [Art/Artifact] Great Work slots"
 		],
 		"requiredTech": "Archaeology",
@@ -1649,6 +1660,7 @@
 			}
 		],
 		"uniques": [
+			"Only available <after adopting [Commerce Complete]>",
 			"Has [3] [Music] Great Work slots",
 			"Free [Great Musician] appears"
 		],
@@ -1660,6 +1672,8 @@
 	},
 	{
 		"name": "National Intelligence Agency",
+		"nationalPopulationRequired": 50,
+		"nationalPopulationPerCityPercent": 25,
 		"cost": 125,
 		"isNationalWonder": true,
 		"uniques": [
@@ -1825,6 +1839,7 @@
 			"Great Merchant": 2
 		},
 		"uniques": [
+			"Only available <after adopting [Exploration Complete]>",
 			"[-33]% Gold cost of upgrading <for [Military] units>",
 			"[1] Unit Supply per city"
 		],
@@ -2125,6 +2140,8 @@
 	},
 	{
 		"name": "School of Philosophy",
+		"nationalPopulationRequired": 15,
+		"nationalPopulationPerCityPercent": 25,
 		"isNationalWonder": true,
 		"cost": 80,
 		"requiredTech": "Philosophy",
@@ -2144,6 +2161,8 @@
 	},
 	{
 		"name": "Chartered Company",
+		"nationalPopulationRequired": 22,
+		"nationalPopulationPerCityPercent": 25,
 		"isNationalWonder": true,
 		"cost": 140,
 		"requiredTech": "Guilds",
@@ -2199,6 +2218,7 @@
 		},
 		"quote": "'With the magnificence of eternity before us, let time, with all its fluctuations, dwindle into its own littleness.' - Thomas Chalmers",
 		"uniques": [
+			"Only available <after adopting [Tradition Complete]>",
 			"Only available <when religion is enabled>",
 			"Gain a free [Mosque] [in this city]",
 			"Gain [50] [Science] <upon expending a [Great Person] unit> <in this city> <(modified by game speed)> <for every [Era scaler]>"

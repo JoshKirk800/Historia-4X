@@ -7,6 +7,7 @@ import com.unciv.logic.automation.unit.tactical.PillageRules
 import com.unciv.logic.battle.MapUnitCombatant
 import com.unciv.logic.civilization.Civilization
 import com.unciv.logic.map.mapunit.MapUnit
+import com.unciv.logic.map.mapunit.VpPlague
 import com.unciv.models.ruleset.ai.AiRuleset
 import com.unciv.models.ruleset.ai.Flavor
 import com.unciv.models.ruleset.ai.PromotionAiDef
@@ -60,6 +61,7 @@ object PromotionAi {
             var bestValue = 0
             val effects = UnitEffects(unit, rules)
             for (promotion in unit.promotions.getAvailablePromotions()) {
+                if (!canAcquire(unit, promotion)) continue
                 val value = rate(unit, rules.promotionAiOf(promotion.name), effects, promotion, random)
                 if (value > bestValue) {
                     bestValue = value
@@ -70,6 +72,14 @@ object PromotionAi {
         }
     }
 
+    /** CvUnit::canAcquirePromotion (V:CvUnit.cpp:27432-27435) excludes blocked promotions; cover every addPromotion refusal without applying plague side effects. */
+    private fun canAcquire(unit: MapUnit, promotion: Promotion): Boolean {
+        if (promotion.name in unit.promotions.promotions) return false
+        val ruleset = unit.civ.gameInfo.ruleset
+        val actual = ruleset.unitPromotions[promotion.name] ?: return false
+        return !ruleset.modOptions.constants.plagueLikeVp || VpPlague.canGain(unit, actual)
+    }
+
     /** VP's selector over Historia's scores, not its scorer; level counts paid Historia promotions. */
     private fun promoteWithVpSelector(unit: MapUnit) {
         val game = unit.civ.gameInfo
@@ -77,10 +87,11 @@ object PromotionAi {
         while (!unit.isDestroyed && unit.promotions.XP >= unit.promotions.xpForNextPromotion()) {
             val effects = UnitEffects(unit, rules)
             val candidates = unit.promotions.getAvailablePromotions().filter { promotion ->
-                rules.promotionAiOf(promotion.name)?.let { canTake(unit, it) } != false
+                canAcquire(unit, promotion) && rules.promotionAiOf(promotion.name)?.let { canTake(unit, it) } != false
             }.asIterable()
+            val successors = game.ruleset.unitPromotions.values.filter { canAcquire(unit, it) }
             val position = unit.getTile().position
-            val best = PromotionSelectorVp.select(candidates, game.ruleset.unitPromotions.values,
+            val best = PromotionSelectorVp.select(candidates, successors,
                 1 + unit.promotions.numberOfPromotions,
                 { promotion -> rawValue(unit, rules.promotionAiOf(promotion.name), effects, promotion) },
                 { promotion, bound -> promotionDraw(game.tileMap.mapParameters.seed.toUInt(), game.turns,

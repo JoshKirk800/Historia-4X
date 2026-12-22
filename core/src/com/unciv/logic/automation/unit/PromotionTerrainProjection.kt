@@ -84,12 +84,24 @@ object PromotionTerrainEffects {
         if (resolved is PromotionProjection.Unprojectable) return resolved
         val amounts = HashMap<String, Int>()
         for (effect in effects) {
-            if (effect.source == PromotionEffectSource.CIVILIZATION || effect.template != fieldType(field)) continue
+            if (effect.source == PromotionEffectSource.CIVILIZATION) continue
+            if (effect.template == null && (effect.text.contains("terrain", ignoreCase = true) ||
+                    PromotionTerrainCrosswalk.slots.any { slot -> slot.historiaNames.any { effect.text.contains("[$it]") } }))
+                return PromotionProjection.Unprojectable("Unrecognized terrain effect in ${effect.text}")
+            if (effect.template != fieldType(field)) continue
             val terrain: String
             val amount: Int
             if (fieldType(field) == UniqueType.Strength) {
                 val terrainModifiers = effect.modifiers.filter { fightTerrain.matches(it) }
-                if (terrainModifiers.isEmpty()) continue
+                if (terrainModifiers.isEmpty()) {
+                    val mentionsTerrain = effect.modifiers.any { modifier ->
+                        modifier.contains("terrain", ignoreCase = true) || PromotionTerrainCrosswalk.slots.any { slot ->
+                            slot.historiaNames.any { modifier.contains("[$it]") }
+                        }
+                    }
+                    if (mentionsTerrain) return PromotionProjection.Unprojectable("Unmapped terrain strength in ${effect.text}")
+                    continue
+                }
                 val modifier = terrainModifiers.singleOrNull()
                     ?: return PromotionProjection.Unprojectable("Multiple terrain conditions in ${effect.text}")
                 terrain = fightTerrain.matchEntire(modifier)!!.groupValues[1]

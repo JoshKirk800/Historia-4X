@@ -50,6 +50,11 @@ object PromotionTerrainMovementCost : PromotionFieldProjector<List<Int>> {
  * `when fighting in` checks the attacked tile. That engine fidelity gap is not repaired here.
  * Ruleset-only coverage remains unavailable: filters and Coast/Lakes must be resolved on a ruleset.
  */
+data class PromotionTerrainRecord(
+    val terrain: PromotionTerrainIdentity,
+    val fields: Map<String, PromotionProjection<*>>,
+)
+
 object PromotionTerrainEffects {
     private enum class Field { ATTACK, DEFENSE, MODIFIER, OWN_ATTACK, OWN_DEFENSE, HEAL, IGNORE_IN, DOUBLE, HALF, EXTRA }
 
@@ -166,4 +171,22 @@ object PromotionTerrainEffects {
         "terrains.halfMove" to half, "terrains.ownHalfMove" to PromotionUnitContextField { half.own(it) },
         "terrains.extraMove" to extra, "terrains.ownExtraMove" to PromotionUnitContextField { extra.own(it) },
     )
+
+    /** Each record retains unresolved fields; it is not yet a complete scorer input. */
+    fun records(unit: MapUnit, promotion: Promotion): List<PromotionTerrainRecord> {
+        val fields = projectors.mapValues { (_, projector) -> projector.candidate(unit, promotion) }
+        val costs = PromotionTerrainMovementCost.read(unit.civ.gameInfo.ruleset)
+        return PromotionTerrainCrosswalk.slots.mapIndexed { index, terrain ->
+            val record = fields.mapValues { (_, result) ->
+                when (result) {
+                    is PromotionProjection.Unprojectable -> result
+                    is PromotionProjection.Value -> PromotionProjection.Value((result.value as List<*>)[index])
+                }
+            }.toMutableMap()
+            record["terrains.movementCost"] = costs[index]
+            record["terrains.ignoreFrom"] = PromotionProjection.Unprojectable("No verified ignore-terrain-from effect")
+            record["terrains.ownIgnoreFrom"] = PromotionProjection.Unprojectable("No verified owned ignore-terrain-from effect")
+            PromotionTerrainRecord(terrain, record)
+        }
+    }
 }

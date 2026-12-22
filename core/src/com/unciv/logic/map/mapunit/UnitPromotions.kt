@@ -64,6 +64,9 @@ class UnitPromotions : IsPartOfGameInfoSerialization {
     /** The number of times this unit has been promoted using experience, not counting free promotions */
     var numberOfPromotions = 0
 
+    /** Dark scorer state: null means a save predates level tracking. VP initializes level to one (V:CvUnit.cpp:1310). */
+    var vpProjectionLevel: Int? = null
+
     /** Gets this unit's promotions as objects.
      *  @param sorted if `true` return the promotions in json order (`false` gives hashset order) for display.
      *  @return a Sequence of this unit's promotions
@@ -161,6 +164,9 @@ class UnitPromotions : IsPartOfGameInfoSerialization {
         if (plagueLikeVp && !VpPlague.mayGain(unit, promotion)) return // CvUnit::setHasPromotion: blocked, stronger plague, work rate
 
         if (!isFree) {
+            // VP increments on promote, including instant healing, but not free grants (V:CvUnit.cpp:13790-13796).
+            // No pinned VP promotion has the leader flag. Unknown old-save history stays unknown.
+            vpProjectionLevel = vpProjectionLevel?.plus(1)
             if (!promotion.hasUnique(UniqueType.FreePromotion)) {
                 XP -= xpForNextPromotion()
                 numberOfPromotions++
@@ -290,6 +296,7 @@ class UnitPromotions : IsPartOfGameInfoSerialization {
         toReturn.plagueGainedTurns = HashMap(plagueGainedTurns)
         toReturn.vpBlockedPromotions = HashSet(vpBlockedPromotions)
         toReturn.numberOfPromotions = numberOfPromotions
+        toReturn.vpProjectionLevel = vpProjectionLevel
         return toReturn
     }
 
@@ -304,6 +311,6 @@ class UnitPromotions : IsPartOfGameInfoSerialization {
     override fun equals(other: Any?): Boolean {
         if (other !is UnitPromotions) return false
         return XP == other.XP && promotions == other.promotions && numberOfPromotions == other.numberOfPromotions && plagueGainedTurns == other.plagueGainedTurns
-            && vpBlockedPromotions == other.vpBlockedPromotions
+            && vpBlockedPromotions == other.vpBlockedPromotions && vpProjectionLevel == other.vpProjectionLevel
     }
 }

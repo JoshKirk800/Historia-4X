@@ -77,7 +77,7 @@ data class PromotionOwnerUnitRecord(
 /**
  * Raw values only: AI_promotionValue clamps personality flavors itself (V:CvUnit.cpp:32133-33635).
  * VP stores level independently and conversion may reduce it (V:CvUnit.cpp:2060,
- * V:CvUnit.cpp:22051-22086); purchased-promotion count does not reconstruct it.
+ * V:CvUnit.cpp:22051-22086); old saves without tracked level remain unknown rather than reconstructed.
  */
 object PromotionContextProjector {
     private fun <T> direct(read: (MapUnit) -> T) = PromotionUnitContextField { unit -> PromotionProjection.Value(read(unit)) }
@@ -199,6 +199,9 @@ object PromotionContextProjector {
         "air" to flavor(Flavor.Air), "antiAir" to flavor(Flavor.Antiair),
         "damage" to direct { it.getMaxHealth() - it.health },
         "maxHitPoints" to direct { it.getMaxHealth() },
+        "level" to PromotionUnitContextField { unit ->
+            unit.promotions.vpProjectionLevel?.let { PromotionProjection.Value(it) } ?: unavailable("level")
+        },
         // VP reads baseMoves(false) and visibilityRange (V:CvUnit.cpp:14736-14791, V:CvUnit.cpp:14683-14725).
         // Use Historia's actual unembarked movement without stacked-unit transfer, and actual sight including tile effects.
         "baseMoves" to direct { it.getMaxMovementWhenEmbarked(false, ignoreOtherUnit = true) },

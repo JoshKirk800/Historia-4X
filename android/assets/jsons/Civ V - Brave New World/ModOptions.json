@@ -284,8 +284,10 @@
         "conquestLikeVp": true,
         // CvBarbarians (the BARBARIAN_* defines of Vox Populi): the defaults of BarbarianConstants
         "barbariansLikeVp": true,
-        // CvUnit::setPromotionActive / CvUnit::getSplashDamage: Splash I and II and the Ship of the Line splash on the tiles next to a ranged target. aoeDamageOnKillLikeVp stays off: no promotion of the ruleset carries it yet
+        // CvUnit::setPromotionActive / CvUnit::getSplashDamage: Splash I and II, the Ship of the Line and the Camel Archer splash on the tiles next to a ranged target
         "splashDamageLikeVp": true,
+        // CvUnit::getAOEDamageOnKill (V:CvUnit.cpp:22592-22596): Overrun (Sipahi, Conquistador) and Grenadier (Carolean) damage the units next to the tile a melee kill advanced onto
+        "aoeDamageOnKillLikeVp": true,
         "prisonersOfWarPromotion": "Prisoners of War",
         "plagueLikeVp": true
     },

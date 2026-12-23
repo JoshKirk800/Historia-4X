@@ -4,6 +4,7 @@ import com.unciv.logic.automation.P6Counters
 import com.unciv.logic.automation.Timers.Companion.timeThis
 import com.unciv.logic.automation.unit.WorkerAutomation
 import com.unciv.logic.civilization.*
+import com.unciv.models.ruleset.unique.GameContext
 import com.unciv.models.ruleset.unique.UniqueTriggerActivation
 import com.unciv.models.ruleset.unique.UniqueType
 
@@ -34,7 +35,9 @@ class UnitTurnManager(val unit: MapUnit) {
 
         if (unit.civ.gameInfo.ruleset.modOptions.constants.flatHealingLikeVp) {
             val maxHealth = unit.getMaxHealth()
-            if (unit.health < maxHealth) {
+            if (unit.health < maxHealth && unit.civ.isBarbarian) {
+                healBarbarian()
+            } else if (unit.health < maxHealth) {
                 if (P6Counters.enabled) P6Counters.hit(P6Counters.HEAL_TURN_ENTRIES)
                 val moved = unit.hasUnitMovedThisTurn() || unit.attacksThisTurn > 0
                 val amount = unit.actualVpHealRate(unit.getTile(), moved)
@@ -80,6 +83,18 @@ class UnitTurnManager(val unit: MapUnit) {
             UniqueTriggerActivation.triggerUnique(unique, unit)
     }
 
+
+    /** CvUnit::doHeal: stationary combat barbarians on native land in unowned or barbarian territory heal neutral extra + 10. */
+    private fun healBarbarian() {
+        val tile = unit.getTile()
+        if (!unit.isMilitary() || !unit.baseUnit.isLandUnit || !tile.isLand || unit.hasUnitMovedThisTurn() || unit.attacksThisTurn > 0 ||
+            (tile.getOwner() != null && !tile.getOwner()!!.isBarbarian)) return
+        val neutralExtra = unit.getMatchingUniques(UniqueType.Heal, GameContext.IgnoreConditionals).filter { unique ->
+            val condition = unique.modifiers.singleOrNull()?.text
+            unique.modifiers.isEmpty() || condition == "in [Foreign Land] tiles" || condition == "in [Neutral or enemy healing territory] tiles"
+        }.sumOf { it.params[0].toInt() }
+        unit.healBy(10 + neutralExtra, applyHealingMultiplier = false)
+    }
 
     private fun healUnit() {
         val amountToHealBy = unit.getHealAmountForCurrentTile()

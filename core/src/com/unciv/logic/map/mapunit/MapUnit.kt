@@ -645,7 +645,7 @@ class MapUnit : IsPartOfGameInfoSerialization {
     /** VP CvUnit::ActualHealRate: movement excludes normal healing but not the accumulated promotion flat rate. */
     @Readonly
     fun actualVpHealRate(tile: Tile, moved: Boolean): Int {
-        if (isDestroyed || isEmbarkedAt(tile) || ResourceShortage.cannotHeal(this) ||
+        if (isDestroyed || civ.isBarbarian || isEmbarkedAt(tile) || ResourceShortage.cannotHeal(this) ||
             hasUnique(UniqueType.HealOnlyByPillaging, checkCivInfoUniques = true) ||
             (tile.isCityCenter() && tile.getCity()?.isVpBlockaded() == true)) return 0
         val normal = healingAmountForTile(tile, noTerrainDamage = true)

@@ -87,6 +87,9 @@ class ModConstants {
      *  (NoAdjacentUnitMod, V:CvUnit.cpp:16358-16362, 17106-17110), `[relativeAmount]% Strength per allied City-State` (CombatModPerCSAlliance, V:CvUnit.cpp:16321-16323, 17172-17174)
      *  and `Ranged attacks get the flanking bonus` (RangedFlankAttack, V:CvUnit.cpp:17208). false: none of these uniques is read. */
     var promotionStrengthColumnsLikeVp = false
+
+    /** Use VP's see-through-based open/rough plot flags for promotion combat effects, including its city attack exclusion. */
+    var promotionTerrainCombatLikeVp = false
     /** VP 5.4.8 BALANCE_MAX_CS_ALLY_STRENGTH (V:CvGlobals.cpp:1627, the pinned Defines row, 5): the most City-State allies that count for the allied City-State strength of a unit.
      *  Read with [promotionStrengthColumnsLikeVp]. */
     var cityStateAllyStrengthCap = 5

@@ -7,6 +7,7 @@ import com.unciv.logic.map.mapunit.VpPlague
 import com.unciv.logic.map.tile.Tile
 import com.unciv.models.Counter
 import com.unciv.models.ruleset.GlobalUniques
+import com.unciv.models.ruleset.unique.Conditionals
 import com.unciv.models.ruleset.unique.GameContext
 import com.unciv.models.ruleset.unique.Unique
 import com.unciv.models.ruleset.unique.UniqueTarget
@@ -155,13 +156,53 @@ object BattleDamage {
         return conditionalState
     }
 
+    /** CvPlot::seeThroughLevel and CvPlot::updateImpassable (V:CvPlot.cpp:1586-1613, 14756-14765).
+     * Null means this ruleset's terrain cannot be represented as a single known VP terrain and feature. */
+    @Readonly
+    private fun vpRoughGround(tile: Tile): Boolean? {
+        val base = tile.getBaseTerrain()
+        var level = base.vpSeeThrough?.value ?: return null
+        var featurePresent = false
+        for (terrain in tile.allTerrains) {
+            if (terrain === base || terrain.isHill) continue
+            if (featurePresent) return null
+            level += terrain.vpSeeThrough?.value ?: return null
+            featurePresent = true
+        }
+        level += when {
+            base.isMountain && !featurePresent -> 3
+            tile.isHill() -> 1
+            tile.isWater -> 1
+            else -> 0
+        }
+        if (!tile.isWater) level++
+        return level > 2
+    }
+
     @Readonly
     private fun getUnitUniqueModifiers(combatant: MapUnitCombatant, enemy: ICombatant, conditionalState: GameContext,
                                        tileToAttackFrom: Tile): Counter<String> {
         val civInfo = combatant.getCivInfo()
         val modifiers = Counter<String>()
 
-        combatant.unit.forEachMatchingUnique(UniqueType.Strength, conditionalState, checkCivInfoUniques = true) { unique ->
+        val groundVp = civInfo.gameInfo.ruleset.modOptions.constants.promotionTerrainCombatLikeVp
+        val lookup = if (groundVp) GameContext.IgnoreConditionals else conditionalState
+        combatant.unit.forEachMatchingUnique(UniqueType.Strength, lookup, checkCivInfoUniques = true) { unique ->
+            if (groundVp) {
+                val ground = if (unique.sourceObjectType == UniqueTarget.Promotion)
+                    unique.modifiers.singleOrNull { it.type == UniqueType.ConditionalFightingInTiles &&
+                        (it.params.singleOrNull() == "Open terrain" || it.params.singleOrNull() == "Rough terrain") } else null
+                if (ground == null) {
+                    if (!unique.conditionalsApply(conditionalState)) return@forEachMatchingUnique
+                } else {
+                    if (conditionalState.combatAction == CombatAction.Attack && enemy.isCity()) return@forEachMatchingUnique
+                    val rough = vpRoughGround(conditionalState.attackedTile!!)
+                    val matches = rough?.let { it == (ground.params[0] == "Rough terrain") }
+                        ?: Conditionals.conditionalApplies(unique, ground, conditionalState)
+                    if (!matches || unique.modifiers.any { it !== ground && !Conditionals.conditionalApplies(unique, it, conditionalState) })
+                        return@forEachMatchingUnique
+                }
+            }
             // VP's AttackWoundedMod is attack-only: CvUnit::GetMaxAttackStrength (V:CvUnit.cpp:16764-16771) and
             // CvUnit::GetMaxRangedCombatStrength (V:CvUnit.cpp:17455-17461). CityAttack is also attack-only
             // in CvUnit::GetMaxAttackStrength (V:CvUnit.cpp:16643-16649) and CvUnit::GetMaxRangedCombatStrength (V:CvUnit.cpp:17547-17556).

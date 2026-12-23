@@ -13812,7 +13812,7 @@
       "rangeAttackIgnoreLOS": true
     },
     {
-      "name": "Charge",
+      "name": "PROMOTION_CHARGE",
       "type": "PROMOTION_CHARGE",
       "attackWoundedMod": 33
     },
@@ -13891,17 +13891,17 @@
       "movesChange": 1
     },
     {
-      "name": "Interception I",
+      "name": "PROMOTION_INTERCEPTION_1",
       "type": "PROMOTION_INTERCEPTION_1",
       "interceptionCombatModifier": 33
     },
     {
-      "name": "Interception II",
+      "name": "PROMOTION_INTERCEPTION_2",
       "type": "PROMOTION_INTERCEPTION_2",
       "interceptionCombatModifier": 33
     },
     {
-      "name": "Interception III",
+      "name": "PROMOTION_INTERCEPTION_3",
       "type": "PROMOTION_INTERCEPTION_3",
       "interceptionCombatModifier": 34
     },
@@ -13990,7 +13990,7 @@
       "rangeChange": 2
     },
     {
-      "name": "Sortie",
+      "name": "PROMOTION_SORTIE",
       "type": "PROMOTION_SORTIE",
       "numInterceptionChange": 1
     },
@@ -14267,17 +14267,17 @@
       "adjacentTileHealChange": 5
     },
     {
-      "name": "Coastal Raider I",
+      "name": "PROMOTION_COASTAL_RAIDER_1",
       "type": "PROMOTION_COASTAL_RAIDER_1",
       "cityAttack": 20
     },
     {
-      "name": "Coastal Raider II",
+      "name": "PROMOTION_COASTAL_RAIDER_2",
       "type": "PROMOTION_COASTAL_RAIDER_2",
       "cityAttack": 20
     },
     {
-      "name": "Coastal Raider III",
+      "name": "PROMOTION_COASTAL_RAIDER_3",
       "type": "PROMOTION_COASTAL_RAIDER_3",
       "cityAttack": 20
     },

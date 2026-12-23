@@ -1347,7 +1347,7 @@
 		"cost": 150,
 		"requiredTech": "Navigation",
 		"upgradesTo": "Destroyer",
-		"promotions": ["Coastal Raider I", "[Privateer] ability"],
+		"promotions": ["Hull I", "Prize Ships"],
 		"obsoleteTech": "Radio",
 		"hurryCostModifier": 20,
 		"attackSound": "cannon"
@@ -1364,7 +1364,7 @@
 		"cost": 350,
 		"requiredTech": "Navigation",
 		"upgradesTo": "Destroyer",
-		"promotions": ["Coastal Raider I", "Coastal Raider II", "Supply", "[Privateer] ability"],
+		"promotions": ["Hull I", "Hull II", "Supply", "Prize Ships"],
 		"obsoleteTech": "Radio",
 		"attackSound": "cannon",
 		"purchaseCooldown": 1,
@@ -2115,7 +2115,7 @@
 			"Can only be purchased in cities with [Airport]",
 			"Can only be purchased in cities with [Military Academy]"
 		],
-		"promotions": ["[Zero] ability"],
+		"promotions": ["Eagle Hunter"],
 		"attackSound": "machinegun",
 		"purchaseCooldown": 1
 	},

@@ -337,16 +337,6 @@
 		"column": 5
 	},
 	{
-		"name": "Charge",
-		"vpTypes": [{"type": "PROMOTION_CHARGE"}],
-		"prerequisites": ["Shock II"],
-		"uniques": ["[+33]% Strength <vs [Wounded] units>", "[+200]% weight to this choice for AI decisions"],
-		"unitTypes": ["Mounted","Armored"],
-		"vpUnitCombats": ["UNITCOMBAT_ARMOR","UNITCOMBAT_MOUNTED"],
-        "column": 6,
-        "row": 2
-	},
-	{
 		"name": "Besiege", // VP PromotionChanges.sql:64; named to avoid conflict with siege unit type
 		"vpTypes": [{"type": "PROMOTION_SIEGE"}],
 		"prerequisites": ["Drill II", "Buffalo Loins"],
@@ -583,7 +573,7 @@
 	{
 		"name": "Indomitable",
 		"vpTypes": [{"type": "PROMOTION_INDOMITABLE"}],
-		"prerequisites": ["Targeting III","Wolfpack III","Torpedo III"],
+		"prerequisites": ["Targeting III","Torpedo III"],
 		"uniques": ["[+25]% Strength <when defending>", "Blocks VP promotion [Boarded I]", "Blocks VP promotion [Boarded II]"],
 		"unitTypes": ["Ranged Water","Submarine"],
 		"vpUnitCombats": ["UNITCOMBAT_NAVALRANGED","UNITCOMBAT_SUBMARINE"]
@@ -618,45 +608,6 @@
         "row": 3
 	},
 
-	{
-		"name": "Coastal Raider I",
-		"vpTypes": [{"type": "PROMOTION_COASTAL_RAIDER_1"}],
-		"uniques": ["[+20]% Strength <vs cities>", "Earn [33]% of the damage done to [City] units as [Gold]"],
-		"unitTypes": ["Melee Water"],
-		"vpUnitCombats": ["UNITCOMBAT_NAVALMELEE"],
-        "column": 12,
-        "row": 1
-	},
-	{
-		"name": "Coastal Raider II",
-		"vpTypes": [{"type": "PROMOTION_COASTAL_RAIDER_2"}],
-		"prerequisites": ["Coastal Raider I","Hull I"],
-		"uniques": ["[+20]% Strength <vs cities>", "Earn [33]% of the damage done to [City] units as [Gold]"],
-		"unitTypes": ["Melee Water"],
-		"vpUnitCombats": ["UNITCOMBAT_NAVALMELEE"],
-        "column": 12,
-        "row": 2
-	},
-	{
-		"name": "Coastal Raider III",
-		"vpTypes": [{"type": "PROMOTION_COASTAL_RAIDER_3"}],
-		"prerequisites": ["Coastal Raider II","Hull II"],
-		"uniques": ["[+20]% Strength <vs cities>", "Earn [34]% of the damage done to [City] units as [Gold]"],
-		"unitTypes": ["Melee Water"],
-		"vpUnitCombats": ["UNITCOMBAT_NAVALMELEE"],
-        "column": 12,
-        "row": 3
-	},
-	{
-		"name": "Landing Party",
-		"vpTypes": [{"type": "PROMOTION_AMPHIBIOUS"}],
-		"prerequisites": ["Shock I","Drill II"],
-		"uniques": ["Eliminates combat penalty for attacking across a coast"],
-		"unitTypes": ["Gunpowder","Sword"],
-		"vpUnitCombats": ["UNITCOMBAT_GUN","UNITCOMBAT_MELEE"],
-        "column": 12,
-        "row": 5
-	},
 
 	// Water Ranged
 	{
@@ -760,35 +711,6 @@
 	},
 
 	// Submarine
-	{
-		"name": "Wolfpack I",
-		"vpTypes": [{"type": "PROMOTION_WOLFPACK_1"}],
-		"uniques": ["[+25]% Strength <when attacking>"],
-		"unitTypes": ["Submarine"],
-		"vpUnitCombats": ["UNITCOMBAT_SUBMARINE"],
-        "column": 14,
-        "row": 1
-	},
-	{
-		"name": "Wolfpack II",
-		"vpTypes": [{"type": "PROMOTION_WOLFPACK_2"}],
-		"prerequisites": ["Wolfpack I","Torpedo I"],
-		"uniques": ["[+25]% Strength <when attacking>"],
-		"unitTypes": ["Submarine"],
-		"vpUnitCombats": ["UNITCOMBAT_SUBMARINE"],
-        "column": 14,
-        "row": 2
-	},
-	{
-		"name": "Wolfpack III",
-		"vpTypes": [{"type": "PROMOTION_WOLFPACK_3"}],
-		"prerequisites": ["Wolfpack II","Torpedo II"],
-		"uniques": ["[+25]% Strength <when attacking>"],
-		"unitTypes": ["Submarine"],
-		"vpUnitCombats": ["UNITCOMBAT_SUBMARINE"],
-        "column": 14,
-        "row": 3
-	},
 
 	// Aircraft Carrier
 	{
@@ -854,7 +776,7 @@
 	{
 		"name": "Supply", // VP PromotionChanges.sql:307
 		"vpTypes": [{"type": "PROMOTION_SUPPLY"}],
-		"prerequisites": ["Targeting III","Bombardment III","Wolfpack I","Torpedo I","Flight Deck III","Armor Plating III","Boarding Party III"],
+		"prerequisites": ["Targeting III","Bombardment III","Torpedo I","Flight Deck III","Armor Plating III","Boarding Party III"],
 		"uniques": ["May heal outside of friendly territory", "[+5] HP when healing"],
 		"unitTypes": ["Melee Water","Ranged Water","Submarine","Aircraft Carrier"],
 		"vpUnitCombats": ["UNITCOMBAT_CARRIER","UNITCOMBAT_NAVALMELEE","UNITCOMBAT_NAVALRANGED","UNITCOMBAT_SUBMARINE"],
@@ -935,35 +857,6 @@
 
 	// Aircraft
 	{
-		"name": "Interception I",
-		"vpTypes": [{"type": "PROMOTION_INTERCEPTION_1"}],
-		"uniques": ["[+33]% Damage when intercepting"],
-		"unitTypes": ["Fighter"],
-		"vpUnitCombats": ["UNITCOMBAT_FIGHTER"],
-        "column": 18,
-        "row": 1
-	},
-	{
-		"name": "Interception II",
-		"vpTypes": [{"type": "PROMOTION_INTERCEPTION_2"}],
-		"prerequisites": ["Interception I","Ace Pilot I"],
-		"uniques": ["[+33]% Damage when intercepting"],
-		"unitTypes": ["Fighter"],
-		"vpUnitCombats": ["UNITCOMBAT_FIGHTER"],
-        "column": 18,
-        "row": 2
-	},
-	{
-		"name": "Interception III",
-		"vpTypes": [{"type": "PROMOTION_INTERCEPTION_3"}],
-		"prerequisites": ["Interception II","Ace Pilot II"],
-		"uniques": ["[+34]% Damage when intercepting"],
-		"unitTypes": ["Fighter"],
-		"vpUnitCombats": ["UNITCOMBAT_FIGHTER"],
-        "column": 18,
-        "row": 3
-	},
-	{
 		"name": "Dogfighting I",
 		"vpTypes": [{"type": "PROMOTION_DOGFIGHTING_1"}],
 		"uniques": ["[+33]% Strength when performing Air Sweep"],
@@ -1028,21 +921,11 @@
 		"column": 20
 	},
 
-	{
-		"name": "Sortie",
-		"vpTypes": [{"type": "PROMOTION_SORTIE"}],
-		"prerequisites": ["Interception III","Ace Pilot III"],
-		"uniques": ["[1] extra interceptions may be made per turn", "[-100]% weight to this choice for AI decisions"],
-		"unitTypes": ["Fighter"],
-		"vpUnitCombats": ["UNITCOMBAT_FIGHTER"],
-        "column": 21,
-        "row": 2
-	},
 
 	{
 		"name": "Operational Range",
 		"vpTypes": [{"type": "PROMOTION_AIR_RANGE"}],
-		"prerequisites": ["Interception III","Ace Pilot III","Dogfighting III","Siege III"],
+		"prerequisites": ["Ace Pilot III","Dogfighting III","Siege III"],
 		"uniques": ["[+2] Range", "[-90]% weight to this choice for AI decisions"],
 		"unitTypes": ["Fighter","Bomber"],
 		"vpUnitCombats": ["UNITCOMBAT_BOMBER","UNITCOMBAT_FIGHTER"],
@@ -1052,7 +935,7 @@
 	{
 		"name": "Air Repair", // VP PromotionChanges.sql:70
 		"vpTypes": [{"type": "PROMOTION_AIR_REPAIR"}],
-		"prerequisites": ["Interception III","Ace Pilot III","Dogfighting III"],
+		"prerequisites": ["Ace Pilot III","Dogfighting III"],
 		"uniques": ["[10] HP healed per turn from VP promotion"],
 		"unitTypes": ["Fighter"],
 		"vpUnitCombats": ["UNITCOMBAT_FIGHTER"],
@@ -1111,7 +994,6 @@
 			"Drill I",
 			"Barrage II",
 			"Accuracy I",
-			"Coastal Raider I",
 			"Hull I"
 		],
 		"uniques": [
@@ -1491,16 +1373,6 @@
 		"uniques": ["Transfer Movement to [Great General]", "[+15]% Strength <when stacked with a [Great General] unit>"]
 	},
 	{
-		"name": "[Zero] ability",
-		"vpTypes": [{"type": "PROMOTION_ANTI_FIGHTER"}],
-		"uniques": ["[+33]% Strength <vs [Fighter] units>"]
-	},
-	{
-		"name": "[Privateer] ability",
-		"vpTypes": [{"type": "PROMOTION_PRIZE_SHIPS"}],
-		"uniques": ["May capture killed [Water] units"]
-	},
-	{
 		"name": "Native Tongue", // VP PromotionSweeps.sql:553-555, 609-630
 		"vpTypes": [{"type": "PROMOTION_GOODY_HUT_PICKER"}],
 		"uniques": ["May choose the reward when entering Ancient Ruins", "Lost when the unit is gifted"]
@@ -1666,7 +1538,6 @@
 		"name": "Ace Pilot II",
 		"vpTypes": [{"type": "PROMOTION_INTERCEPTION_2"}],
 		"prerequisites": [
-			"Interception I",
 			"Ace Pilot I"
 		],
 		"uniques": [
@@ -1684,7 +1555,6 @@
 		"name": "Ace Pilot III",
 		"vpTypes": [{"type": "PROMOTION_INTERCEPTION_3"}],
 		"prerequisites": [
-			"Interception II",
 			"Ace Pilot II"
 		],
 		"uniques": [
@@ -1703,7 +1573,6 @@
 		"name": "Ace Pilot IV",
 		"vpTypes": [{"type": "PROMOTION_SORTIE"}],
 		"prerequisites": [
-			"Interception III",
 			"Ace Pilot III"
 		],
 		"uniques": [
@@ -1753,7 +1622,6 @@
 		"name": "Hull II",
 		"vpTypes": [{"type": "PROMOTION_COASTAL_RAIDER_2"}],
 		"prerequisites": [
-			"Coastal Raider I",
 			"Hull I"
 		],
 		"uniques": [
@@ -1771,7 +1639,6 @@
 		"name": "Hull III",
 		"vpTypes": [{"type": "PROMOTION_COASTAL_RAIDER_3"}],
 		"prerequisites": [
-			"Coastal Raider II",
 			"Hull II"
 		],
 		"uniques": [
@@ -1803,7 +1670,6 @@
 		"name": "Torpedo II",
 		"vpTypes": [{"type": "PROMOTION_WOLFPACK_2"}],
 		"prerequisites": [
-			"Wolfpack I",
 			"Torpedo I"
 		],
 		"uniques": [
@@ -1821,7 +1687,6 @@
 		"name": "Torpedo III",
 		"vpTypes": [{"type": "PROMOTION_WOLFPACK_3"}],
 		"prerequisites": [
-			"Wolfpack II",
 			"Torpedo II"
 		],
 		"uniques": [
@@ -2149,7 +2014,6 @@
 		"name": "Charge II",
 		"vpTypes": [{"type": "PROMOTION_CHARGE_2"}],
 		"prerequisites": [
-			"Charge",
 			"Charge I"
 		],
 		"uniques": [
@@ -2225,7 +2089,6 @@
 		"name": "Blockade",
 		"vpTypes": [{"type": "PROMOTION_BLOCKADE", "rangedDefenseMod": 25}],
 		"prerequisites": [
-			"Coastal Raider III",
 			"Hull III"
 		],
 		"uniques": [
@@ -2317,7 +2180,6 @@
 		"name": "Vanguard",
 		"vpTypes": [{"type": "PROMOTION_VANGUARD"}],
 		"prerequisites": [
-			"Coastal Raider III",
 			"Hull III"
 		],
 		"uniques": [
@@ -2335,7 +2197,6 @@
 		"name": "Naval Siege",
 		"vpTypes": [{"type": "PROMOTION_NAVAL_SIEGE"}],
 		"prerequisites": [
-			"Coastal Raider II",
 			"Hull II"
 		],
 		"uniques": [
@@ -2353,7 +2214,6 @@
 		"name": "Aerial Torpedo",
 		"vpTypes": [{"type": "PROMOTION_AERIAL_TORPEDO"}],
 		"prerequisites": [
-			"Interception III",
 			"Ace Pilot III"
 		],
 		"uniques": [
@@ -2370,7 +2230,6 @@
 		"name": "Hunter Killer",
 		"vpTypes": [{"type": "PROMOTION_HUNTER_KILLER"}],
 		"prerequisites": [
-			"Wolfpack II",
 			"Torpedo II"
 		],
 		"uniques": [
@@ -2388,7 +2247,6 @@
 		"name": "Periscope Depth",
 		"vpTypes": [{"type": "PROMOTION_PERISCOPE_DEPTH", "rangedDefenseMod": 40}],
 		"prerequisites": [
-			"Wolfpack III",
 			"Torpedo III"
 		],
 		"uniques": [

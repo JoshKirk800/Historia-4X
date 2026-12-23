@@ -29,6 +29,7 @@ object BackwardCompatibility {
         migrateBroadcastTowerQueues()
         migrateRenamedResourcesAndImprovements() // before anything is removed for not being in the ruleset
         renameCompletedPromotions() // old promotion names must survive missing-reference cleanup
+        renameVpDuplicatePromotions()
         tileMap.removeMissingTerrainModReferences(ruleset)
 
         removeUnitsAndPromotions()
@@ -356,6 +357,29 @@ object BackwardCompatibility {
                 unit.updateUniques()
                 unit.keepDamageAfterMaxHealthChange(maximumBefore)
             }
+        }
+    }
+
+    /**
+     *  VP has one promotion per `UnitPromotions.Type`; the Brave New World ruleset also had a promotion of its own beside several of them (VP's Hull I is
+     *  PROMOTION_COASTAL_RAIDER_1, its Torpedo I is PROMOTION_WOLFPACK_1, its Ace Pilot I-IV are PROMOTION_INTERCEPTION_1-3 and PROMOTION_SORTIE, ...).
+     *  The ruleset keeps VP's, and a unit that holds the removed one holds VP's instead; a unit that holds both holds VP's once.
+     */
+    private val vpDuplicatePromotions = mapOf(
+        "Charge" to "Charge I", "Landing Party" to "Amphibious",
+        "Coastal Raider I" to "Hull I", "Coastal Raider II" to "Hull II", "Coastal Raider III" to "Hull III",
+        "Wolfpack I" to "Torpedo I", "Wolfpack II" to "Torpedo II", "Wolfpack III" to "Torpedo III",
+        "Interception I" to "Ace Pilot I", "Interception II" to "Ace Pilot II", "Interception III" to "Ace Pilot III", "Sortie" to "Ace Pilot IV",
+        "[Zero] ability" to "Eagle Hunter", "[Privateer] ability" to "Prize Ships",
+    )
+
+    /** Run before missing-reference cleanup, before the units have transients. Only for a ruleset that has the kept promotion and not the removed one. */
+    private fun GameInfo.renameVpDuplicatePromotions() {
+        val renames = vpDuplicatePromotions.filter { (old, kept) -> old !in ruleset.unitPromotions && kept in ruleset.unitPromotions }
+        if (renames.isEmpty()) return
+        for (tile in tileMap.values) for (unit in tile.getUnits()) {
+            val names = unit.promotions.promotions
+            for ((old, kept) in renames) if (names.remove(old)) names.add(kept)
         }
     }
 

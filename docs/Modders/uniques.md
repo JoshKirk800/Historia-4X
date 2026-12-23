@@ -3853,6 +3853,18 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 ??? example  "Uncapturable"
 	Applicable to: Unit
 
+??? example  "May capture a surrounded defeated enemy of its domain"
+	A melee attack that kills a unit of the attacker's domain takes the unit for the attacker's civilization when the killed unit stood outside a city and the combat units at war with it, of its domain, next to it are at least half as many as the tiles next to it that it could enter (terrain only); VP's `GetCaptureChance` is 100 then, 0 otherwise. The captured unit is a new one of the same type. Only read with the ModConstants switch `captureDefeatedEnemyLikeVp`.
+
+	Applicable to: Unit
+
+??? example  "Units it captures gain the [promotion] promotion"
+	A military unit this unit captures in combat (with `May capture killed [mapUnitFilter] units` or `May capture a surrounded defeated enemy of its domain`) starts with the promotion. Only read with the ModConstants switch `captureDefeatedEnemyLikeVp`.
+
+	Example: "Units it captures gain the [Shock I] promotion"
+
+	Applicable to: Unit
+
 ??? example  "Becomes [baseUnitFilter] when captured"
 	The unit name the unit becomes for the capturer (the default unit of the capture class; the capturer's own unique replacement is looked up through `getEquivalentUnit`). Only read with the ModConstants switch `captureClassLikeVp`; with barbarians involved the unit stays as it is (CvUnit::getCaptureDefinition).
 
@@ -3901,6 +3913,13 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 	A strength bonus (or penalty), when attacking or defending, while none of the tiles next to the unit (next to the tile it attacks from, when it attacks) holds a military unit of its civilization. Not applied when the unit ignores adjacent units (the tactical simulation). Only read with the ModConstants switch `promotionStrengthColumnsLikeVp`.
 
 	Example: "[+20]% Strength when no friendly military unit is adjacent"
+
+	Applicable to: Unit
+
+??? example  "[relativeAmount]% Strength per tile of distance from the capital, limited to [relativeAmount]%"
+	A strength bonus that grows with the distance, in tiles, of the battle from the unit's civilization's capital, up to the limit (a negative amount per tile shrinks it down to a negative limit instead). The battle is on the attacked tile for a melee attack, on the unit's own tile otherwise. The amounts and limits of several such uniques are added up, as VP's promotions do. Only read with the ModConstants switch `promotionStrengthColumnsLikeVp`.
+
+	Example: "[+20]% Strength per tile of distance from the capital, limited to [+20]%"
 
 	Applicable to: Unit
 
@@ -3964,6 +3983,13 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
 	Applicable to: Unit
 
+??? example  "Moves along the same river for half the movement cost"
+	Entering a tile costs half as much (0.5 where the terrain costs 1) when the unit moves between two tiles that touch the same river: each has a river side on the corner they share with a common neighbour. Not in a city, not for a unit with half or double movement in the tile, and not where a road is used. Only read with the ModConstants switch `terrainMovementPromotionsLikeVp`.
+
+	Due to performance considerations, this unique is cached, thus conditionals that may change within a turn may not work.
+
+	Applicable to: Unit
+
 ??? example  "Gains XP from scouting"
 	Each tile the unit newly reveals to its civilization is worth 1 point, a visible resource scoutXpRandomValue / 4, ancient ruins scoutXpRandomValue / 3 and a natural wonder scoutXpRandomValue (ModConstants, 12 as in VP), and every `scoutXpDenominator` points are 1 experience point, scaled by the game speed. City-states and barbarians do not earn it. Only read with the ModConstants switch `scoutingXpLikeVp`.
 
@@ -3978,6 +4004,20 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
 ??? example  "Fully heals when pillaging tiles"
 	Pillaging an improvement (not a road) heals the unit to its maximum health instead of the usual amount; the heal of the tactical AI's pillage decisions follows. Only read with the ModConstants switch `pillageFullHealLikeVp`.
+
+	Applicable to: Unit
+
+??? example  "Heals [amount] more HP when pillaging tiles"
+	Pillaging an improvement (not a road) heals this much more than the usual 25, added after the percentages of the other pillage heal effects; the heal of the tactical AI's pillage decisions follows. Only read with the ModConstants switch `pillagePartialHealLikeVp`.
+
+	Example: "Heals [3] more HP when pillaging tiles"
+
+	Applicable to: Unit
+
+??? example  "Deals [amount] damage to adjacent enemy units when pillaging tiles"
+	After pillaging an improvement (not a road), every unit of a civilization at war with this one on the six adjacent tiles takes this much damage, except in a city or a fortification of its own side, and except trade units; a kill earns the kill rewards but no combat experience. Also makes the AI pillage a tile that would heal the unit (CvUnit::shouldPillage). Only read with the ModConstants switch `pillageAoeDamageLikeVp`.
+
+	Example: "Deals [3] damage to adjacent enemy units when pillaging tiles"
 
 	Applicable to: Unit
 

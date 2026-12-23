@@ -313,7 +313,7 @@
 		"name": "Woodsman",
 		"vpTypes": [{"type": "PROMOTION_WOODSMAN", "roughFromPercent": 10}],
 		"prerequisites": ["Shock III","Drill III"],
-		"uniques": ["Double movement in [Forest]","Double movement in [Jungle]"],
+		"uniques": ["Double movement in [Forest]","Double movement in [Jungle]","[+10]% Strength <when fighting from rough ground>"],
 		"unitTypes": ["Sword","Gunpowder"],
         "column": 6,
         "row": 5
@@ -1141,6 +1141,7 @@
 	},
 	{
 		"name": "Rejuvenation", // only for Units that have been close to Natural Wonder Fountain of Youth
+		"vpTypes": [],
 		"uniques": ["All healing effects doubled"]
 	},
 	{
@@ -1165,6 +1166,7 @@
 	},
     {
         "name": "Devout",
+        "vpTypes": [],
         "uniques": ["Can Spread Religion <[1] additional time(s)>"]
     },
 	{
@@ -1290,13 +1292,13 @@
 	{
 		"name": "Buffalo Horns",
 		"vpTypes": [{"type": "PROMOTION_BUFFALO_HORNS"}],
-		"uniques": ["[+1] Movement", "[+25]% to Flank Attack bonuses", "[+10]% Strength <vs [Ranged] units> <when defending>"]
+		"uniques": ["[+10]% Strength", "[+25]% to Flank Attack bonuses"]
 	},
 	{
 		"name": "Buffalo Chest",
 		"vpTypes": [{"type": "PROMOTION_BUFFALO_CHEST"}],
 		"prerequisites": ["Buffalo Horns"],
-		"uniques": ["[+10]% Strength <when fighting in [Open terrain] tiles>", "[+25]% to Flank Attack bonuses", "[+10]% Strength <vs [Ranged] units> <when defending>"],
+		"uniques": ["[+10]% Strength", "[+25] maximum hit points"],
 		"unitTypes": ["Sword"],
 		"column": 27,
 		"row": 1
@@ -1305,7 +1307,7 @@
 		"name": "Buffalo Loins",
 		"vpTypes": [{"type": "PROMOTION_BUFFALO_LOINS"}],
 		"prerequisites": ["Buffalo Chest"],
-		"uniques": ["[+10]% Strength <when fighting in [Open terrain] tiles>", "[+10]% Strength <when fighting in [Rough terrain] tiles>", "[+25]% to Flank Attack bonuses", "[+10]% Strength <vs [Ranged] units> <when defending>"],
+		"uniques": ["[+1] Movement", "[+10]% Strength"],
 		"unitTypes": ["Sword"],
 		"column": 27,
 		"row": 2
@@ -1332,6 +1334,7 @@
 	},
 	{	// For barbarian water units
 		"name": "Unable to pillage tiles",
+		"vpTypes": [],
 		"uniques": ["Unable to pillage tiles"]
 	},
 

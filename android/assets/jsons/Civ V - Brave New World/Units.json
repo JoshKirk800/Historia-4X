@@ -653,15 +653,12 @@
 		"cost": 100,
 		"purchaseCooldown": 1,
 		"requiredTech": "Military Strategy",
-		"promotions": ["Medic I"],
+		"promotions": ["Medic I", "Medic II"],
 		"uniques": [
 			"Limited to [2] per Civilization",
 			"Never appears as a Barbarian unit",
 			"Uncapturable",
 			"[+40]% Strength bonus for [Military] units within [2] tiles attacking a city this unit is adjacent to",
-			"Units on this tile heal [5] HP when healing",
-			"[+5] HP when healing <in [Foreign Land] tiles>",
-			"All adjacent units heal [+5] HP when healing",
 			"Can only be purchased in cities with [Barracks]",
 			"[+1] Sight"
 		],
@@ -2698,9 +2695,9 @@
 		"unitType": "Civilian",
 		"uniqueTo": "Mongolia",
 		"replaces": "Great General",
+		"promotions": ["Medic I", "Medic II"],
 		"uniques": [
             "[+15]% Strength bonus for [Military] units within [2] tiles",
-			"All adjacent units heal [+15] HP when healing", "[+15] HP when healing",
             "Can instantly construct a [Citadel] improvement <by consuming this unit>",
 			"Can be earned through combat <for [Land] units>",
             "Is part of Great Person group [General]",

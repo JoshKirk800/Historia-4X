@@ -58,6 +58,19 @@ class Promotion : RulesetObject() {
 
     override fun getUniqueTarget() = UniqueTarget.Promotion
 
+    /** What the Civilopedia lists as "Available for": the units whose combat class takes a promotion with [vpUnitCombats] (plus the civilians it names), else [unitTypes] */
+    private fun availableForNames(ruleset: Ruleset): List<String> {
+        val combats = vpUnitCombats ?: return unitTypes
+        val units = ruleset.units.values.filter { it.vpCombatClass in combats }.map { it.name }
+        return units + unitTypes.filter { it in ruleset.units && it !in units }
+    }
+
+    /** Whether the unit type page lists this promotion: the type is named, or for a promotion with [vpUnitCombats] a unit of the type has one of its classes */
+    fun isListedForUnitType(unitType: String, ruleset: Ruleset): Boolean {
+        val combats = vpUnitCombats ?: return unitType in unitTypes
+        return ruleset.units.values.any { it.unitType == unitType && it.vpCombatClass in combats }
+    }
+
 
     /** Used to describe a Promotion on the PromotionPickerScreen - fully translated */
     fun getDescription(promotionsForUnitType: Collection<Promotion>): String {
@@ -99,18 +112,19 @@ class Promotion : RulesetObject() {
             }
         }
 
-        if (unitTypes.isNotEmpty()) {
+        val availableFor = availableForNames(ruleset)
+        if (availableFor.isNotEmpty()) {
             textList += FormattedLine()
             // This separates the linkable (corresponding to a BaseUnit name) unitFilter entries
             // from the others - `first` collects those for which the predicate is `true`.
-            val types = unitTypes.partition { it in ruleset.units }
-            if (unitTypes.size == 1) {
+            val types = availableFor.partition { it in ruleset.units }
+            if (availableFor.size == 1) {
                 if (types.first.isNotEmpty())
-                    unitTypes.first().let {
+                    availableFor.first().let {
                         textList += FormattedLine("Available for [$it]", link = "Unit/$it")
                     }
                 else
-                    unitTypes.first().let {
+                    availableFor.first().let {
                         textList += FormattedLine("Available for [$it]", link = "UnitType/$it")
                     }
 

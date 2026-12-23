@@ -230,7 +230,7 @@ object BaseUnitDescriptions {
                 add(unit.name, unit.makeLink())
             }
 
-            val relevantPromotions = ruleset.unitPromotions.values.filter { it.unitTypes.contains(name) }
+            val relevantPromotions = ruleset.unitPromotions.values.filter { it.isListedForUnitType(name, ruleset) }
             if (relevantPromotions.isNotEmpty()) {
                 add("Promotions", header = 4)
                 for (promotion in relevantPromotions)

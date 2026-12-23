@@ -2,6 +2,7 @@
 	// Base terrains
 	{
 		"name": "Ocean",
+		"vpSeeThrough": {"type": "TERRAIN_OCEAN", "value": 0},
 		"influenceCost": 3,
 		"type": "Water",
 		"food": 1,
@@ -10,6 +11,7 @@
 	},
 	{
 		"name": "Coast",
+		"vpSeeThrough": {"type": "TERRAIN_COAST", "value": 0},
 		"influenceCost": 2,
 		"type": "Water",
 		"food": 1,
@@ -22,6 +24,7 @@
 	},
 	{
 		"name": "Grassland",
+		"vpSeeThrough": {"type": "TERRAIN_GRASS", "value": 1},
 		"influenceCost": 1,
 		"type": "Land",
 		"food": 2,
@@ -48,6 +51,7 @@
     },
 	{
 		"name": "Plains",
+		"vpSeeThrough": {"type": "TERRAIN_PLAINS", "value": 1},
 		"influenceCost": 1,
 		"type": "Land",
 		"food": 1,
@@ -77,6 +81,7 @@
 	},
 	{
 		"name": "Tundra",
+		"vpSeeThrough": {"type": "TERRAIN_TUNDRA", "value": 1},
 		"influenceCost": 2,
 		"type": "Land",
 		"food": 1,
@@ -96,6 +101,7 @@
 	},
 	{
 		"name": "Desert",
+		"vpSeeThrough": {"type": "TERRAIN_DESERT", "value": 1},
 		"influenceCost": 2,
 		"type": "Land",
 		"movementCost": 2,
@@ -113,6 +119,7 @@
 	},
 	{
 		"name": "Lakes",
+		"vpSeeThrough": {"type": "TERRAIN_COAST", "value": 0},
 		"influenceCost": 2,
 		"type": "Water",
 		"food": 2,
@@ -131,6 +138,7 @@
 	},
 	{
 		"name": "Mountain",
+		"vpSeeThrough": {"type": "TERRAIN_MOUNTAIN", "value": 1},
 		"influenceCost": 3,
 		"type": "Land",
 		"impassable": true,
@@ -145,6 +153,7 @@
 	},
 	{
 		"name": "Snow",
+		"vpSeeThrough": {"type": "TERRAIN_SNOW", "value": 1},
 		"influenceCost": 2,
 		"type": "Land",
 		"movementCost": 2,
@@ -165,6 +174,7 @@
 	// Terrain features
 	{
 		"name": "Hill",
+		"vpSeeThrough": {"type": "TERRAIN_HILL", "value": 0},
 		"influenceCost": 1,
 		"type": "TerrainFeature",
 		"production": 2,
@@ -188,6 +198,7 @@
 	},
 	{
 		"name": "Forest",
+		"vpSeeThrough": {"type": "FEATURE_FOREST", "value": 1},
 		"influenceCost": 1,
 		"type": "TerrainFeature",
 		"production": 1,
@@ -213,6 +224,7 @@
 	},
 	{
 		"name": "Jungle",
+		"vpSeeThrough": {"type": "FEATURE_JUNGLE", "value": 1},
 		"influenceCost": 1,
 		"type": "TerrainFeature",
 		"food": 2,
@@ -236,6 +248,7 @@
 	},
 	{
 		"name": "Marsh",
+		"vpSeeThrough": {"type": "FEATURE_MARSH", "value": 0},
 		"influenceCost": 1,
 		"type": "TerrainFeature",
 		"food": -1,
@@ -250,6 +263,7 @@
 	},
 	{
 		"name": "Fallout",
+		"vpSeeThrough": {"type": "FEATURE_FALLOUT", "value": 0},
 		"type": "TerrainFeature",
 		"movementCost": 2,
 		"unbuildable": true,
@@ -261,6 +275,7 @@
 	},
 	{
 		"name": "Oasis",
+		"vpSeeThrough": {"type": "FEATURE_OASIS", "value": 0},
 		"influenceCost": -1,
 		"type": "TerrainFeature",
 		"food": 3,
@@ -285,6 +300,7 @@
 	},
 	{
 		"name": "Flood plains",
+		"vpSeeThrough": {"type": "FEATURE_FLOOD_PLAINS", "value": 0},
 		"influenceCost": -1,
 		"type": "TerrainFeature",
 		"food": 2,
@@ -297,6 +313,7 @@
 	},
 	{
 		"name": "Ice",
+		"vpSeeThrough": {"type": "FEATURE_ICE", "value": 0},
 		"influenceCost": 3,
 		"type": "TerrainFeature",
 		"impassable": true,
@@ -308,6 +325,7 @@
 	},
 	{
 		"name": "Atoll",
+		"vpSeeThrough": {"type": "FEATURE_ATOLL", "value": 1},
 		"influenceCost": -1,
 		"type": "TerrainFeature",
 		"movementCost": 1,
@@ -352,6 +370,7 @@
     // Natural Wonders
 	{
 		"name": "Great Barrier Reef",
+		"vpSeeThrough": {"type": "FEATURE_REEF", "value": 0},
 		"influenceCost": -3,
 		"type": "NaturalWonder",
 		"food": 2,
@@ -371,6 +390,7 @@
 	},
 	{
 		"name": "Old Faithful",
+		"vpSeeThrough": {"type": "FEATURE_GEYSER", "value": 1},
 		"influenceCost": -3,
 		"type": "NaturalWonder",
 		"science": 2,
@@ -387,6 +407,7 @@
 	},
 	{
 		"name": "El Dorado",
+		"vpSeeThrough": {"type": "FEATURE_EL_DORADO", "value": 2},
 		"influenceCost": -3,
 		"type": "NaturalWonder",
 		"culture": 5,
@@ -402,6 +423,7 @@
 	},
 	{ // This will count as "Fresh water" in civ 6
 		"name": "Fountain of Youth",
+		"vpSeeThrough": {"type": "FEATURE_FOUNTAIN_YOUTH", "value": 0},
 		"influenceCost": -3,
 		"type": "NaturalWonder",
 		"overrideStats": true,
@@ -415,6 +437,7 @@
 	},
 	{
 		"name": "Grand Mesa",
+		"vpSeeThrough": {"type": "FEATURE_MESA", "value": 1},
 		"influenceCost": -3,
 		"type": "NaturalWonder",
 		"production": 2,
@@ -431,6 +454,7 @@
 	},
 	{
 		"name": "Mount Fuji",
+		"vpSeeThrough": {"type": "FEATURE_FUJI", "value": 3},
 		"influenceCost": -3,
 		"type": "NaturalWonder",
 		"gold": 2,
@@ -451,6 +475,7 @@
 	},
 	{
 		"name": "Krakatoa",
+		"vpSeeThrough": {"type": "FEATURE_VOLCANO", "value": 3},
 		"influenceCost": -3,
 		"type": "NaturalWonder",
 		"science": 5,
@@ -465,6 +490,7 @@
 	},
 	{ // The original places it on flat grassland (NWCustomPlacement) with a see-through level of 2 (a mountain is 2 as well), so it has no extra line-of-sight elevation here: it counts as the Mountain it turns into
 		"name": "Rock of Gibraltar",
+		"vpSeeThrough": {"type": "FEATURE_GIBRALTAR", "value": 2},
 		"influenceCost": -3,
 		"type": "NaturalWonder",
 		"food": 2,
@@ -480,6 +506,7 @@
 	},
 	{
 		"name": "Cerro de Potosi",
+		"vpSeeThrough": {"type": "FEATURE_POTOSI", "value": 3},
 		"influenceCost": -3,
 		"type": "NaturalWonder",
 		"gold": 10,
@@ -493,6 +520,7 @@
 	},
 	{
 		"name": "Barringer Crater",
+		"vpSeeThrough": {"type": "FEATURE_CRATER", "value": 0},
 		"influenceCost": -3,
 		"type": "NaturalWonder",
 		"gold": 2,
@@ -510,6 +538,7 @@
 	// G&K Wonders
 	{
 		"name": "Mount Kailash",
+		"vpSeeThrough": {"type": "FEATURE_MT_KAILASH", "value": 3},
 		"influenceCost": -3,
 		"type": "NaturalWonder",
 		"faith": 6,
@@ -526,6 +555,7 @@
 	},
 	{
 		"name": "Mount Sinai",
+		"vpSeeThrough": {"type": "FEATURE_MT_SINAI", "value": 3},
 		"influenceCost": -3,
 		"type": "NaturalWonder",
 		"faith": 8,
@@ -542,6 +572,7 @@
 	},
 	{
 		"name": "Sri Pada",
+		"vpSeeThrough": {"type": "FEATURE_SRI_PADA", "value": 3},
 		"influenceCost": -3,
 		"type": "NaturalWonder",
 		"food": 2,
@@ -559,6 +590,7 @@
 	},
 	{
 		"name": "Uluru",
+		"vpSeeThrough": {"type": "FEATURE_ULURU", "value": 1},
 		"influenceCost": -3,
 		"type": "NaturalWonder",
 		"food": 2,
@@ -577,6 +609,7 @@
 	// BNW wonders
 	{
 		"name": "King Solomon's Mines",
+		"vpSeeThrough": {"type": "FEATURE_SOLOMONS_MINES", "value": 0},
 		"influenceCost": -3,
 		"type": "NaturalWonder",
 		"production": 6,
@@ -591,6 +624,7 @@
 	},
 	{// Despite being a lake, it cannot be sailed on. Unlike the mountain-like wonders it has no SeeThrough value in the XML, so it does not block line of sight.
 		"name": "Lake Victoria",
+		"vpSeeThrough": {"type": "FEATURE_LAKE_VICTORIA", "value": 0},
 		"influenceCost": -3,
 		"type": "NaturalWonder",
 		"food": 6,
@@ -604,6 +638,7 @@
 	},
 	{
 		"name": "Mount Kilimanjaro",
+		"vpSeeThrough": {"type": "FEATURE_KILIMANJARO", "value": 3},
 		"influenceCost": -3,
 		"type": "NaturalWonder",
 		"food": 3,

@@ -15,6 +15,12 @@ import com.unciv.ui.screens.civilopediascreen.FormattedLine
 import yairm210.purity.annotations.Cache
 import yairm210.purity.annotations.Readonly
 
+/** Raw database identity and SeeThrough value; these are not the computed VP plot see-through level. */
+class VpSeeThrough {
+    var type: String = ""
+    var value: Int = 0
+}
+
 class Terrain : RulesetStatsObject() {
 
     lateinit var type: TerrainType
@@ -50,6 +56,9 @@ class Terrain : RulesetStatsObject() {
      *  `INFLUENCE_MOUNTAIN_COST` for the mountain). The terrains, features and natural wonder of a tile are summed, then the step is held within 1..3.
      *  For a tile whose base terrain is a mountain (an `Occurs in chains` terrain) only the base terrain counts. */
     var influenceCost = 0
+
+    /** Raw VP Terrains.SeeThrough or Features.SeeThrough and its source Type; null means no verified row. */
+    var vpSeeThrough: VpSeeThrough? = null
 
     @Transient
     var damagePerTurn = 0

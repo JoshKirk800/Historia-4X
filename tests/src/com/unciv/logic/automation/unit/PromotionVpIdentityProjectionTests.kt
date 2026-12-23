@@ -209,8 +209,18 @@ class PromotionVpIdentityProjectionTests {
         assertEquals(listOf(25), promotions.getValue("Cover I").vpTypes!!.map { it.rangedDefenseMod })
         assertEquals(PromotionProjection.Value(0), candidate("roughFromPercent", promotions.getValue("Barrage I")))
         assertTrue(candidate("roughFromPercent", promotions.getValue("Woodsman")) is PromotionProjection.Unprojectable)
-        // not a Vox Populi promotion of this name: stays closed
-        assertEquals(null, promotions.getValue("Charge").vpTypes)
-        assertTrue(candidate("extraXpOnKill", promotions.getValue("Charge")) is PromotionProjection.Unprojectable)
+        // BNW UnitPromotions.Type identifies Charge even though VP renamed that row.
+        assertEquals(listOf("PROMOTION_CHARGE"), promotions.getValue("Charge").vpTypes!!.map { it.type })
+        assertEquals(PromotionProjection.Value(0), candidate("extraXpOnKill", promotions.getValue("Charge")))
+        assertEquals(listOf("PROMOTION_BOARDED_1"), promotions.getValue("Boarded I").vpTypes!!.map { it.type })
+        assertEquals(listOf("PROMOTION_FOREIGN_LANDS", "PROMOTION_FREE_PILLAGE_MOVES"),
+            promotions.getValue("Pictish Courage").vpTypes!!.map { it.type })
+        // VP's Fountain promotion uses a different ownership condition and healing effect.
+        assertEquals(null, promotions.getValue("Rejuvenation").vpTypes)
+        // No VP identity has been established for the barbarian-only synthetic rule.
+        assertEquals(null, promotions.getValue("Unable to pillage tiles").vpTypes)
+        assertTrue(candidate("extraXpOnKill", promotions.getValue("Unable to pillage tiles")) is PromotionProjection.Unprojectable)
+        // VP Unit_FreePromotions for UNIT_BARBARIAN_SPEARMAN is formation, not the unrelated Skirmisher's ranged promotions.
+        assertEquals(listOf("PROMOTION_FORMATION_1"), game.ruleset.units.getValue("Marauder").vpFreePromotions!!.map { it.type })
     }
 }

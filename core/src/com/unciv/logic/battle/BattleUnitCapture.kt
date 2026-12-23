@@ -83,7 +83,7 @@ object BattleUnitCapture {
 
     /**
      *  CvUnitCombat (V:CvUnitCombat.cpp:251-258) with CvUnit::GetCaptureChance in the MOD_BALANCE_VP branch (V:CvUnit.cpp:6790-6840): the melee attacker with CaptureDefeatedEnemy captures the unit
-     *  it kills, of its domain and outside a city, when the killed unit's enemies fill at least half the tiles around it that it could enter (a roll against 100, so always).
+     *  it kills, of its domain (the CvPlot::isCity() exclusion needs no code: a melee attack on a city tile is a fight against the city), when the killed unit's enemies fill at least half the tiles around it that it could enter (a roll against 100, so always).
      *  The fixed CaptureDefeatedEnemyChance column of VP has no promotion in the ruleset and is not read.
      */
     @Readonly
@@ -92,7 +92,6 @@ object BattleUnitCapture {
         if (!attacker.isMelee() || !attacker.unit.hasUnique(UniqueType.CaptureSurroundedEnemy)) return false
         val domainIsWater = defender.unit.baseUnit.isWaterUnit
         if (attacker.unit.baseUnit.isWaterUnit != domainIsWater) return false
-        if (attackedTile.isCityCenter()) return false
 
         var enterable = 0
         var enemies = 0

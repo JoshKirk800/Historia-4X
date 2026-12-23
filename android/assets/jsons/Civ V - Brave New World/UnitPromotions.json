@@ -268,6 +268,7 @@
 	},
 	{
 		"name": "Charge",
+		"vpTypes": [{"type": "PROMOTION_CHARGE"}],
 		"prerequisites": ["Shock II","Drill II"],
 		"uniques": ["[+33]% Strength <vs [Wounded] units>", "[+200]% weight to this choice for AI decisions"],
 		"unitTypes": ["Mounted","Armored"],
@@ -342,6 +343,7 @@
 	},
 	{
 		"name": "Medic",
+		"vpTypes": [{"type": "PROMOTION_MEDIC"}],
 		"prerequisites": ["Shock I", "Drill I", "Scouting II", "Survivalism II"],
 		"uniques": ["All adjacent units heal [+5] HP when healing", "[-50]% weight to this choice for AI decisions"],
 		"unitTypes": ["Sword","Gunpowder","Mounted","Scout"],
@@ -443,26 +445,32 @@
 	// Water melee
 	{
 		"name": "Boarded I",
+		"vpTypes": [{"type": "PROMOTION_BOARDED_1"}],
 		"uniques": ["Unavailable", "[-2] Movement", "VP plague ID [1] priority [0] duration [1]"]
 	},
 	{
 		"name": "Boarded II",
+		"vpTypes": [{"type": "PROMOTION_BOARDED_2"}],
 		"uniques": ["Unavailable", "[-4] Movement", "VP plague ID [1] priority [1] duration [1]"]
 	},
 	{
 		"name": "Dazed",
+		"vpTypes": [{"type": "PROMOTION_DAZED"}],
 		"uniques": ["Unavailable", "[-15]% Strength", "VP plague ID [2] priority [0] duration [5]"]
 	},
 	{
 		"name": "On Fire",
+		"vpTypes": [{"type": "PROMOTION_ON_FIRE"}],
 		"uniques": ["Unavailable", "[+20]% damage taken", "VP plague ID [4] priority [0] duration [1]"]
 	},
 	{
 		"name": "Maimed",
+		"vpTypes": [{"type": "PROMOTION_MAIMED"}],
 		"uniques": ["Unavailable", "[-1] Movement", "VP plague ID [5] priority [0] duration [1]"]
 	},
 	{
 		"name": "Prisoners of War",
+		"vpTypes": [{"type": "PROMOTION_PRISONERS_OF_WAR"}],
 		"uniques": ["Unavailable", "Can build [All] improvements at a [-50]% rate", "VP plague ID [3] priority [0] duration [50]"]
 	},
 	{
@@ -501,6 +509,7 @@
 
 	{
 		"name": "Coastal Raider I",
+		"vpTypes": [{"type": "PROMOTION_COASTAL_RAIDER_1"}],
 		"uniques": ["[+20]% Strength <vs cities>", "Earn [33]% of the damage done to [City] units as [Gold]"],
 		"unitTypes": ["Melee Water"],
         "column": 12,
@@ -508,6 +517,7 @@
 	},
 	{
 		"name": "Coastal Raider II",
+		"vpTypes": [{"type": "PROMOTION_COASTAL_RAIDER_2"}],
 		"prerequisites": ["Coastal Raider I"],
 		"uniques": ["[+20]% Strength <vs cities>", "Earn [33]% of the damage done to [City] units as [Gold]"],
 		"unitTypes": ["Melee Water"],
@@ -516,6 +526,7 @@
 	},
 	{
 		"name": "Coastal Raider III",
+		"vpTypes": [{"type": "PROMOTION_COASTAL_RAIDER_3"}],
 		"prerequisites": ["Coastal Raider II"],
 		"uniques": ["[+20]% Strength <vs cities>", "Earn [34]% of the damage done to [City] units as [Gold]"],
 		"unitTypes": ["Melee Water"],
@@ -524,6 +535,7 @@
 	},
 	{
 		"name": "Landing Party",
+		"vpTypes": [{"type": "PROMOTION_AMPHIBIOUS"}],
 		"uniques": ["Eliminates combat penalty for attacking across a coast"],
 		"unitTypes": ["Melee Water"],
         "column": 12,
@@ -602,6 +614,7 @@
 	// Submarine
 	{
 		"name": "Wolfpack I",
+		"vpTypes": [{"type": "PROMOTION_WOLFPACK_1"}],
 		"uniques": ["[+25]% Strength <when attacking>"],
 		"unitTypes": ["Submarine"],
         "column": 14,
@@ -609,6 +622,7 @@
 	},
 	{
 		"name": "Wolfpack II",
+		"vpTypes": [{"type": "PROMOTION_WOLFPACK_2"}],
 		"prerequisites": ["Wolfpack I"],
 		"uniques": ["[+25]% Strength <when attacking>"],
 		"unitTypes": ["Submarine"],
@@ -617,6 +631,7 @@
 	},
 	{
 		"name": "Wolfpack III",
+		"vpTypes": [{"type": "PROMOTION_WOLFPACK_3"}],
 		"prerequisites": ["Wolfpack II"],
 		"uniques": ["[+25]% Strength <when attacking>"],
 		"unitTypes": ["Submarine"],
@@ -751,6 +766,7 @@
 	// Aircraft
 	{
 		"name": "Interception I",
+		"vpTypes": [{"type": "PROMOTION_INTERCEPTION_1"}],
 		"uniques": ["[+33]% Damage when intercepting"],
 		"unitTypes": ["Fighter"],
         "column": 18,
@@ -758,6 +774,7 @@
 	},
 	{
 		"name": "Interception II",
+		"vpTypes": [{"type": "PROMOTION_INTERCEPTION_2"}],
 		"prerequisites": ["Interception I"],
 		"uniques": ["[+33]% Damage when intercepting"],
 		"unitTypes": ["Fighter"],
@@ -766,6 +783,7 @@
 	},
 	{
 		"name": "Interception III",
+		"vpTypes": [{"type": "PROMOTION_INTERCEPTION_3"}],
 		"prerequisites": ["Interception II"],
 		"uniques": ["[+34]% Damage when intercepting"],
 		"unitTypes": ["Fighter"],
@@ -832,6 +850,7 @@
 
 	{
 		"name": "Sortie",
+		"vpTypes": [{"type": "PROMOTION_SORTIE"}],
 		"prerequisites": ["Interception II", "Dogfighting II"],
 		"uniques": ["[1] extra interceptions may be made per turn", "[-100]% weight to this choice for AI decisions"],
 		"unitTypes": ["Fighter"],
@@ -1126,18 +1145,22 @@
 	},
 	{
 		"name": "Slinger Withdraw", // only for Slinger and subsequent upgrades
+		"vpTypes": [{"type": "PROMOTION_WITHDRAW_BEFORE_MELEE"}],
 		"uniques": ["Withdraws before melee combat <with [80]% chance>"]
 	},
 	{
 		"name": "Ignore terrain cost",
+		"vpTypes": [{"type": "PROMOTION_IGNORE_TERRAIN_COST"}],
 		"uniques": ["Ignores terrain cost"]
 	},
 	{
 		"name": "Pictish Courage", // only for Pictish Warrior and subsequent upgrades
+		"vpTypes": [{"type": "PROMOTION_FOREIGN_LANDS"}, {"type": "PROMOTION_FREE_PILLAGE_MOVES"}],
 		"uniques": ["No movement cost to pillage", "[+20]% Strength <when fighting in [Foreign Land] tiles>"]
 	},
 	{
 		"name": "Home Sweet Home", // only for Mehal Sefari and subsequent upgrades
+		"vpTypes": [{"type": "PROMOTION_DEFEND_NEAR_CAPITAL"}],
 		"uniques": ["[+30]% Strength decreasing with distance from the capital"]
 	},
     {
@@ -1146,38 +1169,47 @@
     },
 	{
 		"name": "[Mohawk Warrior] ability",
+		"vpTypes": [{"type": "PROMOTION_MOHAWK"}],
 		"uniques": ["[+33]% Strength <when fighting in [Forest] tiles>", "[+33]% Strength <when fighting in [Jungle] tiles>"]
 	},
 	{
 		"name": "[Jaguar] ability",
+		"vpTypes": [{"type": "PROMOTION_JAGUAR"}, {"type": "PROMOTION_PARTIAL_HEAL_IF_DESTROY_ENEMY"}],
 		"uniques": ["[+33]% Strength <when fighting in [Forest] tiles>", "[+33]% Strength <when fighting in [Jungle] tiles>", "Heals [25] damage if it kills a unit"]
 	},
 	{
 		"name": "[Persian Immortal] ability",
+		"vpTypes": [{"type": "PROMOTION_FASTER_HEAL"}],
 		"uniques": ["[+10] HP when healing"]
 	},
 	{
 		"name": "[Conquistador] ability",
+		"vpTypes": [{"type": "PROMOTION_DEFENSIVE_EMBARKATION"}],
 		"uniques": ["[+100]% Strength <when defending> <when [Embarked]>"]
 	},
 	{
 		"name": "[Janissary] ability",
+		"vpTypes": [{"type": "PROMOTION_HEAL_IF_DESTROY_ENEMY"}, {"type": "PROMOTION_ATTACK_BONUS"}],
 		"uniques": ["Heals [50] damage if it kills a non-Barbarian unit", "[+25]% Strength <when attacking>"]
 	},
 	{
 		"name": "[Sipahi] ability",
+		"vpTypes": [{"type": "PROMOTION_FREE_PILLAGE_MOVES"}],
 		"uniques": ["No movement cost to pillage"]
 	},
 	{
 		"name": "[Cossack] ability",
+		"vpTypes": [{"type": "PROMOTION_STRONGER_VS_DAMAGED"}],
 		"uniques": ["[+33]% Strength <vs [Wounded] units>"]
 	},
 	{
 		"name": "[Hussar] ability",
+		"vpTypes": [{"type": "PROMOTION_FLANK_ATTACK_BONUS"}],
 		"uniques": ["[+50]% to Flank Attack bonuses"]
 	},
 	{
 		"name": "[Norwegian Ski Infantry] ability",
+		"vpTypes": [{"type": "PROMOTION_SKI_INFANTRY"}],
 		"uniques": ["[+25]% Strength <when fighting in [Snow] tiles>",
 			"[+25]% Strength <when fighting in [Tundra] tiles>",
 			"[+25]% Strength <when fighting in [Hill] tiles>",
@@ -1187,18 +1219,22 @@
 	},
 	{
 		"name": "[Hakkapeliitta] ability",
+		"vpTypes": [{"type": "PROMOTION_MOVEMENT_TO_GENERAL"}, {"type": "PROMOTION_GENERAL_STACKING"}],
 		"uniques": ["Transfer Movement to [Great General]", "[+15]% Strength <when stacked with a [Great General] unit>"]
 	},
 	{
 		"name": "[Zero] ability",
+		"vpTypes": [{"type": "PROMOTION_ANTI_FIGHTER"}],
 		"uniques": ["[+33]% Strength <vs [Fighter] units>"]
 	},
 	{
 		"name": "[Chu-Ko-Nu] ability",
+		"vpTypes": [{"type": "PROMOTION_SECOND_ATTACK"}, {"type": "PROMOTION_CAN_MOVE_AFTER_ATTACKING"}],
 		"uniques": ["[1] additional attacks per turn", "Can move after attacking"]
 	},
 	{
 		"name": "[Privateer] ability",
+		"vpTypes": [{"type": "PROMOTION_PRIZE_SHIPS"}],
 		"uniques": ["May capture killed [Water] units"]
 	},
 	{
@@ -1228,10 +1264,12 @@
 	},
 	{
 		"name": "Ambition",
+		"vpTypes": [{"type": "PROMOTION_AMBITION"}],
 		"uniques": ["[+50]% Strength <when attacking>", "[-20]% Strength <when defending>"]
 	},
 	{
 		"name": "Restlessness",
+		"vpTypes": [{"type": "PROMOTION_RESTLESSNESS"}],
 		"uniques": ["[+1] Movement", "[1] additional attacks per turn", "Can move after attacking"]
 	},
 	{
@@ -1246,6 +1284,7 @@
 	},
 	{
 		"name": "Evil Spirits",
+		"vpTypes": [{"type": "PROMOTION_EVIL_SPIRITS"}],
 		"uniques": ["[-10]% Strength <when attacking>", "[-30]% Strength <when defending>"]
 	},
 	{

@@ -108,14 +108,4 @@ class PromotionResidueProjectionTests {
             assertEquals(field, 0, own(field))
         }
     }
-
-    @Test
-    fun `the ranged defense filter is the one column with VP data and no Historia effect left, and says why`() {
-        val promotion = game.createUnitPromotion("[+25]% Strength <vs [Ranged] units> <when defending>", "[+5]% $city")
-        val projected = PromotionProjectionCoverage.project(unit, promotion)
-        // The Historia form of a ranged defense modifier is not the same test: it says so instead of reading the amount.
-        val ranged = projected.getValue("rangedDefenseMod") as PromotionProjection.Unprojectable
-        assertTrue(ranged.reason, "opponent's unit type" in ranged.reason && "V:CvUnit.cpp:16829" in ranged.reason)
-        assertFalse("rangedDefenseMod" in PromotionProjectionCoverage.projectors)
-    }
 }

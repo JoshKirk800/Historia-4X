@@ -80,6 +80,8 @@ class PromotionPairAdmissionTests {
         for (field in listOf("baseMoves", "visibilityRange", "level", "terrains", "features", "terrains.movementCost", "features.movementCost"))
             assertFalse(field, field in live)
         assertFalse(pair.admitted)
-        assertTrue("extraXpOnKill" in live)
+        // Woodsman is identified: its zero columns project and its RoughFromMod row (10) is a value Historia has no effect for
+        assertTrue("roughFromPercent" in live)
+        assertFalse("extraXpOnKill" in live)
     }
 }

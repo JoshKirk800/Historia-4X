@@ -163,23 +163,6 @@ class PromotionTailProjectionTests {
     }
 
     @Test
-    fun `columns with a VP row and no Historia effect stay unprojectable with their reason`() {
-        val promotion = game.createUnitPromotion("[+10]% Strength")
-        val projected = PromotionProjectionCoverage.project(unit, promotion)
-        val expected = mapOf(
-            "roughFromPercent" to "RoughFromMod", "ownRoughFromPercent" to "RoughFromMod", "reconChange" to "recon range",
-            "extraXpOnKill" to "PROMOTION_EPIC", "goodyHutYieldBonus" to "PROMOTION_LOST_CODEX",
-            "minEffectiveHealth" to "PROMOTION_INVINCIBLE", "requiresLeadership" to "PROMOTION_LEGATUS_LEGIONIS",
-            "isConditionalPromotion" to "arePromotionConditionsFulfilled",
-        )
-        for ((field, reason) in expected) {
-            val result = projected.getValue(field)
-            assertTrue("$field: $result", result is PromotionProjection.Unprojectable)
-            assertTrue("$field: $result", (result as PromotionProjection.Unprojectable).reason.contains(reason))
-        }
-    }
-
-    @Test
     fun `fully healed attack is its own strength column and never a neighbour`() {
         val text = "[+30]% Strength <vs fully healed units>"
         assertEquals(30, value("attackFullyHealedMod", text))

@@ -34,8 +34,8 @@ class GreatWorkRulesetTests {
             }.name
         })
         assertTrue(withoutCreator.filter { it.archaeologyOnly }.all { it.type == GreatWorkType.Literature })
-        assertEquals(15, withoutCreator.count { it.archaeologyOnly })
-        assertEquals(30, withoutCreator.count { it.type == GreatWorkType.Artifact })
+        assertEquals(16, withoutCreator.count { it.archaeologyOnly })   // the 15 of the original and Genesis
+        assertEquals(30 + 17, withoutCreator.count { it.type == GreatWorkType.Artifact })   // the 17 Egyptian sarcophagi of Vox Populi come to the 30
     }
 
     @Test

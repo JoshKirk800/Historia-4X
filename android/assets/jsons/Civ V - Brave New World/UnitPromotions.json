@@ -21,9 +21,14 @@
 			"[+10]% Strength <vs units at or below half health>"
 		],
 		"unitTypes": [
-			"Siege",
 			"Archery",
-			"Ranged Gunpowder"
+			"Ranged Gunpowder",
+			"Gunpowder",
+			"Mounted",
+			"Helicopter"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_ARCHER"
 		],
 		"row": 1,
 		"column": 1
@@ -39,9 +44,14 @@
 			"[+10]% Strength <vs units at or below half health>"
 		],
 		"unitTypes": [
-			"Siege",
 			"Archery",
-			"Ranged Gunpowder"
+			"Ranged Gunpowder",
+			"Gunpowder",
+			"Mounted",
+			"Helicopter"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_ARCHER"
 		],
 		"row": 2,
 		"column": 1
@@ -57,9 +67,14 @@
 			"[+10]% Strength <vs units at or below half health>"
 		],
 		"unitTypes": [
-			"Siege",
 			"Archery",
-			"Ranged Gunpowder"
+			"Ranged Gunpowder",
+			"Gunpowder",
+			"Mounted",
+			"Helicopter"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_ARCHER"
 		],
 		"row": 3,
 		"column": 1
@@ -73,9 +88,14 @@
 			"[+10]% Strength <vs units above half health>"
 		],
 		"unitTypes": [
-			"Siege",
 			"Archery",
-			"Ranged Gunpowder"
+			"Ranged Gunpowder",
+			"Gunpowder",
+			"Mounted",
+			"Helicopter"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_ARCHER"
 		],
 		"row": 1,
 		"column": 2
@@ -91,9 +111,14 @@
 			"[+10]% Strength <vs units above half health>"
 		],
 		"unitTypes": [
-			"Siege",
 			"Archery",
-			"Ranged Gunpowder"
+			"Ranged Gunpowder",
+			"Gunpowder",
+			"Mounted",
+			"Helicopter"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_ARCHER"
 		],
 		"row": 2,
 		"column": 2
@@ -109,9 +134,14 @@
 			"[+10]% Strength <vs units above half health>"
 		],
 		"unitTypes": [
-			"Siege",
 			"Archery",
-			"Ranged Gunpowder"
+			"Ranged Gunpowder",
+			"Gunpowder",
+			"Mounted",
+			"Helicopter"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_ARCHER"
 		],
 		"row": 3,
 		"column": 2
@@ -123,6 +153,7 @@
 		"prerequisites": ["Siege II (Land)"],
 		"uniques": ["[+50]% Strength <vs cities> <when attacking>", "[+50]% Strength when attacking fortified units"],
 		"unitTypes": ["Siege"],
+		"vpUnitCombats": ["UNITCOMBAT_SIEGE"],
         "column": 3,
         "row": 1
 	},
@@ -141,7 +172,14 @@
 		"unitTypes": [
 			"Archery",
 			"Ranged Gunpowder",
-			"Siege"
+			"Siege",
+			"Gunpowder",
+			"Mounted",
+			"Helicopter"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_ARCHER",
+			"UNITCOMBAT_SIEGE"
 		],
 		"row": 3,
 		"column": 3
@@ -166,6 +204,12 @@
 			"Mounted",
 			"Armored"
 		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_ARMOR",
+			"UNITCOMBAT_GUN",
+			"UNITCOMBAT_MELEE",
+			"UNITCOMBAT_MOUNTED"
+		],
 		"row": 1,
 		"column": 4
 	},
@@ -184,6 +228,12 @@
 			"Gunpowder",
 			"Mounted",
 			"Armored"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_ARMOR",
+			"UNITCOMBAT_GUN",
+			"UNITCOMBAT_MELEE",
+			"UNITCOMBAT_MOUNTED"
 		],
 		"row": 2,
 		"column": 4
@@ -204,6 +254,12 @@
 			"Mounted",
 			"Armored"
 		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_ARMOR",
+			"UNITCOMBAT_GUN",
+			"UNITCOMBAT_MELEE",
+			"UNITCOMBAT_MOUNTED"
+		],
 		"row": 3,
 		"column": 4
 	},
@@ -220,6 +276,12 @@
 			"Gunpowder",
 			"Mounted",
 			"Armored"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_ARMOR",
+			"UNITCOMBAT_GUN",
+			"UNITCOMBAT_MELEE",
+			"UNITCOMBAT_MOUNTED"
 		],
 		"row": 1,
 		"column": 5
@@ -240,6 +302,12 @@
 			"Mounted",
 			"Armored"
 		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_ARMOR",
+			"UNITCOMBAT_GUN",
+			"UNITCOMBAT_MELEE",
+			"UNITCOMBAT_MOUNTED"
+		],
 		"row": 2,
 		"column": 5
 	},
@@ -259,6 +327,12 @@
 			"Mounted",
 			"Armored"
 		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_ARMOR",
+			"UNITCOMBAT_GUN",
+			"UNITCOMBAT_MELEE",
+			"UNITCOMBAT_MOUNTED"
+		],
 		"row": 3,
 		"column": 5
 	},
@@ -268,6 +342,7 @@
 		"prerequisites": ["Shock II","Drill II"],
 		"uniques": ["[+33]% Strength <vs [Wounded] units>", "[+200]% weight to this choice for AI decisions"],
 		"unitTypes": ["Mounted","Armored"],
+		"vpUnitCombats": ["UNITCOMBAT_ARMOR","UNITCOMBAT_MOUNTED"],
         "column": 6,
         "row": 2
 	},
@@ -277,6 +352,7 @@
 		"prerequisites": ["Drill II", "Buffalo Loins"],
 		"uniques": ["[-10]% Strength", "[+100]% Strength <vs cities> <when attacking>"],
 		"unitTypes": ["Sword","Gunpowder"],
+		"vpUnitCombats": ["UNITCOMBAT_GUN","UNITCOMBAT_MELEE"],
         "column": 6,
         "row": 3
 	},
@@ -296,6 +372,12 @@
 			"Mounted",
 			"Armored"
 		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_ARMOR",
+			"UNITCOMBAT_GUN",
+			"UNITCOMBAT_MELEE",
+			"UNITCOMBAT_MOUNTED"
+		],
 		"row": 2,
 		"column": 7
 	},
@@ -303,9 +385,10 @@
 	{
 		"name": "Blitz",
 		"vpTypes": [{"type": "PROMOTION_BLITZ"}],
-		"prerequisites": ["Shock III","Drill III"],
+		"prerequisites": ["Drill III","Boarding Party III","Buffalo Loins"],
 		"uniques": ["[1] additional attacks per turn", "Can move after attacking"],
-		"unitTypes": ["Sword","Gunpowder","Mounted","Armored"],
+		"unitTypes": ["Sword","Gunpowder","Mounted","Armored","Melee Water"],
+		"vpUnitCombats": ["UNITCOMBAT_ARMOR","UNITCOMBAT_GUN","UNITCOMBAT_MELEE","UNITCOMBAT_MOUNTED","UNITCOMBAT_NAVALMELEE"],
         "column": 6,
         "row": 4
 	},
@@ -315,6 +398,7 @@
 		"prerequisites": ["Shock III","Drill III"],
 		"uniques": ["Double movement in [Forest]","Double movement in [Jungle]","[+10]% Strength <when fighting from rough ground>"],
 		"unitTypes": ["Sword","Gunpowder"],
+		"vpUnitCombats": ["UNITCOMBAT_GUN","UNITCOMBAT_MELEE"],
         "column": 6,
         "row": 5
 	},
@@ -334,6 +418,10 @@
 			"Sword",
 			"Gunpowder"
 		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_GUN",
+			"UNITCOMBAT_MELEE"
+		],
 		"row": 1,
 		"column": 6
 	},
@@ -342,7 +430,8 @@
 		"vpTypes": [{"type": "PROMOTION_MEDIC"}],
 		"prerequisites": ["Shock II", "Survivalism II", "Barrage I", "Trailblazer II", "Boarding Party II"],
 		"uniques": ["Units on this tile heal [5] HP when healing", "All adjacent units heal [+5] HP when healing", "[-50]% weight to this choice for AI decisions"],
-		"unitTypes": ["Sword","Gunpowder","Mounted","Scout","Archery","Ranged Gunpowder","Melee Water"],
+		"unitTypes": ["Sword","Gunpowder","Mounted","Scout","Archery","Ranged Gunpowder","Melee Water","Helicopter"],
+		"vpUnitCombats": ["UNITCOMBAT_ARCHER","UNITCOMBAT_GUN","UNITCOMBAT_MELEE","UNITCOMBAT_MOUNTED","UNITCOMBAT_NAVALMELEE","UNITCOMBAT_RECON"],
         "column": 10, // after scout base
         "row": 1
 	},
@@ -351,7 +440,8 @@
 		"vpTypes": [{"type": "PROMOTION_MEDIC_II"}],
 		"prerequisites": ["Medic I"],
 		"uniques": ["[+5] HP when healing <in [Neutral or enemy healing territory] tiles>", "Units on this tile heal [5] HP when healing", "All adjacent units heal [+5] HP when healing"],
-		"unitTypes": ["Sword","Gunpowder","Mounted","Scout","Archery","Ranged Gunpowder","Melee Water"],
+		"unitTypes": ["Sword","Gunpowder","Mounted","Scout","Archery","Ranged Gunpowder","Melee Water","Helicopter"],
+		"vpUnitCombats": ["UNITCOMBAT_ARCHER","UNITCOMBAT_GUN","UNITCOMBAT_MELEE","UNITCOMBAT_MOUNTED","UNITCOMBAT_NAVALMELEE","UNITCOMBAT_RECON"],
         "column": 10,
         "row": 2
 	},
@@ -369,7 +459,12 @@
 			"[+1] Sight <when [Embarked]>"
 		],
 		"unitTypes": [
-			"Scout"
+			"Scout",
+			"Mounted",
+			"Gunpowder"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_RECON"
 		],
 		"row": 1,
 		"column": 8
@@ -384,7 +479,12 @@
 			"[+1] Movement"
 		],
 		"unitTypes": [
-			"Scout"
+			"Scout",
+			"Mounted",
+			"Gunpowder"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_RECON"
 		],
 		"row": 2,
 		"column": 8
@@ -406,7 +506,12 @@
 			"[+5] HP when healing <in [Neutral or enemy healing territory] tiles>"
 		],
 		"unitTypes": [
-			"Scout"
+			"Scout",
+			"Mounted",
+			"Gunpowder"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_RECON"
 		],
 		"row": 1,
 		"column": 9
@@ -422,7 +527,12 @@
 			"[+5] HP when healing <in [Neutral or enemy healing territory] tiles>"
 		],
 		"unitTypes": [
-			"Scout"
+			"Scout",
+			"Mounted",
+			"Gunpowder"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_RECON"
 		],
 		"row": 2,
 		"column": 9
@@ -432,7 +542,8 @@
 		"vpTypes": [{"type": "PROMOTION_SURVIVALISM_3"}],
 		"prerequisites": ["Survivalism II"],
 		"uniques": ["No movement cost to pillage", "[10] HP healed per turn from VP promotion"],
-		"unitTypes": ["Scout"],
+		"unitTypes": ["Scout","Mounted","Gunpowder"],
+		"vpUnitCombats": ["UNITCOMBAT_RECON"],
         "column": 9,
         "row": 3
 	},
@@ -474,13 +585,15 @@
 		"vpTypes": [{"type": "PROMOTION_INDOMITABLE"}],
 		"prerequisites": ["Targeting III", "Torpedo III"],
 		"uniques": ["[+25]% Strength <when defending>", "Blocks VP promotion [Boarded I]", "Blocks VP promotion [Boarded II]"],
-		"unitTypes": ["Ranged Water", "Submarine"]
+		"unitTypes": ["Ranged Water","Submarine"],
+		"vpUnitCombats": ["UNITCOMBAT_NAVALRANGED","UNITCOMBAT_SUBMARINE"]
 	},
 	{
 		"name": "Boarding Party I",
 		"vpTypes": [{"type": "PROMOTION_BOARDING_PARTY_1"}],
 		"uniques": ["[+15]% Strength", "Inflicts VP plague [Boarded I] on [Water] units with a [100]% chance"],
 		"unitTypes": ["Melee Water"],
+		"vpUnitCombats": ["UNITCOMBAT_NAVALMELEE"],
         "column": 11,
         "row": 1
 	},
@@ -490,6 +603,7 @@
 		"prerequisites": ["Boarding Party I"],
 		"uniques": ["[+15]% Strength", "Blocks VP promotion [Boarded I]", "Blocks VP promotion [Boarded II]"],
 		"unitTypes": ["Melee Water"],
+		"vpUnitCombats": ["UNITCOMBAT_NAVALMELEE"],
         "column": 11,
         "row": 2
 	},
@@ -499,6 +613,7 @@
 		"prerequisites": ["Boarding Party II"],
 		"uniques": ["[+15]% Strength", "Inflicts VP plague [Boarded II] on [Water] units with a [100]% chance"],
 		"unitTypes": ["Melee Water"],
+		"vpUnitCombats": ["UNITCOMBAT_NAVALMELEE"],
         "column": 11,
         "row": 3
 	},
@@ -508,6 +623,7 @@
 		"vpTypes": [{"type": "PROMOTION_COASTAL_RAIDER_1"}],
 		"uniques": ["[+20]% Strength <vs cities>", "Earn [33]% of the damage done to [City] units as [Gold]"],
 		"unitTypes": ["Melee Water"],
+		"vpUnitCombats": ["UNITCOMBAT_NAVALMELEE"],
         "column": 12,
         "row": 1
 	},
@@ -517,6 +633,7 @@
 		"prerequisites": ["Coastal Raider I"],
 		"uniques": ["[+20]% Strength <vs cities>", "Earn [33]% of the damage done to [City] units as [Gold]"],
 		"unitTypes": ["Melee Water"],
+		"vpUnitCombats": ["UNITCOMBAT_NAVALMELEE"],
         "column": 12,
         "row": 2
 	},
@@ -526,6 +643,7 @@
 		"prerequisites": ["Coastal Raider II"],
 		"uniques": ["[+20]% Strength <vs cities>", "Earn [34]% of the damage done to [City] units as [Gold]"],
 		"unitTypes": ["Melee Water"],
+		"vpUnitCombats": ["UNITCOMBAT_NAVALMELEE"],
         "column": 12,
         "row": 3
 	},
@@ -533,7 +651,8 @@
 		"name": "Landing Party",
 		"vpTypes": [{"type": "PROMOTION_AMPHIBIOUS"}],
 		"uniques": ["Eliminates combat penalty for attacking across a coast"],
-		"unitTypes": ["Melee Water"],
+		"unitTypes": ["Gunpowder","Sword"],
+		"vpUnitCombats": ["UNITCOMBAT_GUN","UNITCOMBAT_MELEE"],
         "column": 12,
         "row": 5
 	},
@@ -549,6 +668,9 @@
 		],
 		"unitTypes": [
 			"Ranged Water"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_NAVALRANGED"
 		],
 		"row": 1,
 		"column": 13
@@ -567,6 +689,9 @@
 		"unitTypes": [
 			"Ranged Water"
 		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_NAVALRANGED"
+		],
 		"row": 2,
 		"column": 13
 	},
@@ -584,6 +709,9 @@
 		"unitTypes": [
 			"Ranged Water"
 		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_NAVALRANGED"
+		],
 		"row": 3,
 		"column": 13
 	},
@@ -594,14 +722,16 @@
 		"vpTypes": [{"type": "PROMOTION_SPLASH_1"}],
 		"prerequisites": ["Field II", "Targeting III"],
 		"uniques": ["[5] splash damage from VP promotion"],
-		"unitTypes": ["Ranged Water", "Siege"]
+		"unitTypes": ["Ranged Water","Siege"],
+		"vpUnitCombats": ["UNITCOMBAT_NAVALRANGED","UNITCOMBAT_SIEGE"]
 	},
 	{
 		"name": "Splash II",
 		"vpTypes": [{"type": "PROMOTION_SPLASH_2"}],
 		"prerequisites": ["Splash I"],
 		"uniques": ["[5] splash damage from VP promotion"],
-		"unitTypes": ["Ranged Water", "Siege"]
+		"unitTypes": ["Ranged Water","Siege"],
+		"vpUnitCombats": ["UNITCOMBAT_NAVALRANGED","UNITCOMBAT_SIEGE"]
 	},
 
 	// Submarine
@@ -610,6 +740,7 @@
 		"vpTypes": [{"type": "PROMOTION_WOLFPACK_1"}],
 		"uniques": ["[+25]% Strength <when attacking>"],
 		"unitTypes": ["Submarine"],
+		"vpUnitCombats": ["UNITCOMBAT_SUBMARINE"],
         "column": 14,
         "row": 1
 	},
@@ -619,6 +750,7 @@
 		"prerequisites": ["Wolfpack I"],
 		"uniques": ["[+25]% Strength <when attacking>"],
 		"unitTypes": ["Submarine"],
+		"vpUnitCombats": ["UNITCOMBAT_SUBMARINE"],
         "column": 14,
         "row": 2
 	},
@@ -628,6 +760,7 @@
 		"prerequisites": ["Wolfpack II"],
 		"uniques": ["[+25]% Strength <when attacking>"],
 		"unitTypes": ["Submarine"],
+		"vpUnitCombats": ["UNITCOMBAT_SUBMARINE"],
         "column": 14,
         "row": 3
 	},
@@ -638,6 +771,7 @@
 		"vpTypes": [{"type": "PROMOTION_ARMOR_PLATING_1"}],
 		"uniques": ["[+25]% Strength <when defending>"],
 		"unitTypes": ["Aircraft Carrier"],
+		"vpUnitCombats": ["UNITCOMBAT_CARRIER"],
         "column": 15,
         "row": 1
 	},
@@ -647,6 +781,7 @@
 		"prerequisites": ["Armor Plating I"],
 		"uniques": ["[+25]% Strength <when defending>"],
 		"unitTypes": ["Aircraft Carrier"],
+		"vpUnitCombats": ["UNITCOMBAT_CARRIER"],
         "column": 15,
         "row": 2
 	},
@@ -656,6 +791,7 @@
 		"prerequisites": ["Armor Plating II"],
 		"uniques": ["[+25]% Strength <when defending>"],
 		"unitTypes": ["Aircraft Carrier"],
+		"vpUnitCombats": ["UNITCOMBAT_CARRIER"],
         "column": 15,
         "row": 3
 	},
@@ -664,6 +800,7 @@
 		"vpTypes": [{"type": "PROMOTION_FLIGHT_DECK_1"}],
 		"uniques": ["Can carry [1] extra [Aircraft] units"],
 		"unitTypes": ["Aircraft Carrier"],
+		"vpUnitCombats": ["UNITCOMBAT_CARRIER"],
         "column": 16,
         "row": 1
 	},
@@ -673,6 +810,7 @@
 		"prerequisites": ["Flight Deck I"],
 		"uniques": ["Can carry [1] extra [Aircraft] units"],
 		"unitTypes": ["Aircraft Carrier"],
+		"vpUnitCombats": ["UNITCOMBAT_CARRIER"],
         "column": 16,
         "row": 2
 	},
@@ -682,6 +820,7 @@
 		"prerequisites": ["Flight Deck II"],
 		"uniques": ["Can carry [1] extra [Aircraft] units"],
 		"unitTypes": ["Aircraft Carrier"],
+		"vpUnitCombats": ["UNITCOMBAT_CARRIER"],
         "column": 16,
         "row": 3
 	},
@@ -692,7 +831,8 @@
 		"vpTypes": [{"type": "PROMOTION_SUPPLY"}],
 		"prerequisites": ["Targeting III", "Bombardment III", "Torpedo I", "Flight Deck III", "Armor Plating III", "Boarding Party III"],
 		"uniques": ["May heal outside of friendly territory", "[+5] HP when healing"],
-		"unitTypes": ["Melee Water", "Ranged Water", "Submarine", "Aircraft Carrier"],
+		"unitTypes": ["Melee Water","Ranged Water","Submarine","Aircraft Carrier"],
+		"vpUnitCombats": ["UNITCOMBAT_CARRIER","UNITCOMBAT_NAVALMELEE","UNITCOMBAT_NAVALRANGED","UNITCOMBAT_SUBMARINE"],
         "column": 16,
         "row": 4
 	},
@@ -706,6 +846,9 @@
 		],
 		"unitTypes": [
 			"Bomber"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_BOMBER"
 		],
 		"row": 1,
 		"column": 17
@@ -722,6 +865,9 @@
 		"unitTypes": [
 			"Bomber"
 		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_BOMBER"
+		],
 		"row": 2,
 		"column": 17
 	},
@@ -736,6 +882,9 @@
 		],
 		"unitTypes": [
 			"Bomber"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_BOMBER"
 		],
 		"row": 3,
 		"column": 17
@@ -752,6 +901,9 @@
 		"unitTypes": [
 			"Bomber"
 		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_BOMBER"
+		],
 		"row": 4,
 		"column": 17
 	},
@@ -762,6 +914,7 @@
 		"vpTypes": [{"type": "PROMOTION_INTERCEPTION_1"}],
 		"uniques": ["[+33]% Damage when intercepting"],
 		"unitTypes": ["Fighter"],
+		"vpUnitCombats": ["UNITCOMBAT_FIGHTER"],
         "column": 18,
         "row": 1
 	},
@@ -771,6 +924,7 @@
 		"prerequisites": ["Interception I"],
 		"uniques": ["[+33]% Damage when intercepting"],
 		"unitTypes": ["Fighter"],
+		"vpUnitCombats": ["UNITCOMBAT_FIGHTER"],
         "column": 18,
         "row": 2
 	},
@@ -780,6 +934,7 @@
 		"prerequisites": ["Interception II"],
 		"uniques": ["[+34]% Damage when intercepting"],
 		"unitTypes": ["Fighter"],
+		"vpUnitCombats": ["UNITCOMBAT_FIGHTER"],
         "column": 18,
         "row": 3
 	},
@@ -788,6 +943,7 @@
 		"vpTypes": [{"type": "PROMOTION_DOGFIGHTING_1"}],
 		"uniques": ["[+33]% Strength when performing Air Sweep"],
 		"unitTypes": ["Fighter"],
+		"vpUnitCombats": ["UNITCOMBAT_FIGHTER"],
         "column": 19,
         "row": 1
 	},
@@ -797,6 +953,7 @@
 		"prerequisites": ["Dogfighting I"],
 		"uniques": ["[+33]% Strength when performing Air Sweep"],
 		"unitTypes": ["Fighter"],
+		"vpUnitCombats": ["UNITCOMBAT_FIGHTER"],
         "column": 19,
         "row": 2
 	},
@@ -806,6 +963,7 @@
 		"prerequisites": ["Dogfighting II"],
 		"uniques": ["[+34]% Strength when performing Air Sweep"],
 		"unitTypes": ["Fighter"],
+		"vpUnitCombats": ["UNITCOMBAT_FIGHTER"],
         "column": 19,
         "row": 3
 	},
@@ -818,6 +976,9 @@
 		],
 		"unitTypes": [
 			"Bomber"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_BOMBER"
 		],
 		"row": 1,
 		"column": 20
@@ -835,6 +996,9 @@
 		"unitTypes": [
 			"Bomber"
 		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_BOMBER"
+		],
 		"row": 2,
 		"column": 20
 	},
@@ -845,6 +1009,7 @@
 		"prerequisites": ["Interception II", "Dogfighting II"],
 		"uniques": ["[1] extra interceptions may be made per turn", "[-100]% weight to this choice for AI decisions"],
 		"unitTypes": ["Fighter"],
+		"vpUnitCombats": ["UNITCOMBAT_FIGHTER"],
         "column": 21,
         "row": 2
 	},
@@ -855,6 +1020,7 @@
 		"prerequisites": ["Interception I", "Dogfighting I", "Siege I", "Bombardment I"],
 		"uniques": ["[+2] Range", "[-90]% weight to this choice for AI decisions"],
 		"unitTypes": ["Fighter","Bomber"],
+		"vpUnitCombats": ["UNITCOMBAT_BOMBER","UNITCOMBAT_FIGHTER"],
         "column": 21,
         "row": 1
 	},
@@ -864,6 +1030,7 @@
 		"prerequisites": ["Ace Pilot III", "Dogfighting III"],
 		"uniques": ["[10] HP healed per turn from VP promotion"],
 		"unitTypes": ["Fighter"],
+		"vpUnitCombats": ["UNITCOMBAT_FIGHTER"],
         "column": 21,
         "row": 3
 	},
@@ -873,7 +1040,8 @@
 		"name": "Mobility I",
 		"vpTypes": [{"type": "PROMOTION_HELI_MOBILITY_1"}],
 		"uniques": ["[+1] Movement"],
-		"unitTypes": ["Helicopter"],
+		"unitTypes": ["Helicopter","Archery","Gunpowder","Mounted","Ranged Gunpowder"],
+		"vpUnitCombats": ["UNITCOMBAT_ARCHER"],
         "column": 22,
         "row": 1
 	},
@@ -882,7 +1050,8 @@
 		"vpTypes": [{"type": "PROMOTION_HELI_MOBILITY_2"}],
 		"prerequisites": ["Mobility I"],
 		"uniques": ["[+1] Movement"],
-		"unitTypes": ["Helicopter"],
+		"unitTypes": ["Helicopter","Archery","Gunpowder","Mounted","Ranged Gunpowder"],
+		"vpUnitCombats": ["UNITCOMBAT_ARCHER"],
         "column": 22,
         "row": 2
 	},
@@ -890,7 +1059,8 @@
 		"name": "Anti-Armor I",
 		"vpTypes": [{"type": "PROMOTION_HELI_AMBUSH_1"}],
 		"uniques": ["[+25]% Strength <vs [Armored] units>"],
-		"unitTypes": ["Helicopter"],
+		"unitTypes": ["Helicopter","Archery","Gunpowder","Mounted","Ranged Gunpowder"],
+		"vpUnitCombats": ["UNITCOMBAT_ARCHER"],
         "column": 23,
         "row": 1
 	},
@@ -899,7 +1069,8 @@
 		"vpTypes": [{"type": "PROMOTION_HELI_AMBUSH_2"}],
 		"prerequisites": ["Anti-Armor I"],
 		"uniques": ["[+25]% Strength <vs [Armored] units>"],
-		"unitTypes": ["Helicopter"],
+		"unitTypes": ["Helicopter","Archery","Gunpowder","Mounted","Ranged Gunpowder"],
+		"vpUnitCombats": ["UNITCOMBAT_ARCHER"],
         "column": 23,
         "row": 2
 	},
@@ -924,7 +1095,16 @@
 			"Archery",
 			"Ranged Gunpowder",
 			"Siege",
-			"Melee Water"
+			"Melee Water",
+			"Mounted",
+			"Helicopter"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_ARCHER",
+			"UNITCOMBAT_GUN",
+			"UNITCOMBAT_MELEE",
+			"UNITCOMBAT_NAVALMELEE",
+			"UNITCOMBAT_SIEGE"
 		],
 		"row": 1,
 		"column": 24
@@ -944,7 +1124,16 @@
 			"Archery",
 			"Ranged Gunpowder",
 			"Siege",
-			"Melee Water"
+			"Melee Water",
+			"Mounted",
+			"Helicopter"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_ARCHER",
+			"UNITCOMBAT_GUN",
+			"UNITCOMBAT_MELEE",
+			"UNITCOMBAT_NAVALMELEE",
+			"UNITCOMBAT_SIEGE"
 		],
 		"row": 2,
 		"column": 24
@@ -955,7 +1144,8 @@
 		"vpTypes": [{"type": "PROMOTION_MARCH"}],
 		"prerequisites": ["Shock III", "Buffalo Loins"],
 		"uniques": ["[10] HP healed per turn from VP promotion"],
-		"unitTypes": ["Sword", "Gunpowder", "Mounted", "Armored"],
+		"unitTypes": ["Sword","Gunpowder","Mounted","Armored"],
+		"vpUnitCombats": ["UNITCOMBAT_ARMOR","UNITCOMBAT_GUN","UNITCOMBAT_MELEE","UNITCOMBAT_MOUNTED"],
         "column": 10,
         "row": 3
 	},
@@ -964,7 +1154,8 @@
 		"vpTypes": [{"type": "PROMOTION_SKIRMISHER_MARCH"}],
 		"prerequisites": ["Barrage III"],
 		"uniques": ["Only for mounted units", "[10] HP healed per turn from VP promotion"],
-		"unitTypes": ["Archery", "Ranged Gunpowder"]
+		"unitTypes": ["Archery","Ranged Gunpowder","Gunpowder","Mounted","Helicopter"],
+		"vpUnitCombats": ["UNITCOMBAT_ARCHER"]
 	},
 	{
 		"name": "Repair", // PROMOTION_REPAIR and PROMOTION_HELI_REPAIR are CannotBeChosen with no UnitPromotions_UnitCombats rows and no free grants: no unit takes them (Armored units take March)
@@ -981,7 +1172,8 @@
 		"prerequisites": ["Shock III","Drill III","Targeting I",
 			"Bombardment I","Boarding Party I", "Coastal Raider I", "Wolfpack I", "Flight Deck I", "Armor Plating I"],
 		"uniques": ["[+1] Movement"],
-		"unitTypes": ["Mounted","Melee Water","Ranged Water","Armored","Submarine","Aircraft Carrier"],
+		"unitTypes": ["Mounted","Ranged Water","Armored","Aircraft Carrier","Gunpowder","Sword"],
+		"vpUnitCombats": ["UNITCOMBAT_ARMOR","UNITCOMBAT_CARRIER","UNITCOMBAT_GUN","UNITCOMBAT_MELEE","UNITCOMBAT_MOUNTED","UNITCOMBAT_NAVALRANGED"],
         "column": 24,
         "row": 3
 	},
@@ -1005,6 +1197,12 @@
 			"Armored",
 			"Aircraft Carrier"
 		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_ARMOR",
+			"UNITCOMBAT_CARRIER",
+			"UNITCOMBAT_MOUNTED",
+			"UNITCOMBAT_NAVALRANGED"
+		],
 		"row": 4,
 		"column": 24
 	},
@@ -1013,7 +1211,8 @@
 		"vpTypes": [{"type": "PROMOTION_LOGISTICS"}],
 		"prerequisites": ["Accuracy III", "Indomitable", "Field III", "Broadside"],
 		"uniques": ["[-20]% Strength <when making a ranged attack>", "[1] additional attacks per turn"],
-		"unitTypes": ["Archery", "Ranged Gunpowder", "Siege", "Ranged Water"],
+		"unitTypes": ["Archery","Ranged Gunpowder","Siege","Ranged Water","Gunpowder","Mounted","Helicopter"],
+		"vpUnitCombats": ["UNITCOMBAT_ARCHER","UNITCOMBAT_NAVALRANGED","UNITCOMBAT_SIEGE"],
         "column": 24,
         "row": 5
 	},
@@ -1024,6 +1223,7 @@
 		"prerequisites": ["Shock II","Drill II"],
 		"uniques": ["[+33]% Strength <vs [Armored] units>", "[-100]% weight to this choice for AI decisions"],
 		"unitTypes": ["Sword","Gunpowder"],
+		"vpUnitCombats": ["UNITCOMBAT_GUN","UNITCOMBAT_MELEE"],
         "column": 25,
         "row": 1
 	},
@@ -1038,6 +1238,9 @@
 		],
 		"unitTypes": [
 			"Bomber"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_BOMBER"
 		],
 		"row": 2,
 		"column": 25
@@ -1054,6 +1257,9 @@
 		"unitTypes": [
 			"Bomber"
 		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_BOMBER"
+		],
 		"row": 3,
 		"column": 25
 	},
@@ -1068,8 +1274,10 @@
 			"[+30]% Strength <vs cities> <when attacking>"
 		],
 		"unitTypes": [
-			"Ranged Water",
-			"Bomber"
+			"Ranged Water"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_NAVALRANGED"
 		],
 		"row": 1,
 		"column": 26
@@ -1085,8 +1293,10 @@
 			"[+30]% Strength <vs cities> <when attacking>"
 		],
 		"unitTypes": [
-			"Ranged Water",
-			"Bomber"
+			"Ranged Water"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_NAVALRANGED"
 		],
 		"row": 2,
 		"column": 26
@@ -1102,8 +1312,10 @@
 			"[+30]% Strength <vs cities> <when attacking>"
 		],
 		"unitTypes": [
-			"Ranged Water",
-			"Bomber"
+			"Ranged Water"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_NAVALRANGED"
 		],
 		"row": 3,
 		"column": 26
@@ -1318,7 +1530,8 @@
 		"vpTypes": [{"type": "PROMOTION_BUFFALO_CHEST"}],
 		"prerequisites": ["Buffalo Horns"],
 		"uniques": ["[+10]% Strength", "[+25] maximum hit points"],
-		"unitTypes": ["Sword"],
+		"unitTypes": ["Sword","Gunpowder"],
+		"vpUnitCombats": ["UNITCOMBAT_GUN","UNITCOMBAT_MELEE"],
 		"column": 27,
 		"row": 1
 	},
@@ -1327,7 +1540,8 @@
 		"vpTypes": [{"type": "PROMOTION_BUFFALO_LOINS"}],
 		"prerequisites": ["Buffalo Chest"],
 		"uniques": ["[+1] Movement", "[+10]% Strength"],
-		"unitTypes": ["Sword"],
+		"unitTypes": ["Sword","Gunpowder"],
+		"vpUnitCombats": ["UNITCOMBAT_GUN","UNITCOMBAT_MELEE"],
 		"column": 27,
 		"row": 2
 	},
@@ -1371,6 +1585,10 @@
 		"unitTypes": [
 			"Armored",
 			"Mounted"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_ARMOR",
+			"UNITCOMBAT_MOUNTED"
 		]
 	},
 	{
@@ -1388,6 +1606,12 @@
 			"Gunpowder",
 			"Sword",
 			"Mounted"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_ARMOR",
+			"UNITCOMBAT_GUN",
+			"UNITCOMBAT_MELEE",
+			"UNITCOMBAT_MOUNTED"
 		]
 	},
 	{
@@ -1398,6 +1622,9 @@
 		],
 		"unitTypes": [
 			"Fighter"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_FIGHTER"
 		]
 	},
 	{
@@ -1412,6 +1639,9 @@
 		],
 		"unitTypes": [
 			"Fighter"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_FIGHTER"
 		]
 	},
 	{
@@ -1427,6 +1657,9 @@
 		],
 		"unitTypes": [
 			"Fighter"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_FIGHTER"
 		]
 	},
 	{
@@ -1442,6 +1675,9 @@
 		],
 		"unitTypes": [
 			"Fighter"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_FIGHTER"
 		]
 	},
 	{
@@ -1456,6 +1692,9 @@
 		],
 		"unitTypes": [
 			"Bomber"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_BOMBER"
 		]
 	},
 	{
@@ -1467,6 +1706,9 @@
 		],
 		"unitTypes": [
 			"Melee Water"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_NAVALMELEE"
 		]
 	},
 	{
@@ -1481,6 +1723,9 @@
 		],
 		"unitTypes": [
 			"Melee Water"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_NAVALMELEE"
 		]
 	},
 	{
@@ -1495,6 +1740,9 @@
 		],
 		"unitTypes": [
 			"Melee Water"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_NAVALMELEE"
 		]
 	},
 	{
@@ -1506,6 +1754,9 @@
 		],
 		"unitTypes": [
 			"Submarine"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_SUBMARINE"
 		]
 	},
 	{
@@ -1520,6 +1771,9 @@
 		],
 		"unitTypes": [
 			"Submarine"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_SUBMARINE"
 		]
 	},
 	{
@@ -1534,6 +1788,9 @@
 		],
 		"unitTypes": [
 			"Submarine"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_SUBMARINE"
 		]
 	},
 	{
@@ -1547,6 +1804,9 @@
 		],
 		"unitTypes": [
 			"Bomber"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_BOMBER"
 		]
 	},
 	{
@@ -1560,6 +1820,9 @@
 		],
 		"unitTypes": [
 			"Bomber"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_BOMBER"
 		]
 	},
 	{
@@ -1572,6 +1835,11 @@
 			"Aircraft Carrier",
 			"Gunpowder",
 			"Melee Water"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_CARRIER",
+			"UNITCOMBAT_GUN",
+			"UNITCOMBAT_NAVALMELEE"
 		]
 	},
 	{
@@ -1587,6 +1855,11 @@
 			"Aircraft Carrier",
 			"Gunpowder",
 			"Melee Water"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_CARRIER",
+			"UNITCOMBAT_GUN",
+			"UNITCOMBAT_NAVALMELEE"
 		]
 	},
 	{
@@ -1602,6 +1875,11 @@
 			"Aircraft Carrier",
 			"Gunpowder",
 			"Melee Water"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_CARRIER",
+			"UNITCOMBAT_GUN",
+			"UNITCOMBAT_NAVALMELEE"
 		]
 	},
 	{
@@ -1617,6 +1895,11 @@
 			"Aircraft Carrier",
 			"Gunpowder",
 			"Melee Water"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_CARRIER",
+			"UNITCOMBAT_GUN",
+			"UNITCOMBAT_NAVALMELEE"
 		]
 	},
 	{
@@ -1627,6 +1910,9 @@
 		],
 		"unitTypes": [
 			"Fighter"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_FIGHTER"
 		]
 	},
 	{
@@ -1640,6 +1926,9 @@
 		],
 		"unitTypes": [
 			"Fighter"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_FIGHTER"
 		]
 	},
 	{
@@ -1653,6 +1942,9 @@
 		],
 		"unitTypes": [
 			"Fighter"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_FIGHTER"
 		]
 	},
 	{
@@ -1664,6 +1956,9 @@
 		],
 		"unitTypes": [
 			"Siege"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_SIEGE"
 		]
 	},
 	{
@@ -1678,6 +1973,9 @@
 		],
 		"unitTypes": [
 			"Siege"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_SIEGE"
 		]
 	},
 	{
@@ -1692,6 +1990,9 @@
 		],
 		"unitTypes": [
 			"Siege"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_SIEGE"
 		]
 	},
 	{
@@ -1703,6 +2004,9 @@
 		],
 		"unitTypes": [
 			"Siege"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_SIEGE"
 		]
 	},
 	{
@@ -1717,6 +2021,9 @@
 		],
 		"unitTypes": [
 			"Siege"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_SIEGE"
 		]
 	},
 	{
@@ -1731,6 +2038,9 @@
 		],
 		"unitTypes": [
 			"Siege"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_SIEGE"
 		]
 	},
 	{
@@ -1744,7 +2054,12 @@
 			"Ignores terrain cost in [Forest] tiles"
 		],
 		"unitTypes": [
-			"Scout"
+			"Scout",
+			"Mounted",
+			"Gunpowder"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_RECON"
 		]
 	},
 	{
@@ -1761,7 +2076,12 @@
 			"Ignores terrain cost in [Marsh] tiles"
 		],
 		"unitTypes": [
-			"Scout"
+			"Scout",
+			"Mounted",
+			"Gunpowder"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_RECON"
 		]
 	},
 	{
@@ -1777,6 +2097,9 @@
 		],
 		"unitTypes": [
 			"Siege"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_SIEGE"
 		]
 	},
 	{
@@ -1792,6 +2115,10 @@
 		"unitTypes": [
 			"Armored",
 			"Mounted"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_ARMOR",
+			"UNITCOMBAT_MOUNTED"
 		]
 	},
 	{
@@ -1806,6 +2133,9 @@
 		],
 		"unitTypes": [
 			"Bomber"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_BOMBER"
 		]
 	},
 	{
@@ -1821,7 +2151,14 @@
 		"unitTypes": [
 			"Archery",
 			"Ranged Gunpowder",
-			"Siege"
+			"Siege",
+			"Gunpowder",
+			"Mounted",
+			"Helicopter"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_ARCHER",
+			"UNITCOMBAT_SIEGE"
 		]
 	},
 	{
@@ -1835,6 +2172,9 @@
 		],
 		"unitTypes": [
 			"Ranged Water"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_NAVALRANGED"
 		]
 	},
 	{
@@ -1849,6 +2189,9 @@
 		],
 		"unitTypes": [
 			"Melee Water"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_NAVALMELEE"
 		]
 	},
 	{
@@ -1863,7 +2206,13 @@
 		],
 		"unitTypes": [
 			"Archery",
-			"Ranged Gunpowder"
+			"Ranged Gunpowder",
+			"Gunpowder",
+			"Mounted",
+			"Helicopter"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_ARCHER"
 		]
 	},
 	{
@@ -1878,7 +2227,13 @@
 		],
 		"unitTypes": [
 			"Archery",
-			"Ranged Gunpowder"
+			"Ranged Gunpowder",
+			"Gunpowder",
+			"Mounted",
+			"Helicopter"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_ARCHER"
 		]
 	},
 	{
@@ -1892,6 +2247,9 @@
 		],
 		"unitTypes": [
 			"Ranged Water"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_NAVALRANGED"
 		]
 	},
 	{
@@ -1905,6 +2263,9 @@
 		],
 		"unitTypes": [
 			"Ranged Water"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_NAVALRANGED"
 		]
 	},
 	{
@@ -1919,6 +2280,9 @@
 		],
 		"unitTypes": [
 			"Melee Water"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_NAVALMELEE"
 		]
 	},
 	{
@@ -1933,6 +2297,9 @@
 		],
 		"unitTypes": [
 			"Melee Water"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_NAVALMELEE"
 		]
 	},
 	{
@@ -1946,6 +2313,9 @@
 		],
 		"unitTypes": [
 			"Fighter"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_FIGHTER"
 		]
 	},
 	{
@@ -1960,6 +2330,9 @@
 		],
 		"unitTypes": [
 			"Submarine"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_SUBMARINE"
 		]
 	},
 	{
@@ -1974,6 +2347,9 @@
 		],
 		"unitTypes": [
 			"Submarine"
+		],
+		"vpUnitCombats": [
+			"UNITCOMBAT_SUBMARINE"
 		]
 	},
 	{
@@ -2029,6 +2405,31 @@
 	{
 		"name": "Longboat",
 		"vpTypes": [{"type": "PROMOTION_LONGBOAT", "healOnPillage": 1}],
-		"uniques": ["Fully heals when pillaging tiles", "No movement cost to pillage", "Lost when the unit is gifted"]
+		"uniques": ["No movement cost to pillage", "Fully heals when pillaging tiles", "Deals [15] damage to adjacent enemy units when pillaging tiles", "Lost when the unit is gifted"]
+	},
+	{
+		"name": "Viking (Land)",
+		"vpTypes": [{"type": "PROMOTION_VIKING"}],
+		"uniques": ["No movement cost to pillage", "Heals [10] more HP when pillaging tiles", "Deals [10] damage to adjacent enemy units when pillaging tiles", "Lost when the unit is gifted"]
+	},
+	{
+		"name": "Sun Never Sets",
+		"vpTypes": [{"type": "PROMOTION_SUN_NEVER_SETS"}],
+		"uniques": ["[+1] Movement", "[+1]% Strength per tile of distance from the capital, limited to [+30]%", "Lost when the unit is gifted"]
+	},
+	{
+		"name": "Sewn Canoes",
+		"vpTypes": [{"type": "PROMOTION_SEWN_CANOES"}],
+		"uniques": ["Eliminates combat penalty for attacking over a river", "Moves along the same river for half the movement cost", "Lost when the unit is gifted"]
+	},
+	{
+		"name": "Par le Sang Versé",
+		"vpTypes": [{"type": "PROMOTION_COERCION"}],
+		"uniques": ["May capture a surrounded defeated enemy of its domain", "Units it captures gain the [Conscript] promotion", "Lost when the unit is gifted"]
+	},
+	{
+		"name": "Conscript",
+		"vpTypes": [{"type": "PROMOTION_CONSCRIPT"}],
+		"uniques": ["Does not use unit supply", "Lost when the unit is upgraded"]
 	}
 ]

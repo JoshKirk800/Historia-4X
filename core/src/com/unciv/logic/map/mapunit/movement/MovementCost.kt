@@ -82,7 +82,12 @@ object MovementCost {
         if (areConnectedByRoad && (!areConnectedByRiver || civ.tech.roadsConnectAcrossRivers))
             return unit.civ.tech.movementSpeedOnRoads + extraCost
 
-        if (unit.cache.ignoresTerrainCost) return 1f + extraCost
+        // CvUnitMovement::GetCostsForMove (RiverDoubleMove): the cost of the tile, ignored or not, is halved along the same river, unless the unit has half movement there
+        val riverFactor =
+            if (unit.cache.riverDoubleMove && !to.isCityCenter() && isAlongSameRiver(from, to)
+                && unit.cache.terrainMovementPromotions?.halvesMovementIn(to) != true) 0.5f else 1f
+
+        if (unit.cache.ignoresTerrainCost) return riverFactor + extraCost
         if (areConnectedByRiver) return 100f  // Rivers take the entire turn to cross
 
         // Cities reduce terrain cost to 1
@@ -100,7 +105,7 @@ object MovementCost {
         }
 
         if (unit.cache.noTerrainMovementUniques)
-            return terrainCost * halfMovementFactor + extraCost
+            return terrainCost * halfMovementFactor * riverFactor + extraCost
 
         val gameContext = GameContext(unit.civ, unit = unit, tile = to)
 
@@ -112,10 +117,10 @@ object MovementCost {
         // Placement of this 'if' based on testing, see #4232
 
         if (civ.nation.ignoreHillMovementCost && to.isHill())
-            return 1f + extraCost // usually hills take 2 movements, so here it is 1
+            return riverFactor + extraCost // usually hills take 2 movements, so here it is 1
 
         if (unit.cache.noBaseTerrainOrHillDoubleMovementUniques)
-            return terrainCost * halfMovementFactor + extraCost
+            return terrainCost * halfMovementFactor * riverFactor + extraCost
 
         if (hasDoubleMovement(unit, to.baseTerrain, MapUnitCache.DoubleMovementTerrainTarget.Base, gameContext))
             return terrainCost * 0.5f + extraCost
@@ -124,14 +129,28 @@ object MovementCost {
             return terrainCost * 0.5f + extraCost
 
         if (unit.cache.noFilteredDoubleMovementUniques)
-            return terrainCost * halfMovementFactor + extraCost
+            return terrainCost * halfMovementFactor * riverFactor + extraCost
         if (unit.cache.doubleMovementInTerrain.any {
                 hasDoubleMovement(it.value, MapUnitCache.DoubleMovementTerrainTarget.Filter, gameContext)
                     && to.matchesFilter(it.key)
             })
             return terrainCost * 0.5f + extraCost
 
-        return terrainCost * halfMovementFactor + extraCost // no road or other movement cost reduction
+        return terrainCost * halfMovementFactor * riverFactor + extraCost // no road or other movement cost reduction
+    }
+
+    /**
+     * CvPlot::IsAlongSameRiver (V:CvPlot.cpp:1485-1501): [from] and [to] touch the same river when, for one of their two common neighbours, [from] has a river side towards it
+     * and [to] has one too (the two river sides meet at the corner the three tiles share).
+     */
+    @Readonly
+    private fun isAlongSameRiver(from: Tile, to: Tile): Boolean {
+        if (!from.isAdjacentToRiver() || !to.isAdjacentToRiver()) return false
+        for (common in from.neighbors) {
+            if (common.aerialDistanceTo(to) != 1) continue
+            if (from.isConnectedByRiver(common) && to.isConnectedByRiver(common)) return true
+        }
+        return false
     }
 
     /** CvUnitMovement::GetCostsForMove adds HILLS_EXTRA_MOVEMENT to the cost of the feature on a hill (a feature's cost replaces the terrain's, so

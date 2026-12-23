@@ -79,7 +79,7 @@ class TraitPromotionGrantTests {
         val worker = placed(japan, "Worker")
         for ((unit, promotion) in listOf(warrior to bushido, swedish to "Gå-På", catapult to "Mobility", scout to "Native Tongue")) unit.promotions.removePromotion(promotion)
         swedish.promotions.addPromotion("Courage", isFree = true)
-        game.gameInfo.traitPromotionGrantsMigrated = false
+        game.gameInfo.traitEffectPromotionsMigrated = false
         with(BackwardCompatibility) { game.gameInfo.migrateTraitPromotionGrants() }
         assertTrue(bushido in warrior.promotions.promotions)
         assertEquals(setOf("Gå-På", "Courage"), swedish.promotions.promotions)

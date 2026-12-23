@@ -84,6 +84,10 @@ class MapUnitCache(private val mapUnit: MapUnit) {
     var terrainMovementPromotions: TerrainMovementPromotions? = null
         private set
 
+    /** The unit has `Moves along the same river for half the movement cost`, with terrainMovementPromotionsLikeVp */
+    var riverDoubleMove = false
+        private set
+
     /** The unit has `Gains XP from scouting`, with scoutingXpLikeVp */
     var gainsXpFromScouting = false
         private set
@@ -127,6 +131,7 @@ class MapUnitCache(private val mapUnit: MapUnit) {
         val constants = mapUnit.civ.gameInfo.ruleset.modOptions.constants
         terrainMovementPromotions = if (constants.terrainMovementPromotionsLikeVp) TerrainMovementPromotions.of(mapUnit) else null
         if (terrainMovementPromotions != null) noTerrainMovementUniques = false // getMovementCostBetweenAdjacentTiles must reach the half movement factor
+        riverDoubleMove = constants.terrainMovementPromotionsLikeVp && mapUnit.hasUnique(UniqueType.RiverDoubleMove, GameContext.IgnoreConditionals)
         extraFlankPower = 0
         if (constants.flankPowerLikeVp)
             mapUnit.forEachMatchingUnique(UniqueType.ExtraFlankPower, gameContext = GameContext.IgnoreConditionals) { extraFlankPower += it.params[0].toInt() }
@@ -171,7 +176,7 @@ class MapUnitCache(private val mapUnit: MapUnit) {
             UniqueType.CannotMove,
             UniqueType.CanMoveOnWater,
             UniqueType.DoubleMovementOnTerrain,
-            UniqueType.IgnoresTerrainCostIn, UniqueType.HalfMovementIn, UniqueType.ExtraMovementCostIn, // StageForms2
+            UniqueType.IgnoresTerrainCostIn, UniqueType.HalfMovementIn, UniqueType.ExtraMovementCostIn, UniqueType.RiverDoubleMove, // StageForms2
             UniqueType.ReducedDisembarkCost,
             UniqueType.ReducedEmbarkCost,
             UniqueType.CanEnterIceTiles,

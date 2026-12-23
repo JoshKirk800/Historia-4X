@@ -17,6 +17,11 @@ class Promotion : RulesetObject() {
 
     var unitTypes = listOf<String>() // The json parser wouldn't agree to deserialize this as a list of UnitTypes. =(
 
+    /** VP UnitPromotions_UnitCombats (V:CvGameCoreUtils.cpp:847-863, IsPromotionValidForUnitCombatType): the combat classes ([BaseUnit.vpCombatClass]) that may take this promotion.
+     *  When set, a unit of a verified class takes the promotion exactly when its class is listed, whatever its unit type; [unitTypes] then only lists the types
+     *  that hold such units, for the Civilopedia and the picker order. null: the promotion is not VP's level-up promotion and the unit type decides. */
+    var vpUnitCombats: List<String>? = null
+
     var innerColor: List<Int>? = null
     val innerColorObject by lazy { if (innerColor == null) null else colorFromRGB(innerColor!!)}
     var outerColor: List<Int>? = null
@@ -44,6 +49,7 @@ class Promotion : RulesetObject() {
         // Promotion fields
         newPromotion.prerequisites = prerequisites
         newPromotion.unitTypes = unitTypes
+        newPromotion.vpUnitCombats = vpUnitCombats
         newPromotion.row = row
         newPromotion.column = column
         newPromotion.vpTypes = vpTypes
@@ -51,6 +57,19 @@ class Promotion : RulesetObject() {
     }
 
     override fun getUniqueTarget() = UniqueTarget.Promotion
+
+    /** What the Civilopedia lists as "Available for": the units whose combat class takes a promotion with [vpUnitCombats] (plus the civilians it names), else [unitTypes] */
+    private fun availableForNames(ruleset: Ruleset): List<String> {
+        val combats = vpUnitCombats ?: return unitTypes
+        val units = ruleset.units.values.filter { it.vpCombatClass in combats }.map { it.name }
+        return units + unitTypes.filter { it in ruleset.units && it !in units }
+    }
+
+    /** Whether the unit type page lists this promotion: the type is named, or for a promotion with [vpUnitCombats] a unit of the type has one of its classes */
+    fun isListedForUnitType(unitType: String, ruleset: Ruleset): Boolean {
+        val combats = vpUnitCombats ?: return unitType in unitTypes
+        return ruleset.units.values.any { it.unitType == unitType && it.vpCombatClass in combats }
+    }
 
 
     /** Used to describe a Promotion on the PromotionPickerScreen - fully translated */
@@ -93,18 +112,19 @@ class Promotion : RulesetObject() {
             }
         }
 
-        if (unitTypes.isNotEmpty()) {
+        val availableFor = availableForNames(ruleset)
+        if (availableFor.isNotEmpty()) {
             textList += FormattedLine()
             // This separates the linkable (corresponding to a BaseUnit name) unitFilter entries
             // from the others - `first` collects those for which the predicate is `true`.
-            val types = unitTypes.partition { it in ruleset.units }
-            if (unitTypes.size == 1) {
+            val types = availableFor.partition { it in ruleset.units }
+            if (availableFor.size == 1) {
                 if (types.first.isNotEmpty())
-                    unitTypes.first().let {
+                    availableFor.first().let {
                         textList += FormattedLine("Available for [$it]", link = "Unit/$it")
                     }
                 else
-                    unitTypes.first().let {
+                    availableFor.first().let {
                         textList += FormattedLine("Available for [$it]", link = "UnitType/$it")
                     }
 

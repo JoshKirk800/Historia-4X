@@ -1015,6 +1015,15 @@ enum class UniqueType(
         docDescription = "Percentage points added to the share of its lost health that a wounded unit loses in strength and damage dealt (33 by default), " +
             "so `[-25]` leaves 8. The sum is not reduced below 0. Does not apply to cities, and `No damage penalty for wounded units` still removes the penalty entirely."),
     Uncapturable("Uncapturable", UniqueTarget.Unit),
+    /** VP 5.4.8 UnitPromotions.CaptureDefeatedEnemy (CvUnit::GetCaptureChance, V:CvUnit.cpp:6790-6840, with CvUnit::IsCaptureDefeatedEnemy V:CvUnit.cpp:6773-6777; CvUnitCombat::GenerateMeleeCombatInfo V:CvUnitCombat.cpp:251-258). */
+    CaptureSurroundedEnemy("May capture a surrounded defeated enemy of its domain", UniqueTarget.Unit,
+        docDescription = "A melee attack that kills a unit of the attacker's domain takes the unit for the attacker's civilization when the killed unit stood outside a city and the combat units at war with it, of its domain, " +
+            "next to it are at least half as many as the tiles next to it that it could enter (terrain only); VP's `GetCaptureChance` is 100 then, 0 otherwise. " +
+            "The captured unit is a new one of the same type. Only read with the ModConstants switch `captureDefeatedEnemyLikeVp`."),
+    /** VP 5.4.8 UnitPromotions.CapturedUnitsConscripted (CvUnitCombat.cpp:458, CvUnit::createCaptureUnit: PROMOTION_CONSCRIPT, V:CvUnit.cpp:2759-2761). */
+    CapturedUnitsGainPromotion("Units it captures gain the [promotion] promotion", UniqueTarget.Unit,
+        docDescription = "A military unit this unit captures in combat (with `May capture killed [mapUnitFilter] units` or `May capture a surrounded defeated enemy of its domain`) starts with the promotion. " +
+            "Only read with the ModConstants switch `captureDefeatedEnemyLikeVp`."),
     // Capture class block (VP 5.4.8 CvUnit::getCaptureUnitType, UnitInfo Capture)
     /** VP 5.4.8 CvUnit::getCaptureUnitType: the capturer gets `GetSpecificUnitType(Units.Capture)`, its own unit of the captured unit's capture class. */
     BecomesWhenCaptured("Becomes [baseUnitFilter] when captured", UniqueTarget.Unit,
@@ -1046,6 +1055,11 @@ enum class UniqueType(
     NoAdjacentUnitStrength("[relativeAmount]% Strength when no friendly military unit is adjacent", UniqueTarget.Unit,
         docDescription = "A strength bonus (or penalty), when attacking or defending, while none of the tiles next to the unit (next to the tile it attacks from, when it attacks) holds a military unit of " +
             "its civilization. Not applied when the unit ignores adjacent units (the tactical simulation). Only read with the ModConstants switch `promotionStrengthColumnsLikeVp`."),
+    /** VP 5.4.8 UnitPromotions.CapitalDefenseFalloff and CapitalDefenseLimit (CvUnit::GetCombatModifierFromCapitalDistance, V:CvUnit.cpp:16247-16263). */
+    StrengthPerCapitalDistance("[relativeAmount]% Strength per tile of distance from the capital, limited to [relativeAmount]%", UniqueTarget.Unit,
+        docDescription = "A strength bonus that grows with the distance, in tiles, of the battle from the unit's civilization's capital, up to the limit (a negative amount per tile shrinks it down to a negative limit instead). " +
+            "The battle is on the attacked tile for a melee attack, on the unit's own tile otherwise. The amounts and limits of several such uniques are added up, as VP's promotions do. " +
+            "Only read with the ModConstants switch `promotionStrengthColumnsLikeVp`."),
     /** VP 5.4.8 UnitPromotions.CombatModPerCSAlliance (V:CvUnit.cpp:16321-16323, 17172-17174). */
     StrengthPerCityStateAlly("[relativeAmount]% Strength per allied City-State", UniqueTarget.Unit,
         docDescription = "A strength bonus for each City-State allied with the unit's civilization, at most the ModConstants `cityStateAllyStrengthCap` (5 in VP) of them. Only a positive amount counts, " +
@@ -1081,6 +1095,10 @@ enum class UniqueType(
     ExtraMovementCostIn("[amount] extra movement cost in [tileFilter] tiles", UniqueTarget.Unit,
         docDescription = "Entering a matching tile costs this much more, after the unit's other movement cost modifiers. Only the most specific matching kind counts, in VP's order: " +
             "a Mountain, a Hill, the base terrain, a terrain feature. Only read with the ModConstants switch `terrainMovementPromotionsLikeVp`."),
+    /** VP 5.4.8 UnitPromotions.RiverDoubleMove (CvUnitMovement::GetCostsForMove, V:CvUnitMovement.cpp:338-346, reads CvUnit::isRiverDoubleMove). */
+    RiverDoubleMove("Moves along the same river for half the movement cost", UniqueTarget.Unit,
+        docDescription = "Entering a tile costs half as much (0.5 where the terrain costs 1) when the unit moves between two tiles that touch the same river: each has a river side on the corner they share with " +
+            "a common neighbour. Not in a city, not for a unit with half or double movement in the tile, and not where a road is used. Only read with the ModConstants switch `terrainMovementPromotionsLikeVp`."),
     /** VP 5.4.8 UnitPromotions.GainsXPFromScouting (CvUnit::IsGainsXPFromScouting; CvPlot::setRevealed counts, CvUnit::setXY awards). */
     GainsXpFromScouting("Gains XP from scouting", UniqueTarget.Unit,
         docDescription = "Each tile the unit newly reveals to its civilization is worth 1 point, a visible resource scoutXpRandomValue / 4, ancient ruins scoutXpRandomValue / 3 and a natural wonder " +
@@ -1094,6 +1112,15 @@ enum class UniqueType(
     HealFullyOnPillaging("Fully heals when pillaging tiles", UniqueTarget.Unit,
         docDescription = "Pillaging an improvement (not a road) heals the unit to its maximum health instead of the usual amount; the heal of the tactical AI's pillage decisions follows. " +
             "Only read with the ModConstants switch `pillageFullHealLikeVp`."),
+    /** VP 5.4.8 UnitPromotions.PartialHealOnPillage (CvUnit::getPillageHealAmount, V:CvUnit.cpp:10388). */
+    HealMoreOnPillaging("Heals [amount] more HP when pillaging tiles", UniqueTarget.Unit,
+        docDescription = "Pillaging an improvement (not a road) heals this much more than the usual 25, added after the percentages of the other pillage heal effects; the heal of the tactical AI's " +
+            "pillage decisions follows. Only read with the ModConstants switch `pillagePartialHealLikeVp`."),
+    /** VP 5.4.8 UnitPromotions.AOEDamageOnPillage (CvUnit::DoAdjacentPlotDamage, V:CvUnit.cpp:22273-22322, called by CvUnit::pillage at V:CvUnit.cpp:10740-10744). */
+    AoeDamageOnPillaging("Deals [amount] damage to adjacent enemy units when pillaging tiles", UniqueTarget.Unit,
+        docDescription = "After pillaging an improvement (not a road), every unit of a civilization at war with this one on the six adjacent tiles takes this much damage, except in a city or a " +
+            "fortification of its own side, and except trade units; a kill earns the kill rewards but no combat experience. Also makes the AI pillage a tile that would heal the unit " +
+            "(CvUnit::shouldPillage). Only read with the ModConstants switch `pillageAoeDamageLikeVp`."),
     /** VP 5.4.8 UnitPromotions.LostWithUpgrade (CvUnit::convert, V:CvUnit.cpp:1937). */
     LostWhenUpgraded("Lost when the unit is upgraded", UniqueTarget.Promotion,
         docDescription = "With promotionLostOnUpgradeLikeVp, this promotion is removed on upgrade unless the new unit type gives it for free."),

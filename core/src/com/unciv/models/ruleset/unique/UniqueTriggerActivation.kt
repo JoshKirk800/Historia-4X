@@ -909,7 +909,7 @@ object UniqueTriggerActivation {
 
                 val unitsToPromote = civInfo.units.getCivUnits()
                     .filter {
-                        it.matchesFilter(filter) && (it.type.name in promotion.unitTypes || promotion.unitTypes.isEmpty())
+                        it.matchesFilter(filter) && (it.promotions.isApplicableToUnit(promotion) || promotion.unitTypes.isEmpty())
                     }.toList()
                 if (unitsToPromote.isEmpty()) return null
 

@@ -163,8 +163,10 @@
 		"innerColor": [255, 255, 255],
 		"favoredReligion": "Protestantism",
 		"uniqueName": "Sun Never Sets",
-		// Traits.ExtraEmbarkMoves 2: embarked units and unarmed ships (CvUnit::baseMoves); PROMOTION_OCEAN_MOVEMENT +2 for naval combat units
-		"uniques": ["[+2] Movement <for [Water] units>", "[+2] Movement <for [Embarked] units>", "Gain an extra spy <upon entering the [Renaissance era]>"],
+		// Trait_FreePromotionUnitCombats of TRAIT_OCEAN_MOVEMENT: PROMOTION_SUN_NEVER_SETS (+1 Movement and a strength bonus far from the capital) for the naval ranged, naval melee, submarine and carrier classes;
+		// VP's Traits.ExtraEmbarkMoves of England is 0, so the Brave New World +2 for embarked units and unarmed ships is gone
+		"uniques": ["Units of VP combat classes [UNITCOMBAT_NAVALRANGED, UNITCOMBAT_NAVALMELEE, UNITCOMBAT_SUBMARINE, UNITCOMBAT_CARRIER] gain the [Sun Never Sets] promotion",
+			"Gain an extra spy <upon entering the [Renaissance era]>"],
 		"cities": ["London","York","Nottingham","Hastings","Canterbury","Coventry","Warwick","Newcastle","Oxford","Liverpool",
 			"Dover","Brighton","Norwich","Leeds","Reading","Birmingham","Exeter","Cambridge","Gloucester","Manchester",
 			"Bristol","Leicester","Carlisle","Ipswich","Portsmouth","Berwick","Bath","Mumbles","Southampton","Sheffield",
@@ -174,7 +176,8 @@
 	{
 		"name": "France",
 		"vpTraitPromotions": [{"type": "PROMOTION_COERCION", "unitCombats": ["UNITCOMBAT_MELEE", "UNITCOMBAT_GUN"]}],
-		"uniques": ["[+100]% Theming bonuses [in capital]"],
+		// TRAIT_ENHANCED_CULTURE: PROMOTION_COERCION (Par le Sang Versé) for the melee and gun classes
+		"uniques": ["[+100]% Theming bonuses [in capital]", "Units of VP combat classes [UNITCOMBAT_MELEE, UNITCOMBAT_GUN] gain the [Par le Sang Versé] promotion"],
 		"leaderName": "Napoleon",
 		"adjective": ["French"],
 		"personality": "Napoleon",
@@ -677,8 +680,9 @@
 		"innerColor": [90, 0, 10],
 		"favoredReligion": "Islam",
 		"uniqueName": "River Warlord",
-		"uniques": ["Receive [+200]% Gold from Barbarian encampments and pillaging Cities", "[+100]% Strength <when defending> <for [Embarked] units>",
-			"[{Military} {Land}] units gain the [Amphibious] promotion"],
+		// TRAIT_AMPHIB_WARLORD: PlunderModifier 200 and PROMOTION_SEWN_CANOES (River, RiverDoubleMove) for 18 combat classes; VP has no embarked defence bonus and no Amphibious grant
+		"uniques": ["Receive [+200]% Gold from Barbarian encampments and pillaging Cities",
+			"Units of VP combat classes [UNITCOMBAT_RECON, UNITCOMBAT_ARCHER, UNITCOMBAT_MOUNTED, UNITCOMBAT_MELEE, UNITCOMBAT_SIEGE, UNITCOMBAT_GUN, UNITCOMBAT_ARMOR, UNITCOMBAT_HELICOPTER, UNITCOMBAT_SETTLER, UNITCOMBAT_WORKER, UNITCOMBAT_WORKBOAT, UNITCOMBAT_CARAVAN, UNITCOMBAT_MISSIONARY, UNITCOMBAT_INQUISITOR, UNITCOMBAT_DIPLOMACY, UNITCOMBAT_ARCHAEOLOGIST, UNITCOMBAT_SPECIAL_PEOPLE, UNITCOMBAT_SPACESHIP] gain the [Sewn Canoes] promotion"],
 		"cities": ["Gao","Tombouctu","Jenne","Taghaza","Tondibi","Kumbi Saleh","Kukia","Walata","Tegdaoust","Argungu",
 			"Gwandu","Kebbi","Boussa","Bamako","Wa","Kayes","Awdaghost","Ouadane","Dakar","Tadmekket",
 			"Tekedda","Kano","Agadez","Niamey","Torodi","Ouatagouna","Dori","Bamba","Segou","Mopti"],
@@ -808,10 +812,9 @@
 
 		"favoredReligion": "Christianity",
 		"uniqueName": "Viking Fury",
-		// Trait_FreePromotionUnitCombats: free pillage moves for the melee, mounted, recon and armor classes, not gunpowder or ships
+		// Trait_FreePromotionUnitCombats: PROMOTION_VIKING (free pillage moves, 10 HP more heal and 10 damage to adjacent enemies when pillaging) and PROMOTION_LONGBOAT
 		"uniques": ["[+1] Movement <for [Embarked] units>", "[1] Movement point cost to disembark <for [All] units>",
-			"No movement cost to pillage <for [Sword] units>", "No movement cost to pillage <for [Mounted] units>",
-			"No movement cost to pillage <for [Scout] units>", "No movement cost to pillage <for [Armored] units>",
+			"Units of VP combat classes [UNITCOMBAT_RECON, UNITCOMBAT_MOUNTED, UNITCOMBAT_MELEE, UNITCOMBAT_GUN, UNITCOMBAT_ARMOR, UNITCOMBAT_HELICOPTER] gain the [Viking (Land)] promotion",
 			"Units of VP combat classes [UNITCOMBAT_NAVALMELEE, UNITCOMBAT_CARGO] gain the [Longboat] promotion"],
 		"cities": ["Copenhagen","Aarhus","Kaupang","Ribe","Viborg","Tunsberg","Roskilde","Hedeby","Oslo","Jelling","Truso",
 			"Bergen","Faeroerne","Reykjavik","Trondheim","Godthab","Helluland","Lillehammer","Markland","Elsinore",

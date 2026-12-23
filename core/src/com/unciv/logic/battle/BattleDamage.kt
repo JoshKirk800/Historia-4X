@@ -307,6 +307,7 @@ object BattleDamage {
      *  CombatModPerCSAlliance, per allied City-State up to BALANCE_MAX_CS_ALLY_STRENGTH, only when positive and none for a City-State's own units, which have no allies (V:CvUnit.cpp:16321-16323, 17172-17174), and
      *  NoAdjacentUnitMod, while no military unit of the civilization is next to the tile the unit fights from (V:CvUnit.cpp:16358-16362, 17106-17110: the tile it attacks from,
      *  or its own when it defends). VP leaves out the second one when the strength is asked without unit adjacency (bIgnoreUnitAdjacency, bQuickAndDirty) - [adjacencyBonuses] false.
+     *  CapitalDefenseFalloff and CapitalDefenseLimit, from the distance of the battle to the capital.
      */
     @Readonly @ReturnsNewInstance
     private fun getVpPromotionStrengthModifiers(combatant: MapUnitCombatant, conditionalState: GameContext, tileToAttackFrom: Tile,
@@ -326,6 +327,12 @@ object BattleDamage {
             val position = if (conditionalState.combatAction == CombatAction.Attack) tileToAttackFrom else combatant.getTile()
             if (!VpPromotionColumns.friendlyMilitaryUnitAdjacent(civInfo, position)) modifiers["No adjacent friendly unit"] = noAdjacent
         }
+
+        // CvUnit::GetGenericMeleeStrengthModifier (the attacked tile of a melee attack, the defended tile) and GetMaxRangedCombatStrength (the unit's own tile)
+        val meleeAttack = conditionalState.combatAction == CombatAction.Attack && !combatant.isRanged()
+        val battleTile = if (meleeAttack) conditionalState.attackedTile!! else combatant.getTile()
+        val nearCapital = VpPromotionColumns.capitalDistanceModifier(unit, battleTile)
+        if (nearCapital != 0) modifiers["Distance from the capital"] = nearCapital
         return modifiers
     }
 

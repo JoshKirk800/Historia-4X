@@ -76,6 +76,12 @@ class ModConstants {
      *  With barbarians involved (owner or capturer) the unit stays as it is; a city-state destroys a resulting settler. Units without the unique follow the old rules. false: Settlers become Workers. */
     var captureClassLikeVp = false
 
+    /** VP 5.4.8 CvUnit::GetCaptureChance, CvUnitCombat (V:CvUnit.cpp:6790-6840; V:CvUnitCombat.cpp:251-258, 454-461), MOD_BALANCE_VP: a melee unit with `May capture a surrounded defeated enemy of its domain`
+     *  (CaptureDefeatedEnemy) takes the unit it kills for itself when more than half of the tiles around it that it could enter hold enemy combat units of its domain (at least as many
+     *  enemies as half of the tiles); not in a city. `Units it captures gain the [promotion] promotion` (CapturedUnitsConscripted) gives the unit it captures its promotion.
+     *  false: neither unique is read. */
+    var captureDefeatedEnemyLikeVp = false
+
     // ---- StageForms2: promotion and unit columns of Vox Populi, each off (the uniques are not read) until the military flip ----
     /** VP 5.4.8 CvUnit::GetFlankPower (UnitPromotions.ExtraFlankPower), read by CvPlot::GetNumEnemyUnitsAdjacent with bConsiderFlanking in CvPlot::GetEffectiveFlankingBonus:
      *  a unit that supports a flank counts as 1 plus the sum of its `[amount] extra flanking power` instead of always 1. */
@@ -85,7 +91,8 @@ class ModConstants {
      *  `[amount] base combat strength` (CombatChange, V:CvUnit.cpp:16816, 16800), `[relativeAmount]% Strength when attacking fortified units` (AttackFortifiedMod, V:CvUnit.cpp:16765, 17455),
      *  `[relativeAmount]% extra fortification bonus` (FortifiedModifier, CvUnit::fortifyModifier, V:CvUnit.cpp:18009), `[relativeAmount]% Strength when no friendly military unit is adjacent`
      *  (NoAdjacentUnitMod, V:CvUnit.cpp:16358-16362, 17106-17110), `[relativeAmount]% Strength per allied City-State` (CombatModPerCSAlliance, V:CvUnit.cpp:16321-16323, 17172-17174)
-     *  and `Ranged attacks get the flanking bonus` (RangedFlankAttack, V:CvUnit.cpp:17208). false: none of these uniques is read. */
+     *  `Ranged attacks get the flanking bonus` (RangedFlankAttack, V:CvUnit.cpp:17208) and `[relativeAmount]% Strength per tile of distance from the capital, limited to [relativeAmount]%`
+     *  (CapitalDefenseFalloff and CapitalDefenseLimit, CvUnit::GetCombatModifierFromCapitalDistance, V:CvUnit.cpp:16247-16263). false: none of these uniques is read. */
     var promotionStrengthColumnsLikeVp = false
 
     /** Use VP's see-through-based open/rough plot flags for promotion combat effects, including its city attack exclusion. */
@@ -127,7 +134,8 @@ class ModConstants {
 
     /** VP 5.4.8 CvUnitMovement::GetCostsForMove, GetMovementCostMultiplierFromPromotions, GetMovementCostAdderFromPromotions (UnitPromotions_Terrains / _Features IgnoreTerrainCostIn,
      *  HalfMove, ExtraMove, with MOD_BALANCE_SANE_UNIT_MOVEMENT_COST off as in VP): the uniques `Ignores terrain cost in [tileFilter] tiles`, `Half movement in [tileFilter] tiles` and
-     *  `[amount] extra movement cost in [tileFilter] tiles` change the cost of entering a tile, in every movement cost, path search and reach calculation. */
+     *  `[amount] extra movement cost in [tileFilter] tiles` change the cost of entering a tile, in every movement cost, path search and reach calculation.
+     *  `Moves along the same river for half the movement cost` (RiverDoubleMove, V:CvUnitMovement.cpp:340-345) halves the cost of the tile entered along a river. */
     var terrainMovementPromotionsLikeVp = false
 
     /** VP 5.4.8 CvUnit::IsIgnoreZOC: promotion IgnoreZOC bypasses enemy zones of control. */
@@ -144,6 +152,12 @@ class ModConstants {
     /** VP 5.4.8 CvUnit::pillage (changeExperienceTimes100(GetXPFromPillaging() * 100) for an improvement) and CvUnit::shouldPillage (a unit with XP from pillaging pillages whenever it can):
      *  the unique `[amount] XP when pillaging`. */
     var pillageXpLikeVp = false
+
+    /** VP 5.4.8 UnitPromotions.PartialHealOnPillage (CvUnit::getPillageHealAmount, V:CvUnit.cpp:10388): the unique `Heals [amount] more HP when pillaging tiles` adds to the 25 a pillage heals. */
+    var pillagePartialHealLikeVp = false
+
+    /** VP 5.4.8 UnitPromotions.AOEDamageOnPillage (CvUnit::pillage, V:CvUnit.cpp:10740-10744; CvUnit::DoAdjacentPlotDamage, V:CvUnit.cpp:22273-22322): the unique `Deals [amount] damage to adjacent enemy units when pillaging tiles`. */
+    var pillageAoeDamageLikeVp = false
 
     /** VP 5.4.8 CvUnit::convert (bIsGift), CvMinorCivIncomingUnitGift::applyToUnit: a gifted unit does not keep the promotions with the unique `Lost when the unit is gifted`, unless its
      *  unit type gives them for free. */

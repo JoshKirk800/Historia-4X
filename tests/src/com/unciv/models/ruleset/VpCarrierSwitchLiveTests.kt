@@ -48,7 +48,7 @@ class VpCarrierSwitchLiveTests {
         assertFalse("Longboat" in america.units.placeUnitNearTile(sea, "Caravel")!!.promotions.promotions)
         val ship = denmark.units.placeUnitNearTile(sea, "Caravel")!!
         ship.promotions.removePromotion("Longboat")
-        game.gameInfo.traitPromotionGrantsMigrated = false
+        game.gameInfo.traitEffectPromotionsMigrated = false
         with(BackwardCompatibility) { game.gameInfo.migrateTraitPromotionGrants() }
         assertTrue("Longboat" in ship.promotions.promotions)
     }

@@ -813,14 +813,13 @@
         "row": 3
 	},
 	{
-		"name": "Air Targeting I",
+		"name": "Air Targeting I", // VP UnitPromotions_UnitCombats: bomber; PromotionChanges.sql:501-506
 		"vpTypes": [{"type": "PROMOTION_AIR_TARGETING_1"}],
 		"uniques": [
 			"[+15]% Strength <vs [Land] units> <when attacking>",
 			"[+15]% Strength <vs [Water] units> <when attacking>"
 		],
 		"unitTypes": [
-			"Fighter",
 			"Bomber"
 		],
 		"row": 1,
@@ -837,7 +836,6 @@
 			"[+15]% Strength <vs [Water] units> <when attacking>"
 		],
 		"unitTypes": [
-			"Fighter",
 			"Bomber"
 		],
 		"row": 2,

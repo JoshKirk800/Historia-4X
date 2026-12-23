@@ -145,6 +145,12 @@ class ModConstants {
      *  the unique `[amount] XP when pillaging`. */
     var pillageXpLikeVp = false
 
+    /** VP 5.4.8 UnitPromotions.PartialHealOnPillage (CvUnit::getPillageHealAmount, V:CvUnit.cpp:10388): the unique `Heals [amount] more HP when pillaging tiles` adds to the 25 a pillage heals. */
+    var pillagePartialHealLikeVp = false
+
+    /** VP 5.4.8 UnitPromotions.AOEDamageOnPillage (CvUnit::pillage, V:CvUnit.cpp:10740-10744; CvUnit::DoAdjacentPlotDamage, V:CvUnit.cpp:22273-22322): the unique `Deals [amount] damage to adjacent enemy units when pillaging tiles`. */
+    var pillageAoeDamageLikeVp = false
+
     /** VP 5.4.8 CvUnit::convert (bIsGift), CvMinorCivIncomingUnitGift::applyToUnit: a gifted unit does not keep the promotions with the unique `Lost when the unit is gifted`, unless its
      *  unit type gives them for free. */
     var giftPromotionLossLikeVp = false

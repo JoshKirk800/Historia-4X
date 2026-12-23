@@ -4,6 +4,7 @@ import com.unciv.logic.automation.strategy.StrengthLevel
 import com.unciv.logic.automation.strategy.TargetValue
 import com.unciv.logic.automation.strategy.WarStateAi
 import com.unciv.logic.automation.unit.PlotDefense
+import com.unciv.logic.civilization.managers.ResourceShortage
 import com.unciv.logic.map.mapunit.MapUnit
 import com.unciv.logic.map.mapunit.actions.UnitActionsPillage
 import com.unciv.logic.map.tile.RoadStatus
@@ -19,7 +20,7 @@ import com.unciv.ui.components.extensions.toPercent
  *  "before and after" a retreat when they have movement to spare.
  *
  *  Deviations: TARGET_VALUE_DIFFICULT is [TargetValue.Bad] and below (this port has no level between bad and average); not here: the original's
- *  yield-from-pillage traits, the experience from pillaging and the area healing and damage promotions, which Brave New World has none of.
+ *  yield-from-pillage traits and the area healing promotion (AOEHealOnPillage), which no promotion of this ruleset has.
  */
 object PillageRules {
 
@@ -33,15 +34,24 @@ object PillageRules {
 
     /** CvUnit::hasHealOnPillage (V:CvUnit.cpp:10388): the unique `Fully heals when pillaging tiles`, read with `pillageFullHealLikeVp`. */
     fun healsFully(unit: MapUnit) = unit.civ.gameInfo.ruleset.modOptions.constants.pillageFullHealLikeVp && unit.hasUnique(UniqueType.HealFullyOnPillaging)
+    /** CvUnit::getPartialHealOnPillage (V:CvUnit.cpp:10388): the unique `Heals [amount] more HP when pillaging tiles`, read with `pillagePartialHealLikeVp`. */
+    fun partialHeal(unit: MapUnit): Int =
+        if (!unit.civ.gameInfo.ruleset.modOptions.constants.pillagePartialHealLikeVp) 0
+        else unit.getMatchingUniques(UniqueType.HealMoreOnPillaging).sumOf { it.params[0].toInt() }
+
+    /** CvUnit::getAOEDamageOnPillage (V:CvUnit.cpp:10415): the unique `Deals [amount] damage to adjacent enemy units when pillaging tiles`, read with `pillageAoeDamageLikeVp`. */
+    fun aoeDamage(unit: MapUnit): Int =
+        if (!unit.civ.gameInfo.ruleset.modOptions.constants.pillageAoeDamageLikeVp) 0
+        else unit.getMatchingUniques(UniqueType.AoeDamageOnPillaging).sumOf { it.params[0].toInt() }
 
     /** CvUnit::getPillageHealAmount: the health a pillaged improvement (not a road) gives the unit */
     fun pillageHealAmount(unit: MapUnit, tile: Tile): Int {
-        if (!tile.canPillageTileImprovement()) return 0
+        if (!tile.canPillageTileImprovement() || ResourceShortage.cannotHeal(unit)) return 0 // CvUnit::getPillageHealAmount, V:CvUnit.cpp:10378
         // GetMaxHitPoints, then min(that, getDamage()) as the heal is not potential
         if (healsFully(unit)) return unit.getMaxHealth() - unit.health
         var heal = unit.civ.gameInfo.ruleset.ai.define(AiDefine.PILLAGE_HEAL_AMOUNT).toFloat()
         unit.forEachMatchingUnique(UniqueType.PercentHealthFromPillaging, checkCivInfoUniques = true) { heal *= it.params[0].toPercent() }
-        return heal.toInt()
+        return heal.toInt() + partialHeal(unit)
     }
 
     /**
@@ -65,6 +75,9 @@ object PillageRules {
         if (improvement != null && owner != null && civ.isAtWarWith(owner) && PlotDefense.nearbyEnemyDamage(improvement) != 0) return true
 
         val heal = pillageHealAmount(unit, tile)
+        val damage = unit.getMaxHealth() - unit.health
+        // iPillageHeal is min(heal, getDamage()) here: a unit that cannot heal from it does not pillage for the area damage
+        if (minOf(heal, damage) > 0 && aoeDamage(unit) > 0) return true
         // Be careful "wasting" movement for slow units
         if (!ignoreMovement && civ.ai.plotDanger.get(unit) > unit.health + heal && unit.currentMovement < SLOW_UNIT_MOVES && !free) return false
 
@@ -86,7 +99,6 @@ object PillageRules {
         if (owner != null && hasRoute &&
             (tile.isHill() || tile.baseTerrain == DESERT || tile.terrainFeatures.any { it == MARSH || it == FOREST } || tile.isAdjacentToRiver())) return true
 
-        val damage = unit.getMaxHealth() - unit.health
         if (conservative) return damage >= heal && heal >= civ.gameInfo.ruleset.ai.define(AiDefine.PILLAGE_HEAL_AMOUNT)
         return damage > 0
     }

@@ -1094,6 +1094,15 @@ enum class UniqueType(
     HealFullyOnPillaging("Fully heals when pillaging tiles", UniqueTarget.Unit,
         docDescription = "Pillaging an improvement (not a road) heals the unit to its maximum health instead of the usual amount; the heal of the tactical AI's pillage decisions follows. " +
             "Only read with the ModConstants switch `pillageFullHealLikeVp`."),
+    /** VP 5.4.8 UnitPromotions.PartialHealOnPillage (CvUnit::getPillageHealAmount, V:CvUnit.cpp:10388). */
+    HealMoreOnPillaging("Heals [amount] more HP when pillaging tiles", UniqueTarget.Unit,
+        docDescription = "Pillaging an improvement (not a road) heals this much more than the usual 25, added after the percentages of the other pillage heal effects; the heal of the tactical AI's " +
+            "pillage decisions follows. Only read with the ModConstants switch `pillagePartialHealLikeVp`."),
+    /** VP 5.4.8 UnitPromotions.AOEDamageOnPillage (CvUnit::pillage, V:CvUnit.cpp:10740-10744, DoAdjacentPlotDamage, V:CvUnit.cpp:22273-22322). */
+    AoeDamageOnPillaging("Deals [amount] damage to adjacent enemy units when pillaging tiles", UniqueTarget.Unit,
+        docDescription = "After pillaging an improvement (not a road), every unit of a civilization at war with this one on the six adjacent tiles takes this much damage, except in a city or a " +
+            "fortification of its own side, and except trade units; a kill earns the kill rewards but no combat experience. Also makes the AI pillage a tile that would heal the unit " +
+            "(CvUnit::shouldPillage). Only read with the ModConstants switch `pillageAoeDamageLikeVp`."),
     /** VP 5.4.8 UnitPromotions.LostWithUpgrade (CvUnit::convert, V:CvUnit.cpp:1937). */
     LostWhenUpgraded("Lost when the unit is upgraded", UniqueTarget.Promotion,
         docDescription = "With promotionLostOnUpgradeLikeVp, this promotion is removed on upgrade unless the new unit type gives it for free."),

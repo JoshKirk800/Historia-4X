@@ -1,9 +1,11 @@
 package com.unciv.logic.map.mapunit.actions
 
 import com.unciv.logic.automation.unit.tactical.PillageRules
+import com.unciv.logic.battle.dealVpAdjacentDamage
 import com.unciv.logic.civilization.InstantYields
 import com.unciv.logic.civilization.NotificationCategory
 import com.unciv.logic.civilization.NotificationIcon
+import com.unciv.logic.civilization.managers.ResourceShortage
 import com.unciv.logic.map.mapunit.MapUnit
 import com.unciv.logic.map.tile.Tile
 import com.unciv.models.UnitAction
@@ -72,16 +74,21 @@ object UnitActionsPillage {
                     if (pillageXp > 0) unit.promotions.gainExperienceTimes100(pillageXp * 100)
                 }
 
-                if (pillagingImprovement) { // only Improvements heal HP
+                // only Improvements heal HP; CvUnit::getPillageHealAmount is 0 for a unit that cannot heal (IsCannotHeal, V:CvUnit.cpp:10378)
+                if (pillagingImprovement && !ResourceShortage.cannotHeal(unit)) {
                     if (PillageRules.healsFully(unit)) unit.healBy(unit.getMaxHealth(), applyHealingMultiplier = false) // CvUnit::getPillageHealAmount: GetMaxHitPoints
                     else {
                         var healAmount = 25f
                         unit.forEachMatchingUnique(UniqueType.PercentHealthFromPillaging, checkCivInfoUniques = true) { unique ->
                             healAmount *= unique.params[0].toPercent()
                         }
+                        healAmount += PillageRules.partialHeal(unit)
                         unit.healBy(healAmount.toInt())
                     }
                 }
+
+                // CvUnit::pillage: bSuccessfulNonRoadPillage gives DoAdjacentPlotDamage(pPlot, getAOEDamageOnPillage()) around the pillaged plot, the unit's own
+                if (pillagingImprovement) dealVpAdjacentDamage(unit, unit.currentTile, PillageRules.aoeDamage(unit), requireRangeStrike = false)
                 
                 if (tile.getImprovementToPillage()?.hasUnique(UniqueType.DestroyedWhenPillaged) == true) {
                     tile.removeImprovement()

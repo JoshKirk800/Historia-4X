@@ -268,6 +268,8 @@
         "terrainMovementPromotionsLikeVp": true,
         "scoutingXpLikeVp": true,
         "pillageXpLikeVp": true,
+        "pillagePartialHealLikeVp": true,
+        "pillageAoeDamageLikeVp": true,
         "giftPromotionLossLikeVp": true,
         "cityStateGiftUnitFlagsLikeVp": true,
         // Air: BASE_CITY_AIR_STACKING 2 and AIR_UNIT_REBASE_RANGE_MULTIPLIER 500 (DefineChanges.sql:100-103), MOD_BALANCE_AIR_UNIT_CHANGES (land air defense), CvPlot::GetBestInterceptor

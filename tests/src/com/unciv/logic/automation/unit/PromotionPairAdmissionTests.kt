@@ -71,6 +71,19 @@ class PromotionPairAdmissionTests {
     }
 
     @Test
+    fun `fresh American warrior admits the promotions supported by identified types`() {
+        val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
+        game.makeHexagonalMap(2)
+        val unit = game.addUnit("Warrior", game.addCiv(game.ruleset.nations.getValue("America")), game.getTile(0, 0))
+        val promotions = game.ruleset.unitPromotions.values
+        assertEquals(179, promotions.size)
+        assertEquals(143, promotions.count { PromotionPairAdmission.evaluate(unit, it).admitted })
+        assertTrue(PromotionPairAdmission.evaluate(unit, game.ruleset.unitPromotions.getValue("Medic")).admitted)
+        assertFalse(PromotionPairAdmission.evaluate(unit, game.ruleset.unitPromotions.getValue("Rejuvenation")).admitted)
+        assertFalse(PromotionPairAdmission.evaluate(unit, game.ruleset.unitPromotions.getValue("Unable to pillage tiles")).admitted)
+    }
+
+    @Test
     fun `real pair no longer waits on movement sight level or plot records`() {
         val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
         game.makeHexagonalMap(2)

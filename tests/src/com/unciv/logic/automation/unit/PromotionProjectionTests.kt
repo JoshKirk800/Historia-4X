@@ -318,12 +318,12 @@ class PromotionProjectionTests {
             "adjacent" to 172, "vsUnhappy" to 172, "adjacentEnemySapMovement" to 172, "combatPerLevel" to 172, "adjacentCityDefense" to 172,
             "attackFortified" to 172, "noAdjacentUnit" to 172, "combatChange" to 172, "fortifiedModifier" to 172, "combatPerAlliance" to 172,
             "rangedFlankAttack" to 172, "changeDamageValue" to 172, "tileDamageIfNotMoved" to 172, "influenceFromCombatXpTimes100" to 172)
-        // The generator's Vox Populi identity (`vpTypes`, python -m rulegen vpidentity) marks 137 of the 179 promotions; the plague rows are not identified.
+        // The generator's explicit VP type provenance identifies 176 of the 179 promotions, including the six plague rows.
         // A column projects for an identified promotion whose VP rows have no value there: the one RoughFromMod row (Woodsman) and the four RangedDefenseMod
         // rows (Cover I, Cover II, Blockade, Periscope Depth) are values Historia has no effect for and stay unprojectable.
-        val identified = mapOf("healOnPillage" to 137, "roughFromPercent" to 136, "reconChange" to 137, "extraXpOnKill" to 137,
-            "goodyHutYieldBonus" to 137, "rangedDefenseMod" to 133, "minEffectiveHealth" to 137, "requiresLeadership" to 137,
-            "isConditionalPromotion" to 137)
+        val identified = mapOf("healOnPillage" to 176, "roughFromPercent" to 175, "reconChange" to 176, "extraXpOnKill" to 176,
+            "goodyHutYieldBonus" to 176, "rangedDefenseMod" to 172, "minEffectiveHealth" to 176, "requiresLeadership" to 176,
+            "isConditionalPromotion" to 176)
         // The unused feature modifiers and absent origin flags project for every promotion.
         // Besiege's attack-only city bonus makes 18 additional strength fields representable.
         val improvedStrength = setOf("combatPercent", "attackMod", "defenseMod", "rangedAttackModifier", "attackAboveHealth",

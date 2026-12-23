@@ -1834,6 +1834,7 @@
 	},
 	{
 		"name": "Triplane",
+		"vpBaseCombat": 0,
 		"vpFreePromotions": [{"type": "PROMOTION_AIR_SWEEP"}, {"type": "PROMOTION_INTERCEPTION_1"}, {"type": "PROMOTION_AIR_RECON"}, {"type": "PROMOTION_ANTI_AIR"}, {"type": "PROMOTION_STRAFING_RUNS"}],
 		"vpCombatClass": "UNITCOMBAT_FIGHTER",
 		"unitType": "Fighter",
@@ -1856,6 +1857,7 @@
 	},
 	{
 		"name": "Great War Bomber",
+		"vpBaseCombat": 0,
 		"vpFreePromotions": [],
 		"vpCombatClass": "UNITCOMBAT_BOMBER",
 		"unitType": "Bomber",
@@ -2068,6 +2070,7 @@
 	},
 	{
 		"name": "Fighter",
+		"vpBaseCombat": 0,
 		"vpFreePromotions": [{"type": "PROMOTION_AIR_SWEEP"}, {"type": "PROMOTION_INTERCEPTION_1"}, {"type": "PROMOTION_AIR_RECON"}, {"type": "PROMOTION_ANTI_AIR"}, {"type": "PROMOTION_STRAFING_RUNS"}, {"type": "PROMOTION_AIR_RECON_RANGE_1", "reconChange": 1}],
 		"vpCombatClass": "UNITCOMBAT_FIGHTER",
 		"unitType": "Fighter",
@@ -2090,6 +2093,7 @@
 	},
 	{
 		"name": "Zero",
+		"vpBaseCombat": 0,
 		"vpFreePromotions": [{"type": "PROMOTION_AIR_SWEEP"}, {"type": "PROMOTION_INTERCEPTION_1"}, {"type": "PROMOTION_AIR_RECON"}, {"type": "PROMOTION_ANTI_AIR"}, {"type": "PROMOTION_STRAFING_RUNS"}, {"type": "PROMOTION_AIR_RECON_RANGE_1", "reconChange": 1}, {"type": "PROMOTION_DOGFIGHTING_1"}, {"type": "PROMOTION_ANTI_FIGHTER"}],
 		"vpCombatClass": "UNITCOMBAT_FIGHTER",
 		"unitType": "Fighter",
@@ -2114,6 +2118,7 @@
 	},
 	{
 		"name": "Bomber",
+		"vpBaseCombat": 0,
 		"vpFreePromotions": [],
 		"vpCombatClass": "UNITCOMBAT_BOMBER",
 		"unitType": "Bomber",
@@ -2134,6 +2139,7 @@
 	},
 	{
 		"name": "B17",
+		"vpBaseCombat": 0,
 		"vpFreePromotions": [{"type": "PROMOTION_AIR_SIEGE_1"}, {"type": "PROMOTION_EVASION"}],
 		"vpCombatClass": "UNITCOMBAT_BOMBER",
 		"unitType": "Bomber",
@@ -2250,6 +2256,7 @@
 	},
 	{
 		"name": "Atomic Bomb",
+		"vpBaseCombat": 0,
 		"vpFreePromotions": [],
 		"vpCombatClass": "UNITCOMBAT_NUKE",
 		"unitType": "Atomic Bomber",
@@ -2320,6 +2327,7 @@
 	},
 	{
 		"name": "Guided Missile",
+		"vpBaseCombat": 0,
 		"vpFreePromotions": [],
 		"vpCombatClass": "UNITCOMBAT_MISSILE",
 		"unitType": "Missile",
@@ -2342,6 +2350,7 @@
 	},
 	{
 		"name": "Nuclear Missile",
+		"vpBaseCombat": 0,
 		"vpFreePromotions": [{"type": "PROMOTION_SHIELDED_SILO"}],
 		"vpCombatClass": "UNITCOMBAT_NUKE",
 		"requiredResource": "Uranium",
@@ -2480,6 +2489,7 @@
 	},
 	{
 		"name": "Jet Fighter",
+		"vpBaseCombat": 0,
 		"vpFreePromotions": [{"type": "PROMOTION_AIR_SWEEP"}, {"type": "PROMOTION_INTERCEPTION_1"}, {"type": "PROMOTION_AIR_RECON"}, {"type": "PROMOTION_ANTI_AIR"}, {"type": "PROMOTION_STRAFING_RUNS"}, {"type": "PROMOTION_AIR_RECON_RANGE_2", "reconChange": 2}, {"type": "PROMOTION_ANTI_HELICOPTER"}],
 		"vpCombatClass": "UNITCOMBAT_FIGHTER",
 		"unitType": "Fighter",
@@ -2524,6 +2534,7 @@
 	},
 	{
 		"name": "Stealth Bomber",
+		"vpBaseCombat": 0,
 		"vpFreePromotions": [{"type": "PROMOTION_AIR_RECON"}, {"type": "PROMOTION_STEALTH"}],
 		"vpCombatClass": "UNITCOMBAT_BOMBER",
 		"unitType": "Bomber",
@@ -3053,6 +3064,7 @@
 	},
 	{
 		"name": "Rocket Missile",
+		"vpBaseCombat": 0,
 		"vpFreePromotions": [],
 		"vpCombatClass": "UNITCOMBAT_MISSILE",
 		"unitType": "Missile",

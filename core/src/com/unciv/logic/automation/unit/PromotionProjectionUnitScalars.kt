@@ -80,8 +80,8 @@ object PromotionUnitScalarProjectors {
             is PromotionProjection.Value -> when {
                 base.rangedStrength > 0 -> 1
                 domain.value != PromotionValueVpDomain.AIR -> if (base.strength > 0) 1 else 0
-                base.strength > 0 -> base.vpBaseCombat?.let { if (it > 0) 1 else 0 }
-                    ?: return PromotionProjection.Unprojectable("Historia air strength does not show whether the VP unit entry has Combat")
+                base.vpBaseCombat != null -> if (base.vpBaseCombat!! > 0) 1 else 0
+                base.strength > 0 -> return PromotionProjection.Unprojectable("Historia air strength does not show whether the VP unit entry has Combat")
                 else -> 0
             }
         }

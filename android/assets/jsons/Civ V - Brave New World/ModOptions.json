@@ -211,6 +211,8 @@
         "promotionTerrainCombatLikeVp": true,
         // CvUnit::GetGenericMeleeStrengthModifier and GetMaxRangedCombatStrength: territory bonuses use VP battle and firing plots.
         "promotionTerritoryCombatLikeVp": true,
+        // CvUnit::init (V:CvUnit.cpp:832-845): trait promotions by the new unit's combat class (Iroquois Woodsman).
+        "traitCombatClassPromotionsLikeVp": true,
         "captureClassLikeVp": true,
         // NONCOMBAT_UNIT_RANGED_DAMAGE 50 (DefineChanges.sql:97); the damage defines ATTACK_SAME_STRENGTH_MIN_DAMAGE 2400 and ..._POSSIBLE_EXTRA_DAMAGE 1200, RANGE_ATTACK_ ... and
         // CITY_ATTACKING_DAMAGE_MOD, ATTACKING_CITY_MELEE_DAMAGE_MOD 100 are the same in Brave New World and Vox Populi and are the defaults

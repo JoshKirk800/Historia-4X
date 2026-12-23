@@ -44,6 +44,10 @@
         "unitNames": ["Batu", "Berke", "Genghis", "Guyuk", "Hulegu", "Kublai", "Mongke", "Mongke Temur", "Ogedei", "Temur Khagan"]
     },
     {
+        "name": "Galleass",
+        "unitNames": ["la nave Armera", "la nave Bernarda", "la nave Choresa", "nave Contarina", "la Contessa", "la nave Donada", "la Figa", "la Gradeniga", "la nave Grimana", "la Liona", "la nave Malipiera", "la Marcella", "la nave Marzella", "la nave Mosta", "la nave Pandora", "la nave Panthea", "la nave Pasqualiga", "la Permarina", "la Simitecola", "la nave Soranza", "la nave Vendramina", "la nave Veniera", "la nave Zustignana", "la Micella", "la nave dita la Mema"]
+    },
+    {
         "name": "Prophet",
         "unitNames": [] // The original has no Great Prophet names, but we leave it here to enable mod support
     }

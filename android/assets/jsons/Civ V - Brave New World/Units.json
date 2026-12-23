@@ -881,7 +881,8 @@
 			"Can move after attacking",
 			"[-25]% Strength <vs [Land] units> <when attacking>",
 			"Half movement in [Ocean] tiles",
-			"Can only be purchased in cities with [Harbor]"
+			"Can only be purchased in cities with [Harbor]",
+			"[This Unit] gets a name from the [Galleass] group"
 		],
 		"attackSound": "arrow"
 	},

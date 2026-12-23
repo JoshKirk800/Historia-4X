@@ -4935,6 +4935,11 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 ??? example  "Can be built just outside your borders"
 	Applicable to: Improvement
 
+??? example  "Cannot be built adjacent to another of this improvement"
+	Also blocks an adjacent construction of the same improvement. Existing improvements are not removed.
+
+	Applicable to: Improvement
+
 ??? example  "Can only be built on [tileFilter] tiles"
 	Example: "Can only be built on [Farm] tiles"
 

@@ -1416,6 +1416,8 @@ enum class UniqueType(
     CanBuildOutsideBorders("Can be built outside your borders", UniqueTarget.Improvement),
     CanBuildInCityStateTerritory("Can only be built in City-State territory", UniqueTarget.Improvement),
     CanBuildJustOutsideBorders("Can be built just outside your borders", UniqueTarget.Improvement),
+    NoAdjacentSameImprovement("Cannot be built adjacent to another of this improvement", UniqueTarget.Improvement,
+        docDescription = "Also blocks an adjacent construction of the same improvement. Existing improvements are not removed."),
     CanOnlyBeBuiltOnTile("Can only be built on [tileFilter] tiles", UniqueTarget.Improvement),
     CannotBuildOnTile("Cannot be built on [tileFilter] tiles", UniqueTarget.Improvement),
     CanOnlyImproveResource("Can only be built to improve a resource", UniqueTarget.Improvement),

@@ -33,8 +33,7 @@ import kotlin.math.max
  *    (the original counts turns from 0, [ExplorerAi.ReachablePlot.pathLength] from 1), a turn more when the builder ends up without moves.
  *  - The pass re-scores what [SBuilderState] holds and what Unciv's rules read from it: the planned improvements (adjacency of the Moai, the defense
  *    and the combat bonus of [PlotDefense], the combat bonus) and the extra resources. mChangedPlotFeatures and the re-scoring for it are none (only the
- *    vanilla Celts and Vox Populi's adjacent feature yields read it), so are the plots next to a planned no-two-adjacent improvement (none in the rules),
- *    the canal and the culture-bomb owner of a plot nobody owns (a plan is for our plots), CvBuilderTaskingAI::UpdateCityWorstPlots (the original
+ *    vanilla Celts and Vox Populi's adjacent feature yields read it), the canal and the culture-bomb owner of a plot nobody owns (a plan is for our plots), CvBuilderTaskingAI::UpdateCityWorstPlots (the original
  *    stores a build it never set: the worst plot stays the one of the start of the turn).
  *  - Worker regions (CvHomelandAI::PlanWorkerDistribution, [WorkerRegions]): for an AI civilization at peace a builder outside the region it was
  *    allocated to walks to the region's first city before any directive is weighed ([regionTarget]; the original's ExecuteMoveToTarget, which
@@ -295,6 +294,10 @@ class BuilderAssignment(private val civ: Civilization, private val ai: BuilderTa
             if (otherImprovement == null && otherBuild?.isRepair == true && otherTile.improvementIsPillaged) otherImprovement = otherTile.tileImprovement
             var updated = false
             val distance = tile.aerialDistanceTo(otherTile)
+
+            // A planned build reserves its neighbors for this improvement, just as a started build does on the map.
+            if (canBuild && improvementStateChanged && distance == 1 && improvement != null && otherBuild?.createdImprovement == improvement
+                && improvement.hasUnique(UniqueType.NoAdjacentSameImprovement, civ.state)) continue
 
             // Pruning
             if (otherTile == tile) {

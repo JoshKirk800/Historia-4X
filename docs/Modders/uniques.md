@@ -3976,6 +3976,11 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
 	Applicable to: Unit
 
+??? example  "Fully heals when pillaging tiles"
+	Pillaging an improvement (not a road) heals the unit to its maximum health instead of the usual amount; the heal of the tactical AI's pillage decisions follows. Only read with the ModConstants switch `pillageFullHealLikeVp`.
+
+	Applicable to: Unit
+
 ??? example  "Can be gifted by city-states"
 	A militaristic city-state may be given this unit as its unique unit whoever it belongs to, even when no civilization of the game could build it, and is somewhat more likely to be; no civilization but the barbarians can build it. Only read with the ModConstants switch `cityStateGiftUnitFlagsLikeVp`.
 

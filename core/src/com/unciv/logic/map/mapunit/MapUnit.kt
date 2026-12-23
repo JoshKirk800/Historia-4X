@@ -1080,9 +1080,12 @@ class MapUnit : IsPartOfGameInfoSerialization {
     }
 
     fun copyStatisticsTo(newUnit: MapUnit, isUpgrade: Boolean = false) {
-        // CvUnit::convert keeps promotions already granted by the destination's init, even if the old promotion is lost on upgrade.
+        // CvUnit::convert (V:CvUnit.cpp:1937-1993) gives a promotion lost on upgrade back only if the destination type lists it for free
+        // (or a policy grants it); a promotion that only CvUnit::init's trait grant gave the new unit is not kept.
         val upgradeLoss = isUpgrade && civ.gameInfo.ruleset.modOptions.constants.promotionLostOnUpgradeLikeVp
-        val grantedAtCreation = if (upgradeLoss) newUnit.promotions.promotions.toSet() else emptySet()
+        val grantedAtCreation = if (!upgradeLoss) emptySet() else HashSet(newUnit.promotions.promotions).also { granted ->
+            VpTraitPromotions.forEach(newUnit) { if (it !in newUnit.baseUnit.promotions) granted.remove(it) }
+        }
         newUnit.originCityId = originCityId // CvUnit::convert
         newUnit.health = health
         val damage = getMaxHealth() - health

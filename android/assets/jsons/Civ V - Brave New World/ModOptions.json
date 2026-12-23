@@ -199,6 +199,8 @@
         "civilianPromotionApplicabilityLikeVp": true,
         "unitMaxHitPointsLikeVp": true,
         "mountedUnitFlagLikeVp": true,
+        // CvUnit::GetMaxRangedCombatStrength: use the verified Mounted combat class and the entry's secondary mounted flag.
+        "mountedClassMatchupLikeVp": true,
         // CvUnit::GetMaxDefenseStrength: ranged-defense promotion bonuses also apply against a city's bombardment.
         "promotionRangedDefenseLikeVp": true,
         "captureClassLikeVp": true,

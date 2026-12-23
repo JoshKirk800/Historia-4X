@@ -100,8 +100,8 @@ class PromotionVpIdentityProjectionTests {
 
     @Test
     fun `every type of a promotion counts, so one valued type among zeros is a value`() {
-        assertEquals(PromotionProjection.Value(0), candidate("roughFromPercent", promotion(identity("PROMOTION_A"), identity("PROMOTION_B"))))
-        val result = candidate("roughFromPercent", promotion(identity("PROMOTION_A"), identity("PROMOTION_B") { roughFromPercent = 10 }))
+        assertEquals(PromotionProjection.Value(0), candidate("extraXpOnKill", promotion(identity("PROMOTION_A"), identity("PROMOTION_B"))))
+        val result = candidate("extraXpOnKill", promotion(identity("PROMOTION_A"), identity("PROMOTION_B") { extraXpOnKill = 5 }))
         assertTrue("$result", result is PromotionProjection.Unprojectable && "PROMOTION_B" in result.reason)
     }
 
@@ -114,7 +114,7 @@ class PromotionVpIdentityProjectionTests {
 
     @Test
     fun `own side is zero when every source of the unit is identified with no value`() {
-        assertEquals(PromotionProjection.Value(0), own("roughFromPercent"))
+        assertEquals(PromotionProjection.Value(0), own("extraXpOnKill"))
         assertEquals(PromotionProjection.Value(false), own("healOnPillage"))
         assertEquals(PromotionProjection.Value(0), PromotionProjectionCoverage.projectors.getValue("ownRoughFromPercent").own(unit))
         assertEquals(PromotionProjection.Value(false), PromotionProjectionCoverage.projectors.getValue("ownHealOnPillage").own(unit))
@@ -122,26 +122,26 @@ class PromotionVpIdentityProjectionTests {
         unit.civ.nation.vpTraitPromotions = arrayListOf(identity("PROMOTION_SENTRY") { unitCombats = arrayListOf("UNITCOMBAT_MELEE") })
         val held = promotion(identity("PROMOTION_ACCURACY_1"))
         unit.promotions.addPromotion(held.name, isFree = true)
-        assertEquals(PromotionProjection.Value(0), own("roughFromPercent"))
+        assertEquals(PromotionProjection.Value(0), own("extraXpOnKill"))
     }
 
     @Test
     fun `own side is unprojectable for a value in a held promotion, a free promotion or a trait, naming the source`() {
-        val held = promotion(identity("PROMOTION_WOODSMAN") { roughFromPercent = 10 })
+        val held = promotion(identity("PROMOTION_WOODSMAN") { extraXpOnKill = 5 })
         unit.promotions.addPromotion(held.name, isFree = true)
-        val fromHeld = own("roughFromPercent") as PromotionProjection.Unprojectable
+        val fromHeld = own("extraXpOnKill") as PromotionProjection.Unprojectable
         assertTrue(fromHeld.reason, held.name in fromHeld.reason && "PROMOTION_WOODSMAN" in fromHeld.reason)
         // the other columns of the same sources are unaffected
         assertEquals(PromotionProjection.Value(false), own("healOnPillage"))
         unit.promotions.promotions.clear()
 
-        unit.baseUnit.vpFreePromotions = arrayListOf(identity("PROMOTION_WOODSMAN") { roughFromPercent = 10 })
-        val fromFree = own("roughFromPercent") as PromotionProjection.Unprojectable
+        unit.baseUnit.vpFreePromotions = arrayListOf(identity("PROMOTION_WOODSMAN") { extraXpOnKill = 5 })
+        val fromFree = own("extraXpOnKill") as PromotionProjection.Unprojectable
         assertTrue(fromFree.reason, "Warrior (free)" in fromFree.reason)
         unit.baseUnit.vpFreePromotions = arrayListOf()
 
-        unit.civ.nation.vpTraitPromotions = arrayListOf(identity("PROMOTION_WOODSMAN") { roughFromPercent = 10 })
-        val fromTrait = own("roughFromPercent") as PromotionProjection.Unprojectable
+        unit.civ.nation.vpTraitPromotions = arrayListOf(identity("PROMOTION_WOODSMAN") { extraXpOnKill = 5 })
+        val fromTrait = own("extraXpOnKill") as PromotionProjection.Unprojectable
         assertTrue(fromTrait.reason, "(trait)" in fromTrait.reason)
     }
 
@@ -149,34 +149,34 @@ class PromotionVpIdentityProjectionTests {
     fun `own side is unprojectable when a source of the unit is not identified`() {
         val unidentified = game.createUnitPromotion("[+10]% Strength")
         unit.promotions.addPromotion(unidentified.name, isFree = true)
-        assertTrue(own("roughFromPercent") is PromotionProjection.Unprojectable)
+        assertTrue(own("extraXpOnKill") is PromotionProjection.Unprojectable)
         unit.promotions.promotions.clear()
-        assertEquals(PromotionProjection.Value(0), own("roughFromPercent"))
+        assertEquals(PromotionProjection.Value(0), own("extraXpOnKill"))
 
         unit.baseUnit.vpFreePromotions = null
-        assertTrue(own("roughFromPercent") is PromotionProjection.Unprojectable)
+        assertTrue(own("extraXpOnKill") is PromotionProjection.Unprojectable)
         unit.baseUnit.vpFreePromotions = arrayListOf()
 
         unit.civ.nation.vpTraitPromotions = null
-        assertTrue(own("roughFromPercent") is PromotionProjection.Unprojectable)
+        assertTrue(own("extraXpOnKill") is PromotionProjection.Unprojectable)
     }
 
     @Test
     fun `a trait promotion reaches the units of its combat classes only, and every unit when it names none`() {
-        val woodsman = identity("PROMOTION_WOODSMAN") { roughFromPercent = 10; unitCombats = arrayListOf("UNITCOMBAT_ARCHER") }
+        val woodsman = identity("PROMOTION_WOODSMAN") { extraXpOnKill = 5; unitCombats = arrayListOf("UNITCOMBAT_ARCHER") }
         unit.civ.nation.vpTraitPromotions = arrayListOf(woodsman)
-        assertEquals(PromotionProjection.Value(0), own("roughFromPercent"))
+        assertEquals(PromotionProjection.Value(0), own("extraXpOnKill"))
         woodsman.unitCombats = arrayListOf("UNITCOMBAT_ARCHER", "UNITCOMBAT_MELEE")
-        assertTrue(own("roughFromPercent") is PromotionProjection.Unprojectable)
+        assertTrue(own("extraXpOnKill") is PromotionProjection.Unprojectable)
         woodsman.unitCombats = arrayListOf()
-        assertTrue(own("roughFromPercent") is PromotionProjection.Unprojectable)
+        assertTrue(own("extraXpOnKill") is PromotionProjection.Unprojectable)
         // a combat class that VP does not give the unit means no restricted entry can be placed
         woodsman.unitCombats = arrayListOf("UNITCOMBAT_ARCHER")
         unit.baseUnit.vpCombatClass = "NO_VP_COMBAT_CLASS"
-        assertEquals(PromotionProjection.Value(0), own("roughFromPercent"))
+        assertEquals(PromotionProjection.Value(0), own("extraXpOnKill"))
         for (unverified in listOf(null, "NO_VP_COUNTERPART")) {
             unit.baseUnit.vpCombatClass = unverified
-            val result = own("roughFromPercent")
+            val result = own("extraXpOnKill")
             assertTrue("$unverified: $result", result is PromotionProjection.Unprojectable && "combat class" in result.reason)
         }
     }
@@ -193,9 +193,12 @@ class PromotionVpIdentityProjectionTests {
         }
         fun ownOf(subject: MapUnit, field: String) = PromotionVpIdentityProjectors.projectors.getValue(field).own(subject)
 
-        assertEquals(PromotionProjection.Value(0), ownOf(owned("America", "Warrior"), "roughFromPercent"))
-        val iroquois = ownOf(owned("Iroquois", "Warrior"), "roughFromPercent")
-        assertTrue("$iroquois", iroquois is PromotionProjection.Unprojectable && "PROMOTION_WOODSMAN" in iroquois.reason && "(trait)" in iroquois.reason)
+        assertEquals(PromotionProjection.Value(0), ownOf(owned("America", "Warrior"), "extraXpOnKill"))
+        // The Iroquois trait gives Woodsman: its RoughFromMod is VP's, and Historia's civilization effects are no promotion, so the sides differ.
+        val rough = PromotionProjectionCoverage.projectors.getValue("ownRoughFromPercent")
+        assertEquals(PromotionProjection.Value(0), rough.own(owned("America", "Warrior")))
+        val iroquois = rough.own(owned("Iroquois", "Warrior"))
+        assertTrue("$iroquois", iroquois is PromotionProjection.Unprojectable && "differs from VP's 10" in iroquois.reason)
         assertEquals(PromotionProjection.Value(false), ownOf(owned("Denmark", "Warrior"), "healOnPillage"))
         val longboat = ownOf(owned("Denmark", "Trireme"), "healOnPillage")
         assertTrue("$longboat", longboat is PromotionProjection.Unprojectable && "PROMOTION_LONGBOAT" in longboat.reason)
@@ -207,19 +210,23 @@ class PromotionVpIdentityProjectionTests {
         val promotions = game.ruleset.unitPromotions
         assertEquals(listOf(10), promotions.getValue("Woodsman").vpTypes!!.map { it.roughFromPercent })
         assertEquals(listOf(25), promotions.getValue("Cover I").vpTypes!!.map { it.rangedDefenseMod })
-        assertEquals(PromotionProjection.Value(0), candidate("roughFromPercent", promotions.getValue("Barrage I")))
-        assertTrue(candidate("roughFromPercent", promotions.getValue("Woodsman")) is PromotionProjection.Unprojectable)
+        assertEquals(PromotionProjection.Value(0), candidate("extraXpOnKill", promotions.getValue("Barrage I")))
+        // Woodsman's number is the strength unique with the same 10, so the combined projector agrees with VP only with its switch.
+        val rough = PromotionProjectionCoverage.projectors.getValue("roughFromPercent")
+        assertTrue(rough.candidateCoverage(promotions.getValue("Woodsman")) is PromotionProjection.Value)
+        assertTrue(rough.candidate(unit, promotions.getValue("Woodsman")) is PromotionProjection.Unprojectable)
         // BNW UnitPromotions.Type identifies Charge even though VP renamed that row.
         assertEquals(listOf("PROMOTION_CHARGE"), promotions.getValue("Charge").vpTypes!!.map { it.type })
         assertEquals(PromotionProjection.Value(0), candidate("extraXpOnKill", promotions.getValue("Charge")))
         assertEquals(listOf("PROMOTION_BOARDED_1"), promotions.getValue("Boarded I").vpTypes!!.map { it.type })
         assertEquals(listOf("PROMOTION_FOREIGN_LANDS", "PROMOTION_FREE_PILLAGE_MOVES"),
             promotions.getValue("Pictish Courage").vpTypes!!.map { it.type })
-        // VP's Fountain promotion uses a different ownership condition and healing effect.
-        assertEquals(null, promotions.getValue("Rejuvenation").vpTypes)
-        // No VP identity has been established for the barbarian-only synthetic rule.
-        assertEquals(null, promotions.getValue("Unable to pillage tiles").vpTypes)
-        assertTrue(candidate("extraXpOnKill", promotions.getValue("Unable to pillage tiles")) is PromotionProjection.Unprojectable)
+        // Declared Historia-only (an empty list, not null): VP's Fountain promotion has a different ownership condition and healing effect, Devout is a
+        // Historia religion promotion and the barbarian-only synthetic rule has no VP row. Every identity column of such a promotion is a known zero.
+        for (name in listOf("Rejuvenation", "Devout", "Unable to pillage tiles")) {
+            assertEquals(name, emptyList<Any>(), promotions.getValue(name).vpTypes)
+            assertEquals(name, PromotionProjection.Value(0), candidate("extraXpOnKill", promotions.getValue(name)))
+        }
         // VP Unit_FreePromotions for UNIT_BARBARIAN_SPEARMAN is formation, not the unrelated Skirmisher's ranged promotions.
         assertEquals(listOf("PROMOTION_FORMATION_1"), game.ruleset.units.getValue("Marauder").vpFreePromotions!!.map { it.type })
     }

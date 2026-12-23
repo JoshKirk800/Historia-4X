@@ -160,6 +160,10 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
     /** Janissaries gained March after their older saves were written. */
     var janissaryMarchMigrated = false
 
+    /** Old Buffalo Chest health and Mohawk free promotions require a one-time adjustment. */
+    var buffaloChestHealthMigrated = false
+    var mohawkWoodsmanMigrated = false
+
     /** Old saves may hold Boarding Party II before it acquired its plague-blocking effects. */
     var boardingBlockersMigrated = false
 
@@ -309,6 +313,8 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
         toReturn.completedPromotionsMigrated = completedPromotionsMigrated
         toReturn.medicCarriersMigrated = medicCarriersMigrated
         toReturn.janissaryMarchMigrated = janissaryMarchMigrated
+        toReturn.buffaloChestHealthMigrated = buffaloChestHealthMigrated
+        toReturn.mohawkWoodsmanMigrated = mohawkWoodsmanMigrated
         toReturn.boardingBlockersMigrated = boardingBlockersMigrated
         toReturn.broadcastTowerQueueMigrated = broadcastTowerQueueMigrated
         toReturn.lastUnitId = lastUnitId
@@ -918,6 +924,10 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
         migrateCompletedPromotions()
         migrateMedicCarriers()
         migrateJanissaryMarch()
+        BackwardCompatibility.run {
+            migrateBuffaloChestHealth()
+            migrateMohawkWoodsman()
+        }
         com.unciv.logic.map.mapunit.VpPlague.migrateBoardingBlockers(this)
 
         updateCivilizationState()

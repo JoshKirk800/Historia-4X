@@ -368,7 +368,7 @@
 		"requiredResource": "Horses",
 		"upgradesTo": "Knight",
 		"obsoleteTech": "Chivalry",
-		"uniques": ["No defensive terrain bonus", "Rough terrain penalty", "Never appears as a Barbarian unit"],
+		"uniques": ["Is a mounted unit", "No defensive terrain bonus", "Rough terrain penalty", "Never appears as a Barbarian unit"],
 		"attackSound": "arrow",
 		"purchaseCooldown": 1
 	},
@@ -386,7 +386,7 @@
 		"requiredTech": "The Wheel",
 		"upgradesTo": "Knight",
 		"obsoleteTech": "Chivalry",
-		"uniques": ["No defensive terrain bonus", "Rough terrain penalty"],
+		"uniques": ["Is a mounted unit", "No defensive terrain bonus", "Rough terrain penalty"],
 		"attackSound": "arrow",
 		"purchaseCooldown": 1
 	},
@@ -405,7 +405,7 @@
 		"requiredTech": "The Wheel",
 		"upgradesTo": "Knight",
 		"obsoleteTech": "Chivalry",
-		"uniques": ["No defensive terrain bonus",
+		"uniques": ["Is a mounted unit", "No defensive terrain bonus",
 			"Can only be purchased in cities with [Barracks]"
 		],
 		"promotions": ["Accuracy I"],
@@ -426,7 +426,7 @@
 		"requiredTech": "The Wheel",
 		"upgradesTo": "Knight",
 		"obsoleteTech": "Chivalry",
-		"uniques": ["No defensive terrain bonus"],
+		"uniques": ["Is a mounted unit", "No defensive terrain bonus"],
 		"attackSound": "elephant"
 	},
 	{
@@ -519,7 +519,7 @@
 	{
 		"name": "Marauder",
 		"vpFreePromotions": [{"type": "PROMOTION_FORMATION_1"}],
-		"vpCombatClass": "NO_VP_COUNTERPART",
+		"vpCombatClass": "UNITCOMBAT_MELEE",
 		"unitType": "Sword",
 		"replaces": "Spearman",
 		"uniqueTo": "Barbarians",
@@ -753,7 +753,7 @@
 		"requiredTech": "Iron Working",
 		"upgradesTo": "Longswordsman",
 		"obsoleteTech": "Gunpowder",
-		"promotions": ["[Mohawk Warrior] ability"],
+		"promotions": ["[Mohawk Warrior] ability", "Woodsman"],
 		"attackSound": "metalhit",
 		"purchaseCooldown": 1,
 		"uniques": [
@@ -922,7 +922,7 @@
 		"requiredResource": "Horses",
 		"upgradesTo": "Cavalry",
 		"obsoleteTech": "Military Science",
-		"uniques": ["Can move after attacking","No defensive terrain bonus",
+		"uniques": ["Is a mounted unit", "Can move after attacking","No defensive terrain bonus",
 			"Can only be purchased in cities with [Barracks]"
 		],
 		"attackSound": "arrow",
@@ -1014,7 +1014,7 @@
 		"requiredResource": "Horses",
 		"upgradesTo": "Cavalry",
 		"obsoleteTech": "Military Science",
-		"uniques": ["Can move after attacking","No defensive terrain bonus"],
+		"uniques": ["Is a mounted unit", "Can move after attacking","No defensive terrain bonus"],
 		"promotions": ["Great Generals I", "Quick Study"],
 		"attackSound": "arrow"
 		// Keshik should have no penalty attacking cities
@@ -1490,7 +1490,7 @@
 		"cost": 350,
 		"requiredTech": "Metallurgy",
 		"requiredResource": "Horses",
-		"uniques": ["Can move after attacking","No defensive terrain bonus","[-33]% Strength <vs cities> <when attacking>",
+		"uniques": ["Is a mounted unit", "Can move after attacking","No defensive terrain bonus","[-33]% Strength <vs cities> <when attacking>",
 			"Can only be purchased in cities with [Armory]",
 			"Can only be purchased in cities with [Stable]",
 			"[+1] Sight"
@@ -1632,7 +1632,7 @@
 		"obsoleteTech": "Combustion",
 		"requiredResource": "Horses",
 		"upgradesTo": "Landship",
-		"uniques": ["Can move after attacking","No defensive terrain bonus","[-33]% Strength <vs cities> <when attacking>", "Never appears as a Barbarian unit",
+		"uniques": ["Is a mounted unit", "Can move after attacking","No defensive terrain bonus","[-33]% Strength <vs cities> <when attacking>", "Never appears as a Barbarian unit",
 			"Can only be purchased in cities with [Armory]",
 			"Can only be purchased in cities with [Stable]"
 		],
@@ -1654,7 +1654,7 @@
 		"upgradesTo": "Landship",
 		"obsoleteTech": "Combustion",
 		"promotions": ["Homeland Guardian"],
-		"uniques": ["Can move after attacking", "No defensive terrain bonus", "[-33]% Strength <vs cities> <when attacking>", "[+50]% Strength <when fighting in [Desert] tiles>",
+		"uniques": ["Is a mounted unit", "Can move after attacking", "No defensive terrain bonus", "[-33]% Strength <vs cities> <when attacking>", "[+50]% Strength <when fighting in [Desert] tiles>",
 			"Can only be purchased in cities with [Armory]",
 			"Can only be purchased in cities with [Stable]"
 		],
@@ -1675,7 +1675,7 @@
 		"requiredResource": "Horses",
 		"upgradesTo": "Landship",
 		"obsoleteTech": "Combustion",
-		"uniques": ["Can move after attacking", "No defensive terrain bonus", "[-33]% Strength <vs cities> <when attacking>", "[+1] Movement"],
+		"uniques": ["Is a mounted unit", "Can move after attacking", "No defensive terrain bonus", "[-33]% Strength <vs cities> <when attacking>", "[+1] Movement"],
 		"attackSound": "cavalry"
 	},
 	{
@@ -1692,7 +1692,7 @@
 		"obsoleteTech": "Combustion",
 		"requiredResource": "Horses",
 		"upgradesTo": "Landship",
-		"uniques": ["Can move after attacking","No defensive terrain bonus","[-33]% Strength <vs cities> <when attacking>",
+		"uniques": ["Is a mounted unit", "Can move after attacking","No defensive terrain bonus","[-33]% Strength <vs cities> <when attacking>",
 			"Can only be purchased in cities with [Armory]",
 			"Can only be purchased in cities with [Stable]"
 		],
@@ -1714,7 +1714,7 @@
 		"obsoleteTech": "Combustion",
 		"requiredResource": "Horses",
 		"upgradesTo": "Landship",
-		"uniques": ["Can move after attacking","No defensive terrain bonus","[-33]% Strength <vs cities> <when attacking>",
+		"uniques": ["Is a mounted unit", "Can move after attacking","No defensive terrain bonus","[-33]% Strength <vs cities> <when attacking>",
 			"[+1] Sight",
 			"Can only be purchased in cities with [Armory]",
 			"Can only be purchased in cities with [Stable]"
@@ -1834,6 +1834,7 @@
 	},
 	{
 		"name": "Triplane",
+		"vpBaseCombat": 0,
 		"vpFreePromotions": [{"type": "PROMOTION_AIR_SWEEP"}, {"type": "PROMOTION_INTERCEPTION_1"}, {"type": "PROMOTION_AIR_RECON"}, {"type": "PROMOTION_ANTI_AIR"}, {"type": "PROMOTION_STRAFING_RUNS"}],
 		"vpCombatClass": "UNITCOMBAT_FIGHTER",
 		"unitType": "Fighter",
@@ -1856,6 +1857,7 @@
 	},
 	{
 		"name": "Great War Bomber",
+		"vpBaseCombat": 0,
 		"vpFreePromotions": [],
 		"vpCombatClass": "UNITCOMBAT_BOMBER",
 		"unitType": "Bomber",
@@ -2068,6 +2070,7 @@
 	},
 	{
 		"name": "Fighter",
+		"vpBaseCombat": 0,
 		"vpFreePromotions": [{"type": "PROMOTION_AIR_SWEEP"}, {"type": "PROMOTION_INTERCEPTION_1"}, {"type": "PROMOTION_AIR_RECON"}, {"type": "PROMOTION_ANTI_AIR"}, {"type": "PROMOTION_STRAFING_RUNS"}, {"type": "PROMOTION_AIR_RECON_RANGE_1", "reconChange": 1}],
 		"vpCombatClass": "UNITCOMBAT_FIGHTER",
 		"unitType": "Fighter",
@@ -2090,6 +2093,7 @@
 	},
 	{
 		"name": "Zero",
+		"vpBaseCombat": 0,
 		"vpFreePromotions": [{"type": "PROMOTION_AIR_SWEEP"}, {"type": "PROMOTION_INTERCEPTION_1"}, {"type": "PROMOTION_AIR_RECON"}, {"type": "PROMOTION_ANTI_AIR"}, {"type": "PROMOTION_STRAFING_RUNS"}, {"type": "PROMOTION_AIR_RECON_RANGE_1", "reconChange": 1}, {"type": "PROMOTION_DOGFIGHTING_1"}, {"type": "PROMOTION_ANTI_FIGHTER"}],
 		"vpCombatClass": "UNITCOMBAT_FIGHTER",
 		"unitType": "Fighter",
@@ -2114,6 +2118,7 @@
 	},
 	{
 		"name": "Bomber",
+		"vpBaseCombat": 0,
 		"vpFreePromotions": [],
 		"vpCombatClass": "UNITCOMBAT_BOMBER",
 		"unitType": "Bomber",
@@ -2134,6 +2139,7 @@
 	},
 	{
 		"name": "B17",
+		"vpBaseCombat": 0,
 		"vpFreePromotions": [{"type": "PROMOTION_AIR_SIEGE_1"}, {"type": "PROMOTION_EVASION"}],
 		"vpCombatClass": "UNITCOMBAT_BOMBER",
 		"unitType": "Bomber",
@@ -2245,11 +2251,12 @@
 		"cost": 300,
 		"requiredTech": "Combined Arms",
 		"upgradesTo": "Helicopter Gunship",
-		"uniques": ["[+100]% Strength <vs [Armored] units>", "Never appears as a Barbarian unit"],
+		"uniques": ["Is a mounted unit", "[+100]% Strength <vs [Armored] units>", "Never appears as a Barbarian unit"],
 		"attackSound": "machinegun"
 	},
 	{
 		"name": "Atomic Bomb",
+		"vpBaseCombat": 0,
 		"vpFreePromotions": [],
 		"vpCombatClass": "UNITCOMBAT_NUKE",
 		"unitType": "Atomic Bomber",
@@ -2320,6 +2327,7 @@
 	},
 	{
 		"name": "Guided Missile",
+		"vpBaseCombat": 0,
 		"vpFreePromotions": [],
 		"vpCombatClass": "UNITCOMBAT_MISSILE",
 		"unitType": "Missile",
@@ -2342,6 +2350,7 @@
 	},
 	{
 		"name": "Nuclear Missile",
+		"vpBaseCombat": 0,
 		"vpFreePromotions": [{"type": "PROMOTION_SHIELDED_SILO"}],
 		"vpCombatClass": "UNITCOMBAT_NUKE",
 		"requiredResource": "Uranium",
@@ -2372,7 +2381,7 @@
 		"cost": 2250,
 		"requiredTech": "Computers",
 		"requiredResource": "Aluminum",
-		"uniques": ["[+100]% Strength <vs [Armored] units>", "No defensive terrain bonus",
+		"uniques": ["Is a mounted unit", "[+100]% Strength <vs [Armored] units>", "No defensive terrain bonus",
 			"All tiles cost 1 movement", "Unable to capture cities", "Never appears as a Barbarian unit",
 			"Can only be purchased in cities with [Military Base]",
 			"Can only be purchased in cities with [Airport]"
@@ -2480,6 +2489,7 @@
 	},
 	{
 		"name": "Jet Fighter",
+		"vpBaseCombat": 0,
 		"vpFreePromotions": [{"type": "PROMOTION_AIR_SWEEP"}, {"type": "PROMOTION_INTERCEPTION_1"}, {"type": "PROMOTION_AIR_RECON"}, {"type": "PROMOTION_ANTI_AIR"}, {"type": "PROMOTION_STRAFING_RUNS"}, {"type": "PROMOTION_AIR_RECON_RANGE_2", "reconChange": 2}, {"type": "PROMOTION_ANTI_HELICOPTER"}],
 		"vpCombatClass": "UNITCOMBAT_FIGHTER",
 		"unitType": "Fighter",
@@ -2524,6 +2534,7 @@
 	},
 	{
 		"name": "Stealth Bomber",
+		"vpBaseCombat": 0,
 		"vpFreePromotions": [{"type": "PROMOTION_AIR_RECON"}, {"type": "PROMOTION_STEALTH"}],
 		"vpCombatClass": "UNITCOMBAT_BOMBER",
 		"unitType": "Bomber",
@@ -3053,6 +3064,7 @@
 	},
 	{
 		"name": "Rocket Missile",
+		"vpBaseCombat": 0,
 		"vpFreePromotions": [],
 		"vpCombatClass": "UNITCOMBAT_MISSILE",
 		"unitType": "Missile",

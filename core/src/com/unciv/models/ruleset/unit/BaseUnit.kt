@@ -58,6 +58,8 @@ class BaseUnit : RulesetObject(), INonPerpetualConstruction {
     var unitType: String = ""
     /** Pinned VP Units.CombatClass. NO_VP_COMBAT_CLASS marks a classless VP unit; NO_VP_COUNTERPART or null means unverified. */
     var vpCombatClass: String? = null
+    /** Verified VP Units.Combat for air units, whose Historia strength may instead be their ranged strength. Null means unknown. */
+    var vpBaseCombat: Int? = null
     /** Generator metadata: the Vox Populi promotions the unit has free (Unit_FreePromotions). An empty list is verified to have none; null means not identified. */
     var vpFreePromotions: ArrayList<VpPromotionIdentity>? = null
 

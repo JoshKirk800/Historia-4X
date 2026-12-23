@@ -281,7 +281,8 @@ class PromotionTailProjectionTests {
         assertEquals(750, leadership((playerUnits() as PromotionProjection.Value).value))
 
         game.addCity(unit.civ, game.getTile(0, 1))
-        game.addUnit("Fighter", unit.civ, game.getTile(0, 1))
+        val unknownAir = game.createBaseUnit("Fighter").apply { strength = 45; rangedStrength = 45 }
+        game.addUnit(unknownAir.name, unit.civ, game.getTile(0, 1))
         val withAir = playerUnits()
         assertTrue(withAir.toString(), withAir is PromotionProjection.Unprojectable)
         assertTrue((withAir as PromotionProjection.Unprojectable).reason.contains("air strength"))

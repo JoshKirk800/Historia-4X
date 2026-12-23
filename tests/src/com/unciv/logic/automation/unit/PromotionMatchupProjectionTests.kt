@@ -70,9 +70,19 @@ class PromotionMatchupProjectionTests {
     fun `live formation ambush and fighter modifiers retain class slots`() {
         val (game, unit) = scene()
         val formation = game.ruleset.unitPromotions.getValue("Formation I")
-        val mixed = klass(unit, formation, "UNITCOMBAT_MOUNTED").fields.getValue("unitCombatClasses.unitCombatModifierPercent")
-        assertTrue((mixed as PromotionProjection.Unprojectable).reason.contains("selects only part"))
-        assertTrue(PromotionProjectionCoverage.project(unit, formation).getValue("unitCombatClasses") is PromotionProjection.Unprojectable)
+        val constants = game.ruleset.modOptions.constants
+        val oldClass = constants.mountedClassMatchupLikeVp
+        try {
+            constants.mountedClassMatchupLikeVp = false
+            val mixed = klass(unit, formation, "UNITCOMBAT_MOUNTED").fields.getValue("unitCombatClasses.unitCombatModifierPercent")
+            assertTrue((mixed as PromotionProjection.Unprojectable).reason.contains("differs from VP's mounted class"))
+            assertTrue(PromotionProjectionCoverage.project(unit, formation).getValue("unitCombatClasses") is PromotionProjection.Unprojectable)
+            constants.mountedClassMatchupLikeVp = true
+            assertTrue((classValue(klass(unit, formation, "UNITCOMBAT_MOUNTED"), "unitCombatModifierPercent") as Int) > 0)
+            assertTrue(PromotionProjectionCoverage.project(unit, formation).getValue("unitCombatClasses") is PromotionProjection.Value<*>)
+        } finally {
+            constants.mountedClassMatchupLikeVp = oldClass
+        }
         val ambush = game.ruleset.unitPromotions.getValue("Ambush I")
         assertEquals(33, classValue(klass(unit, ambush, "UNITCOMBAT_ARMOR"), "unitCombatModifierPercent"))
         val whole = (PromotionProjectionCoverage.project(unit, ambush).getValue("unitCombatClasses") as PromotionProjection.Value<*>).value as List<*>
@@ -129,7 +139,7 @@ class PromotionMatchupProjectionTests {
         assertEquals("UNITCOMBAT_SETTLER", game.ruleset.units.getValue("Settler").vpCombatClass)
         assertEquals("UNITCOMBAT_ARCHER", game.ruleset.units.getValue("Keshik").vpCombatClass)
         assertEquals("UNITCOMBAT_MOUNTED", game.ruleset.units.getValue("Horseman").vpCombatClass)
-        assertEquals("NO_VP_COUNTERPART", game.ruleset.units.getValue("Marauder").vpCombatClass)
+        assertEquals("UNITCOMBAT_MELEE", game.ruleset.units.getValue("Marauder").vpCombatClass)
     }
 
     @Test

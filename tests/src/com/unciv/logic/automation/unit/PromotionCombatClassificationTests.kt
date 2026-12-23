@@ -53,11 +53,21 @@ class PromotionCombatClassificationTests {
             listOf("vs cities"), listOf("vs cities", "when defending"),
             listOf("when attacking", "when defending"), listOf("when attacking", "when attacking"),
             listOf("vs units above half health", "when attacking"), listOf("vs units at or below half health", "when defending"),
-            listOf("when making a ranged attack", "when attacking"), listOf("when defending", "when [Embarked]"),
-            listOf("when stacked with a [Great General] unit"), listOf("vs [Mounted] units", "vs cities"),
+            listOf("when making a ranged attack", "when attacking"), listOf("when attacking", "when [Embarked]"),
+            listOf("when [Embarked]"), listOf("when stacked with a [Great General] unit", "when attacking"),
+            listOf("vs [Mounted] units", "vs cities"), listOf("when fighting from rough ground", "when attacking"),
         )
         for (modifiers in unknown)
             assertTrue(modifiers.toString(), PromotionStrengthClassifier.classify(modifiers) is Slot.Unknown)
+    }
+
+    @Test
+    fun `conditions on columns VP's scorer never reads are in no strength field`() {
+        // EmbarkDefenseModifier (V:CvUnit.cpp:28159) and GreatGeneralCombatModifier (V:CvUnit.cpp:28236) have no use in CvUnit::AI_promotionValue.
+        for (modifiers in listOf(listOf("when defending", "when [Embarked]"), listOf("when [Embarked]", "when defending"),
+            listOf("when stacked with a [Great General] unit")))
+            assertEquals(modifiers.toString(), Slot.NotScored, PromotionStrengthClassifier.classify(modifiers))
+        assertEquals(Slot.RoughFrom, PromotionStrengthClassifier.classify(listOf("when fighting from rough ground")))
     }
 
     @Test
@@ -125,7 +135,7 @@ class PromotionCombatClassificationTests {
     fun `an unknown strength shape makes every strength field unprojectable but no other field`() {
         val game = newGame()
         val unit = game.addUnit("Warrior", game.addCiv(), game.getTile(0, 0))
-        val promotion = game.createUnitPromotion("[+5]% Strength <when stacked with a [Great General] unit>", "Heals [6] damage if it kills a unit")
+        val promotion = game.createUnitPromotion("[+5]% Strength <when [Embarked]>", "Heals [6] damage if it kills a unit")
         for (field in listOf("combatPercent", "attackMod", "defenseMod", "rangedAttackModifier", "attackAboveHealth",
             "attackBelowHealth", "attackWounded", "cityAttack", "openAttack", "roughDefense", "outsideFriendlyLands")) {
             val text = reason(candidate(game, unit, field, promotion))

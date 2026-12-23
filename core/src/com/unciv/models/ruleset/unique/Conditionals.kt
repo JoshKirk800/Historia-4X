@@ -3,6 +3,7 @@ package com.unciv.models.ruleset.unique
 import com.unciv.UncivGame
 import com.unciv.logic.GameInfo
 import com.unciv.logic.automation.Timers.Companion.timeThis
+import com.unciv.logic.battle.CityCombatant
 import com.unciv.logic.battle.CombatAction
 import com.unciv.logic.battle.MapUnitCombatant
 import com.unciv.logic.city.City
@@ -293,9 +294,16 @@ object Conditionals {
             UniqueType.ConditionalWhenGarrisoned ->
                 checkOnCity { getCenterTile().militaryUnit?.canGarrison() == true }
 
+            // Decided by BattleDamage with promotionRoughFromLikeVp, which needs the tile the attack comes from.
+            UniqueType.ConditionalFromRoughGround -> false
             UniqueType.ConditionalVsCity -> state.theirCombatant?.matchesFilter("City", false) == true
             UniqueType.ConditionalVsUnits,  UniqueType.ConditionalVsCombatant ->
-                state.theirCombatant.let { if (it is MapUnitCombatant) it.matchesOpponentFilter(conditional.params[0]) else it?.matchesFilter(conditional.params[0]) } == true
+                state.theirCombatant.let {
+                    if (it is MapUnitCombatant) it.matchesOpponentFilter(conditional.params[0])
+                    else if (it is CityCombatant && conditional.params[0] == "Ranged" && state.combatAction == CombatAction.Defend &&
+                        state.gameInfo?.ruleset?.modOptions?.constants?.promotionRangedDefenseLikeVp == true) true
+                    else it?.matchesFilter(conditional.params[0])
+                } == true
             UniqueType.ConditionalOurUnit, UniqueType.ConditionalOurUnitOnUnit ->
                 state.relevantUnit?.matchesFilter(conditional.params[0]) == true
             UniqueType.ConditionalUnitWithPromotion -> state.relevantUnit != null &&

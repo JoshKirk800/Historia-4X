@@ -5958,6 +5958,11 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
 	Applicable to: Conditional
 
+??? example  "&lt;when fighting from rough ground&gt;"
+	Evaluated by combat only with the ModConstants switch `promotionRoughFromLikeVp`; never true otherwise. True while the plot the fight is taken from is Vox Populi's rough ground (see-through level above 2): the attacked tile for melee, a ranged attacker's own tile. Never true when attacking a city in melee.
+
+	Applicable to: Conditional
+
 ??? example  "&lt;on foreign continents&gt;"
 	Applicable to: Conditional
 

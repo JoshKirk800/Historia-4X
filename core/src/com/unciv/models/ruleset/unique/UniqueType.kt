@@ -1591,6 +1591,11 @@ enum class UniqueType(
     ConditionalVsHalfHealthOrBelow("vs units at or below half health", UniqueTarget.Conditional,
         docDescription = "True while a unit attacks a unit that is not above half health (see `vs units above half health`). Never true against a city or while defending."),
     ConditionalFightingInTiles("when fighting in [tileFilter] tiles", UniqueTarget.Conditional),
+    /** VP 5.4.8 UnitPromotions.RoughFromMod (CvUnit.m_iExtraRoughFromPercent, V:CvUnit.cpp:28222): added to the melee generic modifier on the battle plot
+     *  (V:CvUnit.cpp:16403-16405) and to ranged strength on the unit's own plot (V:CvUnit.cpp:17526-17528) while that plot is rough ground. */
+    ConditionalFromRoughGround("when fighting from rough ground", UniqueTarget.Conditional,
+        docDescription = "Evaluated by combat only with the ModConstants switch `promotionRoughFromLikeVp`; never true otherwise. True while the plot the fight is " +
+            "taken from is Vox Populi's rough ground (see-through level above 2): the attacked tile for melee, a ranged attacker's own tile. Never true when attacking a city in melee."),
     ConditionalForeignContinent("on foreign continents", UniqueTarget.Conditional),
     ConditionalAdjacentUnit("when adjacent to a [mapUnitFilter] unit", UniqueTarget.Conditional),
     ConditionalAboveHP("when above [positiveAmount] HP", UniqueTarget.Conditional),

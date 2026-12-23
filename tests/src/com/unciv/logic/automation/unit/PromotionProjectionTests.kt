@@ -318,14 +318,15 @@ class PromotionProjectionTests {
             "adjacent" to 172, "vsUnhappy" to 172, "adjacentEnemySapMovement" to 172, "combatPerLevel" to 172, "adjacentCityDefense" to 172,
             "attackFortified" to 172, "noAdjacentUnit" to 172, "combatChange" to 172, "fortifiedModifier" to 172, "combatPerAlliance" to 172,
             "rangedFlankAttack" to 172, "changeDamageValue" to 172, "tileDamageIfNotMoved" to 172, "influenceFromCombatXpTimes100" to 172)
-        // The generator's explicit VP type provenance identifies 176 of the 179 promotions, including the six plague rows and the split Skirmisher March row.
-        // A column projects for an identified promotion whose VP rows have no value there: the one RoughFromMod row (Woodsman) and the four RangedDefenseMod
-        // rows (Cover I, Cover II, Blockade, Periscope Depth) are values Historia has no effect for and stay unprojectable.
-        val identified = mapOf("healOnPillage" to 176, "roughFromPercent" to 175, "reconChange" to 176, "extraXpOnKill" to 176,
-            "goodyHutYieldBonus" to 176, "rangedDefenseMod" to 172, "minEffectiveHealth" to 176, "requiresLeadership" to 176,
-            "isConditionalPromotion" to 176)
+        // The generator's explicit VP type provenance identifies 176 of the 179 promotions, including the six plague rows; Rejuvenation, Devout and Unable to pillage tiles are declared Historia-only (no VP column), so their identity columns project as zero.
+        // A column projects for an identified promotion whose VP rows have no value there: the one RoughFromMod row (Woodsman) is Historia's `Strength <when fighting from rough ground>`, which projects with the identity value;
+        // the RangedDefenseMod rows (Cover I, Cover II, Blockade, Periscope Depth) are Historia's `vs [Ranged] units <when defending>`.
+        val identified = mapOf("healOnPillage" to 179, "roughFromPercent" to 179, "reconChange" to 179, "extraXpOnKill" to 179,
+            "goodyHutYieldBonus" to 179, "rangedDefenseMod" to 179, "minEffectiveHealth" to 179, "requiresLeadership" to 179,
+            "isConditionalPromotion" to 179)
         // The unused feature modifiers and absent origin flags project for every promotion.
-        // Besiege's attack-only city bonus makes 18 additional strength fields representable.
+        // Besiege's attack-only city bonus, and the embark defense and general stacking effects of War Canoes, [Conquistador] ability and
+        // [Hakkapeliitta] ability that VP's scorer never reads, make 18 additional strength fields representable each.
         val improvedStrength = setOf("combatPercent", "attackMod", "defenseMod", "rangedAttackModifier", "attackAboveHealth",
             "attackBelowHealth", "attackWounded", "cityAttack", "openAttack", "openRangedAttack", "openDefense", "roughAttack",
             "roughRangedAttack", "roughDefense", "outsideFriendlyLands", "friendlyLandsModifier", "friendlyLandsAttackModifier", "attackFullyHealedMod")
@@ -334,12 +335,12 @@ class PromotionProjectionTests {
             "combatPercent", "defenseMod", "friendlyLandsAttackModifier", "friendlyLandsModifier", "outsideFriendlyLands", "rangedAttackModifier")
         val groundGain = mapOf("openAttack" to 6, "openRangedAttack" to 6, "openDefense" to 3)
         val landsGain = mapOf("friendlyLandsModifier" to 2, "friendlyLandsAttackModifier" to 2, "outsideFriendlyLands" to 1)
-        assertEquals(26218 + addedPlagueRows * 151 - report.size * 6 - identified.values.sum() - 8 - 158 - improvedStrength.size + 1 - identified.size,
+        assertEquals(26218 + addedPlagueRows * 151 - report.size * 6 - identified.values.sum() - 8 - 158 - improvedStrength.size * 4 + 1 - identified.size,
             report.sumOf { row -> row.fields.count { it.result is PromotionProjection.Unprojectable } })
         for (field in PromotionProjectionCoverage.fieldFamilies.keys) {
             val projected = report.count { row -> row.fields.single { it.field == field }.result is PromotionProjection.Value }
             val expected = (counts[field]?.plus(addedPlagueRows) ?: identified[field] ?: 0) +
-                (if (field in improvedStrength) 1 else 0) - (if (field in removedAbility) 1 else 0) +
+                (if (field in improvedStrength) 4 else 0) - (if (field in removedAbility) 1 else 0) +
                 (groundGain[field] ?: 0) + (landsGain[field] ?: 0)
             assertEquals(field, expected, projected)
         }

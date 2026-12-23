@@ -264,9 +264,16 @@ class UnitPromotions : IsPartOfGameInfoSerialization {
 
     /** VP 5.4.8 CvGameCoreUtils::IsPromotionValidForCivilianUnitType also matches the civilian's specific unit type. */
     @Readonly
-    fun isApplicableToUnit(promotion: Promotion): Boolean = unit.type.name in promotion.unitTypes ||
-        (unit.civ.gameInfo.ruleset.modOptions.constants.civilianPromotionApplicabilityLikeVp && unit.isCivilian()
-            && unit.name in promotion.unitTypes)
+    fun isApplicableToUnit(promotion: Promotion): Boolean {
+        val civilianByName = unit.civ.gameInfo.ruleset.modOptions.constants.civilianPromotionApplicabilityLikeVp && unit.isCivilian()
+            && unit.name in promotion.unitTypes
+        val combats = promotion.vpUnitCombats
+        val combatClass = unit.baseUnit.vpCombatClass
+        // V:CvGameCoreUtils.cpp:847-863 IsPromotionValidForUnitCombatType: the unit's combat class, not its Historia unit type (an Archer and a Melee unit both are Gunpowder units).
+        // A class VP has not been verified for (null, NO_VP_COUNTERPART) keeps the unit type; NO_VP_COMBAT_CLASS is a class no promotion lists.
+        if (combats != null && combatClass != null && combatClass != "NO_VP_COUNTERPART") return combatClass in combats || civilianByName
+        return unit.type.name in promotion.unitTypes || civilianByName
+    }
 
     /** All promotions this unit could have in its promotion tree: those matching its unit type, plus those already adopted. */
     @Readonly

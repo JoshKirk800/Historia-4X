@@ -17,6 +17,11 @@ class Promotion : RulesetObject() {
 
     var unitTypes = listOf<String>() // The json parser wouldn't agree to deserialize this as a list of UnitTypes. =(
 
+    /** VP UnitPromotions_UnitCombats (V:CvGameCoreUtils.cpp:847-863, IsPromotionValidForUnitCombatType): the combat classes ([BaseUnit.vpCombatClass]) that may take this promotion.
+     *  When set, a unit of a verified class takes the promotion exactly when its class is listed, whatever its unit type; [unitTypes] then only lists the types
+     *  that hold such units, for the Civilopedia and the picker order. null: the promotion is not VP's level-up promotion and the unit type decides. */
+    var vpUnitCombats: List<String>? = null
+
     var innerColor: List<Int>? = null
     val innerColorObject by lazy { if (innerColor == null) null else colorFromRGB(innerColor!!)}
     var outerColor: List<Int>? = null
@@ -44,6 +49,7 @@ class Promotion : RulesetObject() {
         // Promotion fields
         newPromotion.prerequisites = prerequisites
         newPromotion.unitTypes = unitTypes
+        newPromotion.vpUnitCombats = vpUnitCombats
         newPromotion.row = row
         newPromotion.column = column
         newPromotion.vpTypes = vpTypes

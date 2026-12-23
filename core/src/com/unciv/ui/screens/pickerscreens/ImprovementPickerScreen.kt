@@ -310,6 +310,8 @@ class ImprovementPickerScreen(
                 proposedSolutions.add("Have this tile close to your borders" to null)
             if (ImprovementBuildingProblem.OutsideBorders in unbuildableBecause)
                 proposedSolutions.add("Have this tile inside your empire" to null)
+            if (ImprovementBuildingProblem.AdjacentSameImprovement in unbuildableBecause)
+                proposedSolutions.add("Remove the adjacent [${improvement.name}] or its construction" to improvement.makeLink())
             if (ImprovementBuildingProblem.MissingResources in unbuildableBecause) {
                 fun proposeMissingResource(name: String, amount: Int) {
                     if (currentPlayerCiv.getResourceAmount(name) >= amount) return

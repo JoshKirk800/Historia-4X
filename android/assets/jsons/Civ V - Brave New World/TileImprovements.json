@@ -36,7 +36,7 @@
 		"gold": 1,
 		"turnsToBuild": 7,
 		"techRequired": "Guilds",
-		"uniques": ["[+1 Gold] <after discovering [Economics]>", "Pillaging this improvement yields approximately [+20 Gold]", "[+1 Gold, +1 Production] if a trade route crosses this tile on a [Road]", "[+2 Gold, +2 Production] if a trade route crosses this tile on a [Railroad]"],
+		"uniques": ["Cannot be built adjacent to another of this improvement", "[+1 Gold] <after discovering [Economics]>", "Pillaging this improvement yields approximately [+20 Gold]", "[+1 Gold, +1 Production] if a trade route crosses this tile on a [Road]", "[+2 Gold, +2 Production] if a trade route crosses this tile on a [Railroad]"],
 		"shortcutKey": "T"
 	},
 
@@ -100,7 +100,7 @@
 		"terrainsCanBeBuiltOn": ["Plains","Grassland","Desert","Hill","Tundra","Snow","Forest","Jungle","Flood plains"],
 		"turnsToBuild": 8,
 		"techRequired": "Engineering",
-		"uniques": ["Can be built outside your borders", "Gives a defensive bonus of [50]%", "Destroyed when pillaged", "Can be built on tiles with any resource", "Blocks follow-up damage from VP promotions"],
+		"uniques": ["Cannot be built adjacent to another of this improvement", "Can be built outside your borders", "Gives a defensive bonus of [50]%", "Destroyed when pillaged", "Can be built on tiles with any resource", "Blocks follow-up damage from VP promotions"],
 		"shortcutKey": "O"
 	},
 
@@ -249,6 +249,7 @@
 		"connectsAllResources": true,
 		"terrainsCanBeBuiltOn": ["Land"],
 		"uniques": [
+			"Cannot be built adjacent to another of this improvement",
 			"Great Improvement", "Can be built on tiles with any resource",
 			"Gives a defensive bonus of [100]%",
 			"Blocks follow-up damage from VP promotions",
@@ -261,7 +262,7 @@
 	},
 
 	//Civilization unique improvements
-	// Oppidum: Celts.sql:60-160 of Vox Populi; built by a Great Scientist, Merchant, Engineer or General. Not written: NoTwoAdjacent, the +2 Production/Gold/Science of the New Deal
+	// Oppidum: Celts.sql:60-160 of Vox Populi; built by a Great Scientist, Merchant, Engineer or General. Not written: the +2 Production/Gold/Science of the New Deal
 	{
 		"name": "Oppidum",
 		"connectsAllResources": true,
@@ -273,7 +274,7 @@
 		"science": 1,
 		"culture": 1,
 		"faith": 1,
-		"uniques": ["Great Improvement", "Can be built on tiles with any resource", "Removes removable features when built", "Will not be replaced by automated units",
+		"uniques": ["Cannot be built adjacent to another of this improvement", "Great Improvement", "Can be built on tiles with any resource", "Removes removable features when built", "Will not be replaced by automated units",
 			"Gives a defensive bonus of [100]%", "Blocks follow-up damage from VP promotions",
 			"[+1 Production, +1 Culture] <after discovering [Metal Casting]>",
 			"[+1 Gold, +1 Science] <after discovering [Physics]>",
@@ -334,7 +335,7 @@
 		"terrainsCanBeBuiltOn": ["Jungle"],
 		"gold": 2,
 		"turnsToBuild": 7,
-		"uniques": ["[+2 Culture] <after discovering [Acoustics]>", "Pillaging this improvement yields approximately [+10 Gold]"],
+		"uniques": ["Cannot be built adjacent to another of this improvement", "[+2 Culture] <after discovering [Acoustics]>", "Pillaging this improvement yields approximately [+10 Gold]"],
 		"techRequired": "Machinery"
 	},
 	{
@@ -344,7 +345,7 @@
 		"culture": 2,
 		"gold": 1,
 		"turnsToBuild": 8,
-		"uniques": ["Must be next to [Luxury resource]", "Gives a defensive bonus of [50]%", "Blocks follow-up damage from VP promotions",
+		"uniques": ["Cannot be built adjacent to another of this improvement", "Must be next to [Luxury resource]", "Gives a defensive bonus of [50]%", "Blocks follow-up damage from VP promotions",
 			"[+1 Culture, +2 Gold] <after discovering [Flight]>", "Pillaging this improvement yields approximately [+30 Gold]"],
 		"techRequired": "Chivalry"
 	},
@@ -366,7 +367,7 @@
 		"terrainsCanBeBuiltOn": ["Grassland", "Plains", "Desert", "Tundra", "Snow", "Hill", "Flood plains"],
 		"turnsToBuild": 8,
 		"techRequired": "Navigation",
-		"uniques": ["Can only be built in City-State territory", "Can only be built on [Coastal] tiles",
+		"uniques": ["Cannot be built adjacent to another of this improvement", "Can only be built in City-State territory", "Can only be built on [Coastal] tiles",
 			"Gives a defensive bonus of [50]%", "Removes removable features when built",
 			"Provides [1] untradable copies of each Luxury resource connected by this City-State to the builder",
 			"Pillaging this improvement yields approximately [+20 Gold]"]

@@ -91,6 +91,13 @@ enum class ImprovementBuildingProblem(
             return problem
         }
     },
+    AdjacentSameImprovement(reportable = true) {
+        // CvPlot::canHaveImprovement checks even pillaged improvements and neighboring builds (V:CvPlot.cpp:2913-2965).
+        override fun isRelevant(improvement: TileImprovement, gameContext: GameContext, tile: Tile?): Boolean {
+            if (tile == null || !improvement.hasUnique(UniqueType.NoAdjacentSameImprovement, gameContext)) return false
+            return tile.neighbors.any { it.improvement == improvement.name || it.improvementInProgress == improvement.name }
+        }
+    },
     MissingResources(reportable = true) {
         override fun isRelevant(improvement: TileImprovement, gameContext: GameContext, tile: Tile?): Boolean {
             val civ = gameContext.civInfo ?: return false

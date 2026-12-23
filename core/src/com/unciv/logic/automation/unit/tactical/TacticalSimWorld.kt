@@ -64,10 +64,13 @@ class Reach(val plots: IntArray, val moves: FloatArray, val outside: List<Tile>,
  *  A unit as the simulation sees it: standing on [simTile] with [simHealth] hit points, whatever the real unit is (the hypothetical attacker
  *  and defender of CvUnit::GetMaxAttackStrength's plot parameters and of the damage the plan has done so far).
  */
-class SimCombatant(unit: MapUnit, private val simTile: Tile, private val simHealth: Int) : MapUnitCombatant(unit) {
+class SimCombatant(unit: MapUnit, private val simTile: Tile, private val simHealth: Int,
+                   private val moved: Boolean = simTile != unit.getTile()) : MapUnitCombatant(unit) {
     override fun getHealth(): Int = simHealth
     override fun getTile(): Tile = simTile
     override fun isDefeated(): Boolean = simHealth <= 0
+    // CvUnit::setXY and changeMoves clear fortification even when a unit later returns to its starting plot.
+    override fun isVpFortified(): Boolean = !moved && simTile == unit.getTile() && super.isVpFortified()
 }
 
 const val MAX_DISTANCE = 4
@@ -168,7 +171,7 @@ class SimWorld(
     private val revealCache = HashMap<Long, IntArray>()
     private data class ReachKey(val unit: Int, val plot: Int, val moves: Int, val freed: BitSet)
     private data class AttackKey(val unit: Int, val plot: Int, val enemy: Int, val city: Int, val self: Int, val prevUnit: Int, val prevCity: Int)
-    private data class DangerKey(val unit: Int, val tile: Int, val self: Int, val overlay: Int)
+    private data class DangerKey(val unit: Int, val tile: Int, val self: Int, val overlay: Int, val moved: Boolean)
     //endregion
 
     init {
@@ -509,8 +512,10 @@ class SimWorld(
     }
 
     /** What the city does to a unit of ours that stands next to it (CvCity::rangeCombatDamage) */
-    fun cityStrike(city: City, victim: MapUnit, victimTile: Tile, victimHealth: Int): Int =
-        BattleDamage.calculateDamageToDefender(CityCombatant(city), SimCombatant(victim, victimTile, victimHealth.coerceAtLeast(1)), city.getCenterTile(), EXPECTED_RANDOMNESS)
+    fun cityStrike(city: City, victim: MapUnit, victimTile: Tile, victimHealth: Int,
+                   moved: Boolean = victimTile != victim.getTile()): Int =
+        BattleDamage.calculateDamageToDefender(CityCombatant(city), SimCombatant(victim, victimTile, victimHealth.coerceAtLeast(1), moved),
+            city.getCenterTile(), EXPECTED_RANDOMNESS)
 
     /** The attack cache of CAttackCache: results by attacker, its plot, what it attacks and the damage already dealt */
     fun cachedAttack(unit: Int, plot: Int, enemy: Int, city: Int, self: Int, prevUnit: Int, prevCity: Int, compute: () -> IntArray): IntArray =
@@ -522,13 +527,16 @@ class SimWorld(
      *  CvUnit::GetDanger(plot, unitDamageDealt, extraDamage): what the enemies can do to the unit on [tile] next turn, given the damage the plan
      *  has dealt to them and the [selfDamage] the unit has taken in it. Capped at ten times the unit's health.
      */
-    fun danger(unitIndex: Int, tile: Tile, selfDamage: Int, overlay: DamageOverlay): Int =
-        dangerCache.getOrPut(DangerKey(unitIndex, tile.zeroBasedIndex, selfDamage, overlay.hash)) { computeDanger(unitIndex, tile, selfDamage, overlay) }
+    fun danger(unitIndex: Int, tile: Tile, selfDamage: Int, overlay: DamageOverlay,
+               moved: Boolean = tile != units[unitIndex].unit.getTile()): Int =
+        dangerCache.getOrPut(DangerKey(unitIndex, tile.zeroBasedIndex, selfDamage, overlay.hash, moved)) {
+            computeDanger(unitIndex, tile, selfDamage, overlay, moved)
+        }
 
-    private fun computeDanger(unitIndex: Int, tile: Tile, selfDamage: Int, overlay: DamageOverlay): Int {
+    private fun computeDanger(unitIndex: Int, tile: Tile, selfDamage: Int, overlay: DamageOverlay, moved: Boolean): Int {
         val unit = units[unitIndex].unit
         val health = (unit.health - selfDamage).coerceAtLeast(1)
-        val defender = SimCombatant(unit, tile, health)
+        val defender = SimCombatant(unit, tile, health, moved)
         val cityHere = if (tile.isCityCenter() && tile.getOwner() == civ) tile.getCity() else null
         var sum = 0
         for (source in dangerUnits) {
@@ -560,7 +568,7 @@ class SimWorld(
             val extra = if (cityIndex >= 0) overlay.city[cityIndex] else 0
             if (extra >= city.health - 1) continue
             if (city.getCenterTile().aerialDistanceTo(tile) > city.getBombardRange() || cityHere != null) continue
-            sum += cityStrike(city, unit, tile, health)
+            sum += cityStrike(city, unit, tile, health, moved)
         }
         if (cityHere != null) {
             // Capturing a city destroys its garrison: the unit takes its share of what the city would take

@@ -21,6 +21,7 @@ open class MapUnitCombatant(val unit: MapUnit) : ICombatant {
     override fun getTile(): Tile = unit.getTile()
     override fun getName(): String = unit.name
     override fun isDefeated(): Boolean = unit.health <= 0
+    @Readonly open fun isVpFortified(): Boolean = VpPromotionColumns.isFortified(unit)
     override fun canAttack(): Boolean = unit.canAttack()
     override fun matchesFilter(filter: String, multiFilter: Boolean) = unit.matchesFilter(filter, multiFilter)
 

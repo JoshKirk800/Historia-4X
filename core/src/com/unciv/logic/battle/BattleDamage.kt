@@ -191,7 +191,8 @@ object BattleDamage {
         val roughFromVp = constants.promotionRoughFromLikeVp
         fun overridden(unique: Unique): Boolean {
             if (unique.modifiers.any { it.type == UniqueType.ConditionalFromRoughGround }) return roughFromVp
-            if (unique.sourceObjectType != UniqueTarget.Promotion || unique.modifiers.size !in 1..2) return false
+            // Some VP free-promotion columns are represented as innate unit abilities (e.g. Cataphract and Foreign Legion).
+            if (unique.sourceObjectType != UniqueTarget.Promotion && unique.sourceObjectType != UniqueTarget.Unit || unique.modifiers.size !in 1..2) return false
             val fighting = unique.modifiers.singleOrNull { it.type == UniqueType.ConditionalFightingInTiles } ?: return false
             if (unique.modifiers.any { it !== fighting && it.type != UniqueType.ConditionalAttacking && it.type != UniqueType.ConditionalDefending })
                 return false
@@ -226,12 +227,9 @@ object BattleDamage {
                 val matches = when {
                     condition.type == UniqueType.ConditionalFromRoughGround -> {
                         // V:CvUnit.cpp:16403-16405 (melee battle plot) and V:CvUnit.cpp:17526-17528 (a ranged unit's own plot).
-                        if (conditionalState.combatAction == CombatAction.Attack && enemy.isCity() && !combatant.isRanged()) false
-                        else {
-                            val plot = if (combatant.isRanged() && conditionalState.combatAction == CombatAction.Attack) tileToAttackFrom
-                                else conditionalState.attackedTile!!
-                            vpRoughGround(plot) == true
-                        }
+                        val plot = if (combatant.isRanged() && conditionalState.combatAction == CombatAction.Attack) tileToAttackFrom
+                            else conditionalState.attackedTile!!
+                        vpRoughGround(plot) == true
                     }
                     condition.type == UniqueType.ConditionalFightingInTiles && (filter == "Open terrain" || filter == "Rough terrain") -> {
                         if (conditionalState.combatAction == CombatAction.Attack && enemy.isCity()) false
@@ -366,7 +364,7 @@ object BattleDamage {
         if (attacker is MapUnitCombatant) {
             val strengthColumns = attacker.getCivInfo().gameInfo.ruleset.modOptions.constants.promotionStrengthColumnsLikeVp
             // CvUnit::GetMaxAttackStrength, GetMaxRangedCombatStrength: AttackFortifiedMod against a fortified unit (V:CvUnit.cpp:16763-16765, 17453-17455)
-            if (strengthColumns && defender is MapUnitCombatant && VpPromotionColumns.isFortified(defender.unit)) {
+            if (strengthColumns && defender is MapUnitCombatant && defender.isVpFortified()) {
                 val fortified = VpPromotionColumns.attackFortified(attacker.unit)
                 if (fortified != 0) modifiers["Attacking fortified unit"] = fortified
             }
@@ -483,7 +481,7 @@ object BattleDamage {
 
             // CvUnit::fortifyModifier: a unit with ranged support fire (the Impi) gets no bonus for being fortified
             val vpFortification = defender.unit.civ.gameInfo.ruleset.modOptions.constants.promotionStrengthColumnsLikeVp
-            val fortified = if (vpFortification) VpPromotionColumns.isFortified(defender.unit)
+            val fortified = if (vpFortification) defender.isVpFortified()
                 else defender.unit.isFortified() || defender.unit.isGuarding()
             if (fortified && !(defender.unit.civ.gameInfo.ruleset.modOptions.constants.rangedSupportFireUnitsGetNoFortification
                     && defender.unit.hasUnique(UniqueType.ExtraRangedAttack))) {

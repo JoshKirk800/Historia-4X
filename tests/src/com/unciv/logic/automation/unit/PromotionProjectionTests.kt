@@ -65,6 +65,7 @@ class PromotionProjectionTests {
         game.makeHexagonalMap(2)
         val civ = game.addCiv()
         val unit = game.addUnit("Warrior", civ, game.getTile(0, 0))
+        game.ruleset.modOptions.constants.promotionStrengthColumnsLikeVp = false
         val promotion = game.createUnitPromotion("[+20]% Strength <vs [Wounded] units>")
         val field = PromotionProjectionCoverage.projectors.getValue("unitCombatClasses.unitCombatModifierPercent")
         val result = field.candidate(unit, promotion)

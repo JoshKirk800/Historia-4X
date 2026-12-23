@@ -188,24 +188,41 @@ class PromotionTailProjectionTests {
     fun `friendly lands strength is a VP column Historia reproduces only behind the territory switch`() {
         val text = "[+15]% Strength <when fighting in [Friendly Land] tiles>"
         val defenseOnly = "[+15]% Strength <when defending> <when fighting in [Friendly Land] tiles>"
-        for (field in listOf("friendlyLandsModifier", "friendlyLandsAttackModifier")) {
-            assertEquals(0, value(field, "[+15]% Strength"))
-            // Switch off: the candidate value is unprojectable. Coverage (switch on) knows the shape.
-            val promotion = game.createUnitPromotion(text)
-            assertTrue(field, projector(field).candidate(unit, promotion) is PromotionProjection.Unprojectable)
-            assertTrue(field, projector(field).candidateCoverage(promotion) is PromotionProjection.Value)
-            // VP has no stored defense-only friendly column.
-            rejected(field, defenseOnly)
+        val constants = game.ruleset.modOptions.constants
+        val old = constants.promotionTerritoryCombatLikeVp
+        try {
+            constants.promotionTerritoryCombatLikeVp = false
+            for (field in listOf("friendlyLandsModifier", "friendlyLandsAttackModifier")) {
+                assertEquals(0, value(field, "[+15]% Strength"))
+                // Switch off: the candidate value is unprojectable. Coverage (switch on) knows the shape.
+                val promotion = game.createUnitPromotion(text)
+                assertTrue(field, projector(field).candidate(unit, promotion) is PromotionProjection.Unprojectable)
+                assertTrue(field, projector(field).candidateCoverage(promotion) is PromotionProjection.Value)
+                // VP has no stored defense-only friendly column.
+                rejected(field, defenseOnly)
+            }
+            // The effect belongs to those columns alone: every other strength column is unaffected.
+            assertEquals(0, value("combatPercent", text))
+            assertEquals(0, value("attackFullyHealedMod", text))
+            val subject = unitWith(q = 1)
+            held(subject, text)
+            assertEquals(0, own("ownAttackFullyHealedMod", subject))
+            assertTrue(projector("ownFriendlyLandsModifier").own(subject) is PromotionProjection.Unprojectable)
+            assertTrue(projector("ownFriendlyLandsAttackModifier").own(subject) is PromotionProjection.Unprojectable)
+            assertEquals(0, own("ownFriendlyLandsModifier"))
+            // Switch on, as shipped: the plain shape fills the both-roles column and `when attacking` the attack column, each alone.
+            constants.promotionTerritoryCombatLikeVp = true
+            assertEquals(15, value("friendlyLandsModifier", text))
+            assertEquals(0, value("friendlyLandsAttackModifier", text))
+            assertEquals(0, value("friendlyLandsModifier", "$text <when attacking>"))
+            assertEquals(15, value("friendlyLandsAttackModifier", "$text <when attacking>"))
+            for (field in listOf("friendlyLandsModifier", "friendlyLandsAttackModifier")) rejected(field, defenseOnly)
+            assertEquals(15, own("ownFriendlyLandsModifier", subject))
+            assertEquals(0, own("ownFriendlyLandsAttackModifier", subject))
+            assertEquals(0, own("ownFriendlyLandsModifier"))
+        } finally {
+            constants.promotionTerritoryCombatLikeVp = old
         }
-        // The effect belongs to those columns alone: every other strength column is unaffected.
-        assertEquals(0, value("combatPercent", text))
-        assertEquals(0, value("attackFullyHealedMod", text))
-        val subject = unitWith(q = 1)
-        held(subject, text)
-        assertEquals(0, own("ownAttackFullyHealedMod", subject))
-        assertTrue(projector("ownFriendlyLandsModifier").own(subject) is PromotionProjection.Unprojectable)
-        assertTrue(projector("ownFriendlyLandsAttackModifier").own(subject) is PromotionProjection.Unprojectable)
-        assertEquals(0, own("ownFriendlyLandsModifier"))
     }
 
     private fun leadership(records: List<PromotionValueVpPlayerUnit>, sea: Boolean = false): Int {

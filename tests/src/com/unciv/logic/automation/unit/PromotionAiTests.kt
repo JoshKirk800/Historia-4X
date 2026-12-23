@@ -99,6 +99,25 @@ class PromotionAiTests {
     }
 
     @Test
+    fun `rough-from strength contributes to promotion selection only while enabled`() {
+        val subject = unit("Swordsman")
+        val rough = game.createUnitPromotion("[+10]% Strength <when fighting from rough ground>")
+        val constants = game.ruleset.modOptions.constants
+        val old = constants.promotionRoughFromLikeVp
+        try {
+            constants.promotionRoughFromLikeVp = false
+            assertEquals(0, value(subject, rough.name))
+            constants.promotionRoughFromLikeVp = true
+            // 10 x (offense 5 + 2 x defense 3) x 0.3 = 33, plus the selection roll.
+            assertValue(33, value(subject, rough.name), "rough-from strength")
+            subject.promotions.addPromotion(rough.name, isFree = true)
+            assertValue(66, value(subject, rough.name), "including the unit's existing rough-from strength")
+        } finally {
+            constants.promotionRoughFromLikeVp = old
+        }
+    }
+
+    @Test
     fun `plague transfers and blocked promotions use VP flavors only while enabled`() {
         val transfer = game.createUnitPromotion(
             "Inflicts VP plague [Boarded I] on [Water] units with a [100]% chance",

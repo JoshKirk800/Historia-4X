@@ -3,6 +3,7 @@ package com.unciv.logic.map.mapunit.actions
 import com.unciv.Constants
 import com.unciv.UncivGame
 import com.unciv.logic.MultiFilter
+import com.unciv.logic.battle.VpPromotionColumns
 import com.unciv.logic.civilization.Civilization
 import com.unciv.logic.civilization.InstantYields
 import com.unciv.logic.civilization.PlayerType
@@ -211,7 +212,7 @@ object UnitActionsFromUniques {
         val unique = unit.getMatchingUniques(UniqueType.WithdrawsBeforeMeleeCombat).firstOrNull() ?: return emptySequence()
 
         if (unit.isGuarding()) {
-            val title = if (unit.canFortify()) "${"Guarding".tr()} ${unit.getFortificationTurns() * 20}%" else "Guarding".tr()
+            val title = if (unit.canFortify()) "${"Guarding".tr()} ${VpPromotionColumns.displayedFortificationBonus(unit)}%" else "Guarding".tr()
             return sequenceOf(UnitAction(UnitActionType.Guard,
                 isCurrentAction = true,
                 title = title,

@@ -1210,7 +1210,7 @@
 	{
 		"name": "[Conquistador] ability",
 		"vpTypes": [{"type": "PROMOTION_DEFENSIVE_EMBARKATION"}],
-		"uniques": ["[+100]% Strength <when defending> <when [Embarked]>"]
+		"uniques": ["[+100]% Strength <when defending> <when [Embarked]>", "Lost when the unit is upgraded"]
 	},
 	{
 		"name": "[Janissary] ability",

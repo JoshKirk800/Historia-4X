@@ -2416,5 +2416,10 @@
 		"name": "Sun Never Sets",
 		"vpTypes": [{"type": "PROMOTION_SUN_NEVER_SETS"}],
 		"uniques": ["[+1] Movement", "[+1]% Strength per tile of distance from the capital, limited to [+30]%", "Lost when the unit is gifted"]
+	},
+	{
+		"name": "Sewn Canoes",
+		"vpTypes": [{"type": "PROMOTION_SEWN_CANOES"}],
+		"uniques": ["Eliminates combat penalty for attacking over a river", "Moves along the same river for half the movement cost", "Lost when the unit is gifted"]
 	}
 ]

@@ -2421,5 +2421,15 @@
 		"name": "Sewn Canoes",
 		"vpTypes": [{"type": "PROMOTION_SEWN_CANOES"}],
 		"uniques": ["Eliminates combat penalty for attacking over a river", "Moves along the same river for half the movement cost", "Lost when the unit is gifted"]
+	},
+	{
+		"name": "Par le Sang Versé",
+		"vpTypes": [{"type": "PROMOTION_COERCION"}],
+		"uniques": ["May capture a surrounded defeated enemy of its domain", "Units it captures gain the [Conscript] promotion", "Lost when the unit is gifted"]
+	},
+	{
+		"name": "Conscript",
+		"vpTypes": [{"type": "PROMOTION_CONSCRIPT"}],
+		"uniques": ["Does not use unit supply", "Lost when the unit is upgraded"]
 	}
 ]

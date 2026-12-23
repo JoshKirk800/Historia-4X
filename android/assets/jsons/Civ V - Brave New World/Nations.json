@@ -176,7 +176,8 @@
 	{
 		"name": "France",
 		"vpTraitPromotions": [{"type": "PROMOTION_COERCION", "unitCombats": ["UNITCOMBAT_MELEE", "UNITCOMBAT_GUN"]}],
-		"uniques": ["[+100]% Theming bonuses [in capital]"],
+		// TRAIT_ENHANCED_CULTURE: PROMOTION_COERCION (Par le Sang Versé) for the melee and gun classes
+		"uniques": ["[+100]% Theming bonuses [in capital]", "Units of VP combat classes [UNITCOMBAT_MELEE, UNITCOMBAT_GUN] gain the [Par le Sang Versé] promotion"],
 		"leaderName": "Napoleon",
 		"adjective": ["French"],
 		"personality": "Napoleon",

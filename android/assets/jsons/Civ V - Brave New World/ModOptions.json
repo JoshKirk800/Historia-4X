@@ -220,6 +220,8 @@
         // CvUnit::AI_promote (V:CvUnit.cpp:32006): the AI, auto play and the automatic promotions of a human pick promotions by the VP selector.
         "promotionChoiceLikeVp": true,
         "captureClassLikeVp": true,
+        // CvUnit::GetCaptureChance (MOD_BALANCE_VP) and CvUnitCombat: a melee unit with CaptureDefeatedEnemy captures a surrounded killed unit; CapturedUnitsConscripted
+        "captureDefeatedEnemyLikeVp": true,
         // NONCOMBAT_UNIT_RANGED_DAMAGE 50 (DefineChanges.sql:97); the damage defines ATTACK_SAME_STRENGTH_MIN_DAMAGE 2400 and ..._POSSIBLE_EXTRA_DAMAGE 1200, RANGE_ATTACK_ ... and
         // CITY_ATTACKING_DAMAGE_MOD, ATTACKING_CITY_MELEE_DAMAGE_MOD 100 are the same in Brave New World and Vox Populi and are the defaults
         "combatDamage": { "rangedCivilianDamage": 50 },

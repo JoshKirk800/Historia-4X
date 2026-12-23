@@ -2033,6 +2033,6 @@
 	{
 		"name": "Longboat",
 		"vpTypes": [{"type": "PROMOTION_LONGBOAT", "healOnPillage": 1}],
-		"uniques": ["Fully heals when pillaging tiles"]
+		"uniques": ["Fully heals when pillaging tiles", "No movement cost to pillage", "Lost when the unit is gifted"]
 	}
 ]

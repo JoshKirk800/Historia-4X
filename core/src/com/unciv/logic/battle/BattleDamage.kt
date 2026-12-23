@@ -185,16 +185,19 @@ object BattleDamage {
         val civInfo = combatant.getCivInfo()
         val modifiers = Counter<String>()
 
-        val groundVp = civInfo.gameInfo.ruleset.modOptions.constants.promotionTerrainCombatLikeVp
-        // Promotion open/rough terrain bonuses are decided from VP's plot flag; every other Strength unique keeps the normal
-        // condition and multiplier evaluation. These bonuses carry only attack/defense restrictions, so they never multiply.
+        val constants = civInfo.gameInfo.ruleset.modOptions.constants
+        val groundVp = constants.promotionTerrainCombatLikeVp
+        val landsVp = constants.promotionTerritoryCombatLikeVp
         fun overridden(unique: Unique): Boolean {
-            if (!groundVp || unique.sourceObjectType != UniqueTarget.Promotion || unique.modifiers.size !in 1..2) return false
+            if (unique.sourceObjectType != UniqueTarget.Promotion || unique.modifiers.size !in 1..2) return false
             val fighting = unique.modifiers.singleOrNull { it.type == UniqueType.ConditionalFightingInTiles } ?: return false
             if (unique.modifiers.any { it !== fighting && it.type != UniqueType.ConditionalAttacking && it.type != UniqueType.ConditionalDefending })
                 return false
-            val filter = fighting.params.singleOrNull()
-            return filter == "Open terrain" || filter == "Rough terrain"
+            return when (fighting.params.singleOrNull()) {
+                "Open terrain", "Rough terrain" -> groundVp
+                "Friendly Land", "Foreign Land" -> landsVp
+                else -> false
+            }
         }
         fun addStrength(unique: Unique) {
             // VP's AttackWoundedMod is attack-only: CvUnit::GetMaxAttackStrength (V:CvUnit.cpp:16764-16771) and
@@ -211,17 +214,29 @@ object BattleDamage {
         combatant.unit.forEachMatchingUnique(UniqueType.Strength, conditionalState, checkCivInfoUniques = true) { unique ->
             if (!overridden(unique)) addStrength(unique)
         }
-        if (groundVp) combatant.unit.forEachMatchingUnique(
+        if (groundVp || landsVp) combatant.unit.forEachMatchingUnique(
             UniqueType.Strength, GameContext.IgnoreConditionals, checkCivInfoUniques = true
         ) { unique ->
             if (!overridden(unique)) return@forEachMatchingUnique
-            val ground = unique.modifiers.single { it.type == UniqueType.ConditionalFightingInTiles }
+            val attackOnly = unique.modifiers.any { it.type == UniqueType.ConditionalAttacking }
             for (condition in unique.modifiers) {
+                val filter = condition.params.singleOrNull()
                 val matches = when {
-                    condition !== ground -> Conditionals.conditionalApplies(unique, condition, conditionalState)
-                    conditionalState.combatAction == CombatAction.Attack && enemy.isCity() -> false
-                    else -> vpRoughGround(conditionalState.attackedTile!!)?.let { it == (ground.params[0] == "Rough terrain") }
-                        ?: Conditionals.conditionalApplies(unique, ground, conditionalState)
+                    condition.type == UniqueType.ConditionalFightingInTiles && (filter == "Open terrain" || filter == "Rough terrain") -> {
+                        if (conditionalState.combatAction == CombatAction.Attack && enemy.isCity()) false
+                        else vpRoughGround(conditionalState.attackedTile!!)?.let { it == (filter == "Rough terrain") }
+                            ?: Conditionals.conditionalApplies(unique, condition, conditionalState)
+                    }
+                    condition.type == UniqueType.ConditionalFightingInTiles && (filter == "Friendly Land" || filter == "Foreign Land") -> {
+                        // Melee general bonuses use the battle plot; ranged and friendly attack-only bonuses use the source plot.
+                        // CvUnit::GetGenericMeleeStrengthModifier, GetMaxAttackStrength, GetMaxRangedCombatStrength:
+                        // V:CvUnit.cpp:16414-16417, 16729-16730, 17287-17292, 17311-17314.
+                        val source = combatant.isRanged() || filter == "Friendly Land" && attackOnly
+                        val plot = if (source && conditionalState.combatAction == CombatAction.Attack) tileToAttackFrom
+                            else conditionalState.attackedTile!!
+                        ReligiousCombat.isFriendlyTerritory(plot, civInfo) == (filter == "Friendly Land")
+                    }
+                    else -> Conditionals.conditionalApplies(unique, condition, conditionalState)
                 }
                 if (!matches) return@forEachMatchingUnique
             }

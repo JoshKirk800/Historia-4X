@@ -20,8 +20,9 @@ import com.unciv.models.ruleset.unit.Promotion
  *   attack-only behind `promotionStrengthColumnsLikeVp`; the half-health pair follows the attacked unit's damage in both engines.
  * - open/rough: with `promotionTerrainCombatLikeVp`, map to each affected attack or defense field; live combat uses
  *   VP's see-through plot flag and excludes city targets. Without that switch, these fields remain unprojectable.
- * - unrepresented: VP outside friendly lands tests the battle plot for melee and the shooter's own plot for ranged attacks
- *   and defenses (V:CvUnit.cpp:16435-16438, V:CvUnit.cpp:17311-17314); Historia tests the attacked tile.
+ * - friendly and outside-friendly: `promotionTerritoryCombatLikeVp` uses VP's melee battle plot and ranged source plot;
+ *   friendly attack-only uses the source plot. Direction-restricted outside-friendly or defense-only friendly effects remain unrepresented
+ *   because VP's corresponding stored columns cannot express them (V:CvUnit.cpp:16414-16417, 16729-16730, 17287-17292, 17311-17314).
  * - other projector: terrain, feature, unit-class and domain strength, decided by those projectors.
  * - unknown: any other shape; every strength field that sums this effect stays unprojectable.
  *
@@ -61,7 +62,8 @@ object PromotionStrengthClassifier {
     private val friendlyLands = setOf("friendlyLandsModifier", "friendlyLandsAttackModifier")
     private val outsideLands = setOf("outsideFriendlyLands")
 
-    fun classify(modifiers: List<String>, attackOnlyPromotion: Boolean = false, groundPromotion: Boolean = false): Slot {
+    fun classify(modifiers: List<String>, attackOnlyPromotion: Boolean = false, groundPromotion: Boolean = false,
+                 territoryPromotion: Boolean = false): Slot {
         if (modifiers.isEmpty()) return Slot.Exact("combatPercent")
         if (modifiers.toSet().size != modifiers.size) return Slot.Unknown("Repeated condition")
         val attacking = ATTACKING in modifiers
@@ -87,8 +89,11 @@ object PromotionStrengthClassifier {
                 else Slot.Unrepresented(ground("open", attacking, defending), GROUND_REASON)
             fightFilter == "Rough terrain" -> if (groundPromotion) Slot.ExactFields(ground("rough", attacking, defending))
                 else Slot.Unrepresented(ground("rough", attacking, defending), GROUND_REASON)
-            fightFilter == "Foreign Land" -> Slot.Unrepresented(outsideLands, LANDS_REASON)
-            fightFilter == "Friendly Land" -> Slot.Unrepresented(friendlyLands, LANDS_REASON)
+            fightFilter == "Foreign Land" -> if (territoryPromotion && plain) Slot.Exact("outsideFriendlyLands")
+                else Slot.Unrepresented(outsideLands, LANDS_REASON)
+            fightFilter == "Friendly Land" -> if (territoryPromotion && !defending)
+                Slot.Exact(if (attacking) "friendlyLandsAttackModifier" else "friendlyLandsModifier")
+                else Slot.Unrepresented(friendlyLands, LANDS_REASON)
             fightFilter != null -> Slot.OtherProjector
             else -> Slot.Unknown("Unmapped condition $condition")
         }
@@ -99,12 +104,13 @@ object PromotionStrengthClassifier {
      * part of the sum and a rejected effect rejects the whole sum.
      */
     fun totals(effects: List<PromotionEffect>, field: String, attackOnlyPromotion: Boolean = false,
-               groundPromotion: Boolean = false): PromotionProjection<PromotionEffectTotals> =
+               groundPromotion: Boolean = false, territoryPromotion: Boolean = false): PromotionProjection<PromotionEffectTotals> =
         sumPromotionEffects(effects) { effect ->
             if (effect.template != UniqueType.Strength) return@sumPromotionEffects PromotionProjection.Value(null)
             val promotion = effect.source == PromotionEffectSource.CANDIDATE || effect.source == PromotionEffectSource.HELD_PROMOTION ||
                 effect.source == PromotionEffectSource.STATUS
-            when (val slot = classify(effect.modifiers, attackOnlyPromotion && promotion, groundPromotion && promotion)) {
+            when (val slot = classify(effect.modifiers, attackOnlyPromotion && promotion, groundPromotion && promotion,
+                territoryPromotion && promotion)) {
                 is Slot.Exact -> when {
                     slot.field != field -> PromotionProjection.Value(null)
                     else -> effect.parameters.singleOrNull()?.toIntOrNull()?.let { PromotionProjection.Value(it) }
@@ -123,8 +129,8 @@ object PromotionStrengthClassifier {
         }
 
     fun total(effects: List<PromotionEffect>, field: String, attackOnlyPromotion: Boolean = false,
-              groundPromotion: Boolean = false): PromotionProjection<Int> =
-        when (val result = totals(effects, field, attackOnlyPromotion, groundPromotion)) {
+              groundPromotion: Boolean = false, territoryPromotion: Boolean = false): PromotionProjection<Int> =
+        when (val result = totals(effects, field, attackOnlyPromotion, groundPromotion, territoryPromotion)) {
             is PromotionProjection.Value -> PromotionProjection.Value(result.value.total)
             is PromotionProjection.Unprojectable -> result
         }
@@ -155,12 +161,13 @@ object PromotionCombatClassification {
     private class StrengthField(private val field: String) : PromotionFieldProjector<Int> {
         private fun total(unit: MapUnit, effects: List<PromotionEffect>): PromotionProjection<Int> {
             val constants = unit.civ.gameInfo.ruleset.modOptions.constants
-            return PromotionStrengthClassifier.total(effects, field, constants.promotionStrengthColumnsLikeVp, constants.promotionTerrainCombatLikeVp)
+            return PromotionStrengthClassifier.total(effects, field, constants.promotionStrengthColumnsLikeVp,
+                constants.promotionTerrainCombatLikeVp, constants.promotionTerritoryCombatLikeVp)
         }
         override fun candidate(unit: MapUnit, promotion: Promotion) = total(unit, PromotionEffectProvenance.candidate(promotion))
         override fun own(unit: MapUnit) = total(unit, ownEffects(unit))
         override fun candidateCoverage(promotion: Promotion) =
-            coverage(PromotionStrengthClassifier.total(PromotionEffectProvenance.candidate(promotion), field, true, true))
+            coverage(PromotionStrengthClassifier.total(PromotionEffectProvenance.candidate(promotion), field, true, true, true))
     }
 
     /** The amounts of [types] added up; a conditional on one of them has no mapping. */

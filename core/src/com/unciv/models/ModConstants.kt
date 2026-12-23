@@ -90,6 +90,9 @@ class ModConstants {
 
     /** Use VP's see-through-based open/rough plot flags for promotion combat effects, including its city attack exclusion. */
     var promotionTerrainCombatLikeVp = false
+
+    /** Apply promotion friendly and outside-friendly land modifiers on VP's melee and ranged combat plots. */
+    var promotionTerritoryCombatLikeVp = false
     /** VP 5.4.8 BALANCE_MAX_CS_ALLY_STRENGTH (V:CvGlobals.cpp:1627, the pinned Defines row, 5): the most City-State allies that count for the allied City-State strength of a unit.
      *  Read with [promotionStrengthColumnsLikeVp]. */
     var cityStateAllyStrengthCap = 5

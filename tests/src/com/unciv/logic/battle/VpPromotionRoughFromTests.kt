@@ -86,13 +86,26 @@ class VpPromotionRoughFromTests {
         assertEquals(10f, BattleDamage.getAttackingStrength(MapUnitCombatant(archer), CityCombatant(city), archer.getTile(), ignoreFlanking = true), 0.001f)
     }
 
-    @Test fun `a melee city attack never gains it`() {
+    @Test fun `live Woodsman grants strength on the rough battle plot`() {
+        val attacker = unit(ours, 0, 0)
+        val defender = unit(theirs, 1, 0)
+        attacker.promotions.addPromotion("Woodsman", isFree = true)
+        defender.getTile().setTerrainFeatures(listOf("Hill"))
+        // Woodsman's +10% adds one to the attacker's base strength of 10.
+        assertEquals(11f, attack(attacker, defender), 0.001f)
+        defender.getTile().setTerrainFeatures(emptyList())
+        assertEquals(10f, attack(attacker, defender), 0.001f)
+    }
+
+    @Test fun `a melee city attack gains rough-from on the city plot`() {
         val a = unit(ours, 0, 0)
         val city = game.addCity(theirs, game.getTile(1, 0))
         city.getCenterTile().setTerrainFeatures(listOf("Hill"))
         grant(a)
         constants.promotionRoughFromLikeVp = true
-        val strength = BattleDamage.getAttackingStrength(MapUnitCombatant(a), CityCombatant(city), a.getTile(), ignoreFlanking = true)
-        assertEquals(10f, strength, 0.001f)
+        // CvUnitCombat::GenerateMeleeCombatInfo supplies the city plot as the battle plot.
+        assertEquals(11f, BattleDamage.getAttackingStrength(MapUnitCombatant(a), CityCombatant(city), a.getTile(), ignoreFlanking = true), 0.001f)
+        city.getCenterTile().setTerrainFeatures(emptyList())
+        assertEquals(10f, BattleDamage.getAttackingStrength(MapUnitCombatant(a), CityCombatant(city), a.getTile(), ignoreFlanking = true), 0.001f)
     }
 }

@@ -15,6 +15,46 @@ import org.junit.runner.RunWith
 /** VP CvUnit::getMeleeCombatDamageCity: the simulated garrison absorbs damage until destroyed. */
 @RunWith(BaseTestRunner::class)
 class VpCitySimulationTests {
+    @Test fun returnedUnitLosesFortificationInDangerCacheAndMoveScoring() {
+        val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
+        game.makeHexagonalMap(6)
+        val us = game.addCiv()
+        val them = game.addCiv()
+        us.diplomacyFunctions.makeCivilizationsMeet(them)
+        us.getDiplomacyManager(them)!!.declareWar()
+        game.ruleset.modOptions.constants.promotionStrengthColumnsLikeVp = true
+        val city = game.addCity(them, game.getTile(0, 0))
+        us.viewableTiles = game.tileMap.values.toSet()
+        us.ai.invalidateTurnCaches()
+        val map = us.ai.tactical.map
+        // The same warrior with and without the fortified state: what is scored differs only while the unit is still where it stood
+        fun scores(fortified: Boolean): Triple<Int, Int, Pair<Int, Int>> {
+            val unit = game.addUnit("Warrior", us, game.getTile(0, 1))
+            unit.vpFortified = fortified
+            val ctx = TacticalContext(us, map, us.ai.plotDanger, AutomationCache(), listOf(unit), TacticalTargets.find(us, map))
+            val world = SimWorld(ctx, city.getCenterTile(), listOf(unit), AggressionLevel.Medium, false, false, 0f)
+            val scoring = SimScoring(world)
+            val pos = SimPosition.root(world)
+            pos.startUnits(scoring)
+            val origin = world.plotOf(unit.getTile())
+            val neighbor = world.plotOf(game.getTile(1, 1))
+            val stationary = scoring.scorePlotForMove(pos, pos.stats(0), origin, EvalMode.Intermediate, pos.damage).plotScore
+            val start = pos.moves[0]
+            assertEquals(AddResult.Added, pos.addAssignment(SimAssignment(AssignmentType.Move, 0, origin, neighbor, start - 0.5f, MoveStrategy.FirstLine, 0)))
+            assertEquals(AddResult.Added, pos.addAssignment(SimAssignment(AssignmentType.Move, 0, neighbor, origin, start - 1f, MoveStrategy.FirstLine, 0)))
+            val returned = scoring.scorePlotForMove(pos, pos.stats(0), origin, EvalMode.Intermediate, pos.damage).plotScore
+            val danger = world.danger(0, unit.getTile(), 0, pos.damage, moved = false) to world.danger(0, unit.getTile(), 0, pos.damage, moved = true)
+            unit.destroy()
+            return Triple(stationary, returned, danger)
+        }
+        val fortified = scores(true)
+        val plain = scores(false)
+        assertTrue("fortification lowers the danger of a unit that stayed", fortified.third.first < plain.third.first)
+        assertEquals("a unit that moved away and came back is not fortified", plain.third.second, fortified.third.second)
+        assertTrue("and so is scored as the unfortified one", fortified.first > plain.first)
+        assertEquals(plain.second, fortified.second)
+    }
+
     @Test fun meleeProjectionUsesHypotheticalHealthForOverkill() {
         val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
         game.makeHexagonalMap(4)

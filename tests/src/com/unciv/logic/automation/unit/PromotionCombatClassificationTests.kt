@@ -173,32 +173,42 @@ class PromotionCombatClassificationTests {
     @Test
     fun `unrepresented ground and lands block only the fields they would fill`() {
         val game = newGame()
-        val unit = game.addUnit("Warrior", game.addCiv(), game.getTile(0, 0))
-        fun blocked(promotion: Promotion) = ownerFields.filter { candidate(game, unit, it, promotion) is PromotionProjection.Unprojectable }
-        assertEquals(listOf("openAttack", "openRangedAttack"),
-            blocked(game.createUnitPromotion("[+10]% Strength <when fighting in [Open terrain] tiles> <when attacking>")))
-        assertEquals(listOf("openDefense"),
-            blocked(game.createUnitPromotion("[+10]% Strength <when defending> <when fighting in [Open terrain] tiles>")))
-        assertEquals(listOf("openAttack", "openRangedAttack", "openDefense"),
-            blocked(game.createUnitPromotion("[+10]% Strength <when fighting in [Open terrain] tiles>")))
-        assertEquals(listOf("roughAttack", "roughRangedAttack"),
-            blocked(game.createUnitPromotion("[+10]% Strength <when fighting in [Rough terrain] tiles> <when attacking>")))
-        assertEquals(listOf("roughDefense"),
-            blocked(game.createUnitPromotion("[+10]% Strength <when fighting in [Rough terrain] tiles> <when defending>")))
-        assertEquals(listOf("outsideFriendlyLands"),
-            blocked(game.createUnitPromotion("[+10]% Strength <when fighting in [Foreign Land] tiles>")))
-        assertEquals(emptyList<String>(),
-            blocked(game.createUnitPromotion("[+10]% Strength <when fighting in [Friendly Land] tiles>")))
-        val open = game.createUnitPromotion("[+10]% Strength <when fighting in [Open terrain] tiles> <when attacking>")
-        assertTrue(reason(candidate(game, unit, "openAttack", open)).contains("see-through"))
-        assertEquals(0, value(candidate(game, unit, "attackMod", open)))
-        assertEquals(0, value(candidate(game, unit, "combatPercent", open)))
-        assertTrue(projector("openAttack").candidateCoverage(open) is PromotionProjection.Value)
-        val foreign = game.createUnitPromotion("[+10]% Strength <when fighting in [Foreign Land] tiles>")
-        assertTrue(reason(candidate(game, unit, "outsideFriendlyLands", foreign)).contains("attacked tile"))
-        val friendly = game.createUnitPromotion("[+10]% Strength <when fighting in [Friendly Land] tiles>")
-        for (field in listOf("friendlyLandsModifier", "friendlyLandsAttackModifier"))
-            assertTrue(reason(candidate(game, unit, field, friendly)).contains("attacked tile"))
+        val constants = game.ruleset.modOptions.constants
+        val oldTerrain = constants.promotionTerrainCombatLikeVp
+        val oldTerritory = constants.promotionTerritoryCombatLikeVp
+        try {
+            constants.promotionTerrainCombatLikeVp = false
+            constants.promotionTerritoryCombatLikeVp = false
+            val unit = game.addUnit("Warrior", game.addCiv(), game.getTile(0, 0))
+            fun blocked(promotion: Promotion) = ownerFields.filter { candidate(game, unit, it, promotion) is PromotionProjection.Unprojectable }
+            assertEquals(listOf("openAttack", "openRangedAttack"),
+                blocked(game.createUnitPromotion("[+10]% Strength <when fighting in [Open terrain] tiles> <when attacking>")))
+            assertEquals(listOf("openDefense"),
+                blocked(game.createUnitPromotion("[+10]% Strength <when defending> <when fighting in [Open terrain] tiles>")))
+            assertEquals(listOf("openAttack", "openRangedAttack", "openDefense"),
+                blocked(game.createUnitPromotion("[+10]% Strength <when fighting in [Open terrain] tiles>")))
+            assertEquals(listOf("roughAttack", "roughRangedAttack"),
+                blocked(game.createUnitPromotion("[+10]% Strength <when fighting in [Rough terrain] tiles> <when attacking>")))
+            assertEquals(listOf("roughDefense"),
+                blocked(game.createUnitPromotion("[+10]% Strength <when fighting in [Rough terrain] tiles> <when defending>")))
+            assertEquals(listOf("outsideFriendlyLands"),
+                blocked(game.createUnitPromotion("[+10]% Strength <when fighting in [Foreign Land] tiles>")))
+            assertEquals(emptyList<String>(),
+                blocked(game.createUnitPromotion("[+10]% Strength <when fighting in [Friendly Land] tiles>")))
+            val open = game.createUnitPromotion("[+10]% Strength <when fighting in [Open terrain] tiles> <when attacking>")
+            assertTrue(reason(candidate(game, unit, "openAttack", open)).contains("see-through"))
+            assertEquals(0, value(candidate(game, unit, "attackMod", open)))
+            assertEquals(0, value(candidate(game, unit, "combatPercent", open)))
+            assertTrue(projector("openAttack").candidateCoverage(open) is PromotionProjection.Value)
+            val foreign = game.createUnitPromotion("[+10]% Strength <when fighting in [Foreign Land] tiles>")
+            assertTrue(reason(candidate(game, unit, "outsideFriendlyLands", foreign)).contains("attacked tile"))
+            val friendly = game.createUnitPromotion("[+10]% Strength <when fighting in [Friendly Land] tiles>")
+            for (field in listOf("friendlyLandsModifier", "friendlyLandsAttackModifier"))
+                assertTrue(reason(candidate(game, unit, field, friendly)).contains("attacked tile"))
+        } finally {
+            constants.promotionTerrainCombatLikeVp = oldTerrain
+            constants.promotionTerritoryCombatLikeVp = oldTerritory
+        }
     }
 
     @Test
@@ -228,7 +238,7 @@ class PromotionCombatClassificationTests {
         assertEquals(10, value(projector("ownAttackAboveHealth").own(unit)))
         assertEquals(7, value(projector("ownCityAttack").own(unit)))
         assertEquals(0, value(projector("ownOpenAttack").own(unit)))
-        assertTrue(projector("ownOpenDefense").own(unit) is PromotionProjection.Unprojectable)
+        assertEquals(3, value(projector("ownOpenDefense").own(unit)))
         assertEquals(0, value(projector("ownOutsideFriendlyLands").own(unit)))
         assertEquals(0, value(projector("ownAttackWounded").own(unit)))
     }

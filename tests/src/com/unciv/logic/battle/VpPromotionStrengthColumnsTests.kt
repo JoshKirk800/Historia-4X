@@ -3,6 +3,9 @@ package com.unciv.logic.battle
 import com.unciv.logic.automation.unit.PromotionContextProjector
 import com.unciv.logic.automation.unit.PromotionProjection
 import com.unciv.logic.automation.unit.PromotionProjectionCoverage
+import com.unciv.logic.automation.unit.tactical.SimCombatant
+import com.unciv.logic.map.mapunit.actions.UnitActions
+import com.unciv.models.UnitActionType
 import com.unciv.logic.civilization.Civilization
 import com.unciv.logic.map.mapunit.MapUnit
 import com.unciv.logic.map.mapunit.UnitTurnManager
@@ -30,13 +33,13 @@ private fun TestGame.setConstant(name: String, value: Any) {
  */
 @RunWith(GdxTestRunner::class)
 class VpPromotionStrengthColumnsTests {
-    private class Duel(switchOn: Boolean) {
+    private class Duel(switchOn: Boolean?) {
         val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW).apply { makeHexagonalMap(6) }
         val ours: Civilization = game.addCiv(isPlayer = true)
         val theirs: Civilization = game.addCiv(isPlayer = true)
 
         init {
-            game.setConstant("promotionStrengthColumnsLikeVp", switchOn)
+            if (switchOn != null) game.setConstant("promotionStrengthColumnsLikeVp", switchOn)
             ours.diplomacyFunctions.makeCivilizationsMeet(theirs)
             ours.getDiplomacyManager(theirs)!!.declareWar()
         }
@@ -102,6 +105,15 @@ class VpPromotionStrengthColumnsTests {
         assertEquals(8f, duel.defend(plain, brute), 0.001f)
     }
 
+    @Test
+    fun `the live ruleset applies attack fortified without opting in`() {
+        val duel = Duel(null)
+        val attacker = duel.unit(duel.ours, duel.tile(0, 0), uniques = arrayOf("[+50]% Strength when attacking fortified units"))
+        val target = duel.unit(duel.theirs, duel.tile(1, 0))
+        UnitTurnManager(target).endTurn()
+        assertEquals(12f, duel.attack(attacker, target, ignoreFlanking = true), 0.001f)
+    }
+
     // ---------------------------------------------------------------- AttackFortifiedMod
 
     @Test
@@ -139,6 +151,57 @@ class VpPromotionStrengthColumnsTests {
         target.useMovementPoints(1f)
         assertEquals(8f, duel.attack(volley, target, ignoreFlanking = true), 0.001f)
         assertEquals(8f, duel.defend(volley, target, ignoreFlanking = true), 0.001f)
+    }
+
+    @Test
+    fun `simulated movement removes both fortification and attack fortified strength`() {
+        val duel = Duel(true)
+        val attacker = duel.unit(duel.ours, duel.tile(0, 0), uniques = arrayOf("[+50]% Strength when attacking fortified units"))
+        val target = duel.unit(duel.theirs, duel.tile(1, 0))
+        target.vpFortified = true
+        val attack = MapUnitCombatant(attacker)
+        fun strengths(tile: Tile, moved: Boolean) = SimCombatant(target, tile, target.health, moved).let {
+            BattleDamage.getAttackingStrength(attack, it, attacker.getTile(), ignoreFlanking = true) to
+                BattleDamage.getDefendingStrength(attack, it, attacker.getTile(), ignoreFlanking = true)
+        }
+        val stationary = strengths(target.getTile(), false)
+        assertEquals(12f, stationary.first, 0.001f)
+        assertEquals(9.6f, stationary.second, 0.001f)
+        val returned = strengths(target.getTile(), true)
+        assertEquals(8f, returned.first, 0.001f)
+        assertEquals(8f, returned.second, 0.001f)
+        val moved = strengths(duel.tile(2, 0), true)
+        assertEquals(8f, moved.first, 0.001f)
+        assertEquals(8f, moved.second, 0.001f)
+        // Standing on another tile never keeps the fortification, whatever the caller says about movement
+        val elsewhere = SimCombatant(target, duel.tile(2, 0), target.health, moved = false)
+        assertEquals(8f, BattleDamage.getDefendingStrength(attack, elsewhere, attacker.getTile(), ignoreFlanking = true), 0.001f)
+        assertEquals(true, target.vpFortified) // projecting a move must not change the live unit
+    }
+
+    @Test
+    fun `attacking clears fortification when the attack exhausts movement`() {
+        val duel = Duel(true)
+        val archer = duel.unit(duel.ours, duel.tile(0, 0), ranged = true)
+        val target = duel.unit(duel.theirs, duel.tile(1, 0))
+        archer.vpFortified = true
+        Battle.attack(MapUnitCombatant(archer), MapUnitCombatant(target))
+        assertEquals(0f, archer.currentMovement, 0.001f)
+        assertEquals(false, archer.vpFortified)
+    }
+
+    @Test
+    fun `guard action shows the current VP fortification bonus`() {
+        val duel = Duel(true)
+        val unit = duel.unit(duel.ours, duel.tile(0, 0), uniques = arrayOf(
+            "[+20]% extra fortification bonus", "Withdraws before melee combat <with [100]% chance>"))
+        unit.action = UnitActionType.Guard.value
+        unit.vpFortified = true
+        unit.turnsFortified = 2
+        val action = UnitActions.getUnitActions(unit, UnitActionType.Guard).single()
+        assertTrue(action.title!!.contains("40%"))
+        unit.vpFortified = false
+        assertTrue(UnitActions.getUnitActions(unit, UnitActionType.Guard).single().title!!.contains("0%"))
     }
 
     @Test

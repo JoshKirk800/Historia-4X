@@ -214,7 +214,16 @@ class PromotionVpIdentityProjectionTests {
         // Woodsman's number is the strength unique with the same 10, so the combined projector agrees with VP only with its switch.
         val rough = PromotionProjectionCoverage.projectors.getValue("roughFromPercent")
         assertTrue(rough.candidateCoverage(promotions.getValue("Woodsman")) is PromotionProjection.Value)
-        assertTrue(rough.candidate(unit, promotions.getValue("Woodsman")) is PromotionProjection.Unprojectable)
+        val constants = game.ruleset.modOptions.constants
+        val oldRough = constants.promotionRoughFromLikeVp
+        try {
+            constants.promotionRoughFromLikeVp = false
+            assertTrue(rough.candidate(unit, promotions.getValue("Woodsman")) is PromotionProjection.Unprojectable)
+            constants.promotionRoughFromLikeVp = true
+            assertEquals(PromotionProjection.Value(10), rough.candidate(unit, promotions.getValue("Woodsman")))
+        } finally {
+            constants.promotionRoughFromLikeVp = oldRough
+        }
         // BNW UnitPromotions.Type identifies Charge even though VP renamed that row.
         assertEquals(listOf("PROMOTION_CHARGE"), promotions.getValue("Charge").vpTypes!!.map { it.type })
         assertEquals(PromotionProjection.Value(0), candidate("extraXpOnKill", promotions.getValue("Charge")))

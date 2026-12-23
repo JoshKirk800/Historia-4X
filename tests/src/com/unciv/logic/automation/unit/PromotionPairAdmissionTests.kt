@@ -70,81 +70,50 @@ class PromotionPairAdmissionTests {
         assertEquals(listOf("terrain"), missing.liveGaps.map { it.field })
     }
 
-    @Test
-    fun `fresh American warrior admits the promotions supported by identified types`() {
+    /** The promotion combat switches the live ruleset ships ON; every count below names the ones it expects. */
+    private fun admittedWith(
+        strength: Boolean = false, terrain: Boolean = false, territory: Boolean = false,
+        rangedDefense: Boolean = false, mounted: Boolean = false, roughFrom: Boolean = false,
+        check: (TestGame, MapUnit, List<String>) -> Unit
+    ) {
         val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
         game.makeHexagonalMap(2)
+        val constants = game.ruleset.modOptions.constants
+        constants.promotionStrengthColumnsLikeVp = strength
+        constants.promotionTerrainCombatLikeVp = terrain
+        constants.promotionTerritoryCombatLikeVp = territory
+        constants.promotionRangedDefenseLikeVp = rangedDefense
+        constants.mountedClassMatchupLikeVp = mounted
+        constants.promotionRoughFromLikeVp = roughFrom
         val unit = game.addUnit("Warrior", game.addCiv(game.ruleset.nations.getValue("America")), game.getTile(0, 0))
-        val promotions = game.ruleset.unitPromotions.values
-        assertEquals(179, promotions.size)
-        assertEquals(153, promotions.count { PromotionPairAdmission.evaluate(unit, it).admitted })
-        assertTrue(PromotionPairAdmission.evaluate(unit, game.ruleset.unitPromotions.getValue("Medic I")).admitted)
-        for (name in listOf("Rejuvenation", "Devout", "Unable to pillage tiles"))
-            assertTrue(name, PromotionPairAdmission.evaluate(unit, game.ruleset.unitPromotions.getValue(name)).admitted)
-        assertFalse(PromotionPairAdmission.evaluate(unit, game.ruleset.unitPromotions.getValue("Woodsman")).admitted)
+        check(game, unit, game.ruleset.unitPromotions.values.filter { PromotionPairAdmission.evaluate(unit, it).admitted }.map { it.name })
     }
 
     @Test
-    fun `fresh American warrior admission with switched promotion combat`() {
-        val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
-        game.makeHexagonalMap(2)
-        val constants = game.ruleset.modOptions.constants
-        val old = constants.promotionStrengthColumnsLikeVp
-        try {
-            constants.promotionStrengthColumnsLikeVp = true
-            val unit = game.addUnit("Warrior", game.addCiv(game.ruleset.nations.getValue("America")), game.getTile(0, 0))
-            val promotions = game.ruleset.unitPromotions.values
-            assertEquals(179, promotions.size)
-            assertEquals(164, promotions.count { PromotionPairAdmission.evaluate(unit, it).admitted })
-        } finally {
-            constants.promotionStrengthColumnsLikeVp = old
-        }
+    fun `fresh American warrior admits the promotions supported by identified types`() = admittedWith { game, unit, admitted ->
+        assertEquals(179, game.ruleset.unitPromotions.size)
+        assertEquals(153, admitted.size)
+        assertTrue("Medic I" in admitted)
+        for (name in listOf("Rejuvenation", "Devout", "Unable to pillage tiles")) assertTrue(name, name in admitted)
+        assertFalse("Woodsman" in admitted)
     }
 
     @Test
-    fun `fresh American warrior admission with terrain and strength switches`() {
-        val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
-        game.makeHexagonalMap(2)
-        val constants = game.ruleset.modOptions.constants
-        val oldStrength = constants.promotionStrengthColumnsLikeVp
-        val oldTerrain = constants.promotionTerrainCombatLikeVp
-        try {
-            constants.promotionStrengthColumnsLikeVp = true
-            constants.promotionTerrainCombatLikeVp = true
-            val unit = game.addUnit("Warrior", game.addCiv(game.ruleset.nations.getValue("America")), game.getTile(0, 0))
-            assertEquals(169, game.ruleset.unitPromotions.values.count { PromotionPairAdmission.evaluate(unit, it).admitted })
-        } finally {
-            constants.promotionStrengthColumnsLikeVp = oldStrength
-            constants.promotionTerrainCombatLikeVp = oldTerrain
-        }
+    fun `fresh American warrior admission with switched promotion combat`() = admittedWith(strength = true) { _, _, admitted ->
+        assertEquals(164, admitted.size)
     }
 
     @Test
-    fun `fresh American warrior admission with strength terrain and territory switches`() {
-        val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
-        game.makeHexagonalMap(2)
-        val constants = game.ruleset.modOptions.constants
-        val oldStrength = constants.promotionStrengthColumnsLikeVp
-        val oldTerrain = constants.promotionTerrainCombatLikeVp
-        val oldTerritory = constants.promotionTerritoryCombatLikeVp
-        try {
-            constants.promotionStrengthColumnsLikeVp = true
-            constants.promotionTerrainCombatLikeVp = true
-            constants.promotionTerritoryCombatLikeVp = true
-            val unit = game.addUnit("Warrior", game.addCiv(game.ruleset.nations.getValue("America")), game.getTile(0, 0))
-            assertEquals(172, game.ruleset.unitPromotions.values.count { PromotionPairAdmission.evaluate(unit, it).admitted })
-        } finally {
-            constants.promotionStrengthColumnsLikeVp = oldStrength
-            constants.promotionTerrainCombatLikeVp = oldTerrain
-            constants.promotionTerritoryCombatLikeVp = oldTerritory
-        }
+    fun `fresh American warrior admission with terrain and strength switches`() = admittedWith(strength = true, terrain = true) { _, _, admitted ->
+        assertEquals(169, admitted.size)
     }
 
     @Test
-    fun `real pair no longer waits on movement sight level or plot records`() {
-        val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
-        game.makeHexagonalMap(2)
-        val unit = game.addUnit("Warrior", game.addCiv(), game.getTile(0, 0))
+    fun `fresh American warrior admission with strength terrain and territory switches`() =
+        admittedWith(strength = true, terrain = true, territory = true) { _, _, admitted -> assertEquals(172, admitted.size) }
+
+    @Test
+    fun `real pair no longer waits on movement sight level or plot records`() = admittedWith { game, unit, _ ->
         val pair = PromotionPairAdmission.evaluate(unit, game.ruleset.unitPromotions.getValue("Woodsman"))
         val live = pair.liveGaps.map { it.field }.toSet()
         for (field in listOf("baseMoves", "visibilityRange", "level", "terrains", "features", "terrains.movementCost", "features.movementCost"))
@@ -157,31 +126,19 @@ class PromotionPairAdmissionTests {
 
     @Test
     fun `fresh American warrior admission with every promotion combat switch`() {
-        val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
-        game.makeHexagonalMap(2)
-        val constants = game.ruleset.modOptions.constants
-        val old = listOf(constants.promotionStrengthColumnsLikeVp, constants.promotionTerrainCombatLikeVp,
-            constants.promotionTerritoryCombatLikeVp, constants.promotionRangedDefenseLikeVp, constants.mountedClassMatchupLikeVp,
-            constants.promotionRoughFromLikeVp)
-        try {
-            constants.promotionStrengthColumnsLikeVp = true
-            constants.promotionTerrainCombatLikeVp = true
-            constants.promotionTerritoryCombatLikeVp = true
-            constants.promotionRangedDefenseLikeVp = true
-            constants.mountedClassMatchupLikeVp = true
-            val unit = game.addUnit("Warrior", game.addCiv(game.ruleset.nations.getValue("America")), game.getTile(0, 0))
-            val refused = game.ruleset.unitPromotions.values.filter { !PromotionPairAdmission.evaluate(unit, it).admitted }.map { it.name }.sorted()
-            // Embark defense and general stacking are columns VP's scorer never reads; Rejuvenation, Devout and the pillage ban are declared Historia-only.
-            assertEquals(listOf("Woodsman"), refused)
-            constants.promotionRoughFromLikeVp = true
-            assertEquals(emptyList<String>(), game.ruleset.unitPromotions.values.filter { !PromotionPairAdmission.evaluate(unit, it).admitted }.map { it.name })
-        } finally {
-            constants.promotionStrengthColumnsLikeVp = old[0]
-            constants.promotionTerrainCombatLikeVp = old[1]
-            constants.promotionTerritoryCombatLikeVp = old[2]
-            constants.promotionRangedDefenseLikeVp = old[3]
-            constants.mountedClassMatchupLikeVp = old[4]
-            constants.promotionRoughFromLikeVp = old[5]
+        // Embark defense and general stacking are columns VP's scorer never reads; Rejuvenation, Devout and the pillage ban are declared Historia-only.
+        admittedWith(strength = true, terrain = true, territory = true, rangedDefense = true, mounted = true) { game, _, admitted ->
+            assertEquals(listOf("Woodsman"), game.ruleset.unitPromotions.keys.filter { it !in admitted })
         }
+        admittedWith(strength = true, terrain = true, territory = true, rangedDefense = true, mounted = true, roughFrom = true) { game, _, admitted ->
+            assertEquals(game.ruleset.unitPromotions.size, admitted.size)
+        }
+    }
+
+    @Test
+    fun `the live ruleset ships every promotion combat switch on`() {
+        val constants = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW).ruleset.modOptions.constants
+        assertTrue(constants.promotionStrengthColumnsLikeVp && constants.promotionTerrainCombatLikeVp && constants.promotionTerritoryCombatLikeVp &&
+            constants.promotionRangedDefenseLikeVp && constants.mountedClassMatchupLikeVp && constants.promotionRoughFromLikeVp)
     }
 }

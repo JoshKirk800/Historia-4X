@@ -143,6 +143,24 @@ class VpPromotionRangedMountedTests {
         assertEquals(listOf(mounted), amounts.indices.filter { amounts[it] != 0 })
     }
 
+    @Test fun `live rules apply Cover to city strikes and Formation to the VP mounted class`() {
+        val defender = unit(ours, 0, 0)
+        defender.promotions.addPromotion("Cover I", isFree = true)
+        val city = CityCombatant(game.addCity(theirs, game.getTile(2, 0)))
+        // Cover I grants 25%: 10 base strength x 1.25 = 12.5 against a bombardment.
+        assertEquals(12.5f, defend(city, defender), 0.001f)
+
+        val formation = unit(ours, -1, 0)
+        formation.promotions.addPromotion("Formation I", isFree = true)
+        val recon = unit(theirs, -1, 1, "Mounted", vpClass = "UNITCOMBAT_RECON")
+        val mounted = unit(theirs, 0, 1, "Sword", vpClass = "UNITCOMBAT_MOUNTED")
+        val fighter = MapUnitCombatant(formation)
+        val againstRecon = BattleDamage.getAttackingStrength(fighter, MapUnitCombatant(recon), formation.getTile(), ignoreFlanking = true)
+        val againstMounted = BattleDamage.getAttackingStrength(fighter, MapUnitCombatant(mounted), formation.getTile(), ignoreFlanking = true)
+        assertEquals(10f, againstRecon, 0.001f)
+        assertEquals(13.3f, againstMounted, 0.001f)
+    }
+
     @Test fun `the Buffalo promotions carry VP's flat bonuses`() {
         val strength = { name: String -> game.ruleset.unitPromotions.getValue(name).uniques }
         assertEquals(listOf("[+10]% Strength", "[+25]% to Flank Attack bonuses"), strength("Buffalo Horns"))

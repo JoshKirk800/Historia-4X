@@ -91,6 +91,22 @@ class VpPromotionTerritoryCombatTests {
         assertEquals(12f, attack(attacker, target), 0.001f)
     }
 
+    @Test fun `innate ranged territory ability uses the shooter plot`() {
+        val base = game.createBaseUnit("Archery", "[+30]% Strength <when fighting in [Foreign Land] tiles>")
+        base.strength = 10
+        base.rangedStrength = 10
+        base.range = 2
+        val attacker = game.addUnit(base.name, ours, game.getTile(0, 0))
+        val target = unit(theirs, 2, 0)
+        city.expansion.takeOwnership(attacker.getTile())
+        // The live rules read the friendly shooting plot, not the unowned target plot.
+        assertEquals(10f, attack(attacker, target), 0.001f)
+        constants.promotionTerritoryCombatLikeVp = false
+        assertEquals(13f, attack(attacker, target), 0.001f)
+        constants.promotionTerritoryCombatLikeVp = true
+        assertEquals(10f, attack(attacker, target), 0.001f)
+    }
+
     @Test fun `territory projection preserves distinct field shapes`() {
         val subject = unit(ours, 0, 0)
         val generic = game.createUnitPromotion("[+20]% Strength <when fighting in [Friendly Land] tiles>")

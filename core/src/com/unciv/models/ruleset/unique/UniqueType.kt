@@ -1015,7 +1015,7 @@ enum class UniqueType(
         docDescription = "Percentage points added to the share of its lost health that a wounded unit loses in strength and damage dealt (33 by default), " +
             "so `[-25]` leaves 8. The sum is not reduced below 0. Does not apply to cities, and `No damage penalty for wounded units` still removes the penalty entirely."),
     Uncapturable("Uncapturable", UniqueTarget.Unit),
-    /** VP 5.4.8 UnitPromotions.CaptureDefeatedEnemy (CvUnit::IsCaptureDefeatedEnemy, GetCaptureChance; V:CvUnit.cpp:6773-6840, V:CvUnitCombat.cpp:251-258). */
+    /** VP 5.4.8 UnitPromotions.CaptureDefeatedEnemy (CvUnit::GetCaptureChance, V:CvUnit.cpp:6790-6840, with CvUnit::IsCaptureDefeatedEnemy V:CvUnit.cpp:6773-6777; CvUnitCombat::GenerateMeleeCombatInfo V:CvUnitCombat.cpp:251-258). */
     CaptureSurroundedEnemy("May capture a surrounded defeated enemy of its domain", UniqueTarget.Unit,
         docDescription = "A melee attack that kills a unit of the attacker's domain takes the unit for the attacker's civilization when the killed unit stood outside a city and the combat units at war with it, of its domain, " +
             "next to it are at least half as many as the tiles next to it that it could enter (terrain only); VP's `GetCaptureChance` is 100 then, 0 otherwise. " +
@@ -1095,7 +1095,7 @@ enum class UniqueType(
     ExtraMovementCostIn("[amount] extra movement cost in [tileFilter] tiles", UniqueTarget.Unit,
         docDescription = "Entering a matching tile costs this much more, after the unit's other movement cost modifiers. Only the most specific matching kind counts, in VP's order: " +
             "a Mountain, a Hill, the base terrain, a terrain feature. Only read with the ModConstants switch `terrainMovementPromotionsLikeVp`."),
-    /** VP 5.4.8 UnitPromotions.RiverDoubleMove (CvUnit::isRiverDoubleMove; CvUnitMovement::GetCostsForMove, V:CvUnitMovement.cpp:338-346). */
+    /** VP 5.4.8 UnitPromotions.RiverDoubleMove (CvUnitMovement::GetCostsForMove, V:CvUnitMovement.cpp:338-346, reads CvUnit::isRiverDoubleMove). */
     RiverDoubleMove("Moves along the same river for half the movement cost", UniqueTarget.Unit,
         docDescription = "Entering a tile costs half as much (0.5 where the terrain costs 1) when the unit moves between two tiles that touch the same river: each has a river side on the corner they share with " +
             "a common neighbour. Not in a city, not for a unit with half or double movement in the tile, and not where a road is used. Only read with the ModConstants switch `terrainMovementPromotionsLikeVp`."),
@@ -1116,7 +1116,7 @@ enum class UniqueType(
     HealMoreOnPillaging("Heals [amount] more HP when pillaging tiles", UniqueTarget.Unit,
         docDescription = "Pillaging an improvement (not a road) heals this much more than the usual 25, added after the percentages of the other pillage heal effects; the heal of the tactical AI's " +
             "pillage decisions follows. Only read with the ModConstants switch `pillagePartialHealLikeVp`."),
-    /** VP 5.4.8 UnitPromotions.AOEDamageOnPillage (CvUnit::pillage, V:CvUnit.cpp:10740-10744, DoAdjacentPlotDamage, V:CvUnit.cpp:22273-22322). */
+    /** VP 5.4.8 UnitPromotions.AOEDamageOnPillage (CvUnit::DoAdjacentPlotDamage, V:CvUnit.cpp:22273-22322, called by CvUnit::pillage at V:CvUnit.cpp:10740-10744). */
     AoeDamageOnPillaging("Deals [amount] damage to adjacent enemy units when pillaging tiles", UniqueTarget.Unit,
         docDescription = "After pillaging an improvement (not a road), every unit of a civilization at war with this one on the six adjacent tiles takes this much damage, except in a city or a " +
             "fortification of its own side, and except trade units; a kill earns the kill rewards but no combat experience. Also makes the AI pillage a tile that would heal the unit " +

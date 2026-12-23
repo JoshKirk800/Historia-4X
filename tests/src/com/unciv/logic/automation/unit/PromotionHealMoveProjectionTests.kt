@@ -194,11 +194,4 @@ class PromotionHealMoveProjectionTests {
         rejected("cargoChange", "Can carry [invalid] extra [Aircraft] units")
         assertTrue(own("cargoChange") is PromotionProjection.Unprojectable)
     }
-
-    @Test
-    fun `full heal on pillage stays unavailable with its reason`() {
-        val projected = PromotionProjectionCoverage.project(unit, game.createUnitPromotion("[+1] Movement"))
-        for (field in listOf("healOnPillage", "ownHealOnPillage"))
-            assertTrue(field, (projected.getValue(field) as PromotionProjection.Unprojectable).reason.contains("getPillageHealAmount"))
-    }
 }

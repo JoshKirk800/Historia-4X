@@ -10,6 +10,7 @@
 	{
 		//nations
 		"name": "Babylon",
+		"vpTraitPromotions": [],
 		"leaderName": "Nebuchadnezzar II",
 		"adjective": ["Babylonian"],
 		"startBias": ["Avoid [Tundra]"],
@@ -41,6 +42,7 @@
 	},
     {
 		"name": "Greece",
+		"vpTraitPromotions": [],
 		"leaderName": "Alexander",
 		"adjective": ["Greek"],
 		"personality": "Alexander",
@@ -73,6 +75,7 @@
     },
 	{
 		"name": "China",
+		"vpTraitPromotions": [],
 		"leaderName": "Wu Zetian",
 		"adjective": ["Chinese"],
 		"personality": "Wu Zetian",
@@ -105,6 +108,7 @@
     },
 	{
 		"name": "Egypt",
+		"vpTraitPromotions": [],
 		"leaderName": "Ramesses II",
 		"adjective": ["Egyptian"],
 		"startBias": ["Avoid [Jungle]","Avoid [Forest]"],
@@ -138,6 +142,7 @@
     },
 	{
 		"name": "England",
+		"vpTraitPromotions": [{"type": "PROMOTION_SUN_NEVER_SETS", "unitCombats": ["UNITCOMBAT_NAVALRANGED", "UNITCOMBAT_NAVALMELEE", "UNITCOMBAT_SUBMARINE", "UNITCOMBAT_CARRIER"]}, {"type": "PROMOTION_RIVAL_TERRITORY", "unitCombats": ["UNITCOMBAT_DIPLOMACY"]}],
 		"leaderName": "Elizabeth",
 		"adjective": ["English"],
 		"startBias": ["Coast"],
@@ -168,6 +173,7 @@
     },
 	{
 		"name": "France",
+		"vpTraitPromotions": [{"type": "PROMOTION_COERCION", "unitCombats": ["UNITCOMBAT_MELEE", "UNITCOMBAT_GUN"]}],
 		"uniques": ["[+100]% Theming bonuses [in capital]"],
 		"leaderName": "Napoleon",
 		"adjective": ["French"],
@@ -197,6 +203,7 @@
     },
 	{
 		"name": "Russia",
+		"vpTraitPromotions": [],
 		"leaderName": "Catherine",
 		"adjective": ["Russian"],
 		"startBias": ["Tundra"],
@@ -228,6 +235,7 @@
     },
 	{
 		"name": "Rome",
+		"vpTraitPromotions": [],
 		"leaderName": "Augustus Caesar",
 		"adjective": ["Roman"],
 		"personality": "Augustus Caesar",
@@ -259,6 +267,7 @@
     },
 	{
 		"name": "Arabia",
+		"vpTraitPromotions": [],
 		"leaderName": "Harun al-Rashid",
 		"adjective": ["Arabian"],
 		"startBias": ["Desert"],
@@ -289,6 +298,7 @@
     },
 	{
 		"name": "America",
+		"vpTraitPromotions": [{"type": "PROMOTION_SENTRY", "unitCombats": ["UNITCOMBAT_MELEE", "UNITCOMBAT_ARCHER", "UNITCOMBAT_RECON", "UNITCOMBAT_MOUNTED", "UNITCOMBAT_SIEGE", "UNITCOMBAT_GUN", "UNITCOMBAT_ARMOR"]}],
 		"leaderName": "George Washington",
 		"adjective": ["American"],
 		"personality": "George Washington",
@@ -320,6 +330,7 @@
 	},
 	{
 		"name": "Japan",
+		"vpTraitPromotions": [{"type": "PROMOTION_BUSHIDO", "unitCombats": ["UNITCOMBAT_MELEE", "UNITCOMBAT_GUN", "UNITCOMBAT_MOUNTED", "UNITCOMBAT_ARMOR"]}],
 		"leaderName": "Oda Nobunaga",
 		"adjective": ["Japanese"],
 		"startBias": ["Coast"],
@@ -350,6 +361,7 @@
     },
 	{
 		"name": "India",
+		"vpTraitPromotions": [],
 		"leaderName": "Gandhi",
 		"adjective": ["Indian"],
 		"startBias": ["Grassland"],
@@ -381,6 +393,7 @@
     },
 	{
 		"name": "Germany",
+		"vpTraitPromotions": [],
 		"leaderName": "Otto von Bismarck",
 		"adjective": ["German"],
 		"personality": "Otto von Bismarck",
@@ -413,6 +426,7 @@
 
 	{
 		"name": "The Ottomans",
+		"vpTraitPromotions": [],
 		"leaderName": "Suleiman I",
 		"adjective": ["Ottoman"],
 		"startBias": ["Coast"],
@@ -448,6 +462,7 @@
     },
 	{
 		"name": "Korea",
+		"vpTraitPromotions": [],
 		"leaderName": "Sejong",
 		"adjective": ["Korean"],
 		"startBias": ["Coast"],
@@ -480,6 +495,7 @@
 
 	{
 		"name": "Iroquois",
+		"vpTraitPromotions": [{"type": "PROMOTION_WOODSMAN", "roughFromPercent": 10, "unitCombats": ["UNITCOMBAT_RECON", "UNITCOMBAT_ARCHER", "UNITCOMBAT_MOUNTED", "UNITCOMBAT_MELEE", "UNITCOMBAT_SIEGE", "UNITCOMBAT_GUN", "UNITCOMBAT_ARMOR", "UNITCOMBAT_HELICOPTER"]}],
 		"leaderName": "Hiawatha",
 		"adjective": ["Iroquoise"],
 		"startBias": ["Forest"],
@@ -511,6 +527,7 @@
     },
 	{
 		"name": "Persia",
+		"vpTraitPromotions": [],
 		"leaderName": "Darius I",
 		"adjective": ["Persian"],
 		"personality": "Darius I",
@@ -543,6 +560,7 @@
     },
 	{
 		"name": "Polynesia",
+		"vpTraitPromotions": [],
 		"leaderName": "Kamehameha I",
 		"adjective": ["Polynesia"],
 		"startBias": ["Coast"],
@@ -574,6 +592,7 @@
     },
 	{
 		"name": "Siam",
+		"vpTraitPromotions": [],
 		"leaderName": "Ramkhamhaeng",
 		"adjective": ["Siamese"],
 		"startBias": ["Avoid [Forest]"],
@@ -602,6 +621,7 @@
     },
 	{
 		"name": "Spain",
+		"vpTraitPromotions": [],
 		"leaderName": "Isabella",
 		"adjective": ["Spanish"],
 		"startBias": ["Coast"],
@@ -633,6 +653,7 @@
     },
 	{
 		"name": "Songhai",
+		"vpTraitPromotions": [{"type": "PROMOTION_SEWN_CANOES", "unitCombats": ["UNITCOMBAT_RECON", "UNITCOMBAT_ARCHER", "UNITCOMBAT_MOUNTED", "UNITCOMBAT_MELEE", "UNITCOMBAT_SIEGE", "UNITCOMBAT_GUN", "UNITCOMBAT_ARMOR", "UNITCOMBAT_HELICOPTER", "UNITCOMBAT_SETTLER", "UNITCOMBAT_WORKER", "UNITCOMBAT_WORKBOAT", "UNITCOMBAT_CARAVAN", "UNITCOMBAT_MISSIONARY", "UNITCOMBAT_INQUISITOR", "UNITCOMBAT_DIPLOMACY", "UNITCOMBAT_ARCHAEOLOGIST", "UNITCOMBAT_SPECIAL_PEOPLE", "UNITCOMBAT_SPACESHIP"]}],
 		"leaderName": "Askia",
 		"adjective": ["Songhai"],
 		"startBias": ["Avoid [Tundra]"],
@@ -662,6 +683,7 @@
     },
 	{
 		"name": "Mongolia",
+		"vpTraitPromotions": [],
 		"leaderName": "Genghis Khan",
 		"adjective": ["Mongolian"],
 		"startBias": ["Plains"],
@@ -691,6 +713,7 @@
     },
 	{
 		"name": "Aztecs",
+		"vpTraitPromotions": [],
 		"leaderName": "Montezuma I",
 		"adjective": ["Aztec"],
 		"startBias": ["Jungle"],
@@ -724,6 +747,7 @@
     },
 	{
 		"name": "Inca",
+		"vpTraitPromotions": [{"type": "PROMOTION_CHASQUI_TRAINING", "unitCombats": []}],
 		"leaderName": "Pachacuti",
 		"adjective": ["Incan"],
 		"startBias": ["Hill"],
@@ -758,6 +782,7 @@
     },
 	{
 		"name": "Denmark",
+		"vpTraitPromotions": [{"type": "PROMOTION_VIKING", "unitCombats": ["UNITCOMBAT_RECON", "UNITCOMBAT_MOUNTED", "UNITCOMBAT_MELEE", "UNITCOMBAT_GUN", "UNITCOMBAT_ARMOR", "UNITCOMBAT_HELICOPTER"]}, {"type": "PROMOTION_LONGBOAT", "healOnPillage": 1, "unitCombats": ["UNITCOMBAT_NAVALMELEE", "UNITCOMBAT_CARGO"]}],
 		"leaderName": "Harald Bluetooth",
 		"adjective": ["Danish"],
 		"startBias": ["Coast"],
@@ -793,6 +818,7 @@
     },
 	{
 		"name": "The Huns",
+		"vpTraitPromotions": [],
 		"leaderName": "Attila the Hun",
 		"adjective": ["Hunnic"],
 		"startBias": ["Avoid [Jungle]", "Avoid [Forest]"],
@@ -821,6 +847,7 @@
     },
 	{
 		"name": "The Netherlands",
+		"vpTraitPromotions": [],
 		"leaderName": "William of Orange",
 		"adjective": ["Dutch"],
 		"startBias": ["Grassland"],
@@ -851,6 +878,7 @@
 
 	{
 	    "name": "Sweden",
+	    "vpTraitPromotions": [{"type": "PROMOTION_ATTACK_BONUS_SWEDEN", "unitCombats": ["UNITCOMBAT_RECON", "UNITCOMBAT_MOUNTED", "UNITCOMBAT_MELEE", "UNITCOMBAT_GUN", "UNITCOMBAT_ARMOR", "UNITCOMBAT_HELICOPTER"]}, {"type": "PROMOTION_MOBILITY", "unitCombats": ["UNITCOMBAT_SIEGE"]}],
 		"leaderName": "Gustavus Adolphus",
 		"adjective": ["Swedish"],
 		"startBias": ["Tundra"],
@@ -881,6 +909,7 @@
     },
 	{
 		"name": "Austria",
+		"vpTraitPromotions": [],
 		"leaderName": "Maria Theresa",
 		"adjective": ["Austrian"],
 		"startBias": ["Hill"],
@@ -913,6 +942,7 @@
     },
 	{
 		"name": "Carthage",
+		"vpTraitPromotions": [],
 		"leaderName": "Dido",
 		"adjective": ["Carthaginian"],
 		"startBias": ["Coast"],
@@ -942,6 +972,7 @@
     },
 	{
 		"name": "Byzantium",
+		"vpTraitPromotions": [],
 		"leaderName": "Theodora",
 		"adjective": ["Byzantine"],
 		"startBias": ["Coast"],
@@ -973,6 +1004,7 @@
     },
 	{
 		"name": "Celts",
+		"vpTraitPromotions": [],
 		"leaderName": "Boudicca",
 		"adjective": ["celtic"],
 		"startBias": ["Forest"],
@@ -1007,6 +1039,7 @@
     },
 	{
 		"name": "Ethiopia",
+		"vpTraitPromotions": [],
 		"leaderName": "Haile Selassie",
 		"adjective": ["ethiopian"],
 		"personality": "Haile Selassie",
@@ -1039,6 +1072,7 @@
     },
 	{
 		"name": "The Maya",
+		"vpTraitPromotions": [],
 		"leaderName": "Pacal",
 		"adjective": ["mayan"],
 		"personality": "Pacal",
@@ -1068,6 +1102,7 @@
     },
 	{
 		"name": "Assyria",
+		"vpTraitPromotions": [],
 		"leaderName": "Ashurbanipal",
 		"adjective": ["Assyrian"],
 		"startBias": ["Avoid [Tundra]"],
@@ -1096,6 +1131,7 @@
 	},
 	{
 		"name": "Brazil",
+		"vpTraitPromotions": [],
 		"leaderName": "Pedro II",
 		"adjective": ["Brazilian"],
 		"startBias": ["Jungle"],
@@ -1126,6 +1162,7 @@
 	},
 	{
 		"name": "Indonesia",
+		"vpTraitPromotions": [],
 		"leaderName": "Gajah Mada",
 		"adjective": ["Indonesian"],
 		"startBias": ["Coast"],
@@ -1154,6 +1191,7 @@
 	},
 	{
 		"name": "Morocco",
+		"vpTraitPromotions": [],
 		"leaderName": "Ahmad al-Mansur",
 		"adjective": ["Moroccan"],
 		"startBias": ["Desert"],
@@ -1183,6 +1221,7 @@
 	},
 	{
 		"name": "Poland",
+		"vpTraitPromotions": [],
 		"leaderName": "Casimir III",
 		"adjective": ["Polish"],
 		"startBias": ["Plains"],
@@ -1212,6 +1251,7 @@
 	},
 	{
 		"name": "Portugal",
+		"vpTraitPromotions": [],
 		"leaderName": "Maria I",
 		"personality": "Maria I",
 		"adjective": ["Portuguese"],
@@ -1240,6 +1280,7 @@
 	},
 	{
 		"name": "Shoshone",
+		"vpTraitPromotions": [{"type": "PROMOTION_GOODY_HUT_PICKER", "unitCombats": []}],
 		"leaderName": "Pocatello",
 		"adjective": ["Shoshone"],
 		"personality": "Pocatello",
@@ -1267,6 +1308,7 @@
 	},
 	{
 		"name": "Venice",
+		"vpTraitPromotions": [],
 		"leaderName": "Enrico Dandolo",
 		"adjective": ["Venetian"],
 		"startBias": ["Coast"],
@@ -1299,6 +1341,7 @@
 	},
 	{
 		"name": "Zulus",
+		"vpTraitPromotions": [],
 		"leaderName": "Shaka",
 		"adjective": ["Zulu"],
 		"startBias": ["Avoid [Jungle]"],

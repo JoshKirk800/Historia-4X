@@ -105,7 +105,7 @@ object PromotionProjectionCoverage {
             PromotionContextProjector.projectors +
             PromotionCombatProjectors.projectors + PromotionCombatClassification.projectors + PromotionHealingProjectors.projectors +
             PromotionMovementProjectors.projectors + PromotionTerrainEffects.projectors + PromotionFeatureEffects.projectors + PromotionMatchupEffects.projectors +
-            PromotionTailProjectors.projectors
+            PromotionTailProjectors.projectors + PromotionVpIdentityProjectors.projectors
 
     /** Context availability depends on the live unit, not the candidate promotion. */
     fun reportContext(unit: MapUnit): List<PromotionFieldCoverage> = fieldFamilies.mapNotNull { (field, family) ->
@@ -120,25 +120,7 @@ object PromotionProjectionCoverage {
     }
 
     private fun unavailable(field: String, family: PromotionProjectionFamily): PromotionProjection.Unprojectable =
-        PromotionProjection.Unprojectable(when (field) {
-            "healOnPillage", "ownHealOnPillage" -> "Historia has no effect for VP's full heal on pillage (CvUnit::getPillageHealAmount, V:CvUnit.cpp:10388)"
-            // VP's pinned database gives each of these a value on a promotion that Historia has no effect to carry.
-            "roughFromPercent", "ownRoughFromPercent" ->
-                "Historia has no effect for VP's RoughFromMod (PROMOTION_WOODSMAN, 10; CvUnit::setPromotionActive, V:CvUnit.cpp:28222)"
-            "reconChange" -> "Historia has no effect for VP's air recon range change (PROMOTION_AIR_RECON_RANGE_1 and 2; V:CvUnit.cpp:28171)"
-            "extraXpOnKill" -> "Historia has no effect for VP's extra XP on kill (PROMOTION_EPIC, 5; CvPlayer::DoYieldsFromKill, V:CvPlayer.cpp:18412-18414)"
-            "goodyHutYieldBonus" ->
-                "Historia has no effect for VP's goody hut yield bonus (PROMOTION_LOST_CODEX, 25; CvPlayer::receiveGoody, V:CvPlayer.cpp:12474)"
-            "rangedDefenseMod" ->
-                "VP's RangedDefenseMod applies when the attack is a ranged attack (CvUnit::GetMaxDefenseStrength, V:CvUnit.cpp:16829-16830) and when " +
-                    "a unit defends in GetMaxRangedCombatStrength (V:CvUnit.cpp:17603); Historia has only `vs [Ranged] units <when defending>`, " +
-                    "which tests the opponent's unit type, not the kind of attack"
-            "minEffectiveHealth", "requiresLeadership", "isConditionalPromotion" ->
-                "Historia has no conditional promotion: VP's minimum effective health (PROMOTION_INVINCIBLE, PROMOTION_AGINCOURT, 100) " +
-                    "and leadership requirement (PROMOTION_LEGATUS_LEGIONIS, PROMOTION_PRAEFECTUS_CASTRORUM) deactivate the promotion " +
-                    "(CvUnit::arePromotionConditionsFulfilled, V:CvUnit.cpp:27795-27817)"
-            else -> "No verified $family projector for $field"
-        })
+        PromotionProjection.Unprojectable("No verified $family projector for $field")
 
     /** Partial scorer-shaped values; nested records remain unavailable as complete records. */
     fun project(unit: MapUnit, promotion: Promotion): Map<String, PromotionProjection<*>> =

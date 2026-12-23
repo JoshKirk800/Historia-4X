@@ -9,6 +9,7 @@ import com.unciv.models.ruleset.RulesetObject
 import com.unciv.models.ruleset.unique.GameContext
 import com.unciv.models.ruleset.unique.UniqueTarget
 import com.unciv.models.ruleset.unique.UniqueType
+import com.unciv.models.ruleset.unit.VpPromotionIdentity
 import com.unciv.models.translations.fillPlaceholders
 import com.unciv.ui.components.extensions.colorFromRGB
 import com.unciv.ui.images.ImageGetter
@@ -20,6 +21,9 @@ class Nation : RulesetObject() {
     var leaderName = ""
     val style = ""
     var cityStateType: String? = null
+
+    /** Generator metadata: the promotions the Vox Populi trait of this civilization gives its units (see [VpPromotionIdentity.unitCombats]). An empty list is verified to have none; null means not identified. */
+    var vpTraitPromotions: ArrayList<VpPromotionIdentity>? = null
 
     /// The following all have audio hooks to play corresponding leader
     /// voice clips - named <civName>.<fieldName>, e.g. "America.defeated.ogg"

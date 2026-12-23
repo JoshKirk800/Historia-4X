@@ -572,6 +572,13 @@ class CityConquestFunctions(val city: City) {
             }
         }
 
+        // The new owner's units gain the free promotion of a building it acquires: CvPlayer::acquireCity re-adds each building through
+        // SetNumRealBuildingTimed (V:CvPlayer.cpp:4186), which reaches CvPlayer::processBuilding and ChangeFreePromotionCount (V:CvPlayer.cpp:16130-16133, 40185-40216)
+        for (building in city.cityConstructions.getBuiltBuildings()) {
+            for (unique in building.getMatchingUniques(UniqueType.VpCombatClassesGainPromotion, city.state))
+                UniqueTriggerActivation.triggerUnique(unique, newCiv, city, triggerNotificationText = "due to acquiring [${building.name}]")
+        }
+
         if (city.civ.gameInfo.isReligionEnabled()) city.religion.removeUnknownPantheons()
 
         if (newCiv.hasUnique(UniqueType.MayNotAnnexCities)) makePuppet()

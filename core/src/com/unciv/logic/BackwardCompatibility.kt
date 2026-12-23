@@ -394,6 +394,17 @@ object BackwardCompatibility {
         }
     }
 
+    /** Give existing Janissaries their newly listed free March once, without restoring other lost promotions. */
+    fun GameInfo.migrateJanissaryMarch() {
+        if (janissaryMarchMigrated) return
+        janissaryMarchMigrated = true
+        if ("March" !in ruleset.unitPromotions) return
+        for (civ in civilizations) for (unit in civ.units.getCivUnits()) {
+            if (unit.baseUnit.name == "Janissary" && "March" in unit.baseUnit.promotions && unit.promotions.promotions.add("March"))
+                unit.updateUniques()
+        }
+    }
+
     fun GameInfo.migrateToTileHistory() {
         if (historyStartTurn >= 0) return
         for (tile in getCities().flatMap { it.getTiles() }) {

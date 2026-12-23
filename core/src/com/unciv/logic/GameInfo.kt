@@ -12,6 +12,7 @@ import com.unciv.logic.BackwardCompatibility.migrateGreatGeneralPools
 import com.unciv.logic.BackwardCompatibility.migrateGreatPersonPointsToCities
 import com.unciv.logic.BackwardCompatibility.migrateCompletedPromotions
 import com.unciv.logic.BackwardCompatibility.migrateMedicCarriers
+import com.unciv.logic.BackwardCompatibility.migrateJanissaryMarch
 import com.unciv.logic.BackwardCompatibility.migrateToTileHistory
 import com.unciv.logic.BackwardCompatibility.removeMissingModReferences
 import com.unciv.logic.GameInfoPreview.Companion.randomGameId
@@ -155,6 +156,9 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
 
     /** Former flat Medic effects on Siege Towers and Khans are migrated once. */
     var medicCarriersMigrated = false
+
+    /** Janissaries gained March after their older saves were written. */
+    var janissaryMarchMigrated = false
 
     /** Old saves may hold Boarding Party II before it acquired its plague-blocking effects. */
     var boardingBlockersMigrated = false
@@ -304,6 +308,7 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
         toReturn.freePromotionsMigrated = freePromotionsMigrated
         toReturn.completedPromotionsMigrated = completedPromotionsMigrated
         toReturn.medicCarriersMigrated = medicCarriersMigrated
+        toReturn.janissaryMarchMigrated = janissaryMarchMigrated
         toReturn.boardingBlockersMigrated = boardingBlockersMigrated
         toReturn.broadcastTowerQueueMigrated = broadcastTowerQueueMigrated
         toReturn.lastUnitId = lastUnitId
@@ -912,6 +917,7 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
         addMissingFreePromotions()
         migrateCompletedPromotions()
         migrateMedicCarriers()
+        migrateJanissaryMarch()
         com.unciv.logic.map.mapunit.VpPlague.migrateBoardingBlockers(this)
 
         updateCivilizationState()

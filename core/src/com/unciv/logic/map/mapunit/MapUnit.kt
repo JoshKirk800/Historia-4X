@@ -648,17 +648,19 @@ class MapUnit : IsPartOfGameInfoSerialization {
     /** VP CvUnit::ActualHealRate: movement excludes normal healing but not the accumulated promotion flat rate. */
     @Readonly
     fun actualVpHealRate(tile: Tile, moved: Boolean): Int {
-        if (isDestroyed || civ.isBarbarian || isEmbarkedAt(tile) || ResourceShortage.cannotHeal(this) ||
-            (tile.getBaseTerrain().isMountain && !tile.isCityCenter()) ||
+        if (isDestroyed || civ.isBarbarian || (isEmbarkedAt(tile) && !(isTransported && tile == getTile())) ||
+            ResourceShortage.cannotHeal(this) || (tile.getBaseTerrain().isMountain && !tile.isCityCenter()) ||
+            (baseUnit.isWaterUnit && !tile.isFriendlyTerritory(civ) &&
+                !hasUnique(UniqueType.HealsOutsideFriendlyTerritory, checkCivInfoUniques = true)) ||
             hasUnique(UniqueType.HealOnlyByPillaging, checkCivInfoUniques = true) ||
             (tile.isCityCenter() && tile.getCity()?.isVpBlockaded() == true)) return 0
-        val normal = healingAmountForTile(tile, noTerrainDamage = true)
-        if (normal <= 0) return 0
         if (moved && !hasUnique(UniqueType.HealsEvenAfterAction)) {
             val flat = getMatchingUniques(UniqueType.FlatHealingVpPromotion).sumOf { it.params[0].toInt() }.coerceAtLeast(0)
             if (P6Counters.enabled && flat > 0) P6Counters.hit(P6Counters.HEAL_CHANGED_ELIGIBILITY)
             return flat
         }
+        val normal = healingAmountForTile(tile, noTerrainDamage = true)
+        if (normal <= 0) return 0
         var result = normal * if (hasUnique(UniqueType.HealingEffectsDoubled, checkCivInfoUniques = true)) 2 else 1
         var terrainDoubled = false
         var featureDoubled = false
@@ -687,8 +689,8 @@ class MapUnit : IsPartOfGameInfoSerialization {
                     constants.enemyUnitHeal else constants.cityUnitHeal
                 // CvUnit::canHeal permits ships with HealOutsideFriendly in foreign water; healRate then uses its normal territory base.
                 tile.isWater && !(isFriendlyTerritory && (baseUnit.isWaterUnit || isTransported || cache.canMoveOnWater)) &&
-                    !(constants.flatHealingLikeVp && baseUnit.isWaterUnit && hasUnique(UniqueType.HealsOutsideFriendlyTerritory,
-                        checkCivInfoUniques = true)) -> 0
+                    !(constants.flatHealingLikeVp && (cache.canMoveOnWater || (isTransported && tile == getTile()) ||
+                        (baseUnit.isWaterUnit && hasUnique(UniqueType.HealsOutsideFriendlyTerritory, checkCivInfoUniques = true)))) -> 0
                 isFriendlyTerritory && city?.isBeingRazed == true -> constants.cityUnitHeal
                 isFriendlyTerritory && city?.isInResistance() == true -> constants.enemyUnitHeal
                 isFriendlyTerritory -> constants.friendlyUnitHeal

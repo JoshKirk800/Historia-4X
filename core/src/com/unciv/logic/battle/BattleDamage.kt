@@ -186,23 +186,17 @@ object BattleDamage {
         val modifiers = Counter<String>()
 
         val groundVp = civInfo.gameInfo.ruleset.modOptions.constants.promotionTerrainCombatLikeVp
-        val lookup = if (groundVp) GameContext.IgnoreConditionals else conditionalState
-        combatant.unit.forEachMatchingUnique(UniqueType.Strength, lookup, checkCivInfoUniques = true) { unique ->
-            if (groundVp) {
-                val ground = if (unique.sourceObjectType == UniqueTarget.Promotion)
-                    unique.modifiers.singleOrNull { it.type == UniqueType.ConditionalFightingInTiles &&
-                        (it.params.singleOrNull() == "Open terrain" || it.params.singleOrNull() == "Rough terrain") } else null
-                if (ground == null) {
-                    if (!unique.conditionalsApply(conditionalState)) return@forEachMatchingUnique
-                } else {
-                    if (conditionalState.combatAction == CombatAction.Attack && enemy.isCity()) return@forEachMatchingUnique
-                    val rough = vpRoughGround(conditionalState.attackedTile!!)
-                    val matches = rough?.let { it == (ground.params[0] == "Rough terrain") }
-                        ?: Conditionals.conditionalApplies(unique, ground, conditionalState)
-                    if (!matches || unique.modifiers.any { it !== ground && !Conditionals.conditionalApplies(unique, it, conditionalState) })
-                        return@forEachMatchingUnique
-                }
-            }
+        // Promotion open/rough terrain bonuses are decided from VP's plot flag; every other Strength unique keeps the normal
+        // condition and multiplier evaluation. These bonuses carry only attack/defense restrictions, so they never multiply.
+        fun overridden(unique: Unique): Boolean {
+            if (!groundVp || unique.sourceObjectType != UniqueTarget.Promotion || unique.modifiers.size !in 1..2) return false
+            val fighting = unique.modifiers.singleOrNull { it.type == UniqueType.ConditionalFightingInTiles } ?: return false
+            if (unique.modifiers.any { it !== fighting && it.type != UniqueType.ConditionalAttacking && it.type != UniqueType.ConditionalDefending })
+                return false
+            val filter = fighting.params.singleOrNull()
+            return filter == "Open terrain" || filter == "Rough terrain"
+        }
+        fun addStrength(unique: Unique) {
             // VP's AttackWoundedMod is attack-only: CvUnit::GetMaxAttackStrength (V:CvUnit.cpp:16764-16771) and
             // CvUnit::GetMaxRangedCombatStrength (V:CvUnit.cpp:17455-17461). CityAttack is also attack-only
             // in CvUnit::GetMaxAttackStrength (V:CvUnit.cpp:16643-16649) and CvUnit::GetMaxRangedCombatStrength (V:CvUnit.cpp:17547-17556).
@@ -213,6 +207,25 @@ object BattleDamage {
             if (!(civInfo.gameInfo.ruleset.modOptions.constants.promotionStrengthColumnsLikeVp &&
                     conditionalState.combatAction == CombatAction.Defend && attackOnlyPromotion))
                 modifiers.add(getModifierStringFromUnique(unique), unique.params[0].toInt())
+        }
+        combatant.unit.forEachMatchingUnique(UniqueType.Strength, conditionalState, checkCivInfoUniques = true) { unique ->
+            if (!overridden(unique)) addStrength(unique)
+        }
+        if (groundVp) combatant.unit.forEachMatchingUnique(
+            UniqueType.Strength, GameContext.IgnoreConditionals, checkCivInfoUniques = true
+        ) { unique ->
+            if (!overridden(unique)) return@forEachMatchingUnique
+            val ground = unique.modifiers.single { it.type == UniqueType.ConditionalFightingInTiles }
+            for (condition in unique.modifiers) {
+                val matches = when {
+                    condition !== ground -> Conditionals.conditionalApplies(unique, condition, conditionalState)
+                    conditionalState.combatAction == CombatAction.Attack && enemy.isCity() -> false
+                    else -> vpRoughGround(conditionalState.attackedTile!!)?.let { it == (ground.params[0] == "Rough terrain") }
+                        ?: Conditionals.conditionalApplies(unique, ground, conditionalState)
+                }
+                if (!matches) return@forEachMatchingUnique
+            }
+            addStrength(unique)
         }
 
         // e.g., Mehal Sefari https://civilization.fandom.com/wiki/Mehal_Sefari_(Civ5)

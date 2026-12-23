@@ -321,6 +321,7 @@
 	},
 	{
 		"name": "Dromon",
+		"promotions": ["Greek Fire"],
 		"vpFreePromotions": [{"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_CAN_MOVE_AFTER_ATTACKING"}, {"type": "PROMOTION_NAVAL_INACCURACY"}, {"type": "PROMOTION_OCEAN_IMPASSABLE"}, {"type": "PROMOTION_SHALLOW_DRAFT"}, {"type": "PROMOTION_GREEK_FIRE"}],
 		"vpCombatClass": "UNITCOMBAT_NAVALRANGED",
 		"unitType": "Ranged Water",

@@ -2455,5 +2455,15 @@
 		"name": "Conscript",
 		"vpTypes": [{"type": "PROMOTION_CONSCRIPT"}],
 		"uniques": ["Does not use unit supply", "Lost when the unit is upgraded"]
+	},
+	{
+		"name": "Greek Fire",
+		"vpTypes": [{"type": "PROMOTION_GREEK_FIRE"}],
+		"uniques": ["Unavailable", "Inflicts VP plague [On Fire] on [Land] units with a [100]% chance <when attacking>", "Inflicts VP plague [On Fire] on [Water] units with a [100]% chance <when attacking>"]
+	},
+	{
+		"name": "Statue of Zeus",
+		"vpTypes": [{"type": "PROMOTION_STATUE_ZEUS"}],
+		"uniques": ["Unavailable", "[+25]% Strength <vs cities> <when attacking>", "Blocks VP promotion [Prisoners of War]", "Lost when the unit is gifted"]
 	}
 ]

@@ -205,6 +205,8 @@
         "promotionRangedDefenseLikeVp": true,
         // CvUnit::GetGenericMeleeStrengthModifier and GetMaxRangedCombatStrength: RoughFromMod uses the battle or shooting plot.
         "promotionRoughFromLikeVp": true,
+        // CvUnit::GetGenericMeleeStrengthModifier: open and rough combat bonuses use VP plot visibility and do not attack cities.
+        "promotionTerrainCombatLikeVp": true,
         "captureClassLikeVp": true,
         // NONCOMBAT_UNIT_RANGED_DAMAGE 50 (DefineChanges.sql:97); the damage defines ATTACK_SAME_STRENGTH_MIN_DAMAGE 2400 and ..._POSSIBLE_EXTRA_DAMAGE 1200, RANGE_ATTACK_ ... and
         // CITY_ATTACKING_DAMAGE_MOD, ATTACKING_CITY_MELEE_DAMAGE_MOD 100 are the same in Brave New World and Vox Populi and are the defaults

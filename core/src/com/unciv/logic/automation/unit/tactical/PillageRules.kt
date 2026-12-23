@@ -31,9 +31,14 @@ object PillageRules {
     /** CvUnit::hasFreePillageMove */
     fun hasFreePillageMove(unit: MapUnit) = unit.hasUnique(UniqueType.NoMovementToPillage, checkCivInfoUniques = true)
 
+    /** CvUnit::hasHealOnPillage (V:CvUnit.cpp:10388): the unique `Fully heals when pillaging tiles`, read with `pillageFullHealLikeVp`. */
+    fun healsFully(unit: MapUnit) = unit.civ.gameInfo.ruleset.modOptions.constants.pillageFullHealLikeVp && unit.hasUnique(UniqueType.HealFullyOnPillaging)
+
     /** CvUnit::getPillageHealAmount: the health a pillaged improvement (not a road) gives the unit */
     fun pillageHealAmount(unit: MapUnit, tile: Tile): Int {
         if (!tile.canPillageTileImprovement()) return 0
+        // GetMaxHitPoints, then min(that, getDamage()) as the heal is not potential
+        if (healsFully(unit)) return unit.getMaxHealth() - unit.health
         var heal = unit.civ.gameInfo.ruleset.ai.define(AiDefine.PILLAGE_HEAL_AMOUNT).toFloat()
         unit.forEachMatchingUnique(UniqueType.PercentHealthFromPillaging, checkCivInfoUniques = true) { heal *= it.params[0].toPercent() }
         return heal.toInt()

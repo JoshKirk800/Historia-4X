@@ -49,7 +49,7 @@ object PromotionHealingProjectors {
             }
     }
 
-    private class Flag(private val type: UniqueType) : PromotionFieldProjector<Boolean> {
+    private class Flag(private val type: UniqueType, private val enabled: (MapUnit) -> Boolean = { true }) : PromotionFieldProjector<Boolean> {
         private fun read(effects: List<PromotionEffect>): PromotionProjection<Boolean> {
             var found = false
             for (effect in effects) {
@@ -60,11 +60,38 @@ object PromotionHealingProjectors {
             }
             return PromotionProjection.Value(found)
         }
-        override fun candidate(unit: MapUnit, promotion: Promotion) = read(PromotionEffectProvenance.candidate(promotion))
-        override fun own(unit: MapUnit) = read(
-            PromotionEffectProvenance.own(unit).filter { it.source != PromotionEffectSource.CIVILIZATION })
+        fun ungated(promotion: Promotion) = read(PromotionEffectProvenance.candidate(promotion))
+        private fun gated(unit: MapUnit, result: PromotionProjection<Boolean>) =
+            if (result is PromotionProjection.Value && !enabled(unit)) PromotionProjection.Value(false) else result
+        override fun candidate(unit: MapUnit, promotion: Promotion) = gated(unit, read(PromotionEffectProvenance.candidate(promotion)))
+        override fun own(unit: MapUnit) = gated(unit, read(
+            PromotionEffectProvenance.own(unit).filter { it.source != PromotionEffectSource.CIVILIZATION }))
         override fun candidateCoverage(promotion: Promotion): PromotionProjection<Unit> =
             when (val result = read(PromotionEffectProvenance.candidate(promotion))) {
+                is PromotionProjection.Value -> PromotionProjection.Value(Unit)
+                is PromotionProjection.Unprojectable -> result
+            }
+    }
+
+    /**
+     * VP's HealOnPillage (CvUnit::hasHealOnPillage, V:CvUnit.cpp:10388): a pillage heals the unit to its full health. Historia carries it as
+     * `Fully heals when pillaging tiles`, which the pillage reads only with `pillageFullHealLikeVp`. Like the other columns Historia carries from
+     * its own data, it stands in for VP's only where the two agree: a promotion or unit that VP gives the column and Historia does not (or the
+     * reverse, or the switch off) is unprojectable.
+     */
+    private class FullHealOnPillage : PromotionFieldProjector<Boolean> {
+        private val effect = Flag(UniqueType.HealFullyOnPillaging) { it.civ.gameInfo.ruleset.modOptions.constants.pillageFullHealLikeVp }
+        private fun agree(historia: PromotionProjection<Boolean>, vp: PromotionProjection<Int>, what: String): PromotionProjection<Boolean> {
+            if (historia !is PromotionProjection.Value) return historia
+            if (vp !is PromotionProjection.Value) return vp as PromotionProjection.Unprojectable
+            return if (historia.value == (vp.value != 0)) historia
+                else PromotionProjection.Unprojectable("Historia full heal on pillage ${historia.value} differs from VP's ${vp.value != 0} for $what")
+        }
+        override fun candidate(unit: MapUnit, promotion: Promotion) =
+            agree(effect.candidate(unit, promotion), PromotionVpIdentityProjectors.candidateTotal(promotion) { it.healOnPillage }, promotion.name)
+        override fun own(unit: MapUnit) = agree(effect.own(unit), PromotionVpIdentityProjectors.ownTotal(unit) { it.healOnPillage }, unit.name)
+        override fun candidateCoverage(promotion: Promotion): PromotionProjection<Unit> =
+            when (val result = agree(effect.ungated(promotion), PromotionVpIdentityProjectors.candidateTotal(promotion) { it.healOnPillage }, promotion.name)) {
                 is PromotionProjection.Value -> PromotionProjection.Value(Unit)
                 is PromotionProjection.Unprojectable -> result
             }
@@ -156,6 +183,7 @@ object PromotionHealingProjectors {
     private val always = Flag(UniqueType.HealsEvenAfterAction)
     private val outside = Flag(UniqueType.HealsOutsideFriendlyTerritory)
     private val pillage = Flag(UniqueType.NoMovementToPillage)
+    private val fullHeal = FullHealOnPillage()
     val projectors: Map<String, PromotionFieldProjector<*>> = mapOf(
         "damageReductionCityAssault" to city,
         "ownDamageReductionCityAssault" to PromotionUnitContextField { city.own(it) },
@@ -171,6 +199,8 @@ object PromotionHealingProjectors {
         "ownFlatHealRate" to PromotionUnitContextField { flat.own(it) },
         "healOutsideFriendly" to outside,
         "ownHealOutsideFriendly" to PromotionUnitContextField { outside.own(it) },
+        "healOnPillage" to fullHeal,
+        "ownHealOnPillage" to PromotionUnitContextField { fullHeal.own(it) },
         "freePillageMoves" to pillage,
         "ownFreePillageMoves" to PromotionUnitContextField { pillage.own(it) },
         "friendlyHealChange" to friendlyHeal,

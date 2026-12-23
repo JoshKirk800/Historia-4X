@@ -1090,6 +1090,10 @@ enum class UniqueType(
     XpFromPillaging("[amount] XP when pillaging", UniqueTarget.Unit,
         docDescription = "Experience for pillaging an improvement (not a road), scaled by the game speed; barbarians get none. Also makes the AI pillage (CvUnit::shouldPillage). " +
             "Only read with the ModConstants switch `pillageXpLikeVp`."),
+    /** VP 5.4.8 UnitPromotions.HealOnPillage (CvUnit::getPillageHealAmount, V:CvUnit.cpp:10388, hasHealOnPillage). */
+    HealFullyOnPillaging("Fully heals when pillaging tiles", UniqueTarget.Unit,
+        docDescription = "Pillaging an improvement (not a road) heals the unit to its maximum health instead of the usual amount; the heal of the tactical AI's pillage decisions follows. " +
+            "Only read with the ModConstants switch `pillageFullHealLikeVp`."),
     /** VP 5.4.8 UnitPromotions.LostWithUpgrade (CvUnit::convert, V:CvUnit.cpp:1937). */
     LostWhenUpgraded("Lost when the unit is upgraded", UniqueTarget.Promotion,
         docDescription = "With promotionLostOnUpgradeLikeVp, this promotion is removed on upgrade unless the new unit type gives it for free."),

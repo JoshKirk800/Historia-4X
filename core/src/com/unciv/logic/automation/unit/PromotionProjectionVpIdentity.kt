@@ -5,7 +5,7 @@ import com.unciv.models.ruleset.unit.Promotion
 import com.unciv.models.ruleset.unit.VpPromotionIdentity
 
 /**
- * The columns of VP's UnitPromotions that Historia has no effect for (V:CvUnit.cpp:32309 ranged defense, 32938-32940 heal on pillage, 33412-33415 rough from,
+ * The columns of VP's UnitPromotions that Historia has no effect for (32938-32940 heal on pillage,
  * 33425 recon change, 33526 extra XP on kill, 33534 goody hut yield, 33612-33619 conditional promotions), read from the generator's identity metadata
  * ([VpPromotionIdentity]; `python -m rulegen vpidentity`).
  *
@@ -70,30 +70,33 @@ object PromotionVpIdentityProjectors {
         }
     }
 
+    private fun total(sources: PromotionProjection<List<Source>>, read: (VpPromotionIdentity) -> Int): PromotionProjection<Int> = when (sources) {
+        is PromotionProjection.Unprojectable -> sources
+        is PromotionProjection.Value -> PromotionProjection.Value(sources.value.distinctBy { it.entry.type }.sumOf { read(it.entry) })
+    }
+
+    /** The VP value of a column summed over the candidate's identified types (a type counts once), for effects Historia carries itself. */
+    fun candidateTotal(promotion: Promotion, read: (VpPromotionIdentity) -> Int) = total(candidateSources(promotion), read)
+
+    /** The VP value of a column summed over everything VP would have on the unit. */
+    fun ownTotal(unit: MapUnit, read: (VpPromotionIdentity) -> Int) = total(ownSources(unit), read)
+
     private fun int(reason: String, read: (VpPromotionIdentity) -> Int): PromotionFieldProjector<Int> = Column(reason, read, 0) { it }
     private fun flag(reason: String, read: (VpPromotionIdentity) -> Boolean): PromotionFieldProjector<Boolean> =
         Column(reason, { if (read(it)) 1 else 0 }, false) { it != 0 }
 
     private const val HEAL_ON_PILLAGE = "Historia has no effect for VP's full heal on pillage (CvUnit::getPillageHealAmount, V:CvUnit.cpp:10388)"
-    private const val ROUGH_FROM = "Historia has no effect for VP's RoughFromMod (CvUnit::setPromotionActive, V:CvUnit.cpp:28222)"
     private const val CONDITIONAL = "Historia has no conditional promotion: VP's minimum effective health and leadership requirement deactivate the promotion " +
         "(CvUnit::arePromotionConditionsFulfilled, V:CvUnit.cpp:27795-27817)"
 
     private val healOnPillage = flag(HEAL_ON_PILLAGE) { it.healOnPillage != 0 }
-    private val roughFrom = int(ROUGH_FROM) { it.roughFromPercent }
 
     val projectors: Map<String, PromotionFieldProjector<*>> = mapOf(
         "healOnPillage" to healOnPillage,
         "ownHealOnPillage" to PromotionUnitContextField { healOnPillage.own(it) },
-        "roughFromPercent" to roughFrom,
-        "ownRoughFromPercent" to PromotionUnitContextField { roughFrom.own(it) },
         "reconChange" to int("Historia has no effect for VP's air recon range change (V:CvUnit.cpp:28171)") { it.reconChange },
         "extraXpOnKill" to int("Historia has no effect for VP's extra XP on kill (CvPlayer::DoYieldsFromKill, V:CvPlayer.cpp:18412-18414)") { it.extraXpOnKill },
         "goodyHutYieldBonus" to int("Historia has no effect for VP's goody hut yield bonus (CvPlayer::receiveGoody, V:CvPlayer.cpp:12474)") { it.goodyHutYieldBonus },
-        "rangedDefenseMod" to int(
-            "VP's RangedDefenseMod applies when the attack is a ranged attack (CvUnit::GetMaxDefenseStrength, V:CvUnit.cpp:16829-16830) and when " +
-                "a unit defends in GetMaxRangedCombatStrength (V:CvUnit.cpp:17603); Historia has only `vs [Ranged] units <when defending>`, " +
-                "which tests the opponent's unit type, not the kind of attack") { it.rangedDefenseMod },
         "minEffectiveHealth" to int(CONDITIONAL) { it.minEffectiveHealth },
         "requiresLeadership" to flag(CONDITIONAL) { it.requiresLeadership != 0 },
         // CvPromotionEntry::IsConditionalPromotion (V:CvPromotionClasses.cpp:2896-2905)

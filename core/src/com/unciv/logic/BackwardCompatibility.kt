@@ -405,6 +405,29 @@ object BackwardCompatibility {
         }
     }
 
+    /** Buffalo Chest gained 25 maximum HP. VP keeps damage when maximum HP changes (V:CvUnit.cpp:24941, 28243). */
+    fun GameInfo.migrateBuffaloChestHealth() {
+        if (buffaloChestHealthMigrated || !ruleset.modOptions.constants.unitMaxHitPointsLikeVp) return
+        buffaloChestHealthMigrated = true
+        val chest = ruleset.unitPromotions["Buffalo Chest"] ?: return
+        if ("[+25] maximum hit points" !in chest.uniques) return
+        for (civ in civilizations) for (unit in civ.units.getCivUnits()) {
+            if ("Buffalo Chest" in unit.promotions.promotions)
+                unit.keepDamageAfterMaxHealthChange(unit.getMaxHealth() - 25)
+        }
+    }
+
+    /** Existing Mohawks get their newly listed free Woodsman once, like newly created units. */
+    fun GameInfo.migrateMohawkWoodsman() {
+        if (mohawkWoodsmanMigrated) return
+        mohawkWoodsmanMigrated = true
+        if ("Woodsman" !in ruleset.unitPromotions) return
+        for (civ in civilizations) for (unit in civ.units.getCivUnits()) {
+            if (unit.baseUnit.name == "Mohawk Warrior" && "Woodsman" in unit.baseUnit.promotions &&
+                unit.promotions.promotions.add("Woodsman")) unit.updateUniques()
+        }
+    }
+
     fun GameInfo.migrateToTileHistory() {
         if (historyStartTurn >= 0) return
         for (tile in getCities().flatMap { it.getTiles() }) {

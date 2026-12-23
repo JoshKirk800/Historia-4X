@@ -28,13 +28,20 @@ open class MapUnitCombatant(val unit: MapUnit) : ICombatant {
      *  [matchesFilter] as the opponent of a `<vs [filter]>` strength conditional. VP 5.4.8 CvUnit::unitCombatModifier, GetMaxAttackStrength,
      *  GetMaxDefenseStrength, GetRangeCombatDamage...: "hack: mounted units can have secondary combat class" - a unit entry with `IsMounted`
      *  also takes the modifiers against the Mounted combat class (the unit type named [MOUNTED_UNIT_TYPE]) when its own class is another.
-     *  With [com.unciv.models.ModConstants.mountedUnitFlagLikeVp] only.
+     *  With [com.unciv.models.ModConstants.mountedUnitFlagLikeVp] only; [com.unciv.models.ModConstants.mountedClassMatchupLikeVp] also takes
+     *  the class from the unit's verified VP combat class.
      */
     @Readonly
     fun matchesOpponentFilter(filter: String): Boolean {
-        if (!unit.civ.gameInfo.ruleset.modOptions.constants.mountedUnitFlagLikeVp
-            || !unit.baseUnit.hasUnique(UniqueType.IsMountedUnit)) return unit.matchesFilter(filter)
-        return MultiFilter.multiFilter(filter, { it == MOUNTED_UNIT_TYPE || unit.matchesFilter(it, false) })
+        val constants = unit.civ.gameInfo.ruleset.modOptions.constants
+        val flagged = constants.mountedUnitFlagLikeVp && unit.baseUnit.hasUnique(UniqueType.IsMountedUnit)
+        // With mountedClassMatchupLikeVp the Mounted class is the unit's verified VP class (UNITCOMBAT_MOUNTED), not Historia's unit type.
+        val vpClass = unit.baseUnit.vpCombatClass.takeIf { constants.mountedClassMatchupLikeVp && it != null && it != "NO_VP_COUNTERPART" }
+        if (!flagged && vpClass == null) return unit.matchesFilter(filter)
+        return MultiFilter.multiFilter(filter, {
+            if (it != MOUNTED_UNIT_TYPE) unit.matchesFilter(it, false)
+            else flagged || (if (vpClass == null) unit.matchesFilter(it, false) else vpClass == "UNITCOMBAT_MOUNTED")
+        })
     }
     override fun getAttackSound() = unit.baseUnit.attackSound.let {
         if (it == null) UncivSound.Click else UncivSound(it)

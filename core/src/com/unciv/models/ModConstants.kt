@@ -93,6 +93,18 @@ class ModConstants {
 
     /** Apply promotion friendly and outside-friendly land modifiers on VP's melee and ranged combat plots. */
     var promotionTerritoryCombatLikeVp = false
+
+    /** A city's bombardment is a ranged attack for promotion `vs [Ranged] units <when defending>` bonuses, as VP's RangedDefenseMod applies to
+     *  every ranged attack on a unit (V:CvUnit.cpp:16829-16830, V:CvUnit.cpp:17742, V:CvCity.cpp:33288). Read with the ranged-defense projection. */
+    var promotionRangedDefenseLikeVp = false
+
+    /** `Strength <when fighting from rough ground>` is VP's RoughFromMod: it applies on the melee battle plot or a ranged attacker's own plot while that plot is
+     *  rough ground (V:CvUnit.cpp:16403-16405, 17526-17528). false: the condition is never true. */
+    var promotionRoughFromLikeVp = false
+
+    /** The `Mounted` opponent filter of a `vs [Mounted] units` bonus is VP's class: a unit whose verified combat class is UNITCOMBAT_MOUNTED or
+     *  whose entry is IsMounted (V:CvUnit.cpp:17510-17513), not Historia's unit type. Needs [mountedUnitFlagLikeVp] for the flag. */
+    var mountedClassMatchupLikeVp = false
     /** VP 5.4.8 BALANCE_MAX_CS_ALLY_STRENGTH (V:CvGlobals.cpp:1627, the pinned Defines row, 5): the most City-State allies that count for the allied City-State strength of a unit.
      *  Read with [promotionStrengthColumnsLikeVp]. */
     var cityStateAllyStrengthCap = 5

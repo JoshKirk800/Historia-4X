@@ -97,6 +97,8 @@ object PromotionMatchupEffects {
                 return PromotionProjection.Unprojectable("Additional matchup condition in ${effect.text}")
             // Wounded is target health, not a VP unit-combat class; its strength field remains separately checked.
             if (filter == "Wounded") continue
+            // A defense bonus against ranged attackers is VP's rangedDefenseMod, not a unit-combat class.
+            if (PromotionCombatClassification.isRangedDefense(effect)) continue
             val amount = effect.parameters.singleOrNull()?.toIntOrNull()
                 ?: return PromotionProjection.Unprojectable("Invalid matchup amount in ${effect.text}")
             val actual = when {
@@ -107,6 +109,23 @@ object PromotionMatchupEffects {
             if (part != actual) continue
             if (domain) {
                 totals[PromotionMatchupCrosswalk.domains.indexOf(domainSlot)] += amount
+                continue
+            }
+            val constants = unit.civ.gameInfo.ruleset.modOptions.constants
+            val mountedFlag = filter == "Mounted" && constants.mountedUnitFlagLikeVp
+            if (mountedFlag) {
+                // VP counts a unit as Mounted when its class is UNITCOMBAT_MOUNTED or its entry is flagged (V:CvUnit.cpp:17510-17513).
+                var any = false
+                for (target in unit.civ.gameInfo.ruleset.units.values) {
+                    val flagged = target.hasUnique(UniqueType.IsMountedUnit)
+                    val expected = target.vpCombatClass == "UNITCOMBAT_MOUNTED" || flagged
+                    val verified = constants.mountedClassMatchupLikeVp && target.vpCombatClass.let { it != null && it != "NO_VP_COUNTERPART" }
+                    if ((if (verified) expected else target.matchesFilter(filter) || flagged) != expected)
+                        return PromotionProjection.Unprojectable("Filter Mounted differs from VP's mounted class and flag for ${target.name}")
+                    any = any || expected
+                }
+                if (!any) return PromotionProjection.Unprojectable("Unmapped matchup filter $filter in ${effect.text}")
+                totals[classes.indexOfFirst { it.vpType == "UNITCOMBAT_MOUNTED" }] += amount
                 continue
             }
             val members = IntArray(classes.size)

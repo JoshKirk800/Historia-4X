@@ -35,6 +35,10 @@ object PromotionStrengthClassifier {
         data class ExactFields(val fields: Set<String>) : Slot()
         data class Unrepresented(val fields: Set<String>, val reason: String) : Slot()
         object OtherProjector : Slot()
+        /** An effect VP stores in a column its promotion scorer never reads; it is in no strength field. */
+        object NotScored : Slot()
+        /** VP's RoughFromMod, projected by its own field. */
+        object RoughFrom : Slot()
         data class Unknown(val reason: String) : Slot()
     }
 
@@ -47,6 +51,9 @@ object PromotionStrengthClassifier {
     private const val BELOW = "vs units at or below half health"
     private const val CITIES = "vs cities"
     private const val FULLY_HEALED = "vs fully healed units"
+    private const val FROM_ROUGH = "when fighting from rough ground"
+    private const val EMBARKED = "when [Embarked]"
+    private const val STACKED_GENERAL = "when stacked with a [Great General] unit"
 
     private const val GROUND_REASON = "VP open and rough ground is a see-through plot flag, not Historia's Rough terrain, and VP leaves cities out"
     private const val LANDS_REASON = "VP tests the battle plot for melee and the shooter's own plot for ranged, Historia the attacked tile"
@@ -84,6 +91,12 @@ object PromotionStrengthClassifier {
             condition == CITIES -> Slot.Unknown("$CITIES: $DEFENDING_REASON")
             versusFilter == "Wounded" && (attacking || plain && attackOnlyPromotion) -> Slot.Exact("attackWounded")
             versusFilter == "Wounded" -> Slot.Unknown("vs [Wounded] units: $DEFENDING_REASON")
+            // EmbarkDefenseModifier (V:CvUnit.cpp:28159, read in CvUnit::GetEmbarkedUnitDefense V:CvUnit.cpp:16956-16970) and
+            // GreatGeneralCombatModifier (V:CvUnit.cpp:28236, read at V:CvUnit.cpp:16389-16392 and 17183-17186) are not read by
+            // CvUnit::AI_promotionValue (V:CvUnit.cpp:32167-32644), so the scorer sees no strength column from them.
+            condition == FROM_ROUGH && plain -> Slot.RoughFrom
+            condition == EMBARKED && defending -> Slot.NotScored
+            condition == STACKED_GENERAL && plain -> Slot.NotScored
             versusFilter != null -> Slot.OtherProjector
             fightFilter == "Open terrain" -> if (groundPromotion) Slot.ExactFields(ground("open", attacking, defending))
                 else Slot.Unrepresented(ground("open", attacking, defending), GROUND_REASON)
@@ -122,7 +135,7 @@ object PromotionStrengthClassifier {
                 is Slot.Unrepresented -> if (field in slot.fields)
                     PromotionProjection.Unprojectable("${slot.reason}: ${effect.text} in ${effect.identity.historiaName}")
                 else PromotionProjection.Value(null)
-                Slot.OtherProjector -> PromotionProjection.Value(null)
+                Slot.OtherProjector, Slot.NotScored, Slot.RoughFrom -> PromotionProjection.Value(null)
                 is Slot.Unknown -> PromotionProjection.Unprojectable(
                     "Unmapped Strength modifiers in ${effect.identity.historiaName}: ${slot.reason}")
             }
@@ -202,6 +215,80 @@ object PromotionCombatClassification {
         override fun candidateCoverage(promotion: Promotion) = amount.candidateCoverage(promotion)
     }
 
+    /**
+     * VP's RangedDefenseMod is a defense bonus against any ranged attack on a unit: CvUnit::GetMaxDefenseStrength (V:CvUnit.cpp:16829-16830) from
+     * CvUnit::GetRangeCombatDamage (V:CvUnit.cpp:17742, also air strikes) and by a city in CvCity::rangeCombatUnitDefense (V:CvCity.cpp:33288). Historia's exact
+     * `Strength <vs [Ranged] units> <when defending>` is the same test on every unit attacker; a city's bombardment counts only with
+     * `promotionRangedDefenseLikeVp`. Every other effect belongs to another column.
+     */
+    private object RangedDefense : PromotionFieldProjector<Int> {
+        const val FILTER = "vs [Ranged] units"
+        fun isShape(effect: PromotionEffect) = effect.template == UniqueType.Strength && effect.modifiers.size == 2 &&
+            FILTER in effect.modifiers && "when defending" in effect.modifiers
+
+        private fun total(effects: List<PromotionEffect>, cities: Boolean?): PromotionProjection<Int> {
+            var total = 0
+            for (effect in effects) {
+                if (!isShape(effect)) continue
+                if (cities == false) return PromotionProjection.Unprojectable(
+                    "Cities bombard like ranged attackers for VP's RangedDefenseMod only with promotionRangedDefenseLikeVp")
+                total += effect.parameters.singleOrNull()?.toIntOrNull()
+                    ?: return PromotionProjection.Unprojectable("Invalid ranged defense amount in ${effect.identity.historiaName}")
+            }
+            return PromotionProjection.Value(total)
+        }
+        private fun cities(unit: MapUnit) = unit.civ.gameInfo.ruleset.modOptions.constants.promotionRangedDefenseLikeVp
+
+        /** Historia's effect stands in for VP's column only where the two agree; a content difference stays unprojectable. */
+        private fun agree(historia: PromotionProjection<Int>, vp: PromotionProjection<Int>, what: String): PromotionProjection<Int> {
+            if (historia !is PromotionProjection.Value) return historia
+            if (vp !is PromotionProjection.Value) return vp
+            return if (historia.value == vp.value) historia
+                else PromotionProjection.Unprojectable("Historia ranged defense ${historia.value} differs from VP's ${vp.value} for $what")
+        }
+        override fun candidate(unit: MapUnit, promotion: Promotion) = agree(
+            total(PromotionEffectProvenance.candidate(promotion), cities(unit)),
+            PromotionVpIdentityProjectors.candidateTotal(promotion) { it.rangedDefenseMod }, promotion.name)
+        override fun own(unit: MapUnit) = agree(
+            total(ownEffects(unit), cities(unit)), PromotionVpIdentityProjectors.ownTotal(unit) { it.rangedDefenseMod }, unit.name)
+        override fun candidateCoverage(promotion: Promotion) = coverage(agree(
+            total(PromotionEffectProvenance.candidate(promotion), null),
+            PromotionVpIdentityProjectors.candidateTotal(promotion) { it.rangedDefenseMod }, promotion.name))
+    }
+
+    /**
+     * VP's RoughFromMod (V:CvUnit.cpp:28222, scored at V:CvUnit.cpp:33412-33420): Historia's exact `Strength <when fighting from rough ground>`, which combat
+     * reads with `promotionRoughFromLikeVp`. Like [RangedDefense], Historia's effect stands in for VP's column only where the two agree.
+     */
+    private object RoughFrom : PromotionFieldProjector<Int> {
+        const val CONDITION = "when fighting from rough ground"
+        private fun total(effects: List<PromotionEffect>, enabled: Boolean?): PromotionProjection<Int> {
+            var total = 0
+            for (effect in effects) {
+                if (effect.template != UniqueType.Strength || effect.modifiers != listOf(CONDITION)) continue
+                if (enabled == false) return PromotionProjection.Unprojectable("VP's RoughFromMod needs promotionRoughFromLikeVp")
+                total += effect.parameters.singleOrNull()?.toIntOrNull()
+                    ?: return PromotionProjection.Unprojectable("Invalid rough from amount in ${effect.identity.historiaName}")
+            }
+            return PromotionProjection.Value(total)
+        }
+        private fun agree(historia: PromotionProjection<Int>, vp: PromotionProjection<Int>, what: String): PromotionProjection<Int> {
+            if (historia !is PromotionProjection.Value) return historia
+            if (vp !is PromotionProjection.Value) return vp
+            return if (historia.value == vp.value) historia
+                else PromotionProjection.Unprojectable("Historia rough from ${historia.value} differs from VP's ${vp.value} for $what")
+        }
+        private fun enabled(unit: MapUnit) = unit.civ.gameInfo.ruleset.modOptions.constants.promotionRoughFromLikeVp
+        override fun candidate(unit: MapUnit, promotion: Promotion) = agree(
+            total(PromotionEffectProvenance.candidate(promotion), enabled(unit)),
+            PromotionVpIdentityProjectors.candidateTotal(promotion) { it.roughFromPercent }, promotion.name)
+        override fun own(unit: MapUnit) = agree(
+            total(ownEffects(unit), enabled(unit)), PromotionVpIdentityProjectors.ownTotal(unit) { it.roughFromPercent }, unit.name)
+        override fun candidateCoverage(promotion: Promotion) = coverage(agree(
+            total(PromotionEffectProvenance.candidate(promotion), null),
+            PromotionVpIdentityProjectors.candidateTotal(promotion) { it.roughFromPercent }, promotion.name))
+    }
+
     private val chance = Regex("^with \\[(\\d+)]% chance$")
 
     private object Withdrawal : PromotionFieldProjector<Int> {
@@ -247,6 +334,9 @@ object PromotionCombatClassification {
         override fun candidateCoverage(promotion: Promotion) = coverage(read(PromotionEffectProvenance.candidate(promotion), true))
     }
 
+    /** The exact `Strength <vs [Ranged] units> <when defending>` effect, which is VP's rangedDefenseMod. */
+    fun isRangedDefense(effect: PromotionEffect) = RangedDefense.isShape(effect)
+
     fun strength(field: String): PromotionFieldProjector<Int> = StrengthField(field)
 
     private fun ownName(field: String) = "own" + field.replaceFirstChar(Char::uppercase)
@@ -267,5 +357,8 @@ object PromotionCombatClassification {
         put("ignoreZoc", IgnoreZoc)
         put("ownIgnoreZoc", PromotionUnitContextField { IgnoreZoc.own(it) })
         put("extraWithdrawal", Withdrawal)
+        put("rangedDefenseMod", RangedDefense)
+        put("roughFromPercent", RoughFrom)
+        put("ownRoughFromPercent", PromotionUnitContextField { RoughFrom.own(it) })
     }
 }

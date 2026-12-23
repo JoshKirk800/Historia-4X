@@ -188,7 +188,9 @@ object BattleDamage {
         val constants = civInfo.gameInfo.ruleset.modOptions.constants
         val groundVp = constants.promotionTerrainCombatLikeVp
         val landsVp = constants.promotionTerritoryCombatLikeVp
+        val roughFromVp = constants.promotionRoughFromLikeVp
         fun overridden(unique: Unique): Boolean {
+            if (unique.modifiers.any { it.type == UniqueType.ConditionalFromRoughGround }) return roughFromVp
             if (unique.sourceObjectType != UniqueTarget.Promotion || unique.modifiers.size !in 1..2) return false
             val fighting = unique.modifiers.singleOrNull { it.type == UniqueType.ConditionalFightingInTiles } ?: return false
             if (unique.modifiers.any { it !== fighting && it.type != UniqueType.ConditionalAttacking && it.type != UniqueType.ConditionalDefending })
@@ -214,7 +216,7 @@ object BattleDamage {
         combatant.unit.forEachMatchingUnique(UniqueType.Strength, conditionalState, checkCivInfoUniques = true) { unique ->
             if (!overridden(unique)) addStrength(unique)
         }
-        if (groundVp || landsVp) combatant.unit.forEachMatchingUnique(
+        if (groundVp || landsVp || roughFromVp) combatant.unit.forEachMatchingUnique(
             UniqueType.Strength, GameContext.IgnoreConditionals, checkCivInfoUniques = true
         ) { unique ->
             if (!overridden(unique)) return@forEachMatchingUnique
@@ -222,6 +224,15 @@ object BattleDamage {
             for (condition in unique.modifiers) {
                 val filter = condition.params.singleOrNull()
                 val matches = when {
+                    condition.type == UniqueType.ConditionalFromRoughGround -> {
+                        // V:CvUnit.cpp:16403-16405 (melee battle plot) and V:CvUnit.cpp:17526-17528 (a ranged unit's own plot).
+                        if (conditionalState.combatAction == CombatAction.Attack && enemy.isCity() && !combatant.isRanged()) false
+                        else {
+                            val plot = if (combatant.isRanged() && conditionalState.combatAction == CombatAction.Attack) tileToAttackFrom
+                                else conditionalState.attackedTile!!
+                            vpRoughGround(plot) == true
+                        }
+                    }
                     condition.type == UniqueType.ConditionalFightingInTiles && (filter == "Open terrain" || filter == "Rough terrain") -> {
                         if (conditionalState.combatAction == CombatAction.Attack && enemy.isCity()) false
                         else vpRoughGround(conditionalState.attackedTile!!)?.let { it == (filter == "Rough terrain") }

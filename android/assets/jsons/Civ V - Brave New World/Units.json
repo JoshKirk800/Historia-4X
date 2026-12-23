@@ -608,12 +608,11 @@
 		"obsoleteTech": "Combustion",
 		"upgradesTo": "Lancer",
 		"requiredResource": "Horses",
-		"promotions": ["Cover I"],
+		"promotions": ["Cover I", "Open Terrain"],
 		"uniques": [
 			"Never appears as a Barbarian unit",
 			"Can move after attacking",
 			"[-25]% Strength <vs cities> <when attacking>",
-			"[+30]% Strength <when fighting in [Open terrain] tiles>",
 			"Can only be purchased in cities with [Barracks]"
 		],
 		"attackSound": "horse"
@@ -1828,7 +1827,8 @@
 		"requiredTech": "Replaceable Parts",
 		"upgradesTo": "Infantry",
 		"obsoleteTech": "Combined Arms",
-		"uniques": ["[+20]% Strength <when fighting in [Foreign Land] tiles>", "Unbuildable"],
+		"promotions": ["Field Works I", "Formation I", "Foreign Lands"],
+		"uniques": ["Unbuildable"],
 		// XML: Class is UNITCLASS_GREAT_WAR_INFANTRY, whose unit is the Great War Infantry for every civilization, so CvPlayer::canTrain
 		// refuses it everywhere; the units come from Volunteer Army (Policy_FreeUnitClasses UNITCLASS_FOREIGNLEGION)
 		"attackSound": "shot"
@@ -3098,6 +3098,7 @@
 		"obsoleteTech": "Economics",
 		"upgradesTo": "Knight",
 		"requiredResource": "Horses",
+		"promotions": ["Shock Cavalry"],
 		"uniques": [
 			"Consumes [1] [Iron]",
 			"No defensive terrain bonus",
@@ -3106,8 +3107,7 @@
 			"[1] extra movement cost in [Hill] tiles",
 			"[1] extra movement cost in [Forest] tiles",
 			"[1] extra movement cost in [Jungle] tiles",
-			"[1] extra movement cost in [Marsh] tiles",
-			"[+20]% Strength <when fighting in [Open terrain] tiles>"
+			"[1] extra movement cost in [Marsh] tiles"
 		]
 	},
 	{

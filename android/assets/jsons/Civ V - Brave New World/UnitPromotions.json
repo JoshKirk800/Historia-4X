@@ -1154,6 +1154,29 @@
 		"vpTypes": [{"type": "PROMOTION_IGNORE_TERRAIN_COST"}],
 		"uniques": ["Ignores terrain cost"]
 	},
+	// VP UnitPromotions: OpenAttack, OpenDefense and OpenRangedAttackMod are separate columns.
+	{
+		"name": "Open Terrain",
+		"vpTypes": [{"type": "PROMOTION_OPEN_TERRAIN"}],
+		"uniques": ["[+30]% Strength <when fighting in [Open terrain] tiles> <when making a melee attack>",
+			"[+30]% Strength <when fighting in [Open terrain] tiles> <when defending>"]
+	},
+	{
+		"name": "Shock Cavalry",
+		"vpTypes": [{"type": "PROMOTION_SHOCK_CAVALRY"}],
+		"uniques": ["[+20]% Strength <when fighting in [Open terrain] tiles> <when making a melee attack>",
+			"[+20]% Strength <when fighting in [Open terrain] tiles> <when defending>"]
+	},
+	{
+		"name": "Foreign Lands",
+		"vpTypes": [{"type": "PROMOTION_FOREIGN_LANDS"}],
+		"uniques": ["[+20]% Strength <when fighting in [Foreign Land] tiles>"]
+	},
+	{
+		"name": "Field Works I",
+		"vpTypes": [{"type": "PROMOTION_FIELD_WORKS_1", "rangedDefenseMod": 15}],
+		"uniques": ["[+15]% Strength <vs [Ranged] units> <when defending>", "[+15] maximum hit points", "Lost when the unit is upgraded"]
+	},
 	{
 		"name": "Pictish Courage", // only for Pictish Warrior and subsequent upgrades
 		"vpTypes": [{"type": "PROMOTION_FOREIGN_LANDS"}, {"type": "PROMOTION_FREE_PILLAGE_MOVES"}],

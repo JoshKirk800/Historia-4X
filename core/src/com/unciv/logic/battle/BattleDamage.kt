@@ -227,12 +227,9 @@ object BattleDamage {
                 val matches = when {
                     condition.type == UniqueType.ConditionalFromRoughGround -> {
                         // V:CvUnit.cpp:16403-16405 (melee battle plot) and V:CvUnit.cpp:17526-17528 (a ranged unit's own plot).
-                        if (conditionalState.combatAction == CombatAction.Attack && enemy.isCity() && !combatant.isRanged()) false
-                        else {
-                            val plot = if (combatant.isRanged() && conditionalState.combatAction == CombatAction.Attack) tileToAttackFrom
-                                else conditionalState.attackedTile!!
-                            vpRoughGround(plot) == true
-                        }
+                        val plot = if (combatant.isRanged() && conditionalState.combatAction == CombatAction.Attack) tileToAttackFrom
+                            else conditionalState.attackedTile!!
+                        vpRoughGround(plot) == true
                     }
                     condition.type == UniqueType.ConditionalFightingInTiles && (filter == "Open terrain" || filter == "Rough terrain") -> {
                         if (conditionalState.combatAction == CombatAction.Attack && enemy.isCity()) false

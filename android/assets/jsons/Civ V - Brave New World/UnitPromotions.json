@@ -403,7 +403,7 @@
 		"vpTypes": [{"type": "PROMOTION_SURVIVALISM_1"}],
 		"uniques": [
 			"[+25]% Strength <when defending>",
-			"[+5] HP when healing <in [Foreign Land] tiles>"
+			"[+5] HP when healing <in [Neutral or enemy healing territory] tiles>"
 		],
 		"unitTypes": [
 			"Scout"
@@ -419,7 +419,7 @@
 		],
 		"uniques": [
 			"[+25]% Strength <when defending>",
-			"[+5] HP when healing <in [Foreign Land] tiles>"
+			"[+5] HP when healing <in [Neutral or enemy healing territory] tiles>"
 		],
 		"unitTypes": [
 			"Scout"
@@ -970,11 +970,11 @@
 		"unitTypes": ["Archery", "Ranged Gunpowder"]
 	},
 	{
-		"name": "Repair", // PROMOTION_REPAIR: March's effect for Armored units (UnitPromotions_UnitCombats UNITCOMBAT_ARMOR)
+		"name": "Repair", // PROMOTION_REPAIR and PROMOTION_HELI_REPAIR are CannotBeChosen with no UnitPromotions_UnitCombats rows and no free grants: no unit takes them (Armored units take March)
 		"vpTypes": [{"type": "PROMOTION_REPAIR"}, {"type": "PROMOTION_HELI_REPAIR"}],
 		"prerequisites": ["Shock III","Drill III"],
 		"uniques": ["Unit will heal every turn, even if it performs an action"],
-		"unitTypes": ["Armored"],
+		"unitTypes": [],
         "column": 10,
         "row": 4
 	},

@@ -79,12 +79,12 @@ class VpTerrainTraitCarrierTests {
             val foreign = america.units.placeUnitNearTile(game.getTile(2, 0).position, "Warrior")!!
             assertFalse("Woodsman" in foreign.promotions.promotions)
             warrior.promotions.removePromotion("Woodsman")
-            game.gameInfo.traitCombatPromotionsMigrated = false
-            with(BackwardCompatibility) { game.gameInfo.migrateTraitCombatPromotions() }
+            game.gameInfo.traitPromotionGrantsMigrated = false
+            with(BackwardCompatibility) { game.gameInfo.migrateTraitPromotionGrants() }
             assertTrue("Woodsman" in warrior.promotions.promotions)
-            assertTrue(game.gameInfo.clone().traitCombatPromotionsMigrated)
+            assertTrue(game.gameInfo.clone().traitPromotionGrantsMigrated)
             warrior.promotions.removePromotion("Woodsman")
-            with(BackwardCompatibility) { game.gameInfo.migrateTraitCombatPromotions() }
+            with(BackwardCompatibility) { game.gameInfo.migrateTraitPromotionGrants() }
             assertFalse("Woodsman" in warrior.promotions.promotions)
         } finally { constants.traitCombatClassPromotionsLikeVp = old }
     }

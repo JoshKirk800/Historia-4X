@@ -13,8 +13,9 @@ import com.unciv.models.ruleset.unit.Promotion
  *   the nearby enemy aura); a shape that is not exactly the generator's form for that column is unprojectable, never summed elsewhere;
  * - VP's pinned database and loader never populate it (see [inert]), so every promotion has zero or false there and Historia, whose
  *   ruleset is the source of the promotion data, has nothing to carry: those are projected as zero;
- * - VP's data does populate it and Historia has no effect for it: it is not registered and its reason is in
- *   [PromotionProjectionCoverage] (rough from, recon change, extra XP on kill, goody hut yield, conditional promotions; the ranged defense filter).
+ * - VP's data does populate it and Historia has no effect for it: it is read from the generator's identity metadata in [PromotionVpIdentityProjectors]
+ *   (rough from, recon change, extra XP on kill, goody hut yield, conditional promotions, heal on pillage, the ranged defense filter): zero where the
+ *   Vox Populi type has none, unprojectable where it has a value or the object is not identified.
  *   The strength columns attack fortified, ranged flank, no adjacent unit, combat change, fortified modifier and City-State alliance strength have
  *   a Historia unique each (read behind `promotionStrengthColumnsLikeVp`) and are projected in [PromotionCombatProjectors] and here (ranged flank);
  *   so have the combat result columns tile damage, damage value and combat XP influence (behind `promotionCombatResultColumnsLikeVp`).

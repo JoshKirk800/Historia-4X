@@ -5,6 +5,7 @@
 	/* Ancient Era */
 	{
 		"name": "Worker",
+		"vpFreePromotions": [],
 		"vpCombatClass": "UNITCOMBAT_WORKER",
 		"unitType": "Civilian",
 		"movement": 2,
@@ -15,6 +16,7 @@
 	},
 	{
 		"name": "Archaeologist",
+		"vpFreePromotions": [],
 		"vpCombatClass": "UNITCOMBAT_ARCHAEOLOGIST",
 		"unitType": "Civilian",
 		"movement": 4,
@@ -34,6 +36,7 @@
 	},
 	{
 		"name": "Settler",
+		"vpFreePromotions": [],
 		"vpCombatClass": "UNITCOMBAT_SETTLER",
 		"unitType": "Civilian",
 		"movement": 2,
@@ -46,6 +49,7 @@
 	},
 	{
 		"name": "Caravan",
+		"vpFreePromotions": [],
 		"vpCombatClass": "UNITCOMBAT_CARAVAN",
 		"unitType": "Civilian",
 		"movement": 1,
@@ -59,6 +63,7 @@
 	},
 	{
 		"name": "Scout",
+		"vpFreePromotions": [{"type": "PROMOTION_RECONNAISSANCE"}],
 		"vpCombatClass": "UNITCOMBAT_RECON",
 		"unitType": "Scout",
 		"movement": 2,
@@ -88,6 +93,7 @@
 	},
 	{
 		"name": "Warrior",
+		"vpFreePromotions": [{"type": "PROMOTION_BRUTE_FORCE"}],
 		"vpCombatClass": "UNITCOMBAT_MELEE",
 		"unitType": "Sword",
 		"movement": 2,
@@ -105,6 +111,7 @@
 	},
 	{
 		"name": "Maori Warrior",
+		"vpFreePromotions": [{"type": "PROMOTION_FORMATION_1"}, {"type": "PROMOTION_HAKA_WAR_DANCE"}],
 		"vpCombatClass": "UNITCOMBAT_MELEE",
 		"unitType": "Sword",
 		"uniqueTo": "Polynesia",
@@ -124,6 +131,7 @@
 	},
 	{
 		"name": "Jaguar",
+		"vpFreePromotions": [{"type": "PROMOTION_FIELD_WORKS_0", "rangedDefenseMod": 10}, {"type": "PROMOTION_PARTIAL_HEAL_IF_DESTROY_ENEMY"}, {"type": "PROMOTION_COUP_DE_GRACE"}],
 		"vpCombatClass": "UNITCOMBAT_MELEE",
 		"unitType": "Sword",
 		"uniqueTo": "Aztecs",
@@ -143,6 +151,7 @@
 	},
 	{
 		"name": "Brute",
+		"vpFreePromotions": [{"type": "PROMOTION_BRUTE_FORCE"}],
 		"vpCombatClass": "UNITCOMBAT_MELEE",
 		"unitType": "Sword",
 		"uniqueTo": "Barbarians",
@@ -157,6 +166,7 @@
 	},
 	{
 		"name": "Archer",
+		"vpFreePromotions": [{"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_NAVAL_TARGET_PENALTY"}],
 		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Archery",
 		"movement": 2,
@@ -171,6 +181,7 @@
 	},
 	{
 		"name": "Bowman",
+		"vpFreePromotions": [{"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_NAVAL_TARGET_PENALTY"}, {"type": "PROMOTION_STRONGER_VS_DAMAGED"}],
 		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Archery",
 		"movement": 2,
@@ -204,6 +215,7 @@
 	},
 	{
 		"name": "Atlatlist",
+		"vpFreePromotions": [{"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_NAVAL_TARGET_PENALTY"}, {"type": "PROMOTION_INDIRECT_FIRE"}],
 		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Archery",
 		"movement": 2,
@@ -254,6 +266,7 @@
 	},
 	{
 		"name": "Cargo Ship",
+		"vpFreePromotions": [],
 		"vpCombatClass": "UNITCOMBAT_CARGO",
 		"unitType": "Civilian Water",
 		"movement": 1,
@@ -268,6 +281,7 @@
 	},
 	{
 		"name": "Trireme",
+		"vpFreePromotions": [{"type": "PROMOTION_OCEAN_IMPASSABLE"}, {"type": "PROMOTION_SHALLOW_DRAFT"}],
 		"vpCombatClass": "UNITCOMBAT_NAVALMELEE",
 		"unitType": "Melee Water",
 		"movement": 4,
@@ -284,6 +298,7 @@
 	},
 	{
 		"name": "Quinquereme",
+		"vpFreePromotions": [{"type": "PROMOTION_OCEAN_IMPASSABLE"}, {"type": "PROMOTION_SHALLOW_DRAFT"}, {"type": "PROMOTION_PINCER"}, {"type": "PROMOTION_HEAVY_ASSAULT"}],
 		"vpCombatClass": "UNITCOMBAT_NAVALMELEE",
 		"unitType": "Melee Water",
 		"uniqueTo": "Carthage",
@@ -302,6 +317,7 @@
 	},
 	{
 		"name": "Dromon",
+		"vpFreePromotions": [{"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_CAN_MOVE_AFTER_ATTACKING"}, {"type": "PROMOTION_NAVAL_INACCURACY"}, {"type": "PROMOTION_OCEAN_IMPASSABLE"}, {"type": "PROMOTION_SHALLOW_DRAFT"}, {"type": "PROMOTION_GREEK_FIRE"}],
 		"vpCombatClass": "UNITCOMBAT_NAVALRANGED",
 		"unitType": "Ranged Water",
 		"uniqueTo": "Byzantium",
@@ -336,6 +352,7 @@
 	},
 	{
 		"name": "Chariot Archer",
+		"vpFreePromotions": [{"type": "PROMOTION_NO_DEFENSIVE_BONUSES"}, {"type": "PROMOTION_CAN_MOVE_AFTER_ATTACKING"}, {"type": "PROMOTION_CITY_PENALTY"}, {"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_NAVAL_TARGET_PENALTY"}, {"type": "PROMOTION_BEAM_AXLE"}],
 		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Archery",
 		"movement": 4,
@@ -352,6 +369,7 @@
 	},
 	{
 		"name": "War Chariot",
+		"vpFreePromotions": [{"type": "PROMOTION_NO_DEFENSIVE_BONUSES"}, {"type": "PROMOTION_CAN_MOVE_AFTER_ATTACKING"}, {"type": "PROMOTION_CITY_PENALTY"}, {"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_NAVAL_TARGET_PENALTY"}, {"type": "PROMOTION_BEAM_AXLE"}, {"type": "PROMOTION_GIFT_OF_THE_PHARAOH"}],
 		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Archery",
 		"uniqueTo": "Egypt",
@@ -369,6 +387,7 @@
 	},
 	{
 		"name": "Horse Archer",
+		"vpFreePromotions": [{"type": "PROMOTION_NO_DEFENSIVE_BONUSES"}, {"type": "PROMOTION_CAN_MOVE_AFTER_ATTACKING"}, {"type": "PROMOTION_CITY_PENALTY"}, {"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_NAVAL_TARGET_PENALTY"}, {"type": "PROMOTION_SKIRMISHER_DOCTRINE", "rangedDefenseMod": 50}, {"type": "PROMOTION_FOCUS_FIRE"}],
 		"requiredResource": "Horses",
 		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Archery",
@@ -406,6 +425,7 @@
 	},
 	{
 		"name": "Spearman",
+		"vpFreePromotions": [{"type": "PROMOTION_FORMATION_1"}],
 		"vpCombatClass": "UNITCOMBAT_MELEE",
 		"unitType": "Sword",
 		"movement": 2,
@@ -420,6 +440,7 @@
 	},
 	{
 		"name": "Hoplite",
+		"vpFreePromotions": [{"type": "PROMOTION_FORMATION_1"}, {"type": "PROMOTION_ADJACENT_BONUS"}],
 		"vpCombatClass": "UNITCOMBAT_MELEE",
 		"unitType": "Sword",
 		"replaces": "Spearman",
@@ -471,6 +492,7 @@
 	},
 	{
 		"name": "Pictish Warrior",
+		"vpFreePromotions": [{"type": "PROMOTION_SKI_INFANTRY"}, {"type": "PROMOTION_FREE_PILLAGE_MOVES"}],
 		"vpCombatClass": "UNITCOMBAT_MELEE",
 		"unitType": "Sword",
 		"replaces": "Spearman",
@@ -505,6 +527,7 @@
 	/* Classical Era */
 	{
 		"name": "Horseman",
+		"vpFreePromotions": [{"type": "PROMOTION_NO_DEFENSIVE_BONUSES"}, {"type": "PROMOTION_CAN_MOVE_AFTER_ATTACKING"}, {"type": "PROMOTION_CITY_PENALTY"}],
 		"vpCombatClass": "UNITCOMBAT_MOUNTED",
 		"unitType": "Mounted",
 		"movement": 4,
@@ -561,6 +584,7 @@
 	},
 	{
 		"name": "Cataphract",
+		"vpFreePromotions": [{"type": "PROMOTION_CAN_MOVE_AFTER_ATTACKING"}, {"type": "PROMOTION_COVER_1", "rangedDefenseMod": 25}, {"type": "PROMOTION_SMALL_CITY_PENALTY"}, {"type": "PROMOTION_OPEN_TERRAIN"}],
 		"vpCombatClass": "UNITCOMBAT_MOUNTED",
 		"unitType": "Mounted",
 		"uniqueTo": "Byzantium",
@@ -585,6 +609,7 @@
 	},
 	{
 		"name": "Catapult",
+		"vpFreePromotions": [{"type": "PROMOTION_NO_DEFENSIVE_BONUSES"}, {"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_CITY_SIEGE"}, {"type": "PROMOTION_SIEGE_INACCURACY"}, {"type": "PROMOTION_MUST_SET_UP"}, {"type": "PROMOTION_COVER_1", "rangedDefenseMod": 25}],
 		"vpCombatClass": "UNITCOMBAT_SIEGE",
 		"unitType": "Siege",
 		"movement": 2,
@@ -609,6 +634,7 @@
 	},
 	{
 		"name": "Siege Tower",
+		"vpFreePromotions": [{"type": "PROMOTION_SAPPER"}, {"type": "PROMOTION_MEDIC"}, {"type": "PROMOTION_MEDIC_II"}],
 		"vpCombatClass": "NO_VP_COMBAT_CLASS",
 		"unitType": "Civilian",
 		"uniqueTo": "Assyria",
@@ -632,6 +658,7 @@
 	},
 	{
 		"name": "Ballista",
+		"vpFreePromotions": [{"type": "PROMOTION_NO_DEFENSIVE_BONUSES"}, {"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_CITY_SIEGE"}, {"type": "PROMOTION_MUST_SET_UP"}, {"type": "PROMOTION_COVER_1", "rangedDefenseMod": 25}, {"type": "PROMOTION_LEGATUS_LEGIONIS", "requiresLeadership": 1}],
 		"vpCombatClass": "UNITCOMBAT_SIEGE",
 		"unitType": "Siege",
 		"replaces": "Catapult",
@@ -651,6 +678,7 @@
 	},
 	{
 		"name": "Composite Bowman",
+		"vpFreePromotions": [{"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_NAVAL_TARGET_PENALTY"}],
 		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Archery",
 		"movement": 2,
@@ -668,6 +696,7 @@
 	},
 	{
 		"name": "Swordsman",
+		"vpFreePromotions": [{"type": "PROMOTION_FIELD_WORKS_0", "rangedDefenseMod": 10}],
 		"vpCombatClass": "UNITCOMBAT_MELEE",
 		"unitType": "Sword",
 		"movement": 2,
@@ -685,6 +714,7 @@
 	},
 	{
 		"name": "Legion",
+		"vpFreePromotions": [{"type": "PROMOTION_FIELD_WORKS_0", "rangedDefenseMod": 10}, {"type": "PROMOTION_COVER_1", "rangedDefenseMod": 25}, {"type": "PROMOTION_PILUM"}, {"type": "PROMOTION_PRAEFECTUS_CASTRORUM", "requiresLeadership": 1}],
 		"vpCombatClass": "UNITCOMBAT_MELEE",
 		"unitType": "Sword",
 		"uniqueTo": "Rome",
@@ -704,6 +734,7 @@
 	},
 	{
 		"name": "Mohawk Warrior",
+		"vpFreePromotions": [{"type": "PROMOTION_FIELD_WORKS_0", "rangedDefenseMod": 10}, {"type": "PROMOTION_WOODSMAN", "roughFromPercent": 10}, {"type": "PROMOTION_MOHAWK"}],
 		"vpCombatClass": "UNITCOMBAT_MELEE",
 		"unitType": "Sword",
 		"uniqueTo": "Iroquois",
@@ -723,6 +754,7 @@
 	},
 	{
 		"name": "Kris Swordsman",
+		"vpFreePromotions": [{"type": "PROMOTION_FIELD_WORKS_0", "rangedDefenseMod": 10}, {"type": "PROMOTION_MYSTIC_BLADE"}],
 		"vpCombatClass": "UNITCOMBAT_MELEE",
 		"unitType": "Sword",
 		"replaces": "Swordsman",
@@ -745,6 +777,7 @@
 	// Medieval Era
 	{
 		"name": "Pikeman",
+		"vpFreePromotions": [{"type": "PROMOTION_FORMATION_1"}],
 		"vpCombatClass": "UNITCOMBAT_MELEE",
 		"unitType": "Sword",
 		"movement": 2,
@@ -797,6 +830,7 @@
 	},
 	{
 		"name": "Galleass",
+		"vpFreePromotions": [{"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_CAN_MOVE_AFTER_ATTACKING"}, {"type": "PROMOTION_NAVAL_INACCURACY"}, {"type": "PROMOTION_SHALLOW_DRAFT"}],
 		"vpCombatClass": "UNITCOMBAT_NAVALRANGED",
 		"unitType": "Ranged Water",
 		"movement": 4,
@@ -818,6 +852,7 @@
 	},
 	{
 		"name": "Great Galleass",
+		"vpFreePromotions": [{"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_CAN_MOVE_AFTER_ATTACKING"}, {"type": "PROMOTION_NAVAL_INACCURACY"}, {"type": "PROMOTION_SHALLOW_DRAFT"}, {"type": "PROMOTION_BOMBARDMENT_1"}],
 		"vpCombatClass": "UNITCOMBAT_NAVALRANGED",
 		"unitType": "Ranged Water",
 		"uniqueTo": "Venice",
@@ -842,6 +877,7 @@
 	},
 	{
 		"name": "Knight",
+		"vpFreePromotions": [{"type": "PROMOTION_NO_DEFENSIVE_BONUSES"}, {"type": "PROMOTION_CAN_MOVE_AFTER_ATTACKING"}, {"type": "PROMOTION_CITY_PENALTY"}],
 		"vpCombatClass": "UNITCOMBAT_MOUNTED",
 		"unitType": "Mounted",
 		"movement": 4,
@@ -863,6 +899,7 @@
 	},
 	{
 		"name": "Camel Archer",
+		"vpFreePromotions": [{"type": "PROMOTION_NO_DEFENSIVE_BONUSES"}, {"type": "PROMOTION_CAN_MOVE_AFTER_ATTACKING"}, {"type": "PROMOTION_CITY_PENALTY"}, {"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_NAVAL_TARGET_PENALTY"}, {"type": "PROMOTION_SKIRMISHER_DOCTRINE", "rangedDefenseMod": 50}, {"type": "PROMOTION_DESERT_RAIDER"}, {"type": "PROMOTION_SPLASH_1"}],
 		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Archery",
 		"replaces": "Knight",
@@ -884,6 +921,7 @@
 	},
 	{
 		"name": "Conquistador",
+		"vpFreePromotions": [{"type": "PROMOTION_BRUTE_FORCE"}, {"type": "PROMOTION_DEFENSIVE_EMBARKATION"}, {"type": "PROMOTION_EMBARKED_SIGHT"}, {"type": "PROMOTION_OCEAN_EXPLORER"}, {"type": "PROMOTION_RECONNAISSANCE"}, {"type": "PROMOTION_OVERRUN"}, {"type": "PROMOTION_CIBOLA"}],
 		"vpCombatClass": "UNITCOMBAT_RECON",
 		"unitType": "Mounted",
 		"replaces": "Knight",
@@ -906,6 +944,7 @@
 	},
 	{
 		"name": "Naresuan's Elephant",
+		"vpFreePromotions": [{"type": "PROMOTION_NO_DEFENSIVE_BONUSES"}, {"type": "PROMOTION_CAN_MOVE_AFTER_ATTACKING"}, {"type": "PROMOTION_CITY_PENALTY"}, {"type": "PROMOTION_GENERAL_STACKING"}, {"type": "PROMOTION_ANTI_MOUNTED_I"}, {"type": "PROMOTION_FEARED_ELEPHANT"}],
 		"vpCombatClass": "UNITCOMBAT_MOUNTED",
 		"unitType": "Mounted",
 		"uniqueTo": "Siam",
@@ -931,6 +970,7 @@
 	},
 	{
 		"name": "Mandekalu Cavalry",
+		"vpFreePromotions": [{"type": "PROMOTION_NO_DEFENSIVE_BONUSES"}, {"type": "PROMOTION_CAN_MOVE_AFTER_ATTACKING"}, {"type": "PROMOTION_RAIDER"}],
 		"vpCombatClass": "UNITCOMBAT_MOUNTED",
 		"unitType": "Mounted",
 		"replaces": "Knight",
@@ -970,6 +1010,7 @@
 	},
 	{
 		"name": "Crossbowman",
+		"vpFreePromotions": [{"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_NAVAL_TARGET_PENALTY"}],
 		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Archery",
 		"movement": 2,
@@ -987,6 +1028,7 @@
 	},
 	{
 		"name": "Chu-Ko-Nu",
+		"vpFreePromotions": [{"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_NAVAL_TARGET_PENALTY"}, {"type": "PROMOTION_LOGISTICS"}],
 		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Archery",
 		"uniqueTo": "China",
@@ -1007,6 +1049,7 @@
 	},
 	{
 		"name": "Longbowman",
+		"vpFreePromotions": [{"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_NAVAL_TARGET_PENALTY"}, {"type": "PROMOTION_AGINCOURT", "minEffectiveHealth": 100}, {"type": "PROMOTION_ASSIZE_OF_ARMS"}],
 		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Archery",
 		"range": 2,
@@ -1028,6 +1071,7 @@
 	},
 	{
 		"name": "Trebuchet",
+		"vpFreePromotions": [{"type": "PROMOTION_NO_DEFENSIVE_BONUSES"}, {"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_CITY_SIEGE"}, {"type": "PROMOTION_SIEGE_INACCURACY"}, {"type": "PROMOTION_MUST_SET_UP"}, {"type": "PROMOTION_COVER_1", "rangedDefenseMod": 25}],
 		"vpCombatClass": "UNITCOMBAT_SIEGE",
 		"unitType": "Siege",
 		"movement": 2,
@@ -1068,6 +1112,7 @@
 	},
 	{
 		"name": "Longswordsman",
+		"vpFreePromotions": [{"type": "PROMOTION_FIELD_WORKS_0", "rangedDefenseMod": 10}],
 		"vpCombatClass": "UNITCOMBAT_MELEE",
 		"unitType": "Sword",
 		"movement": 2,
@@ -1085,6 +1130,7 @@
 	},
 	{
 		"name": "Samurai",
+		"vpFreePromotions": [{"type": "PROMOTION_FIELD_WORKS_0", "rangedDefenseMod": 10}, {"type": "PROMOTION_SPAWN_GENERALS_II"}, {"type": "PROMOTION_GAIN_EXPERIENCE"}],
 		"vpCombatClass": "UNITCOMBAT_MELEE",
 		"unitType": "Sword",
 		"replaces": "Longswordsman",
@@ -1105,6 +1151,7 @@
 	},
 	{
 		"name": "Berserker",
+		"vpFreePromotions": [{"type": "PROMOTION_FORMATION_1"}, {"type": "PROMOTION_AMPHIBIOUS"}, {"type": "PROMOTION_CHARGE"}],
 		"vpCombatClass": "UNITCOMBAT_MELEE",
 		"unitType": "Sword",
 		"replaces": "Pikeman",
@@ -1128,6 +1175,7 @@
 
 	{
 		"name": "Caravel",
+		"vpFreePromotions": [],
 		"vpCombatClass": "UNITCOMBAT_NAVALMELEE",
 		"unitType": "Melee Water",
 		"movement": 4,
@@ -1144,6 +1192,7 @@
 	},
 	{
 		"name": "Nau",
+		"vpFreePromotions": [{"type": "PROMOTION_SELL_EXOTIC_GOODS"}, {"type": "PROMOTION_WITHDRAW_BEFORE_MELEE"}],
 		"vpCombatClass": "UNITCOMBAT_NAVALMELEE",
 		"unitType": "Melee Water",
 		"replaces": "Caravel",
@@ -1162,6 +1211,7 @@
 	},
 	{
 		"name": "Turtle Ship",
+		"vpFreePromotions": [{"type": "PROMOTION_SHALLOW_DRAFT"}, {"type": "PROMOTION_DECK_SPIKES"}],
 		"vpCombatClass": "UNITCOMBAT_NAVALMELEE",
 		"unitType": "Melee Water",
 		"replaces": "Caravel",
@@ -1180,6 +1230,7 @@
 	},
 	{
 		"name": "Musketman",
+		"vpFreePromotions": [{"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_NAVAL_TARGET_PENALTY"}],
 		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Gunpowder",
 		"movement": 2,
@@ -1196,6 +1247,7 @@
 	},
 	{
 		"name": "Musketeer",
+		"vpFreePromotions": [{"type": "PROMOTION_FIELD_WORKS_0", "rangedDefenseMod": 10}, {"type": "PROMOTION_FORMATION_1"}, {"type": "PROMOTION_LIGHTNING_WARFARE"}],
 		"vpCombatClass": "UNITCOMBAT_MELEE",
 		"unitType": "Gunpowder",
 		"replaces": "Musketman",
@@ -1214,6 +1266,7 @@
 	},
 	{
 		"name": "Janissary",
+		"vpFreePromotions": [{"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_NAVAL_TARGET_PENALTY"}, {"type": "PROMOTION_MARCH"}, {"type": "PROMOTION_ATTACK_BONUS"}],
 		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Gunpowder",
 		"replaces": "Musketman",
@@ -1233,6 +1286,7 @@
 	},
 	{
 		"name": "Minuteman",
+		"vpFreePromotions": [{"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_NAVAL_TARGET_PENALTY"}, {"type": "PROMOTION_BARRAGE_1"}, {"type": "PROMOTION_IGNORE_TERRAIN_COST"}, {"type": "PROMOTION_GOLDEN_AGE_POINTS"}],
 		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Gunpowder",
 		"replaces": "Musketman",
@@ -1284,6 +1338,7 @@
 	},
 	{
 		"name": "Sea Beggar",
+		"vpFreePromotions": [{"type": "PROMOTION_VANGUARD"}, {"type": "PROMOTION_SUPPLY"}, {"type": "PROMOTION_PRIZE_SHIPS"}],
 		"vpCombatClass": "UNITCOMBAT_NAVALMELEE",
 		"unitType": "Melee Water",
 		"replaces": "Privateer",
@@ -1303,6 +1358,7 @@
 	},
 	{
 		"name": "Frigate",
+		"vpFreePromotions": [{"type": "PROMOTION_ONLY_DEFENSIVE"}],
 		"vpCombatClass": "UNITCOMBAT_NAVALRANGED",
 		"unitType": "Ranged Water",
 		"movement": 4,
@@ -1320,6 +1376,7 @@
 	},
 	{
 		"name": "Ship of the Line",
+		"vpFreePromotions": [{"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_SPLASH_1"}, {"type": "PROMOTION_SPLASH_2"}],
 		"vpCombatClass": "UNITCOMBAT_NAVALRANGED",
 		"unitType": "Ranged Water",
 		"replaces": "Frigate",
@@ -1340,6 +1397,7 @@
 	},
 	{
 		"name": "Lancer",
+		"vpFreePromotions": [{"type": "PROMOTION_NO_DEFENSIVE_BONUSES"}, {"type": "PROMOTION_CAN_MOVE_AFTER_ATTACKING"}, {"type": "PROMOTION_CITY_PENALTY"}],
 		"vpCombatClass": "UNITCOMBAT_MOUNTED",
 		"unitType": "Mounted",
 		"movement": 4,
@@ -1362,6 +1420,7 @@
 	},
 	{
 		"name": "Winged Hussar",
+		"vpFreePromotions": [{"type": "PROMOTION_NO_DEFENSIVE_BONUSES"}, {"type": "PROMOTION_CAN_MOVE_AFTER_ATTACKING"}, {"type": "PROMOTION_CITY_PENALTY"}, {"type": "PROMOTION_FORMATION_1"}, {"type": "PROMOTION_HEAVY_CHARGE"}],
 		"vpCombatClass": "UNITCOMBAT_MOUNTED",
 		"unitType": "Mounted",
 		"uniqueTo": "Poland",
@@ -1406,6 +1465,7 @@
 	},
 	{
 		"name": "Hakkapeliitta",
+		"vpFreePromotions": [{"type": "PROMOTION_NO_DEFENSIVE_BONUSES"}, {"type": "PROMOTION_CAN_MOVE_AFTER_ATTACKING"}, {"type": "PROMOTION_CITY_PENALTY"}, {"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_NAVAL_TARGET_PENALTY"}, {"type": "PROMOTION_SKIRMISHER_DOCTRINE", "rangedDefenseMod": 50}, {"type": "PROMOTION_SENTRY"}, {"type": "PROMOTION_HAKKAA_PAALLE"}],
 		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Mounted",
 		"replaces": "Lancer",
@@ -1428,6 +1488,7 @@
 	},
 	{
 		"name": "Cannon",
+		"vpFreePromotions": [{"type": "PROMOTION_NO_DEFENSIVE_BONUSES"}, {"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_CITY_SIEGE"}, {"type": "PROMOTION_SIEGE_INACCURACY"}, {"type": "PROMOTION_MUST_SET_UP"}, {"type": "PROMOTION_COVER_1", "rangedDefenseMod": 25}],
 		"vpCombatClass": "UNITCOMBAT_SIEGE",
 		"unitType": "Siege",
 		"movement": 2,
@@ -1456,6 +1517,7 @@
 
 	{
 		"name": "Gatling Gun",
+		"vpFreePromotions": [{"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_NAVAL_TARGET_PENALTY"}, {"type": "PROMOTION_COVERING_FIRE_1"}],
 		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Ranged Gunpowder",
 		"range": 1,
@@ -1506,6 +1568,7 @@
 	},
 	{
 		"name": "Carolean",
+		"vpFreePromotions": [{"type": "PROMOTION_FIELD_WORKS_1", "rangedDefenseMod": 15}, {"type": "PROMOTION_FORMATION_1"}, {"type": "PROMOTION_MARCH"}, {"type": "PROMOTION_GRENADIER"}],
 		"vpCombatClass": "UNITCOMBAT_GUN",
 		"unitType": "Gunpowder",
 		"replaces": "Rifleman",
@@ -1541,6 +1604,7 @@
 	},
 	{
 		"name": "Cavalry",
+		"vpFreePromotions": [{"type": "PROMOTION_NO_DEFENSIVE_BONUSES"}, {"type": "PROMOTION_CAN_MOVE_AFTER_ATTACKING"}, {"type": "PROMOTION_CITY_PENALTY"}, {"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_NAVAL_TARGET_PENALTY"}, {"type": "PROMOTION_SKIRMISHER_DOCTRINE", "rangedDefenseMod": 50}],
 		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Mounted",
 		"movement": 4,
@@ -1559,6 +1623,7 @@
 	},
 	{
 		"name": "Berber Cavalry",
+		"vpFreePromotions": [{"type": "PROMOTION_NO_DEFENSIVE_BONUSES"}, {"type": "PROMOTION_CAN_MOVE_AFTER_ATTACKING"}, {"type": "PROMOTION_CITY_PENALTY"}, {"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_NAVAL_TARGET_PENALTY"}, {"type": "PROMOTION_SKIRMISHER_DOCTRINE", "rangedDefenseMod": 50}, {"type": "PROMOTION_HOMELAND_GUARDIAN"}, {"type": "PROMOTION_IGNORE_TERRAIN_COST"}],
 		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Mounted",
 		"replaces": "Cavalry",
@@ -1596,6 +1661,7 @@
 	},
 	{
 		"name": "Cossack",
+		"vpFreePromotions": [{"type": "PROMOTION_NO_DEFENSIVE_BONUSES"}, {"type": "PROMOTION_CAN_MOVE_AFTER_ATTACKING"}, {"type": "PROMOTION_CITY_PENALTY"}, {"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_NAVAL_TARGET_PENALTY"}, {"type": "PROMOTION_SKIRMISHER_DOCTRINE", "rangedDefenseMod": 50}, {"type": "PROMOTION_STRONGER_VS_DAMAGED"}, {"type": "PROMOTION_WITHERING_FIRE"}],
 		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Mounted",
 		"replaces": "Cavalry",
@@ -1617,6 +1683,7 @@
 	},
 	{
 		"name": "Hussar",
+		"vpFreePromotions": [{"type": "PROMOTION_NO_DEFENSIVE_BONUSES"}, {"type": "PROMOTION_CAN_MOVE_AFTER_ATTACKING"}, {"type": "PROMOTION_CITY_PENALTY"}, {"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_NAVAL_TARGET_PENALTY"}, {"type": "PROMOTION_SKIRMISHER_DOCTRINE", "rangedDefenseMod": 50}, {"type": "PROMOTION_LIGHTNING_WARFARE"}],
 		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Mounted",
 		"replaces": "Cavalry",
@@ -1639,6 +1706,7 @@
 	},
 	{
 		"name": "Ironclad",
+		"vpFreePromotions": [],
 		"vpCombatClass": "UNITCOMBAT_NAVALMELEE",
 		"unitType": "Melee Water",
 		"movement": 5,
@@ -1657,6 +1725,7 @@
 	},
 	{
 		"name": "Artillery",
+		"vpFreePromotions": [{"type": "PROMOTION_NO_DEFENSIVE_BONUSES"}, {"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_CITY_SIEGE"}, {"type": "PROMOTION_SIEGE_INACCURACY"}, {"type": "PROMOTION_MUST_SET_UP"}, {"type": "PROMOTION_COVER_1", "rangedDefenseMod": 25}, {"type": "PROMOTION_INDIRECT_FIRE"}],
 		"vpCombatClass": "UNITCOMBAT_SIEGE",
 		"unitType": "Siege",
 		"movement": 2,
@@ -1687,6 +1756,7 @@
 
 	{
 		"name": "Submarine",
+		"vpFreePromotions": [{"type": "PROMOTION_CAN_MOVE_AFTER_ATTACKING"}, {"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_SILENT_HUNTER"}, {"type": "PROMOTION_BIG_CITY_PENALTY"}, {"type": "PROMOTION_INVISIBLE_SUBMARINE"}, {"type": "PROMOTION_CAN_MOVE_IMPASSABLE"}],
 		"vpCombatClass": "UNITCOMBAT_SUBMARINE",
 		"unitType": "Submarine",
 		"movement": 4,
@@ -1728,6 +1798,7 @@
 	},
 	{
 		"name": "Foreign Legion",
+		"vpFreePromotions": [{"type": "PROMOTION_FIELD_WORKS_1", "rangedDefenseMod": 15}, {"type": "PROMOTION_FORMATION_1"}, {"type": "PROMOTION_FOREIGN_LANDS"}],
 		"vpCombatClass": "UNITCOMBAT_GUN",
 		"unitType": "Gunpowder",
 		"movement": 2,
@@ -1743,6 +1814,7 @@
 	},
 	{
 		"name": "Triplane",
+		"vpFreePromotions": [{"type": "PROMOTION_AIR_SWEEP"}, {"type": "PROMOTION_INTERCEPTION_1"}, {"type": "PROMOTION_AIR_RECON"}, {"type": "PROMOTION_ANTI_AIR"}, {"type": "PROMOTION_STRAFING_RUNS"}],
 		"vpCombatClass": "UNITCOMBAT_FIGHTER",
 		"unitType": "Fighter",
 		"movement": 1,
@@ -1780,6 +1852,7 @@
 	},
 	{
 		"name": "Infantry",
+		"vpFreePromotions": [{"type": "PROMOTION_FIELD_WORKS_3", "rangedDefenseMod": 25}],
 		"vpCombatClass": "UNITCOMBAT_GUN",
 		"unitType": "Gunpowder",
 		"movement": 2,
@@ -1815,6 +1888,7 @@
 	},
 	{
 		"name": "Carrier",
+		"vpFreePromotions": [{"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_ANTI_AIR"}, {"type": "PROMOTION_CARGO_II"}, {"type": "PROMOTION_INTERCEPTION_I"}],
 		"requiredResource": "Oil",
 		"vpCombatClass": "UNITCOMBAT_CARRIER",
 		"unitType": "Aircraft Carrier",
@@ -1831,6 +1905,7 @@
 	},
 	{
 		"name": "Battleship",
+		"vpFreePromotions": [{"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_INDIRECT_FIRE"}],
 		"vpCombatClass": "UNITCOMBAT_NAVALRANGED",
 		"unitType": "Ranged Water",
 		"movement": 5,
@@ -1855,6 +1930,7 @@
 	},
 	{
 		"name": "Machine Gun",
+		"vpFreePromotions": [{"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_NAVAL_TARGET_PENALTY"}, {"type": "PROMOTION_COVERING_FIRE_1"}],
 		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Ranged Gunpowder",
 		"range": 1,
@@ -1873,6 +1949,7 @@
 	},
 	{
 		"name": "Bazooka",
+		"vpFreePromotions": [{"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_NAVAL_TARGET_PENALTY"}, {"type": "PROMOTION_ANTI_TANK"}, {"type": "PROMOTION_COVERING_FIRE_2", "rangedDefenseMod": 15}],
 		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Ranged Gunpowder",
 		"range": 1,
@@ -1889,6 +1966,7 @@
 	},
 	{
 		"name": "Anti-Aircraft Gun",
+		"vpFreePromotions": [{"type": "PROMOTION_ANTI_AIR"}, {"type": "PROMOTION_INTERCEPTION_I"}, {"type": "PROMOTION_INTERCEPTION_II"}],
 		"vpCombatClass": "UNITCOMBAT_GUN",
 		"unitType": "Gunpowder",
 		"movement": 2,
@@ -1909,6 +1987,7 @@
 	},
 	{
 		"name": "Landship",
+		"vpFreePromotions": [{"type": "PROMOTION_NO_DEFENSIVE_BONUSES"}, {"type": "PROMOTION_CAN_MOVE_AFTER_ATTACKING"}, {"type": "PROMOTION_ARMOR_PLATING_1"}],
 		"vpCombatClass": "UNITCOMBAT_ARMOR",
 		"unitType": "Armored",
 		"movement": 4,
@@ -1930,6 +2009,7 @@
 	},
 	{
 		"name": "Destroyer",
+		"vpFreePromotions": [{"type": "PROMOTION_ANTI_SUBMARINE_I"}],
 		"vpCombatClass": "UNITCOMBAT_NAVALMELEE",
 		"unitType": "Melee Water",
 		"movement": 5,
@@ -1965,6 +2045,7 @@
 	},
 	{
 		"name": "Fighter",
+		"vpFreePromotions": [{"type": "PROMOTION_AIR_SWEEP"}, {"type": "PROMOTION_INTERCEPTION_1"}, {"type": "PROMOTION_AIR_RECON"}, {"type": "PROMOTION_ANTI_AIR"}, {"type": "PROMOTION_STRAFING_RUNS"}, {"type": "PROMOTION_AIR_RECON_RANGE_1", "reconChange": 1}],
 		"vpCombatClass": "UNITCOMBAT_FIGHTER",
 		"unitType": "Fighter",
 		"movement": 1,
@@ -2051,6 +2132,7 @@
 	},
 	{
 		"name": "Paratrooper",
+		"vpFreePromotions": [{"type": "PROMOTION_ATTACK_BONUS"}, {"type": "PROMOTION_FREE_PILLAGE_MOVES"}, {"type": "PROMOTION_PARADROP"}, {"type": "PROMOTION_SCAVENGER"}],
 		"vpCombatClass": "UNITCOMBAT_RECON",
 		"unitType": "Gunpowder",
 		"movement": 2,
@@ -2067,6 +2149,7 @@
 	},
 	{
 		"name": "XCOM Squad",
+		"vpFreePromotions": [{"type": "PROMOTION_AMPHIBIOUS"}, {"type": "PROMOTION_ATTACK_BONUS"}, {"type": "PROMOTION_EXTENDED_PARADROP"}, {"type": "PROMOTION_SCAVENGER"}],
 		"vpCombatClass": "UNITCOMBAT_RECON",
 		"unitType": "Scout",
 		"movement": 3,
@@ -2088,6 +2171,7 @@
 	},
 	{
 		"name": "Tank",
+		"vpFreePromotions": [{"type": "PROMOTION_NO_DEFENSIVE_BONUSES"}, {"type": "PROMOTION_CAN_MOVE_AFTER_ATTACKING"}, {"type": "PROMOTION_ARMOR_PLATING_1"}],
 		"vpCombatClass": "UNITCOMBAT_ARMOR",
 		"unitType": "Armored",
 		"movement": 5,
@@ -2138,6 +2222,7 @@
 	},
 	{
 		"name": "Atomic Bomb",
+		"vpFreePromotions": [],
 		"vpCombatClass": "UNITCOMBAT_NUKE",
 		"unitType": "Atomic Bomber",
 		"movement": 1,
@@ -2163,6 +2248,7 @@
 	},
 	{
 		"name": "Rocket Artillery",
+		"vpFreePromotions": [{"type": "PROMOTION_NO_DEFENSIVE_BONUSES"}, {"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_CITY_SIEGE"}, {"type": "PROMOTION_SIEGE_INACCURACY"}, {"type": "PROMOTION_COVER_1", "rangedDefenseMod": 25}, {"type": "PROMOTION_INDIRECT_FIRE"}],
 		"vpCombatClass": "UNITCOMBAT_SIEGE",
 		"unitType": "Siege",
 		"movement": 2,
@@ -2187,6 +2273,7 @@
 	},
 	{
 		"name": "Mobile SAM",
+		"vpFreePromotions": [{"type": "PROMOTION_ANTI_AIR"}, {"type": "PROMOTION_INTERCEPTION_I"}, {"type": "PROMOTION_INTERCEPTION_II"}, {"type": "PROMOTION_INTERCEPTION_III"}],
 		"vpCombatClass": "UNITCOMBAT_GUN",
 		"unitType": "Gunpowder",
 		"movement": 3,
@@ -2205,6 +2292,7 @@
 	},
 	{
 		"name": "Guided Missile",
+		"vpFreePromotions": [],
 		"vpCombatClass": "UNITCOMBAT_MISSILE",
 		"unitType": "Missile",
 		"movement": 1,
@@ -2226,6 +2314,7 @@
 	},
 	{
 		"name": "Nuclear Missile",
+		"vpFreePromotions": [{"type": "PROMOTION_SHIELDED_SILO"}],
 		"vpCombatClass": "UNITCOMBAT_NUKE",
 		"requiredResource": "Uranium",
 		"unitType": "Missile",
@@ -2247,6 +2336,7 @@
 		// "Hovering unit" unique gives ability to get into impassable tiles - and only that (no vision bonus or flying over ocean)
 		// Unit embarks like any other ground unit and has penalty for attacking over river or from embarked state
 		"name": "Helicopter Gunship",
+		"vpFreePromotions": [{"type": "PROMOTION_NO_DEFENSIVE_BONUSES"}, {"type": "PROMOTION_CAN_MOVE_AFTER_ATTACKING"}, {"type": "PROMOTION_CITY_PENALTY"}, {"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_NAVAL_TARGET_PENALTY"}, {"type": "PROMOTION_ANTI_TANK"}, {"type": "PROMOTION_FLAT_MOVEMENT_COST"}, {"type": "PROMOTION_HOVERING_UNIT"}, {"type": "PROMOTION_SKIRMISHER_DOCTRINE", "rangedDefenseMod": 50}],
 		"vpCombatClass": "UNITCOMBAT_ARCHER",
 		"unitType": "Helicopter",
 		"movement": 6,
@@ -2266,6 +2356,7 @@
 	// Information Era
 	{
 		"name": "Nuclear Submarine",
+		"vpFreePromotions": [{"type": "PROMOTION_CAN_MOVE_AFTER_ATTACKING"}, {"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_SILENT_HUNTER"}, {"type": "PROMOTION_BIG_CITY_PENALTY"}, {"type": "PROMOTION_INVISIBLE_SUBMARINE"}, {"type": "PROMOTION_CAN_MOVE_IMPASSABLE"}, {"type": "PROMOTION_CARGO_II"}],
 		"vpCombatClass": "UNITCOMBAT_SUBMARINE",
 		"unitType": "Submarine",
 		"movement": 6,
@@ -2295,6 +2386,7 @@
 	},
 	{
 		"name": "Mechanized Infantry",
+		"vpFreePromotions": [{"type": "PROMOTION_FIELD_WORKS_3", "rangedDefenseMod": 25}],
 		"vpCombatClass": "UNITCOMBAT_GUN",
 		"unitType": "Gunpowder",
 		"movement": 3,
@@ -2313,6 +2405,7 @@
 	},
 	{
 		"name": "Missile Cruiser",
+		"vpFreePromotions": [{"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_ARMOR_PLATING_1"}, {"type": "PROMOTION_CARGO_III"}, {"type": "PROMOTION_INDIRECT_FIRE"}],
 		"vpCombatClass": "UNITCOMBAT_NAVALRANGED",
 		"unitType": "Ranged Water",
 		"movement": 6,
@@ -2337,6 +2430,7 @@
 	},
 	{
 		"name": "Modern Armor",
+		"vpFreePromotions": [{"type": "PROMOTION_NO_DEFENSIVE_BONUSES"}, {"type": "PROMOTION_CAN_MOVE_AFTER_ATTACKING"}, {"type": "PROMOTION_ARMOR_PLATING_1"}],
 		"vpCombatClass": "UNITCOMBAT_ARMOR",
 		"unitType": "Armored",
 		"movement": 5,
@@ -2358,6 +2452,7 @@
 	},
 	{
 		"name": "Jet Fighter",
+		"vpFreePromotions": [{"type": "PROMOTION_AIR_SWEEP"}, {"type": "PROMOTION_INTERCEPTION_1"}, {"type": "PROMOTION_AIR_RECON"}, {"type": "PROMOTION_ANTI_AIR"}, {"type": "PROMOTION_STRAFING_RUNS"}, {"type": "PROMOTION_AIR_RECON_RANGE_2", "reconChange": 2}, {"type": "PROMOTION_ANTI_HELICOPTER"}],
 		"vpCombatClass": "UNITCOMBAT_FIGHTER",
 		"unitType": "Fighter",
 		"movement": 1,
@@ -2378,6 +2473,7 @@
 	},
 	{
 		"name": "Giant Death Robot",
+		"vpFreePromotions": [{"type": "PROMOTION_NO_DEFENSIVE_BONUSES"}, {"type": "PROMOTION_CAN_MOVE_AFTER_ATTACKING"}, {"type": "PROMOTION_ARMOR_PLATING_1"}, {"type": "PROMOTION_AMPHIBIOUS"}, {"type": "PROMOTION_TITANIC"}],
 		"vpCombatClass": "UNITCOMBAT_ARMOR",
 		"unitType": "Armored",
 		"movement": 8,
@@ -2400,6 +2496,7 @@
 	},
 	{
 		"name": "Stealth Bomber",
+		"vpFreePromotions": [{"type": "PROMOTION_AIR_RECON"}, {"type": "PROMOTION_STEALTH"}],
 		"vpCombatClass": "UNITCOMBAT_BOMBER",
 		"unitType": "Bomber",
 		"movement": 1,
@@ -2428,6 +2525,7 @@
 
 	{
 		"name": "Great Artist",
+		"vpFreePromotions": [],
 		"vpCombatClass": "UNITCOMBAT_SPECIAL_PEOPLE",
 		"unitType": "Civilian",
 		"uniques": [
@@ -2441,6 +2539,7 @@
 	},
 	{
 		"name": "Great Writer",
+		"vpFreePromotions": [],
 		"vpCombatClass": "UNITCOMBAT_SPECIAL_PEOPLE",
 		"unitType": "Civilian",
 		"uniques": ["Can generate a large amount of culture", "Is part of Great Person group [Writer]", "Great Person - [Culture]", "Unbuildable", "Uncapturable", "Create a Great Work <by consuming this unit>", "[This Unit] gets a name from the [Writer] group"],
@@ -2450,6 +2549,7 @@
 	},
 	{
 		"name": "Great Musician",
+		"vpFreePromotions": [{"type": "PROMOTION_RIVAL_TERRITORY"}],
 		"vpCombatClass": "UNITCOMBAT_SPECIAL_PEOPLE",
 		"unitType": "Civilian",
 		"uniques": ["Create a Great Work <by consuming this unit>", "[This Unit] gets a name from the [Musician] group", "Is part of Great Person group [Musician]", "Great Person - [Culture]", "Unbuildable", "Uncapturable", "Perform a concert tour: [10] times our Tourism towards the civilization whose territory we are in, [20]% of that towards each other civilization we have met <by consuming this unit>"],
@@ -2459,6 +2559,7 @@
 	},
 	{
 		"name": "Great Scientist",
+		"vpFreePromotions": [],
 		"vpCombatClass": "UNITCOMBAT_SPECIAL_PEOPLE",
 		"unitType": "Civilian",
 		"uniques": [
@@ -2474,6 +2575,7 @@
 	},
 	{
 		"name": "Great Merchant",
+		"vpFreePromotions": [],
 		"vpCombatClass": "UNITCOMBAT_SPECIAL_PEOPLE",
 		"unitType": "Civilian",
 		"uniques": ["Can undertake a trade mission with City-State, giving a large sum of gold and [30] Influence",
@@ -2488,6 +2590,7 @@
 	},
 	{
 		"name": "Merchant of Venice",
+		"vpFreePromotions": [{"type": "PROMOTION_TRADE_MISSION_BONUS"}],
 		"vpCombatClass": "UNITCOMBAT_SPECIAL_PEOPLE",
 		"unitType": "Civilian",
 		"replaces": "Great Merchant",
@@ -2499,6 +2602,7 @@
 	},
 	{
 		"name": "Great Engineer",
+		"vpFreePromotions": [],
 		"vpCombatClass": "UNITCOMBAT_SPECIAL_PEOPLE",
 		"unitType": "Civilian",
 		"uniques": ["Can speed up construction of a building",
@@ -2513,6 +2617,7 @@
 	},
 	{
 		"name": "Great Prophet",
+		"vpFreePromotions": [{"type": "PROMOTION_RIVAL_TERRITORY"}],
 		"vpCombatClass": "UNITCOMBAT_SPECIAL_PEOPLE",
 		"unitType": "Civilian",
 		"movement": 4,
@@ -2539,6 +2644,7 @@
 	},
 	{
 		"name": "Great General",
+		"vpFreePromotions": [{"type": "PROMOTION_GREAT_GENERAL"}, {"type": "PROMOTION_MILITARY_TRADITION"}],
 		"vpCombatClass": "UNITCOMBAT_SPECIAL_PEOPLE",
 		"unitType": "Civilian",
 		"uniques": [
@@ -2556,6 +2662,7 @@
 	},
 	{
 		"name": "Khan",
+		"vpFreePromotions": [{"type": "PROMOTION_GREAT_GENERAL"}, {"type": "PROMOTION_MILITARY_TRADITION"}, {"type": "PROMOTION_RETALIATION"}, {"type": "PROMOTION_MEDIC"}, {"type": "PROMOTION_MEDIC_II"}],
 		"vpCombatClass": "UNITCOMBAT_SPECIAL_PEOPLE",
 		"unitType": "Civilian",
 		"uniqueTo": "Mongolia",
@@ -2575,6 +2682,7 @@
 	},
 	{
 		"name": "Great Admiral",
+		"vpFreePromotions": [{"type": "PROMOTION_GREAT_ADMIRAL"}, {"type": "PROMOTION_MILITARY_TRADITION"}],
 		"vpCombatClass": "UNITCOMBAT_SPECIAL_PEOPLE",
 		"unitType": "Civilian Water",
 		"uniques": [
@@ -2597,6 +2705,7 @@
 
 	{
 		"name": "Missionary",
+		"vpFreePromotions": [{"type": "PROMOTION_UNWELCOME_EVANGELIST"}],
 		"vpCombatClass": "UNITCOMBAT_MISSIONARY",
 		"unitType": "Civilian",
 		"movement": 4,
@@ -2615,6 +2724,7 @@
 	},
 	{
 		"name": "Inquisitor",
+		"vpFreePromotions": [],
 		"vpCombatClass": "UNITCOMBAT_INQUISITOR",
 		"unitType": "Civilian",
 		"movement": 3,
@@ -2637,6 +2747,7 @@
 	// Can be destroyed by any hostile military unit walking in their tile.
 	{
 		"name": "SS Booster",
+		"vpFreePromotions": [],
 		"vpCombatClass": "UNITCOMBAT_SPACESHIP",
 		"unitType": "Civilian",
 		"movement": 2,
@@ -2659,6 +2770,7 @@
 	},
 	{
 		"name": "SS Cockpit",
+		"vpFreePromotions": [],
 		"vpCombatClass": "UNITCOMBAT_SPACESHIP",
 		"unitType": "Civilian",
 		"movement": 2,
@@ -2681,6 +2793,7 @@
 	},
 	{
 		"name": "SS Engine",
+		"vpFreePromotions": [],
 		"vpCombatClass": "UNITCOMBAT_SPACESHIP",
 		"unitType": "Civilian",
 		"movement": 2,
@@ -2703,6 +2816,7 @@
 	},
 	{
 		"name": "SS Stasis Chamber",
+		"vpFreePromotions": [],
 		"vpCombatClass": "UNITCOMBAT_SPACESHIP",
 		"unitType": "Civilian",
 		"movement": 2,
@@ -2727,6 +2841,7 @@
 	// Vox Populi units (P6 M4, `rulegen applymilitary`)
 	{
 		"name": "Barbarian Horseman",
+		"vpFreePromotions": [{"type": "PROMOTION_NO_DEFENSIVE_BONUSES"}, {"type": "PROMOTION_CAN_MOVE_AFTER_ATTACKING"}, {"type": "PROMOTION_CITY_PENALTY"}],
 		"vpCombatClass": "UNITCOMBAT_MOUNTED",
 		"unitType": "Mounted",
 		"uniqueTo": "Barbarians",
@@ -2747,6 +2862,7 @@
 	},
 	{
 		"name": "Field Gun",
+		"vpFreePromotions": [{"type": "PROMOTION_NO_DEFENSIVE_BONUSES"}, {"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_CITY_SIEGE"}, {"type": "PROMOTION_SIEGE_INACCURACY"}, {"type": "PROMOTION_MUST_SET_UP"}, {"type": "PROMOTION_COVER_1", "rangedDefenseMod": 25}, {"type": "PROMOTION_INDIRECT_FIRE"}],
 		"vpCombatClass": "UNITCOMBAT_SIEGE",
 		"unitType": "Siege",
 		"movement": 2,
@@ -2772,6 +2888,7 @@
 	},
 	{
 		"name": "Fleet Destroyer",
+		"vpFreePromotions": [{"type": "PROMOTION_ANTI_SUBMARINE_I"}, {"type": "PROMOTION_INTERCEPTION_I"}],
 		"vpCombatClass": "UNITCOMBAT_NAVALMELEE",
 		"unitType": "Melee Water",
 		"movement": 5,
@@ -2794,6 +2911,7 @@
 	},
 	{
 		"name": "Sensor Combat Ship",
+		"vpFreePromotions": [{"type": "PROMOTION_ANTI_SUBMARINE_II"}, {"type": "PROMOTION_CARGO_III"}, {"type": "PROMOTION_INTERCEPTION_I"}, {"type": "PROMOTION_INTERCEPTION_II"}],
 		"vpCombatClass": "UNITCOMBAT_NAVALMELEE",
 		"unitType": "Melee Water",
 		"movement": 6,
@@ -2815,6 +2933,7 @@
 	},
 	{
 		"name": "Liburna",
+		"vpFreePromotions": [{"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_CAN_MOVE_AFTER_ATTACKING"}, {"type": "PROMOTION_NAVAL_INACCURACY"}, {"type": "PROMOTION_OCEAN_IMPASSABLE"}, {"type": "PROMOTION_SHALLOW_DRAFT"}],
 		"vpCombatClass": "UNITCOMBAT_NAVALRANGED",
 		"unitType": "Ranged Water",
 		"movement": 4,
@@ -2836,6 +2955,7 @@
 	},
 	{
 		"name": "Cruiser",
+		"vpFreePromotions": [{"type": "PROMOTION_ONLY_DEFENSIVE"}],
 		"vpCombatClass": "UNITCOMBAT_NAVALRANGED",
 		"unitType": "Ranged Water",
 		"movement": 4,
@@ -2854,6 +2974,7 @@
 	},
 	{
 		"name": "Dreadnought",
+		"vpFreePromotions": [{"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_INDIRECT_FIRE"}],
 		"vpCombatClass": "UNITCOMBAT_NAVALRANGED",
 		"unitType": "Ranged Water",
 		"movement": 4,
@@ -2874,6 +2995,7 @@
 	},
 	{
 		"name": "Attack Submarine",
+		"vpFreePromotions": [{"type": "PROMOTION_CAN_MOVE_AFTER_ATTACKING"}, {"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_SILENT_HUNTER"}, {"type": "PROMOTION_BIG_CITY_PENALTY"}, {"type": "PROMOTION_INVISIBLE_SUBMARINE"}, {"type": "PROMOTION_CAN_MOVE_IMPASSABLE"}, {"type": "PROMOTION_CARGO_I"}],
 		"vpCombatClass": "UNITCOMBAT_SUBMARINE",
 		"unitType": "Submarine",
 		"movement": 5,
@@ -2903,6 +3025,7 @@
 	},
 	{
 		"name": "Rocket Missile",
+		"vpFreePromotions": [],
 		"vpCombatClass": "UNITCOMBAT_MISSILE",
 		"unitType": "Missile",
 		"movement": 1,
@@ -2922,6 +3045,7 @@
 	},
 	{
 		"name": "Iron Chariot",
+		"vpFreePromotions": [{"type": "PROMOTION_NO_DEFENSIVE_BONUSES"}, {"type": "PROMOTION_CAN_MOVE_AFTER_ATTACKING"}, {"type": "PROMOTION_CITY_PENALTY"}, {"type": "PROMOTION_BEAM_AXLE"}, {"type": "PROMOTION_SHOCK_CAVALRY"}],
 		"vpCombatClass": "UNITCOMBAT_MOUNTED",
 		"unitType": "Mounted",
 		"uniqueTo": "Assyria",
@@ -2947,6 +3071,7 @@
 	},
 	{
 		"name": "Fusta",
+		"vpFreePromotions": [{"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_SHALLOW_DRAFT"}, {"type": "PROMOTION_NAVAL_INACCURACY"}, {"type": "PROMOTION_CAN_MOVE_AFTER_ATTACKING"}],
 		"vpCombatClass": "UNITCOMBAT_NAVALRANGED",
 		"unitType": "Ranged Water",
 		"uniqueTo": "Venice",
@@ -2969,6 +3094,7 @@
 	},
 	{
 		"name": "Licorne",
+		"vpFreePromotions": [{"type": "PROMOTION_NO_DEFENSIVE_BONUSES"}, {"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_CITY_SIEGE"}, {"type": "PROMOTION_SIEGE_INACCURACY"}, {"type": "PROMOTION_MUST_SET_UP"}, {"type": "PROMOTION_COVER_1", "rangedDefenseMod": 25}, {"type": "PROMOTION_INDIRECT_FIRE"}, {"type": "PROMOTION_CAN_MOVE_AFTER_ATTACKING"}, {"type": "PROMOTION_GRAPESHOT"}],
 		"vpCombatClass": "UNITCOMBAT_SIEGE",
 		"unitType": "Siege",
 		"uniqueTo": "Russia",
@@ -2999,6 +3125,7 @@
 	},
 	{
 		"name": "Inquisition",
+		"vpFreePromotions": [],
 		"vpCombatClass": "UNITCOMBAT_INQUISITOR",
 		"unitType": "Civilian",
 		"uniqueTo": "Spain",

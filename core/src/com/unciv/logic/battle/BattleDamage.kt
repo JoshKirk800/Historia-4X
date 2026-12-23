@@ -310,7 +310,7 @@ object BattleDamage {
             // CvUnit::GetMaxRangedCombatStrength: a ranged attack with RangedFlankAttack gets the flanking bonus too (V:CvUnit.cpp:17208)
             val rangedFlank = strengthColumns && !quickAndDirty && attacker.isRanged() && VpPromotionColumns.rangedFlankAttack(attacker.unit)
             if ((attacker.isMelee() || rangedFlank) && defender is MapUnitCombatant && !ignoreFlanking) {
-                val flanking = getFlankingBonus(attacker, defender, CombatAction.Attack)
+                val flanking = getFlankingBonus(attacker, defender, CombatAction.Attack, unitTile = tileToAttackFrom)
                 if (flanking != 0) modifiers["Flanking"] = flanking
             }
 
@@ -413,30 +413,39 @@ object BattleDamage {
     /**
      *  CvUnit::GetGenericMaxStrengthModifier, "Flanking": BONUS_PER_ADJACENT_FRIEND for each combat unit next to the [opponent] that is at war
      *  with it, is on the same domain, is not embarked and is not the [unit] itself (CvUnit::GetNumEnemyUnitsAdjacent) - ranged units and units
-     *  of allies count too, and the defender gets the bonus as well - times the unit's FlankAttackBonus. Zero against a city.
+     *  of allies count too, and the defender gets the bonus as well. With promotionStrengthColumnsLikeVp, opposing flank power is subtracted
+     *  and the unit's modifier is added to the bonus per unit (CvPlot::GetEffectiveFlankingBonus, V:CvPlot.cpp:3869-3884). Zero against a city.
      *  @param opponentTile where the opponent stands
      */
     @Readonly
-    private fun getFlankingBonus(unit: MapUnitCombatant, opponent: MapUnitCombatant, action: CombatAction, opponentTile: Tile = opponent.getTile()): Int {
-        val opponentCiv = opponent.getCivInfo()
-        val domain = opponent.unit.type.getMovementType()
-        // CvPlot::GetNumEnemyUnitsAdjacent with bConsiderFlanking: each unit adds CvUnit::GetFlankPower, 1 plus its `extra flanking power` (flankPowerLikeVp)
-        val flankPower = unit.unit.civ.gameInfo.ruleset.modOptions.constants.flankPowerLikeVp
-        val friends = opponentTile.neighbors.sumOf { neighbor ->
-            neighbor.getUnits().sumOf {
-                if (it != unit.unit && it.isMilitary() && !it.isEmbarked() && it.civ.isAtWarWith(opponentCiv) && it.type.getMovementType() == domain)
-                    (if (flankPower) 1 + it.cache.extraFlankPower else 1)
-                else 0
+    private fun getFlankingBonus(
+        unit: MapUnitCombatant, opponent: MapUnitCombatant, action: CombatAction,
+        opponentTile: Tile = opponent.getTile(), unitTile: Tile = unit.getTile(),
+    ): Int {
+        val constants = unit.unit.civ.gameInfo.ruleset.modOptions.constants
+        // CvPlot::GetNumEnemyUnitsAdjacent counts each eligible unit's flank power (V:CvPlot.cpp:3869-3884).
+        fun adjacent(center: Tile, target: MapUnitCombatant, excluded: MapUnitCombatant): Int =
+            center.neighbors.sumOf { neighbor ->
+                neighbor.getUnits().sumOf {
+                    if (it != excluded.unit && it.isMilitary() && !it.isEmbarked() && it.civ.isAtWarWith(target.getCivInfo()) &&
+                        it.type.getMovementType() == target.unit.type.getMovementType())
+                        if (constants.flankPowerLikeVp) 1 + it.cache.extraFlankPower else 1
+                    else 0
+                }
             }
-        }
+        val friends = adjacent(opponentTile, opponent, unit)
         if (friends <= 0) return 0
+        val vp = constants.promotionStrengthColumnsLikeVp
+        // VP subtracts the opposing flank power before applying the unit's additive FlankAttackModifier.
+        val netFriends = if (vp) (friends - adjacent(unitTile, unit, opponent)).coerceAtLeast(0) else friends
+        if (netFriends == 0) return 0
         var flankingBonus = BattleConstants.BASE_FLANKING_BONUS
-        // e.g., Discipline policy - https://civilization.fandom.com/wiki/Discipline_(Civ5)
         unit.unit.forEachMatchingUnique(UniqueType.FlankAttackBonus, checkCivInfoUniques = true,
                 gameContext = getGameContext(action, unit, opponent)) { unique ->
-            flankingBonus *= unique.params[0].toPercent()
+            if (vp) flankingBonus += unique.params[0].toInt()
+            else flankingBonus *= unique.params[0].toPercent()
         }
-        return (flankingBonus * friends).toInt()
+        return (flankingBonus * netFriends).toInt()
     }
 
     /** The sum of the modifiers as a factor; a unit never drops below 10% of its strength (CvUnit::GetMaxAttackStrength: "can't drop below 10%") */

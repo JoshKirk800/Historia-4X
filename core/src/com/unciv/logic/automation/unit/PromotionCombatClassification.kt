@@ -130,8 +130,8 @@ object PromotionStrengthClassifier {
  * Kill healing is the plain amount of both heal-after-kill uniques: VP's non-barbarian flag is not a scorer input
  * (CvUnitCombat::ApplyPostKillTraitEffects V:CvUnitCombat.cpp:4250-4353). Withdrawal chances add up like
  * CvUnit::getExtraWithdrawal (V:CvUnit.cpp:22879-22883) only where `withdrawLikeCivV` makes Historia roll once for the sum.
- * Flank attack is not mapped: VP adds the promotion's number to the base bonus of each flanking unit, Historia multiplies the base bonus
- * (CvPlot::GetEffectiveFlankingBonus V:CvPlot.cpp:3869-3884); an effect that sets it makes the field unprojectable.
+ * Flank attack is projected when `promotionStrengthColumnsLikeVp` makes the battle engine add the promotion's number to the per-unit base bonus
+ * after subtracting opposing flank power (CvPlot::GetEffectiveFlankingBonus V:CvPlot.cpp:3869-3884). Without the switch it stays unprojectable.
  * Not built: fortified attack, ranged flank attack and the ranged defense column have no Historia effect, and nothing here
  * decides a fight.
  */
@@ -169,15 +169,18 @@ object PromotionCombatClassification {
         override fun candidateCoverage(promotion: Promotion) = coverage(total(PromotionEffectProvenance.candidate(promotion)))
     }
 
-    /** A field whose effect exists in Historia but cannot be made the VP number; no such effect is a zero. */
-    private class Unequal(private val type: UniqueType, private val reason: String) : PromotionFieldProjector<Int> {
-        private fun read(effects: List<PromotionEffect>): PromotionProjection<Int> =
-            effects.firstOrNull { it.template == type }?.let {
-                PromotionProjection.Unprojectable("$reason: ${it.text} in ${it.identity.historiaName}")
-            } ?: PromotionProjection.Value(0)
-        override fun candidate(unit: MapUnit, promotion: Promotion) = read(PromotionEffectProvenance.candidate(promotion))
-        override fun own(unit: MapUnit) = read(ownEffects(unit))
-        override fun candidateCoverage(promotion: Promotion) = coverage(read(PromotionEffectProvenance.candidate(promotion)))
+    /** VP's additive modifier is usable only while the battle engine uses the same flank arithmetic. */
+    private object Flank : PromotionFieldProjector<Int> {
+        private val amount = TypedAmount(setOf(UniqueType.FlankAttackBonus))
+        private fun gated(unit: MapUnit, effects: List<PromotionEffect>, result: PromotionProjection<Int>): PromotionProjection<Int> = when {
+            result !is PromotionProjection.Value || effects.none { it.template == UniqueType.FlankAttackBonus } -> result
+            unit.civ.gameInfo.ruleset.modOptions.constants.promotionStrengthColumnsLikeVp -> result
+            else -> PromotionProjection.Unprojectable("VP additive flanking requires promotionStrengthColumnsLikeVp")
+        }
+        override fun candidate(unit: MapUnit, promotion: Promotion) =
+            gated(unit, PromotionEffectProvenance.candidate(promotion), amount.candidate(unit, promotion))
+        override fun own(unit: MapUnit) = gated(unit, ownEffects(unit), amount.own(unit))
+        override fun candidateCoverage(promotion: Promotion) = amount.candidateCoverage(promotion)
     }
 
     private val chance = Regex("^with \\[(\\d+)]% chance$")
@@ -240,10 +243,8 @@ object PromotionCombatClassification {
         val killHeal = TypedAmount(setOf(UniqueType.HealsAfterKilling, UniqueType.HealsAfterKillingNonBarbarian))
         put("hpHealedIfDefeatEnemy", killHeal)
         put("ownHpHealedIfDefeatEnemy", PromotionUnitContextField { killHeal.own(it) })
-        val flank = Unequal(UniqueType.FlankAttackBonus,
-            "VP adds the number to each flanking unit's base bonus, Historia multiplies the base bonus")
-        put("flankAttack", flank)
-        put("ownFlankAttack", PromotionUnitContextField { flank.own(it) })
+        put("flankAttack", Flank)
+        put("ownFlankAttack", PromotionUnitContextField { Flank.own(it) })
         put("ignoreZoc", IgnoreZoc)
         put("ownIgnoreZoc", PromotionUnitContextField { IgnoreZoc.own(it) })
         put("extraWithdrawal", Withdrawal)

@@ -251,10 +251,12 @@ class PromotionUnitScalarProjectionTests {
     }
 
     @Test
-    fun `level, base moves, vision and air patrol stay undecided`() {
+    fun `level, base moves and vision are live and air patrol stays undecided`() {
         val s = Setup()
         val warrior = s.unit("Sword", strength = 6)
-        for (name in listOf("level", "baseMoves", "visibilityRange")) assertTrue(name, field(warrior, name) is PromotionProjection.Unprojectable)
+        assertEquals(PromotionProjection.Value(1), field(warrior, "level"))
+        assertEquals(PromotionProjection.Value(warrior.getMaxMovementWhenEmbarked(false, true)), field(warrior, "baseMoves"))
+        assertEquals(PromotionProjection.Value(warrior.getVisibilityRange()), field(warrior, "visibilityRange"))
         assertEquals(false, value(warrior, "canAirPatrol"))
         assertTrue(field(s.unit("Bomber", strength = 45, ranged = 45, range = 8), "canAirPatrol") is PromotionProjection.Unprojectable)
     }

@@ -1,0 +1,85 @@
+package com.unciv.logic.automation.unit
+
+import com.unciv.logic.map.mapunit.MapUnit
+import com.unciv.models.metadata.BaseRuleset
+import com.unciv.models.ruleset.unit.Promotion
+import com.unciv.testing.GdxTestRunner
+import com.unciv.testing.TestGame
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(GdxTestRunner::class)
+class PromotionPairAdmissionTests {
+    private class Fake(
+        private val coverage: PromotionProjection<Unit>,
+        private val live: PromotionProjection<Int>,
+    ) : PromotionFieldProjector<Int> {
+        override fun candidate(unit: MapUnit, promotion: Promotion) = live
+        override fun own(unit: MapUnit) = live
+        override fun candidateCoverage(promotion: Promotion) = coverage
+    }
+
+    private val ok = PromotionProjection.Value(Unit)
+    private val bad = PromotionProjection.Unprojectable("gap")
+    private val families = mapOf("combat" to PromotionProjectionFamily.COMBAT, "terrain" to PromotionProjectionFamily.TERRAIN)
+
+    private fun pair(vararg projectors: Pair<String, Fake>): PromotionPairAdmission {
+        val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
+        game.makeHexagonalMap(2)
+        val unit = game.addUnit("Warrior", game.addCiv(), game.getTile(0, 0))
+        val promotion = game.createUnitPromotion("[+10]% Strength")
+        return PromotionPairAdmission.evaluate(unit, promotion, mapOf(*projectors), families)
+    }
+
+    @Test
+    fun `pair is admitted only when candidate and live evidence are both complete`() {
+        val full = pair("combat" to Fake(ok, PromotionProjection.Value(7)), "terrain" to Fake(bad, PromotionProjection.Value(3)))
+        assertTrue(full.admitted)
+        assertEquals(mapOf("combat" to 7, "terrain" to 3), full.values)
+
+        val candidateOnly = pair("combat" to Fake(bad, PromotionProjection.Value(7)), "terrain" to Fake(ok, PromotionProjection.Value(3)))
+        assertFalse(candidateOnly.admitted)
+        assertEquals(listOf("combat"), candidateOnly.candidateGaps.map { it.field })
+        assertTrue(candidateOnly.liveGaps.isEmpty())
+        assertNull(candidateOnly.values)
+
+        val liveOnly = pair("combat" to Fake(ok, PromotionProjection.Value(7)), "terrain" to Fake(ok, bad))
+        assertFalse(liveOnly.admitted)
+        assertTrue(liveOnly.candidateGaps.isEmpty())
+        assertEquals(listOf("terrain"), liveOnly.liveGaps.map { it.field })
+    }
+
+    @Test
+    fun `fields only a live unit can supply are judged by the live side alone`() {
+        val liveFamily = pair("combat" to Fake(ok, PromotionProjection.Value(1)), "terrain" to Fake(bad, PromotionProjection.Value(2)))
+        assertNull(liveFamily.fields.single { it.field == "terrain" }.candidate)
+        assertTrue(liveFamily.admitted)
+        val ruleFamily = pair("combat" to Fake(bad, PromotionProjection.Value(1)), "terrain" to Fake(ok, PromotionProjection.Value(2)))
+        assertFalse(ruleFamily.admitted)
+    }
+
+    @Test
+    fun `a field without a projector blocks both sides`() {
+        val missing = pair("combat" to Fake(ok, PromotionProjection.Value(1)))
+        assertFalse(missing.admitted)
+        assertEquals(listOf("terrain"), missing.candidateGaps.map { it.field })
+        assertEquals(listOf("terrain"), missing.liveGaps.map { it.field })
+    }
+
+    @Test
+    fun `real pair no longer waits on movement sight level or plot records`() {
+        val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
+        game.makeHexagonalMap(2)
+        val unit = game.addUnit("Warrior", game.addCiv(), game.getTile(0, 0))
+        val pair = PromotionPairAdmission.evaluate(unit, game.ruleset.unitPromotions.getValue("Woodsman"))
+        val live = pair.liveGaps.map { it.field }.toSet()
+        for (field in listOf("baseMoves", "visibilityRange", "level", "terrains", "features", "terrains.movementCost", "features.movementCost"))
+            assertFalse(field, field in live)
+        assertFalse(pair.admitted)
+        assertTrue("extraXpOnKill" in live)
+    }
+}

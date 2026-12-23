@@ -59,7 +59,7 @@ class PromotionContextProjectionTests {
     }
 
     @Test
-    fun `free paid and converted promotion histories do not invent VP level`() {
+    fun `level follows earned promotions through conversion not purchased count`() {
         val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
         game.makeHexagonalMap(2)
         val civ = game.addCiv()
@@ -68,11 +68,13 @@ class PromotionContextProjectionTests {
         val promotion = game.createUnitPromotion("[+10]% Strength")
         original.promotions.addPromotion(promotion.name, isFree = true)
         assertEquals(0, original.promotions.numberOfPromotions)
-        assertTrue(PromotionContextProjector.project(original)["level"] is PromotionProjection.Unprojectable)
+        assertEquals(PromotionProjection.Value(1), PromotionContextProjector.project(original)["level"])
         original.promotions.numberOfPromotions = 3
+        assertEquals(PromotionProjection.Value(1), PromotionContextProjector.project(original)["level"])
+        original.promotions.addPromotion(game.createUnitPromotion("[+5]% Strength").name, isFree = false)
         original.copyStatisticsTo(converted)
-        assertEquals(3, converted.promotions.numberOfPromotions)
-        assertTrue(PromotionContextProjector.project(converted)["level"] is PromotionProjection.Unprojectable)
-        assertTrue(PromotionContextProjector.project(original)["level"] is PromotionProjection.Unprojectable)
+        assertEquals(4, converted.promotions.numberOfPromotions)
+        assertEquals(PromotionProjection.Value(2), PromotionContextProjector.project(converted)["level"])
+        assertEquals(PromotionProjection.Value(2), PromotionContextProjector.project(original)["level"])
     }
 }

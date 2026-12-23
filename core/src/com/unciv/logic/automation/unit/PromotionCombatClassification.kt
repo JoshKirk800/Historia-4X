@@ -73,6 +73,16 @@ object PromotionStrengthClassifier {
                  territoryPromotion: Boolean = false): Slot {
         if (modifiers.isEmpty()) return Slot.Exact("combatPercent")
         if (modifiers.toSet().size != modifiers.size) return Slot.Unknown("Repeated condition")
+        // OpenAttack/RoughAttack are melee-only; ranged ground attack has a separate VP column.
+        if (modifiers.size == 2 && "when making a melee attack" in modifiers) {
+            val terrain = modifiers.single { it != "when making a melee attack" }
+            val field = when (terrain) {
+                "when fighting in [Open terrain] tiles" -> "openAttack"
+                "when fighting in [Rough terrain] tiles" -> "roughAttack"
+                else -> null
+            }
+            if (field != null) return if (groundPromotion) Slot.Exact(field) else Slot.Unrepresented(setOf(field), GROUND_REASON)
+        }
         val attacking = ATTACKING in modifiers
         val defending = DEFENDING in modifiers
         if (attacking && defending) return Slot.Unknown("Attack and defense together")

@@ -1079,7 +1079,10 @@ class MapUnit : IsPartOfGameInfoSerialization {
         cache.updateUniques()
     }
 
-    fun copyStatisticsTo(newUnit: MapUnit) {
+    fun copyStatisticsTo(newUnit: MapUnit, isUpgrade: Boolean = false) {
+        // CvUnit::convert keeps promotions already granted by the destination's init, even if the old promotion is lost on upgrade.
+        val upgradeLoss = isUpgrade && civ.gameInfo.ruleset.modOptions.constants.promotionLostOnUpgradeLikeVp
+        val grantedAtCreation = if (upgradeLoss) newUnit.promotions.promotions.toSet() else emptySet()
         newUnit.originCityId = originCityId // CvUnit::convert
         newUnit.health = health
         val damage = getMaxHealth() - health
@@ -1093,6 +1096,11 @@ class MapUnit : IsPartOfGameInfoSerialization {
                 promotions.addPromotion(promotion, isFree = true)
 
         newUnit.promotions = promotions.clone(newUnit)
+        if (upgradeLoss) {
+            for (promotion in newUnit.promotions.getPromotions().filter {
+                it.hasUnique(UniqueType.LostWhenUpgraded) && it.name !in grantedAtCreation
+            }.toList()) newUnit.promotions.removePromotion(promotion.name)
+        }
         newUnit.automated = automated
         newUnit.action = action // Needed too for Unit Overview action column
 

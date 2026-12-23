@@ -428,6 +428,40 @@ object BackwardCompatibility {
         }
     }
 
+    /** Replace the former flat terrain and territory effects on these units, once per save. */
+    fun GameInfo.migrateTerrainCarriers() {
+        if (terrainCarriersMigrated) return
+        terrainCarriersMigrated = true
+        val moved = mapOf("Cataphract" to setOf("Open Terrain"), "Iron Chariot" to setOf("Shock Cavalry"),
+            "Foreign Legion" to setOf("Foreign Lands", "Formation I", "Field Works I"))
+        for (civ in civilizations) for (unit in civ.units.getCivUnits()) {
+            val names = moved[unit.baseUnit.name] ?: continue
+            val maximumBefore = unit.getMaxHealth()
+            var changed = false
+            for (name in names) {
+                if (name in unit.baseUnit.promotions && name in ruleset.unitPromotions)
+                    changed = unit.promotions.promotions.add(name) || changed
+            }
+            if (changed) {
+                unit.updateUniques()
+                unit.keepDamageAfterMaxHealthChange(maximumBefore)
+            }
+        }
+    }
+
+    /** Existing units receive the new class-specific trait promotion once, not on every load. */
+    fun GameInfo.migrateTraitCombatPromotions() {
+        if (traitCombatPromotionsMigrated || !ruleset.modOptions.constants.traitCombatClassPromotionsLikeVp) return
+        traitCombatPromotionsMigrated = true
+        for (civ in civilizations) for (unit in civ.units.getCivUnits()) {
+            var changed = false
+            com.unciv.logic.map.mapunit.VpTraitPromotions.forEach(unit) { name ->
+                if (name in ruleset.unitPromotions) changed = unit.promotions.promotions.add(name) || changed
+            }
+            if (changed) unit.updateUniques()
+        }
+    }
+
     fun GameInfo.migrateToTileHistory() {
         if (historyStartTurn >= 0) return
         for (tile in getCities().flatMap { it.getTiles() }) {

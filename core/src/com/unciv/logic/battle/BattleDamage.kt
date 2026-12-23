@@ -194,7 +194,8 @@ object BattleDamage {
             // Some VP free-promotion columns are represented as innate unit abilities (e.g. Cataphract and Foreign Legion).
             if (unique.sourceObjectType != UniqueTarget.Promotion && unique.sourceObjectType != UniqueTarget.Unit || unique.modifiers.size !in 1..2) return false
             val fighting = unique.modifiers.singleOrNull { it.type == UniqueType.ConditionalFightingInTiles } ?: return false
-            if (unique.modifiers.any { it !== fighting && it.type != UniqueType.ConditionalAttacking && it.type != UniqueType.ConditionalDefending })
+            if (unique.modifiers.any { it !== fighting && it.type != UniqueType.ConditionalAttacking &&
+                    it.type != UniqueType.ConditionalDefending && it.type != UniqueType.ConditionalMeleeAttack })
                 return false
             return when (fighting.params.singleOrNull()) {
                 "Open terrain", "Rough terrain" -> groundVp

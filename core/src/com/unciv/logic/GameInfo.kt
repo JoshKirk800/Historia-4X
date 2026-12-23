@@ -163,6 +163,9 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
     /** Old Buffalo Chest health and Mohawk free promotions require a one-time adjustment. */
     var buffaloChestHealthMigrated = false
     var mohawkWoodsmanMigrated = false
+    /** One-time migration of newly promoted unit and trait effects. */
+    var terrainCarriersMigrated = false
+    var traitCombatPromotionsMigrated = false
 
     /** Old saves may hold Boarding Party II before it acquired its plague-blocking effects. */
     var boardingBlockersMigrated = false
@@ -315,6 +318,8 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
         toReturn.janissaryMarchMigrated = janissaryMarchMigrated
         toReturn.buffaloChestHealthMigrated = buffaloChestHealthMigrated
         toReturn.mohawkWoodsmanMigrated = mohawkWoodsmanMigrated
+        toReturn.terrainCarriersMigrated = terrainCarriersMigrated
+        toReturn.traitCombatPromotionsMigrated = traitCombatPromotionsMigrated
         toReturn.boardingBlockersMigrated = boardingBlockersMigrated
         toReturn.broadcastTowerQueueMigrated = broadcastTowerQueueMigrated
         toReturn.lastUnitId = lastUnitId
@@ -927,6 +932,8 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
         BackwardCompatibility.run {
             migrateBuffaloChestHealth()
             migrateMohawkWoodsman()
+            migrateTerrainCarriers()
+            migrateTraitCombatPromotions()
         }
         com.unciv.logic.map.mapunit.VpPlague.migrateBoardingBlockers(this)
 

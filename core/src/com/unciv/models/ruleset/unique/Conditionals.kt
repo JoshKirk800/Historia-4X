@@ -316,6 +316,8 @@ object Conditionals {
             UniqueType.ConditionalDefending -> state.combatAction == CombatAction.Defend
             UniqueType.ConditionalRangedAttack -> state.combatAction == CombatAction.Attack &&
                 (state.ourCombatant as? MapUnitCombatant)?.isRanged() == true
+            UniqueType.ConditionalMeleeAttack -> state.combatAction == CombatAction.Attack &&
+                (state.ourCombatant as? MapUnitCombatant)?.isRanged() == false
             UniqueType.ConditionalVsFullyHealed -> state.combatAction == CombatAction.Attack &&
                 state.ourCombatant is MapUnitCombatant &&
                 (state.theirCombatant as? MapUnitCombatant)?.let { it.getHealth() >= it.getMaxHealth() } == true

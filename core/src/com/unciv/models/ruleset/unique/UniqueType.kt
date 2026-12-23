@@ -1090,6 +1090,9 @@ enum class UniqueType(
     XpFromPillaging("[amount] XP when pillaging", UniqueTarget.Unit,
         docDescription = "Experience for pillaging an improvement (not a road), scaled by the game speed; barbarians get none. Also makes the AI pillage (CvUnit::shouldPillage). " +
             "Only read with the ModConstants switch `pillageXpLikeVp`."),
+    /** VP 5.4.8 UnitPromotions.LostWithUpgrade (CvUnit::convert, V:CvUnit.cpp:1937). */
+    LostWhenUpgraded("Lost when the unit is upgraded", UniqueTarget.Promotion,
+        docDescription = "With promotionLostOnUpgradeLikeVp, this promotion is removed on upgrade unless the new unit type gives it for free."),
     /** VP 5.4.8 UnitPromotions.LostOnGifting (CvUnit::convert bIsGift, CvMinorCivIncomingUnitGift::applyToUnit). */
     LostWhenGifted("Lost when the unit is gifted", UniqueTarget.Promotion,
         docDescription = "A unit that is gifted to another civilization loses this promotion, and gets it back only if its unit type gives it for free. Only read with the ModConstants " +
@@ -1583,6 +1586,8 @@ enum class UniqueType(
     /** VP 5.4.8 CvUnit::GetMaxRangedCombatStrength: `GetRangedAttackModifier` (UnitPromotions.RangedAttackModifier) is added only when the unit attacks (bAttacking), also on interceptions and air attacks. */
     ConditionalRangedAttack("when making a ranged attack", UniqueTarget.Conditional,
         docDescription = "True while a unit that has a ranged strength attacks (a unit, a city, or an interception by an air unit). Not true for a city's own strike or while defending."),
+    ConditionalMeleeAttack("when making a melee attack", UniqueTarget.Conditional,
+        docDescription = "True while a unit without ranged strength attacks, not while defending."),
     /** VP 5.4.8 CvUnit::GetMaxAttackStrength / GetMaxRangedCombatStrength: `attackFullyHealedModifier` (UnitPromotions.AttackFullyHealedMod) when the defender has no damage. */
     ConditionalVsFullyHealed("vs fully healed units", UniqueTarget.Conditional,
         docDescription = "True while a unit attacks a unit that has all its hit points. Never true against a city or while defending."),
@@ -1750,6 +1755,8 @@ enum class UniqueType(
     OneTimeRemoveResourcesFromTile("Remove [resourceFilter] resources from this tile", UniqueTarget.Triggerable),
     OneTimeRemoveImprovementsFromTile("Remove [improvementFilter] improvements from this tile", UniqueTarget.Triggerable),
 
+    VpCombatClassesGainPromotion("Units of VP combat classes [comment] gain the [promotion] promotion", UniqueTarget.Global,
+        docDescription = "With traitCombatClassPromotionsLikeVp, grants this free promotion on creation to units whose verified VP combat class is in the comma-separated list."),
     UnitsGainPromotion("[mapUnitFilter] units gain the [promotion] promotion", UniqueTarget.Triggerable,
         docDescription = "Works only with promotions that are valid for the unit's type - or for promotions that do not specify any."),  // Not used in Vanilla
     FreeStatBuildings("Provides the cheapest [stat] building in your first [positiveAmount] cities for free", UniqueTarget.Triggerable),  // used in Policy

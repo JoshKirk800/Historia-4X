@@ -78,12 +78,11 @@ object PromotionHealingProjectors {
      * for all three equal columns, the Friendly Land form for the friendly one, and the Foreign Land form when neutral and enemy are equal
      * (`tools/rulegen/units.py`; unequal neutral and enemy is a generator problem), so only these three shapes are a counter. A
      * different condition, such as Enemy Land alone, is not a VP column and is not summed into a neighbour.
-     * VP adds the neutral extra on any city of another team, allied or not, while Historia's Foreign Land excludes an allied city; this
-     * is a live healing difference for a later fix, not part of the stored counter.
+     * The VP-specific territory filter also counts an allied city belonging to another civilization as neutral, unlike Foreign Land.
      */
     private fun territories(modifiers: List<String>): Set<Territory>? = when (modifiers) {
         emptyList<String>() -> Territory.values().toSet()
-        listOf("in [Foreign Land] tiles") -> setOf(Territory.NEUTRAL, Territory.ENEMY)
+        listOf("in [Foreign Land] tiles"), listOf("in [Neutral or enemy healing territory] tiles") -> setOf(Territory.NEUTRAL, Territory.ENEMY)
         listOf("in [Friendly Land] tiles") -> setOf(Territory.FRIENDLY)
         else -> null
     }

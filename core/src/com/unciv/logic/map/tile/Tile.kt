@@ -676,6 +676,9 @@ class Tile : IsPartOfGameInfoSerialization, TileInterface<Tile> {
             "Unowned" -> return getOwner() == null
             "your" -> return observingCiv != null && getOwner() == observingCiv
             "Foreign Land", "Foreign" -> return observingCiv != null && !isFriendlyTerritory(observingCiv)
+            // CvUnit::healRate uses neutral rather than friendly extras in another team's city (V:CvUnit.cpp:8009-8024).
+            "Neutral or enemy healing territory" -> return observingCiv != null &&
+                if (isCityCenter()) getOwner() != observingCiv else !isFriendlyTerritory(observingCiv)
             "Friendly Land", "Friendly" -> return observingCiv != null && isFriendlyTerritory(observingCiv)
             "Enemy Land", "Enemy" -> return observingCiv != null && isEnemyTerritory(observingCiv)
             "in cities following our religion" -> return observingCiv != null && isInCityFollowingReligionOf(observingCiv)

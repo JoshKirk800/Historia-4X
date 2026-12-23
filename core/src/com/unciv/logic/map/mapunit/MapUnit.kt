@@ -99,6 +99,8 @@ class MapUnit : IsPartOfGameInfoSerialization {
     /** The civID of the major that gave this unit to the city-state that owns it now (CvUnit::m_eGiftedByPlayer): it gets influence each turn for it with [com.unciv.models.ruleset.unique.UniqueType.CityStateInfluencePerGiftedUnit] */
     var giftedBy: String? = null
     var turnsFortified = 0
+    /** VP's end-turn fortified flag; null in saves made before it was tracked. */
+    var vpFortified: Boolean? = null
 
     // New - track only *how many have been used*, derive max from uniques, left = max - used
     var abilityToTimesUsed: HashMap<String, Int> = hashMapOf()
@@ -265,6 +267,7 @@ class MapUnit : IsPartOfGameInfoSerialization {
         toReturn.damageTakenThisTurn = damageTakenThisTurn
         toReturn.damageTakenLastTurn = damageTakenLastTurn
         toReturn.turnsFortified = turnsFortified
+        toReturn.vpFortified = vpFortified
         toReturn.promotions = promotions.clone(toReturn)
         toReturn.isTransported = isTransported
         toReturn.giftedBy = giftedBy
@@ -637,6 +640,8 @@ class MapUnit : IsPartOfGameInfoSerialization {
     fun getHealAmountForCurrentTile() = when {
         isEmbarked() -> 0 // embarked units can't heal
         health >= getMaxHealth() -> 0 // No need to heal if at max health
+        // CvUnit::ActualHealRate without movement: mountains, blockaded cities, ships away from friendly water and barbarians heal nothing
+        civ.gameInfo.ruleset.modOptions.constants.flatHealingLikeVp -> actualVpHealRate(getTile(), moved = false)
         hasUnique(UniqueType.HealOnlyByPillaging, checkCivInfoUniques = true) -> 0
         ResourceShortage.cannotHeal(this) -> 0 // CvUnit::canHeal: short of a resource the unit needs (resourceShortageLikeVp)
         else -> healingAmountForTile(getTile(), noTerrainDamage = true)
@@ -645,16 +650,19 @@ class MapUnit : IsPartOfGameInfoSerialization {
     /** VP CvUnit::ActualHealRate: movement excludes normal healing but not the accumulated promotion flat rate. */
     @Readonly
     fun actualVpHealRate(tile: Tile, moved: Boolean): Int {
-        if (isDestroyed || isEmbarkedAt(tile) || ResourceShortage.cannotHeal(this) ||
+        if (isDestroyed || (civ.isBarbarian && civ.gameInfo.ruleset.modOptions.constants.barbarianHealLikeVp) || (isEmbarkedAt(tile) && !(isTransported && tile == getTile())) ||
+            ResourceShortage.cannotHeal(this) || (tile.getBaseTerrain().isMountain && !tile.isCityCenter()) ||
+            (baseUnit.isWaterUnit && !tile.isFriendlyTerritory(civ) &&
+                !hasUnique(UniqueType.HealsOutsideFriendlyTerritory, checkCivInfoUniques = true)) ||
             hasUnique(UniqueType.HealOnlyByPillaging, checkCivInfoUniques = true) ||
             (tile.isCityCenter() && tile.getCity()?.isVpBlockaded() == true)) return 0
-        val normal = healingAmountForTile(tile, noTerrainDamage = true)
-        if (normal <= 0) return 0
         if (moved && !hasUnique(UniqueType.HealsEvenAfterAction)) {
             val flat = getMatchingUniques(UniqueType.FlatHealingVpPromotion).sumOf { it.params[0].toInt() }.coerceAtLeast(0)
             if (P6Counters.enabled && flat > 0) P6Counters.hit(P6Counters.HEAL_CHANGED_ELIGIBILITY)
             return flat
         }
+        val normal = healingAmountForTile(tile, noTerrainDamage = true)
+        if (normal <= 0) return 0
         var result = normal * if (hasUnique(UniqueType.HealingEffectsDoubled, checkCivInfoUniques = true)) 2 else 1
         var terrainDoubled = false
         var featureDoubled = false
@@ -681,7 +689,10 @@ class MapUnit : IsPartOfGameInfoSerialization {
             when {
                 tile.isCityCenter() -> if (city != null && city.isInResistance() && !city.isBeingRazed)
                     constants.enemyUnitHeal else constants.cityUnitHeal
-                tile.isWater && !(isFriendlyTerritory && (baseUnit.isWaterUnit || isTransported || cache.canMoveOnWater)) -> 0
+                // CvUnit::canHeal permits ships with HealOutsideFriendly in foreign water; healRate then uses its normal territory base.
+                tile.isWater && !(isFriendlyTerritory && (baseUnit.isWaterUnit || isTransported || cache.canMoveOnWater)) &&
+                    !(constants.flatHealingLikeVp && (cache.canMoveOnWater || (isTransported && tile == getTile()) ||
+                        (baseUnit.isWaterUnit && hasUnique(UniqueType.HealsOutsideFriendlyTerritory, checkCivInfoUniques = true)))) -> 0
                 isFriendlyTerritory && city?.isBeingRazed == true -> constants.cityUnitHeal
                 isFriendlyTerritory && city?.isInResistance() == true -> constants.enemyUnitHeal
                 isFriendlyTerritory -> constants.friendlyUnitHeal
@@ -703,7 +714,8 @@ class MapUnit : IsPartOfGameInfoSerialization {
         @Suppress("KotlinConstantConditions") // Warning is right, but `return healing` reads nicer than `return 0`
         if (!mayHeal) return healing
 
-        healing += getMatchingUniques(UniqueType.Heal, checkCivInfoUniques = true).sumOf { it.params[0].toInt() }
+        healing += getMatchingUniques(UniqueType.Heal, GameContext(civInfo = civ, unit = this, tile = tile),
+            checkCivInfoUniques = true).sumOf { it.params[0].toInt() }
         if (constants.flatHealingLikeVp) {
             val flat = getMatchingUniques(UniqueType.FlatHealingVpPromotion).sumOf { it.params[0].toInt() }
             healing += flat
@@ -1157,6 +1169,7 @@ class MapUnit : IsPartOfGameInfoSerialization {
 
     /** Can accept a negative number to gain movement points */
     fun useMovementPoints(amount: Float) {
+        if (amount > 0 && vpFortified != null) vpFortified = false
         turnsFortified = 0
         currentMovement -= amount
         if (currentMovement < 0) currentMovement = 0f
@@ -1331,6 +1344,7 @@ class MapUnit : IsPartOfGameInfoSerialization {
     }
 
     fun moveThroughTile(tile: Tile) {
+        if (vpFortified != null && hasTile() && currentTile != tile) vpFortified = false
         // addPromotion requires currentTile to be valid because it accesses ruleset through it.
         // getAncientRuinBonus, if it places a new unit, does too
         currentTile = tile

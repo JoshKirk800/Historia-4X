@@ -125,7 +125,7 @@ class PromotionCombatClassificationTests {
     fun `an unknown strength shape makes every strength field unprojectable but no other field`() {
         val game = newGame()
         val unit = game.addUnit("Warrior", game.addCiv(), game.getTile(0, 0))
-        val promotion = game.createUnitPromotion("[+5]% Strength <vs [Wounded] units>", "Heals [6] damage if it kills a unit")
+        val promotion = game.createUnitPromotion("[+5]% Strength <when stacked with a [Great General] unit>", "Heals [6] damage if it kills a unit")
         for (field in listOf("combatPercent", "attackMod", "defenseMod", "rangedAttackModifier", "attackAboveHealth",
             "attackBelowHealth", "attackWounded", "cityAttack", "openAttack", "roughDefense", "outsideFriendlyLands")) {
             val text = reason(candidate(game, unit, field, promotion))
@@ -134,6 +134,30 @@ class PromotionCombatClassificationTests {
         }
         assertEquals(6, value(candidate(game, unit, "hpHealedIfDefeatEnemy", promotion)))
         assertEquals(0, value(candidate(game, unit, "flankAttack", promotion)))
+    }
+
+    @Test
+    fun `bare wounded and city promotions project as attack-only with VP strength enabled`() {
+        val game = newGame()
+        val unit = game.addUnit("Warrior", game.addCiv(), game.getTile(0, 0))
+        val wounded = game.createUnitPromotion("[+33]% Strength <vs [Wounded] units>")
+        val city = game.createUnitPromotion("[+50]% Strength <vs cities>")
+        val constants = game.ruleset.modOptions.constants
+        val old = constants.promotionStrengthColumnsLikeVp
+        try {
+            constants.promotionStrengthColumnsLikeVp = false
+            assertTrue(candidate(game, unit, "attackWounded", wounded) is PromotionProjection.Unprojectable)
+            assertTrue(candidate(game, unit, "cityAttack", city) is PromotionProjection.Unprojectable)
+            assertTrue(projector("attackWounded").candidateCoverage(wounded) is PromotionProjection.Value)
+            constants.promotionStrengthColumnsLikeVp = true
+            assertEquals(33, value(candidate(game, unit, "attackWounded", wounded)))
+            assertEquals(0, value(candidate(game, unit, "defenseMod", wounded)))
+            assertEquals(50, value(candidate(game, unit, "cityAttack", city)))
+            unit.promotions.addPromotion(wounded.name, isFree = true)
+            assertEquals(33, value(projector("ownAttackWounded").own(unit)))
+        } finally {
+            constants.promotionStrengthColumnsLikeVp = old
+        }
     }
 
     @Test
@@ -159,7 +183,7 @@ class PromotionCombatClassificationTests {
         assertTrue(reason(candidate(game, unit, "openAttack", open)).contains("see-through"))
         assertEquals(0, value(candidate(game, unit, "attackMod", open)))
         assertEquals(0, value(candidate(game, unit, "combatPercent", open)))
-        assertTrue(projector("openAttack").candidateCoverage(open) is PromotionProjection.Unprojectable)
+        assertTrue(projector("openAttack").candidateCoverage(open) is PromotionProjection.Value)
         val foreign = game.createUnitPromotion("[+10]% Strength <when fighting in [Foreign Land] tiles>")
         assertTrue(reason(candidate(game, unit, "outsideFriendlyLands", foreign)).contains("attacked tile"))
         val friendly = game.createUnitPromotion("[+10]% Strength <when fighting in [Friendly Land] tiles>")
@@ -290,16 +314,26 @@ class PromotionCombatClassificationTests {
     }
 
     @Test
-    fun `flank attack is unprojectable whenever the effect exists`() {
+    fun `flank attack projects its additive amount only with VP combat arithmetic`() {
         val game = newGame()
         val civ = game.addCiv()
         val unit = game.addUnit("Warrior", civ, game.getTile(0, 0))
         val promotion = game.createUnitPromotion("[+5]% to Flank Attack bonuses")
-        assertTrue(reason(candidate(game, unit, "flankAttack", promotion)).contains("multiplies the base bonus"))
-        assertTrue(projector("flankAttack").candidateCoverage(promotion) is PromotionProjection.Unprojectable)
-        civ.policies.adopt(game.createPolicy("[+5]% to Flank Attack bonuses"), true)
-        assertEquals(0, value(projector("ownFlankAttack").own(unit)))
-        unit.promotions.addPromotion(promotion.name, isFree = true)
-        assertTrue(projector("ownFlankAttack").own(unit) is PromotionProjection.Unprojectable)
+        val constants = game.ruleset.modOptions.constants
+        val old = constants.promotionStrengthColumnsLikeVp
+        try {
+            constants.promotionStrengthColumnsLikeVp = false
+            assertTrue(reason(candidate(game, unit, "flankAttack", promotion)).contains("promotionStrengthColumnsLikeVp"))
+            assertTrue(projector("flankAttack").candidateCoverage(promotion) is PromotionProjection.Value)
+            civ.policies.adopt(game.createPolicy("[+5]% to Flank Attack bonuses"), true)
+            assertEquals(0, value(projector("ownFlankAttack").own(unit)))
+            unit.promotions.addPromotion(promotion.name, isFree = true)
+            assertTrue(projector("ownFlankAttack").own(unit) is PromotionProjection.Unprojectable)
+            constants.promotionStrengthColumnsLikeVp = true
+            assertEquals(5, value(candidate(game, unit, "flankAttack", promotion)))
+            assertEquals(5, value(projector("ownFlankAttack").own(unit)))
+        } finally {
+            constants.promotionStrengthColumnsLikeVp = old
+        }
     }
 }

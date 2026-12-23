@@ -7,6 +7,7 @@ import com.unciv.logic.map.mapunit.VpPlague
 import com.unciv.logic.map.tile.Tile
 import com.unciv.models.Counter
 import com.unciv.models.ruleset.GlobalUniques
+import com.unciv.models.ruleset.unique.Conditionals
 import com.unciv.models.ruleset.unique.GameContext
 import com.unciv.models.ruleset.unique.Unique
 import com.unciv.models.ruleset.unique.UniqueTarget
@@ -155,14 +156,91 @@ object BattleDamage {
         return conditionalState
     }
 
+    /** CvPlot::seeThroughLevel and CvPlot::updateImpassable (V:CvPlot.cpp:1586-1613, 14756-14765).
+     * Null means this ruleset's terrain cannot be represented as a single known VP terrain and feature. */
+    @Readonly
+    private fun vpRoughGround(tile: Tile): Boolean? {
+        val base = tile.getBaseTerrain()
+        var level = base.vpSeeThrough?.value ?: return null
+        var featurePresent = false
+        for (terrain in tile.allTerrains) {
+            if (terrain === base || terrain.isHill) continue
+            if (featurePresent) return null
+            level += terrain.vpSeeThrough?.value ?: return null
+            featurePresent = true
+        }
+        level += when {
+            base.isMountain && !featurePresent -> 3
+            tile.isHill() -> 1
+            tile.isWater -> 1
+            else -> 0
+        }
+        if (!tile.isWater) level++
+        return level > 2
+    }
+
     @Readonly
     private fun getUnitUniqueModifiers(combatant: MapUnitCombatant, enemy: ICombatant, conditionalState: GameContext,
                                        tileToAttackFrom: Tile): Counter<String> {
         val civInfo = combatant.getCivInfo()
         val modifiers = Counter<String>()
 
+        val constants = civInfo.gameInfo.ruleset.modOptions.constants
+        val groundVp = constants.promotionTerrainCombatLikeVp
+        val landsVp = constants.promotionTerritoryCombatLikeVp
+        fun overridden(unique: Unique): Boolean {
+            if (unique.sourceObjectType != UniqueTarget.Promotion || unique.modifiers.size !in 1..2) return false
+            val fighting = unique.modifiers.singleOrNull { it.type == UniqueType.ConditionalFightingInTiles } ?: return false
+            if (unique.modifiers.any { it !== fighting && it.type != UniqueType.ConditionalAttacking && it.type != UniqueType.ConditionalDefending })
+                return false
+            return when (fighting.params.singleOrNull()) {
+                "Open terrain", "Rough terrain" -> groundVp
+                "Friendly Land", "Foreign Land" -> landsVp
+                else -> false
+            }
+        }
+        fun addStrength(unique: Unique) {
+            // VP's AttackWoundedMod is attack-only: CvUnit::GetMaxAttackStrength (V:CvUnit.cpp:16764-16771) and
+            // CvUnit::GetMaxRangedCombatStrength (V:CvUnit.cpp:17455-17461). CityAttack is also attack-only
+            // in CvUnit::GetMaxAttackStrength (V:CvUnit.cpp:16643-16649) and CvUnit::GetMaxRangedCombatStrength (V:CvUnit.cpp:17547-17556).
+            val condition = unique.modifiers.singleOrNull()
+            val attackOnlyPromotion = unique.sourceObjectType == UniqueTarget.Promotion &&
+                (condition?.type == UniqueType.ConditionalVsCity ||
+                    condition?.type == UniqueType.ConditionalVsUnits && condition.params.singleOrNull() == "Wounded")
+            if (!(civInfo.gameInfo.ruleset.modOptions.constants.promotionStrengthColumnsLikeVp &&
+                    conditionalState.combatAction == CombatAction.Defend && attackOnlyPromotion))
+                modifiers.add(getModifierStringFromUnique(unique), unique.params[0].toInt())
+        }
         combatant.unit.forEachMatchingUnique(UniqueType.Strength, conditionalState, checkCivInfoUniques = true) { unique ->
-            modifiers.add(getModifierStringFromUnique(unique), unique.params[0].toInt())
+            if (!overridden(unique)) addStrength(unique)
+        }
+        if (groundVp || landsVp) combatant.unit.forEachMatchingUnique(
+            UniqueType.Strength, GameContext.IgnoreConditionals, checkCivInfoUniques = true
+        ) { unique ->
+            if (!overridden(unique)) return@forEachMatchingUnique
+            val attackOnly = unique.modifiers.any { it.type == UniqueType.ConditionalAttacking }
+            for (condition in unique.modifiers) {
+                val filter = condition.params.singleOrNull()
+                val matches = when {
+                    condition.type == UniqueType.ConditionalFightingInTiles && (filter == "Open terrain" || filter == "Rough terrain") -> {
+                        if (conditionalState.combatAction == CombatAction.Attack && enemy.isCity()) false
+                        else vpRoughGround(conditionalState.attackedTile!!)?.let { it == (filter == "Rough terrain") }
+                            ?: Conditionals.conditionalApplies(unique, condition, conditionalState)
+                    }
+                    condition.type == UniqueType.ConditionalFightingInTiles && (filter == "Friendly Land" || filter == "Foreign Land") -> {
+                        // Melee general bonuses use the battle plot; ranged and friendly attack-only bonuses use the source plot.
+                        // CvUnit::GetGenericMeleeStrengthModifier, GetMaxAttackStrength, GetMaxRangedCombatStrength:
+                        // V:CvUnit.cpp:16414-16417, 16729-16730, 17287-17292, 17311-17314.
+                        val source = combatant.isRanged() || filter == "Friendly Land" && attackOnly
+                        val plot = if (source && conditionalState.combatAction == CombatAction.Attack) tileToAttackFrom
+                            else conditionalState.attackedTile!!
+                        ReligiousCombat.isFriendlyTerritory(plot, civInfo) == (filter == "Friendly Land")
+                    }
+                    else -> Conditionals.conditionalApplies(unique, condition, conditionalState)
+                }
+                if (!matches) return@forEachMatchingUnique
+            }
+            addStrength(unique)
         }
 
         // e.g., Mehal Sefari https://civilization.fandom.com/wiki/Mehal_Sefari_(Civ5)
@@ -310,7 +388,7 @@ object BattleDamage {
             // CvUnit::GetMaxRangedCombatStrength: a ranged attack with RangedFlankAttack gets the flanking bonus too (V:CvUnit.cpp:17208)
             val rangedFlank = strengthColumns && !quickAndDirty && attacker.isRanged() && VpPromotionColumns.rangedFlankAttack(attacker.unit)
             if ((attacker.isMelee() || rangedFlank) && defender is MapUnitCombatant && !ignoreFlanking) {
-                val flanking = getFlankingBonus(attacker, defender, CombatAction.Attack)
+                val flanking = getFlankingBonus(attacker, defender, CombatAction.Attack, unitTile = tileToAttackFrom)
                 if (flanking != 0) modifiers["Flanking"] = flanking
             }
 
@@ -393,16 +471,15 @@ object BattleDamage {
 
 
             // CvUnit::fortifyModifier: a unit with ranged support fire (the Impi) gets no bonus for being fortified
-            if ((defender.unit.isFortified() || defender.unit.isGuarding())
-                && !(defender.unit.civ.gameInfo.ruleset.modOptions.constants.rangedSupportFireUnitsGetNoFortification
-                    && defender.unit.hasUnique(UniqueType.ExtraRangedAttack)))
-            {
-                var fortification = BattleConstants.FORTIFICATION_BONUS * defender.unit.getFortificationTurns()
-                // CvUnit::fortifyModifier adds FortifiedModifier to the bonus of a fortified unit (V:CvUnit.cpp:18009) - to a unit that has built up fortification here
-                if (VpPromotionColumns.isFortified(defender.unit)) {
-                    val extra = VpPromotionColumns.fortifiedModifier(defender.unit)
-                    if (extra != 0) fortification = max(0, fortification + extra)
-                }
+            val vpFortification = defender.unit.civ.gameInfo.ruleset.modOptions.constants.promotionStrengthColumnsLikeVp
+            val fortified = if (vpFortification) VpPromotionColumns.isFortified(defender.unit)
+                else defender.unit.isFortified() || defender.unit.isGuarding()
+            if (fortified && !(defender.unit.civ.gameInfo.ruleset.modOptions.constants.rangedSupportFireUnitsGetNoFortification
+                    && defender.unit.hasUnique(UniqueType.ExtraRangedAttack))) {
+                // CvUnit::fortifyModifier: VP uses one fixed 20% bonus, not an accumulating per-turn bonus.
+                val fortification = if (vpFortification)
+                    max(0, BattleConstants.FORTIFICATION_BONUS + VpPromotionColumns.fortifiedModifier(defender.unit))
+                else BattleConstants.FORTIFICATION_BONUS * defender.unit.getFortificationTurns()
                 modifiers["Fortification"] = fortification
             }
         }
@@ -412,31 +489,41 @@ object BattleDamage {
 
     /**
      *  CvUnit::GetGenericMaxStrengthModifier, "Flanking": BONUS_PER_ADJACENT_FRIEND for each combat unit next to the [opponent] that is at war
-     *  with it, is on the same domain, is not embarked and is not the [unit] itself (CvUnit::GetNumEnemyUnitsAdjacent) - ranged units and units
-     *  of allies count too, and the defender gets the bonus as well - times the unit's FlankAttackBonus. Zero against a city.
+     *  with it, is on the same domain, is not embarked and is not the [unit] itself (CvPlot::GetNumEnemyUnitsAdjacent) - ranged units and units
+     *  of allies count too, and the defender gets the bonus as well. With promotionStrengthColumnsLikeVp, opposing flank power is subtracted
+     *  for melee, and the unit's modifier is added to the bonus per unit (CvPlot::GetEffectiveFlankingBonus, V:CvPlot.cpp:3869-3884). Zero against a city.
      *  @param opponentTile where the opponent stands
      */
     @Readonly
-    private fun getFlankingBonus(unit: MapUnitCombatant, opponent: MapUnitCombatant, action: CombatAction, opponentTile: Tile = opponent.getTile()): Int {
-        val opponentCiv = opponent.getCivInfo()
-        val domain = opponent.unit.type.getMovementType()
-        // CvPlot::GetNumEnemyUnitsAdjacent with bConsiderFlanking: each unit adds CvUnit::GetFlankPower, 1 plus its `extra flanking power` (flankPowerLikeVp)
-        val flankPower = unit.unit.civ.gameInfo.ruleset.modOptions.constants.flankPowerLikeVp
-        val friends = opponentTile.neighbors.sumOf { neighbor ->
-            neighbor.getUnits().sumOf {
-                if (it != unit.unit && it.isMilitary() && !it.isEmbarked() && it.civ.isAtWarWith(opponentCiv) && it.type.getMovementType() == domain)
-                    (if (flankPower) 1 + it.cache.extraFlankPower else 1)
-                else 0
+    private fun getFlankingBonus(
+        unit: MapUnitCombatant, opponent: MapUnitCombatant, action: CombatAction,
+        opponentTile: Tile = opponent.getTile(), unitTile: Tile = unit.getTile(),
+    ): Int {
+        val constants = unit.unit.civ.gameInfo.ruleset.modOptions.constants
+        // CvPlot::GetNumEnemyUnitsAdjacent counts each eligible unit's flank power (V:CvPlot.cpp:15862-15909).
+        fun adjacent(center: Tile, target: MapUnitCombatant, excluded: MapUnitCombatant): Int =
+            center.neighbors.sumOf { neighbor ->
+                neighbor.getUnits().sumOf {
+                    if (it != excluded.unit && it.isMilitary() && !it.isEmbarked() && it.civ.isAtWarWith(target.getCivInfo()) &&
+                        it.type.getMovementType() == target.unit.type.getMovementType())
+                        if (constants.flankPowerLikeVp) 1 + it.cache.extraFlankPower else 1
+                    else 0
+                }
             }
-        }
+        val friends = adjacent(opponentTile, opponent, unit)
         if (friends <= 0) return 0
+        val vp = constants.promotionStrengthColumnsLikeVp
+        // CvPlot::GetEffectiveFlankingBonusAtRange does not subtract enemies around the ranged attacker (V:CvPlot.cpp:3886-3897).
+        val netFriends = if (vp && !(action == CombatAction.Attack && unit.isRanged()))
+            (friends - adjacent(unitTile, unit, opponent)).coerceAtLeast(0) else friends
+        if (netFriends == 0) return 0
         var flankingBonus = BattleConstants.BASE_FLANKING_BONUS
-        // e.g., Discipline policy - https://civilization.fandom.com/wiki/Discipline_(Civ5)
         unit.unit.forEachMatchingUnique(UniqueType.FlankAttackBonus, checkCivInfoUniques = true,
                 gameContext = getGameContext(action, unit, opponent)) { unique ->
-            flankingBonus *= unique.params[0].toPercent()
+            if (vp) flankingBonus += unique.params[0].toInt()
+            else flankingBonus *= unique.params[0].toPercent()
         }
-        return (flankingBonus * friends).toInt()
+        return (flankingBonus * netFriends).toInt()
     }
 
     /** The sum of the modifiers as a factor; a unit never drops below 10% of its strength (CvUnit::GetMaxAttackStrength: "can't drop below 10%") */

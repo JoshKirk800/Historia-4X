@@ -48,12 +48,9 @@ object VpPromotionColumns {
     @Readonly
     fun rangedFlankAttack(unit: MapUnit): Boolean = enabled(unit.civ) && unit.hasUnique(UniqueType.RangedFlankAttack)
 
-    /**
-     * CvUnit::IsFortified as Historia has it: the unit has fortified or guards and has built up fortification, which is when its Fortification
-     * bonus is above zero. Historia counts fortification turns where VP has a flag, so a unit that has just begun to fortify is not fortified here.
-     */
+    /** CvUnit::IsFortified: the end-turn flag, with the old action-based state as a fallback for pre-migration saves. */
     @Readonly
-    fun isFortified(unit: MapUnit): Boolean = unit.getFortificationTurns() > 0
+    fun isFortified(unit: MapUnit): Boolean = unit.vpFortified ?: (unit.getFortificationTurns() > 0)
 
     /** CvPlot::IsFriendlyUnitAdjacent with bCombatUnit (V:CvPlot.cpp:15989-16017): a military unit of the civilization on a tile next to [tile]. */
     @Readonly

@@ -87,6 +87,12 @@ class ModConstants {
      *  (NoAdjacentUnitMod, V:CvUnit.cpp:16358-16362, 17106-17110), `[relativeAmount]% Strength per allied City-State` (CombatModPerCSAlliance, V:CvUnit.cpp:16321-16323, 17172-17174)
      *  and `Ranged attacks get the flanking bonus` (RangedFlankAttack, V:CvUnit.cpp:17208). false: none of these uniques is read. */
     var promotionStrengthColumnsLikeVp = false
+
+    /** Use VP's see-through-based open/rough plot flags for promotion combat effects, including its city attack exclusion. */
+    var promotionTerrainCombatLikeVp = false
+
+    /** Apply promotion friendly and outside-friendly land modifiers on VP's melee and ranged combat plots. */
+    var promotionTerritoryCombatLikeVp = false
     /** VP 5.4.8 BALANCE_MAX_CS_ALLY_STRENGTH (V:CvGlobals.cpp:1627, the pinned Defines row, 5): the most City-State allies that count for the allied City-State strength of a unit.
      *  Read with [promotionStrengthColumnsLikeVp]. */
     var cityStateAllyStrengthCap = 5
@@ -251,6 +257,10 @@ class ModConstants {
     var unitHealingLikeVp = false
     /** VP CvUnit::ActualHealRate and healRate: promotion flat healing survives movement when otherwise eligible. */
     var flatHealingLikeVp = false
+    /** VP CvUnit::canHeal/ActualHealRate/doHeal for barbarians: they heal only through the doHeal branch (stationary combat land units on native land in unowned or barbarian
+     *  territory, 10 plus the neutral extras) and never through ActualHealRate. Needs [flatHealingLikeVp]. Off: barbarian units heal like those of any civilization,
+     *  restricted only by the ruleset's own [com.unciv.models.ruleset.unique.UniqueType.HealOnlyByPillaging]. */
+    var barbarianHealLikeVp = false
     /** VP 5.4.8 CvUnit::healRate with MOD_BALANCE_VP: beliefs heal on own tiles for a civilization with a capital: those of the state religion
      *  (CvPlayerReligions::UpdateStateReligion, [com.unciv.logic.civilization.managers.ReligionManager.getStateReligion]) that CvReligionBeliefs::IsBeliefValid
      *  accepts, the pantheon belief of the second religion of the capital, and the civilization's own pantheon belief that it keeps for good

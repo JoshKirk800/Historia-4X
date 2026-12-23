@@ -48,6 +48,8 @@ class FreePromotionContentTests {
         "Rocket Artillery" to listOf("Cover I", "Indirect Fire"), "Artillery" to listOf("Cover I", "Indirect Fire"), "Cannon" to listOf("Cover I"), "Trebuchet" to listOf("Cover I"),
         "Catapult" to listOf("Cover I"), "Cataphract" to listOf("Cover I"), "Field Gun" to listOf("Cover I", "Indirect Fire"), "Licorne" to listOf("Cover I", "Indirect Fire"),
         "Battleship" to listOf("Indirect Fire"), "Dreadnought" to listOf("Indirect Fire"), "Atlatlist" to listOf("Indirect Fire"),
+        "Siege Tower" to listOf("Medic I", "Medic II"), "Khan" to listOf("Medic I", "Medic II"),
+        "Janissary" to listOf("[Janissary] ability", "March"),
         "Battering Ram" to listOf("Cover I", "Besiege"), "Chu-Ko-Nu" to listOf("Logistics"),
         "Winged Hussar" to listOf("Formation I"), "Great Galleass" to listOf("Bombardment I"), "XCOM Squad" to listOf("Amphibious"),
         "Ship of the Line" to listOf("Splash I", "Splash II"),
@@ -91,11 +93,7 @@ class FreePromotionContentTests {
         for (unit in ruleset.units.values) {
             for (promotion in unit.promotions) {
                 val effects = ruleset.unitPromotions[promotion]?.uniques ?: continue
-                val repeated = effects.filter { it in unit.uniques }
-                if (unit.name == "Siege Tower" && promotion == "Medic I") {
-                    // Medic II's flat effects remain until its territory-healing rule is complete.
-                    assertEquals(setOf("Units on this tile heal [5] HP when healing", "All adjacent units heal [+5] HP when healing"), repeated.toSet())
-                } else assertEquals("${unit.name} writes the effects of $promotion again", emptyList<String>(), repeated)
+                assertEquals("${unit.name} writes the effects of $promotion again", emptyList<String>(), effects.filter { it in unit.uniques })
             }
         }
     }
@@ -156,7 +154,7 @@ class FreePromotionContentTests {
         assertTrue("Besiege" in ram.promotions.promotions)
         assertFalse("an unrelated unit's lost Besiege is not restored", "Besiege" in unrelated.promotions.promotions)
         assertEquals(1, times(artillery, "[-10]% Strength <when making a ranged attack>"))
-        assertEquals(2, times(tower, "Units on this tile heal [5] HP when healing"))
+        assertEquals(1, times(tower, "Units on this tile heal [5] HP when healing"))
 
         artillery.promotions.removePromotion("Indirect Fire")
         with(BackwardCompatibility) { world.gameInfo.migrateCompletedPromotions() }
@@ -307,12 +305,53 @@ class FreePromotionContentTests {
     }
 
     @Test
-    fun `supply adds five healing in neutral waters`() {
+    fun `supply lets ships heal in neutral waters at the neutral rate plus five`() {
         val (world, civ) = world(water = true)
         val ship = world.addUnit("Trireme", civ, world.getTile(0, 0))
-        val before = ship.healingAmountForTile(ship.getTile(), noTerrainDamage = true)
+        assertEquals(0, ship.healingAmountForTile(ship.getTile(), noTerrainDamage = true))
         ship.promotions.addPromotion("Supply", isFree = true)
-        assertEquals(before + 5, ship.healingAmountForTile(ship.getTile(), noTerrainDamage = true))
+        assertEquals(15, ship.healingAmountForTile(ship.getTile(), noTerrainDamage = true))
+    }
+
+    @Test
+    fun `Medic II treats allied city as neutral but allied land as friendly`() {
+        val (world, civ) = world()
+        val cityState = world.addCiv(cityStateType = "Cultured")
+        val ownCity = world.addCity(civ, world.getTile(-2, 0))
+        val alliedCity = world.addCity(cityState, world.getTile(2, 0))
+        civ.diplomacyFunctions.makeCivilizationsMeet(cityState)
+        cityState.getDiplomacyManager(civ)!!.setInfluence(70f)
+        val patient = world.addUnit("Warrior", civ, world.getTile(0, 0))
+        val alliedLand = world.getTile(1, 0)
+        assertTrue(alliedCity.getCenterTile().isFriendlyTerritory(civ))
+        assertTrue(alliedLand.isFriendlyTerritory(civ))
+        val targets = listOf(ownCity.getCenterTile(), alliedCity.getCenterTile(), alliedLand, world.getTile(0, -2))
+        val before = targets.map { patient.healingAmountForTile(it, noTerrainDamage = true) }
+        patient.promotions.addPromotion("Medic II", isFree = true)
+        val after = targets.map { patient.healingAmountForTile(it, noTerrainDamage = true) }
+        // +5 same-tile on all tiles; neutral/enemy extra +5 on the allied city and unowned land.
+        assertEquals(listOf(5, 10, 5, 10), after.zip(before) { a, b -> a - b })
+    }
+
+    @Test
+    fun `old medic carriers migrate independently once without reviving unrelated lost promotions`() {
+        val (world, civ) = world()
+        val tower = created(world, civ, "Siege Tower")
+        val khan = created(world, civ, "Khan")
+        val other = world.addUnit("Warrior", civ, world.getTile(2, 0))
+        tower.promotions.promotions.remove("Medic II")
+        khan.promotions.promotions.removeAll(listOf("Medic I", "Medic II"))
+        world.gameInfo.completedPromotionsMigrated = true
+        world.gameInfo.medicCarriersMigrated = false
+        with(BackwardCompatibility) { world.gameInfo.migrateMedicCarriers() }
+        assertEquals(setOf("Medic I", "Medic II"), tower.promotions.promotions)
+        assertEquals(setOf("Medic I", "Medic II"), khan.promotions.promotions)
+        assertFalse("Medic II" in other.promotions.promotions)
+        assertTrue(world.gameInfo.medicCarriersMigrated)
+        assertTrue(world.gameInfo.clone().medicCarriersMigrated)
+        tower.promotions.promotions.remove("Medic II")
+        with(BackwardCompatibility) { world.gameInfo.migrateMedicCarriers() }
+        assertFalse("Medic II" in tower.promotions.promotions)
     }
 
     @Test
@@ -324,7 +363,141 @@ class FreePromotionContentTests {
         val tower = created(world, civ, "Siege Tower")
         assertTrue("Medic I" in tower.promotions.promotions)
         assertEquals(before + 10, patient.healingAmountForTile(tile, noTerrainDamage = true))
-        assertFalse("Medic II remains flat until its territory rule is complete", "Medic II" in tower.promotions.promotions)
+        assertTrue("Medic II" in tower.promotions.promotions)
+    }
+
+    @Test
+    fun `flat healing promotions heal after action and survivalism enables free pillaging`() {
+        val (world, civ) = world()
+        val constants = world.ruleset.modOptions.constants
+        val oldFlat = constants.flatHealingLikeVp
+        try {
+            constants.flatHealingLikeVp = true
+            for (promotion in listOf("March", "Survivalism III", "Air Repair")) {
+                val unit = world.addUnit("Warrior", civ, world.getTile(0, 0))
+                val tile = unit.getTile()
+                val stationary = unit.actualVpHealRate(tile, moved = false)
+                assertEquals(promotion, 0, unit.actualVpHealRate(tile, moved = true))
+                unit.promotions.addPromotion(promotion, isFree = true)
+                assertEquals(promotion, 10, unit.actualVpHealRate(tile, moved = true))
+                assertEquals(promotion, stationary + 10, unit.actualVpHealRate(tile, moved = false))
+                assertEquals(promotion, promotion == "Survivalism III", unit.hasUnique(UniqueType.NoMovementToPillage))
+                unit.destroy()
+            }
+        } finally {
+            constants.flatHealingLikeVp = oldFlat
+        }
+    }
+
+    @Test
+    fun `Volley improves city and fortified attacks but not unfortified attacks`() {
+        val (world, civ) = world()
+        val constants = world.ruleset.modOptions.constants
+        val oldStrength = constants.promotionStrengthColumnsLikeVp
+        try {
+            constants.promotionStrengthColumnsLikeVp = true
+            val enemy = world.addCiv()
+            val cannon = world.addUnit("Cannon", civ, world.getTile(0, 0))
+            val target = world.addUnit("Warrior", enemy, world.getTile(1, 0))
+            val city = world.addCity(enemy, world.getTile(2, 0))
+            fun againstUnit() = BattleDamage.getAttackModifiers(MapUnitCombatant(cannon), MapUnitCombatant(target), cannon.getTile()).values.sum()
+            fun againstCity() = BattleDamage.getAttackModifiers(MapUnitCombatant(cannon), CityCombatant(city), cannon.getTile()).values.sum()
+            target.vpFortified = false
+            val plain = againstUnit()
+            target.vpFortified = true
+            val fortified = againstUnit()
+            val cityBefore = againstCity()
+            cannon.promotions.addPromotion("Volley", isFree = true)
+            assertEquals(fortified + 50, againstUnit())
+            assertEquals(cityBefore + 50, againstCity())
+            target.vpFortified = false
+            assertEquals(plain, againstUnit())
+        } finally {
+            constants.promotionStrengthColumnsLikeVp = oldStrength
+        }
+    }
+
+    @Test
+    fun `old Janissaries gain March once without granting it to other units`() {
+        val (world, civ) = world()
+        val janissary = created(world, civ, "Janissary")
+        val other = world.addUnit("Warrior", civ, world.getTile(2, 0))
+        janissary.promotions.promotions.remove("March")
+        world.gameInfo.janissaryMarchMigrated = false
+        with(BackwardCompatibility) { world.gameInfo.migrateJanissaryMarch() }
+        assertTrue("March" in janissary.promotions.promotions)
+        assertFalse("March" in other.promotions.promotions)
+        assertTrue(world.gameInfo.clone().janissaryMarchMigrated)
+        janissary.promotions.promotions.remove("March")
+        with(BackwardCompatibility) { world.gameInfo.migrateJanissaryMarch() }
+        assertFalse("March" in janissary.promotions.promotions)
+    }
+
+    @Test
+    fun `air targeting ranks are available to bombers but not fighters`() {
+        val (world, civ) = world()
+        world.addCity(civ, world.getTile(0, 0))
+        val bomber = world.addUnit("Bomber", civ, world.getTile(0, 0))
+        val fighter = world.addUnit("Fighter", civ, world.getTile(0, 0))
+        for (rank in listOf("I", "II", "III")) {
+            val name = "Air Targeting $rank"
+            assertTrue("$name is offered to bombers", bomber.promotions.getAvailablePromotions().any { it.name == name })
+            assertFalse("$name is not offered to fighters", fighter.promotions.getAvailablePromotions().any { it.name == name })
+            bomber.promotions.addPromotion(name, isFree = true)
+            fighter.promotions.addPromotion(name, isFree = true)
+        }
+    }
+
+    @Test
+    fun `Air Repair is offered to fighters only and Repair to no unit`() {
+        val (world, civ) = world()
+        world.addCity(civ, world.getTile(0, 0))
+        val bomber = world.addUnit("Bomber", civ, world.getTile(0, 0))
+        val fighter = world.addUnit("Fighter", civ, world.getTile(0, 0))
+        val tank = world.addUnit("Tank", civ, world.getTile(1, 0))
+        for (unit in listOf(bomber, fighter)) for (name in listOf("Ace Pilot III", "Dogfighting III"))
+            unit.promotions.addPromotion(name, isFree = true)
+        for (name in listOf("Shock III", "Drill III")) tank.promotions.addPromotion(name, isFree = true)
+        assertTrue(fighter.promotions.getAvailablePromotions().any { it.name == "Air Repair" })
+        assertFalse(bomber.promotions.getAvailablePromotions().any { it.name == "Air Repair" })
+        assertFalse(tank.promotions.getAvailablePromotions().any { it.name == "Repair" })
+        assertTrue(world.ruleset.unitPromotions.getValue("Repair").unitTypes.isEmpty())
+    }
+
+    @Test
+    fun `Survivalism heals in neutral and enemy territory but not in friendly cities`() {
+        val (world, civ) = world()
+        val cityState = world.addCiv(cityStateType = "Cultured")
+        val own = world.addCity(civ, world.getTile(-2, 0))
+        val allied = world.addCity(cityState, world.getTile(2, 0))
+        civ.diplomacyFunctions.makeCivilizationsMeet(cityState)
+        cityState.getDiplomacyManager(civ)!!.setInfluence(70f)
+        val scout = world.addUnit("Scout", civ, world.getTile(0, 0))
+        // own city, allied city (neutral for the heal), allied land (friendly), unowned land
+        val targets = listOf(own.getCenterTile(), allied.getCenterTile(), world.getTile(1, 0), world.getTile(0, -2))
+        val before = targets.map { scout.healingAmountForTile(it, noTerrainDamage = true) }
+        scout.promotions.addPromotion("Survivalism I", isFree = true)
+        assertEquals(listOf(0, 5, 0, 5), targets.mapIndexed { i, tile -> scout.healingAmountForTile(tile, noTerrainDamage = true) - before[i] })
+        scout.promotions.addPromotion("Survivalism II", isFree = true)
+        assertEquals(listOf(0, 10, 0, 10), targets.mapIndexed { i, tile -> scout.healingAmountForTile(tile, noTerrainDamage = true) - before[i] })
+    }
+
+    @Test
+    fun `bomber targeting ranks add attack strength against land and water units not cities`() {
+        val (world, civ) = world()
+        val enemy = world.addCiv()
+        world.addCity(civ, world.getTile(-3, 0))
+        val bomber = world.addUnit("Bomber", civ, world.getTile(-3, 0))
+        val land = world.addUnit("Warrior", enemy, world.getTile(1, 0))
+        val waterTile = world.setTileTerrain(world.getTile(-1, 0).position, "Coast")
+        val sea = world.addUnit("Trireme", enemy, waterTile)
+        val city = world.addCity(enemy, world.getTile(2, 0))
+        val attacker = MapUnitCombatant(bomber)
+        fun bonus(target: com.unciv.logic.battle.ICombatant) = BattleDamage.getAttackModifiers(attacker, target, bomber.getTile()).values.sum()
+        val targets = listOf(MapUnitCombatant(land), MapUnitCombatant(sea), CityCombatant(city))
+        val before = targets.map(::bonus)
+        for (rank in listOf("I", "II", "III")) bomber.promotions.addPromotion("Air Targeting $rank", isFree = true)
+        assertEquals(listOf(55, 55, 0), targets.mapIndexed { i, target -> bonus(target) - before[i] })
     }
 
     @Test

@@ -212,6 +212,8 @@
         "friendlyUnitHeal": 15,
         "cityUnitHeal": 20,
         "unitHealingLikeVp": true,
+        // CvUnit::canHeal/healRate/ActualHealRate/doHeal (CvUnit.cpp:7702-8167): flat VP promotion healing, healing after moving, barbarian doHeal, mountains, ships and cargo
+        "flatHealingLikeVp": true,
         "stateReligionHealingLikeVp": true,
         // CvReligionBeliefs::IsBeliefValid, the Reformation branch (V:CvBeliefClasses.cpp:2229-2253): a Reformation belief works for the owner of the holy city of the religion and for
         // any civilization that has it as its state religion, and in a city only where that religion is the majority. Owner decision 2026-11-26 (a live change to 7 beliefs)

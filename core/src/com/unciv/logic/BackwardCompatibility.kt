@@ -379,6 +379,32 @@ object BackwardCompatibility {
         }
     }
 
+    /** Replace the former flat healing effects on existing Siege Towers and Khans once. */
+    fun GameInfo.migrateMedicCarriers() {
+        if (medicCarriersMigrated) return
+        medicCarriersMigrated = true
+        for (civ in civilizations) for (unit in civ.units.getCivUnits()) {
+            if (unit.baseUnit.name != "Siege Tower" && unit.baseUnit.name != "Khan") continue
+            var changed = false
+            for (name in unit.baseUnit.promotions) {
+                if ((name != "Medic I" && name != "Medic II") || name !in ruleset.unitPromotions) continue
+                changed = unit.promotions.promotions.add(name) || changed
+            }
+            if (changed) unit.updateUniques()
+        }
+    }
+
+    /** Give existing Janissaries their newly listed free March once, without restoring other lost promotions. */
+    fun GameInfo.migrateJanissaryMarch() {
+        if (janissaryMarchMigrated) return
+        janissaryMarchMigrated = true
+        if ("March" !in ruleset.unitPromotions) return
+        for (civ in civilizations) for (unit in civ.units.getCivUnits()) {
+            if (unit.baseUnit.name == "Janissary" && "March" in unit.baseUnit.promotions && unit.promotions.promotions.add("March"))
+                unit.updateUniques()
+        }
+    }
+
     fun GameInfo.migrateToTileHistory() {
         if (historyStartTurn >= 0) return
         for (tile in getCities().flatMap { it.getTiles() }) {

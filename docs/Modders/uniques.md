@@ -2112,6 +2112,8 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
 	Example: "Units of VP combat classes [comment] gain the [Shock I] promotion"
 
+	This unique is automatically hidden from users.
+
 	Applicable to: Global
 
 ## Nation uniques

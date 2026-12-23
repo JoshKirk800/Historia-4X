@@ -37,10 +37,9 @@ class PromotionProjectionTests {
         game.makeHexagonalMap(2)
         val unit = game.addUnit("Warrior", game.addCiv(), game.getTile(0, 0))
         val promotion = game.createUnitPromotion("[+5]% Strength")
-        for (field in listOf("terrains", "features")) {
-            val whole = PromotionProjectionCoverage.projectors.getValue(field).candidate(unit, promotion)
-            assertTrue(whole is PromotionProjection.Unprojectable)
-            assertTrue(!(whole as PromotionProjection.Unprojectable).reason.startsWith("No verified"))
+        for ((field, size) in listOf("terrains" to PromotionTerrainCrosswalk.slots.size, "features" to PromotionFeatureCrosswalk.slots.size)) {
+            val whole = PromotionProjectionCoverage.projectors.getValue(field).candidate(unit, promotion) as PromotionProjection.Value<*>
+            assertEquals(size, (whole.value as List<*>).size)
         }
     }
 
@@ -132,20 +131,62 @@ class PromotionProjectionTests {
         for ((index, name) in names.withIndex()) assertEquals(index * 3, (result[name] as PromotionProjection.Value<*>).value)
         assertEquals(37, (result["damage"] as PromotionProjection.Value<*>).value)
         assertEquals(100, (result["maxHitPoints"] as PromotionProjection.Value<*>).value)
-        assertTrue((result["level"] as PromotionProjection.Unprojectable).reason.contains("stores level separately"))
+        assertEquals(PromotionProjection.Value(1), result["level"])
         assertEquals(true, (result["needAir"] as PromotionProjection.Value<*>).value)
         assertEquals(false, (result["goodyHutsEnabled"] as PromotionProjection.Value<*>).value)
         assertEquals(PromotionProjection.Value(listOf(true)), result["playerUnits.isProjectedToDieNextTurn"])
         assertEquals(PromotionProjection.Value(listOf(PromotionValueVpPlayerUnit(PromotionValueVpDomain.LAND, isCombatUnit = true,
             isProjectedToDieNextTurn = true))), result["playerUnits"])
-        assertTrue((result["baseMoves"] as PromotionProjection.Unprojectable).reason.contains("baseMoves"))
+        assertEquals(PromotionProjection.Value(unit.getMaxMovementWhenEmbarked(false, true)), result["baseMoves"])
+        assertEquals(PromotionProjection.Value(unit.getVisibilityRange()), result["visibilityRange"])
         val coverage = PromotionProjectionCoverage.reportContext(unit)
         assertEquals(result.size, coverage.size)
-        assertEquals(44, coverage.count { it.result is PromotionProjection.Value })
+        assertEquals(47, coverage.count { it.result is PromotionProjection.Value })
     }
 
     @Test
-    fun `base movement is not replaced with current maximum movement`() {
+    fun `level counts earned promotions only and survives clone and save`() {
+        val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
+        game.makeHexagonalMap(2)
+        val unit = game.addUnit("Warrior", game.addCiv(), game.getTile(0, 0))
+        fun level() = PromotionContextProjector.project(unit)["level"]
+        assertEquals(PromotionProjection.Value(1), level())
+        unit.promotions.addPromotion(game.createUnitPromotion("[+1] Movement").name, isFree = true)
+        assertEquals(PromotionProjection.Value(1), level())
+        unit.promotions.addPromotion(game.createUnitPromotion("[+1] Sight").name, isFree = false)
+        unit.promotions.addPromotion(game.createUnitPromotion("[+2] Sight").name, isFree = false)
+        assertEquals(PromotionProjection.Value(3), level())
+        assertEquals(3, unit.promotions.clone(unit).vpProjectionLevel)
+        val restored = com.unciv.json.json().fromJson(com.unciv.logic.map.mapunit.UnitPromotions::class.java, com.unciv.json.json().toJson(unit.promotions))
+        assertEquals(3, restored.vpProjectionLevel)
+        // a first level is not saved, so a save with no promotions block (a fresh unit, before or after level tracking) is level one
+        val fresh = com.unciv.json.json().fromJson(com.unciv.logic.map.mapunit.UnitPromotions::class.java, "{}")
+        assertEquals(1, fresh.vpProjectionLevel)
+        // a block with promotions earned and no level is from before level tracking: its level is unknown, one with only free promotions is not
+        val earned = com.unciv.json.json().fromJson(com.unciv.logic.map.mapunit.UnitPromotions::class.java,
+            """{"XP":5,"promotions":["[+1] Sight"],"numberOfPromotions":1}""")
+        assertEquals(1, earned.vpProjectionLevel)
+        earned.setTransients(unit)
+        assertEquals(null, earned.vpProjectionLevel)
+        val freeOnly = com.unciv.json.json().fromJson(com.unciv.logic.map.mapunit.UnitPromotions::class.java, """{"promotions":["[+1] Sight"]}""")
+        freeOnly.setTransients(unit)
+        assertEquals(1, freeOnly.vpProjectionLevel)
+        unit.promotions.vpProjectionLevel = null
+        assertTrue((level() as PromotionProjection.Unprojectable).reason.contains("level"))
+    }
+
+    @Test
+    fun `vision projection follows unit sight effects`() {
+        val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
+        game.makeHexagonalMap(2)
+        val unit = game.addUnit("Warrior", game.addCiv(), game.getTile(0, 0))
+        assertEquals(PromotionProjection.Value(2), PromotionContextProjector.project(unit)["visibilityRange"])
+        unit.promotions.addPromotion(game.createUnitPromotion("[+1] Sight").name, isFree = true)
+        assertEquals(PromotionProjection.Value(3), PromotionContextProjector.project(unit)["visibilityRange"])
+    }
+
+    @Test
+    fun `base movement includes current promotion movement`() {
         val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
         game.makeHexagonalMap(2)
         val civ = game.addCiv()
@@ -153,7 +194,7 @@ class PromotionProjectionTests {
         val before = unit.getMaxMovement()
         unit.promotions.addPromotion(game.createUnitPromotion("[+1] Movement").name, isFree = true)
         assertEquals(before + 1, unit.getMaxMovement())
-        assertTrue(PromotionContextProjector.project(unit)["baseMoves"] is PromotionProjection.Unprojectable)
+        assertEquals(PromotionProjection.Value(before + 1), PromotionContextProjector.project(unit)["baseMoves"])
     }
 
     @Test
@@ -323,12 +364,7 @@ class PromotionProjectionTests {
             ruleset.terrains[name] = terrain
         }
         val projected = PromotionTerrainMovementCost.read(ruleset)
-        assertEquals(listOf(1, 1, 2, 1, 2, 1, 1), projected.take(7).map { (it as PromotionProjection.Value).value })
-        // Equal graphical-row numbers do not prove equal plot movement: VP adds the underlying terrain or feature.
-        for (index in listOf(7, 8)) {
-            val reason = (projected[index] as PromotionProjection.Unprojectable).reason
-            assertTrue(reason.contains("underlying terrain or feature"))
-        }
+        assertEquals(listOf(1, 1, 2, 1, 2, 1, 1, 3, 1), projected.map { (it as PromotionProjection.Value).value })
         ruleset.terrains.getValue("Lakes").movementCost = 2
         assertTrue(PromotionTerrainMovementCost.read(ruleset)[5] is PromotionProjection.Unprojectable)
         ruleset.terrains.remove("Lakes")

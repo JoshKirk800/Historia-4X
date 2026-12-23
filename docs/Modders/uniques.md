@@ -2107,6 +2107,15 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
 	Applicable to: Global, Unit
 
+??? example  "Units of VP combat classes [comment] gain the [promotion] promotion"
+	With traitCombatClassPromotionsLikeVp, grants this free promotion on creation to units whose verified VP combat class is in the comma-separated list.
+
+	Example: "Units of VP combat classes [comment] gain the [Shock I] promotion"
+
+	This unique is automatically hidden from users.
+
+	Applicable to: Global
+
 ## Nation uniques
 ??? example  "Starts with [tech]"
 	Example: "Starts with [Agriculture]"
@@ -4479,6 +4488,11 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 ??? example  "Only for mounted units"
 	Applicable to: Promotion
 
+??? example  "Lost when the unit is upgraded"
+	With promotionLostOnUpgradeLikeVp, this promotion is removed on upgrade unless the new unit type gives it for free.
+
+	Applicable to: Promotion
+
 ??? example  "Lost when the unit is gifted"
 	A unit that is gifted to another civilization loses this promotion, and gets it back only if its unit type gives it for free. Only read with the ModConstants switch `giftPromotionLossLikeVp`.
 
@@ -5940,6 +5954,11 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
 ??? example  "&lt;when making a ranged attack&gt;"
 	True while a unit that has a ranged strength attacks (a unit, a city, or an interception by an air unit). Not true for a city's own strike or while defending.
+
+	Applicable to: Conditional
+
+??? example  "&lt;when making a melee attack&gt;"
+	True while a unit without ranged strength attacks, not while defending.
 
 	Applicable to: Conditional
 

@@ -70,6 +70,9 @@ class PromotionPairAdmissionTests {
         assertEquals(listOf("terrain"), missing.liveGaps.map { it.field })
     }
 
+    private val traitPromotions = listOf("Gå-På", "Eight Virtues of Bushido", "Righteousness", "Courage", "Benevolence", "Respect", "Sincerity",
+        "Honor", "Loyalty", "Self Control")
+
     /** The promotion combat switches the live ruleset ships ON; every count below names the ones it expects. */
     private fun admittedWith(
         strength: Boolean = false, terrain: Boolean = false, territory: Boolean = false,
@@ -91,8 +94,8 @@ class PromotionPairAdmissionTests {
 
     @Test
     fun `fresh American warrior admits the promotions supported by identified types`() = admittedWith { game, unit, admitted ->
-        assertEquals(179, game.ruleset.unitPromotions.size)
-        assertEquals(153, admitted.size)
+        assertEquals(193, game.ruleset.unitPromotions.size)
+        assertEquals(161, admitted.size)
         assertTrue("Medic I" in admitted)
         for (name in listOf("Rejuvenation", "Devout", "Unable to pillage tiles")) assertTrue(name, name in admitted)
         assertFalse("Woodsman" in admitted)
@@ -100,17 +103,19 @@ class PromotionPairAdmissionTests {
 
     @Test
     fun `fresh American warrior admission with switched promotion combat`() = admittedWith(strength = true) { _, _, admitted ->
-        assertEquals(164, admitted.size)
+        assertEquals(172, admitted.size)
+        // Of the ten trait promotions of Sweden and Japan only the two that read the owner of the tile wait for the territory switch.
+        assertEquals(listOf("Honor", "Loyalty"), traitPromotions.filter { it !in admitted })
     }
 
     @Test
     fun `fresh American warrior admission with terrain and strength switches`() = admittedWith(strength = true, terrain = true) { _, _, admitted ->
-        assertEquals(169, admitted.size)
+        assertEquals(179, admitted.size)
     }
 
     @Test
     fun `fresh American warrior admission with strength terrain and territory switches`() =
-        admittedWith(strength = true, terrain = true, territory = true) { _, _, admitted -> assertEquals(172, admitted.size) }
+        admittedWith(strength = true, terrain = true, territory = true) { _, _, admitted -> assertEquals(185, admitted.size) }
 
     @Test
     fun `real pair no longer waits on movement sight level or plot records`() = admittedWith { game, unit, _ ->

@@ -1154,6 +1154,29 @@
 		"vpTypes": [{"type": "PROMOTION_IGNORE_TERRAIN_COST"}],
 		"uniques": ["Ignores terrain cost"]
 	},
+	// VP UnitPromotions: OpenAttack, OpenDefense and OpenRangedAttackMod are separate columns.
+	{
+		"name": "Open Terrain",
+		"vpTypes": [{"type": "PROMOTION_OPEN_TERRAIN"}],
+		"uniques": ["[+30]% Strength <when fighting in [Open terrain] tiles> <when making a melee attack>",
+			"[+30]% Strength <when fighting in [Open terrain] tiles> <when defending>"]
+	},
+	{
+		"name": "Shock Cavalry",
+		"vpTypes": [{"type": "PROMOTION_SHOCK_CAVALRY"}],
+		"uniques": ["[+20]% Strength <when fighting in [Open terrain] tiles> <when making a melee attack>",
+			"[+20]% Strength <when fighting in [Open terrain] tiles> <when defending>"]
+	},
+	{
+		"name": "Foreign Lands",
+		"vpTypes": [{"type": "PROMOTION_FOREIGN_LANDS"}],
+		"uniques": ["[+20]% Strength <when fighting in [Foreign Land] tiles>"]
+	},
+	{
+		"name": "Field Works I",
+		"vpTypes": [{"type": "PROMOTION_FIELD_WORKS_1", "rangedDefenseMod": 15}],
+		"uniques": ["[+15]% Strength <vs [Ranged] units> <when defending>", "[+15] maximum hit points", "Lost when the unit is upgraded"]
+	},
 	{
 		"name": "Pictish Courage", // only for Pictish Warrior and subsequent upgrades
 		"vpTypes": [{"type": "PROMOTION_FOREIGN_LANDS"}, {"type": "PROMOTION_FREE_PILLAGE_MOVES"}],
@@ -1187,7 +1210,7 @@
 	{
 		"name": "[Conquistador] ability",
 		"vpTypes": [{"type": "PROMOTION_DEFENSIVE_EMBARKATION"}],
-		"uniques": ["[+100]% Strength <when defending> <when [Embarked]>"]
+		"uniques": ["[+100]% Strength <when defending> <when [Embarked]>", "Lost when the unit is upgraded"]
 	},
 	{
 		"name": "[Janissary] ability",
@@ -1956,5 +1979,55 @@
 		"unitTypes": [
 			"Submarine"
 		]
+	},
+	{
+		"name": "Gå-På", // Sweden's trait promotion (Trait_FreePromotionUnitCombats of TRAIT_DIPLOMACY_GREAT_PEOPLE)
+		"vpTypes": [{"type": "PROMOTION_ATTACK_BONUS_SWEDEN"}],
+		"uniques": ["[+20]% Strength <when attacking>", "Lost when the unit is gifted"]
+	},
+	{
+		"name": "Eight Virtues of Bushido", // Japan's trait promotion (TRAIT_FIGHT_WELL_DAMAGED): a unit that has fought holds one virtue of the eight instead
+		"vpTypes": [{"type": "PROMOTION_BUSHIDO"}],
+		"uniques": ["Lost when the unit is gifted", "Replaced by a random promotion from [Righteousness, Courage, Benevolence, Respect, Sincerity, Honor, Loyalty, Self Control] after combat"]
+	},
+	{
+		"name": "Righteousness",
+		"vpTypes": [{"type": "PROMOTION_RIGHTEOUSNESS"}],
+		"uniques": ["[+20]% Strength <vs units at or below half health>", "Lost when the unit is gifted", "Stronger when damaged", "Heals [10] damage if it kills a unit"]
+	},
+	{
+		"name": "Courage",
+		"vpTypes": [{"type": "PROMOTION_COURAGE"}],
+		"uniques": ["[+15]% Strength <when attacking>", "Lost when the unit is gifted", "Stronger when damaged", "Heals [10] damage if it kills a unit"]
+	},
+	{
+		"name": "Benevolence",
+		"vpTypes": [{"type": "PROMOTION_BENEVOLENCE"}],
+		"uniques": ["Lost when the unit is gifted", "Stronger when damaged", "All adjacent units heal [+5] HP when healing", "Heals [10] damage if it kills a unit"]
+	},
+	{
+		"name": "Respect",
+		"vpTypes": [{"type": "PROMOTION_RESPECT"}],
+		"uniques": ["[+20]% Strength <vs units above half health>", "Lost when the unit is gifted", "Stronger when damaged", "Heals [10] damage if it kills a unit"]
+	},
+	{
+		"name": "Sincerity",
+		"vpTypes": [{"type": "PROMOTION_SINCERITY"}],
+		"uniques": ["[+50]% XP gained from combat", "Lost when the unit is gifted", "Stronger when damaged", "Heals [10] damage if it kills a unit"]
+	},
+	{
+		"name": "Honor",
+		"vpTypes": [{"type": "PROMOTION_HONOR"}],
+		"uniques": ["[+15]% Strength <when fighting in [Foreign Land] tiles>", "Lost when the unit is gifted", "Stronger when damaged", "Heals [10] damage if it kills a unit"]
+	},
+	{
+		"name": "Loyalty",
+		"vpTypes": [{"type": "PROMOTION_LOYALTY"}],
+		"uniques": ["[+15]% Strength <when fighting in [Friendly Land] tiles>", "Lost when the unit is gifted", "Stronger when damaged", "Heals [10] damage if it kills a unit"]
+	},
+	{
+		"name": "Self Control",
+		"vpTypes": [{"type": "PROMOTION_SELF_CONTROL"}],
+		"uniques": ["[+15]% Strength <when defending>", "Lost when the unit is gifted", "Stronger when damaged", "Heals [10] damage if it kills a unit"]
 	}
 ]

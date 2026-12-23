@@ -1079,7 +1079,14 @@ class MapUnit : IsPartOfGameInfoSerialization {
         cache.updateUniques()
     }
 
-    fun copyStatisticsTo(newUnit: MapUnit) {
+    fun copyStatisticsTo(newUnit: MapUnit, isUpgrade: Boolean = false) {
+        // CvUnit::convert (V:CvUnit.cpp:1937-1993) sets every promotion of the new unit anew: the old unit's one is kept (unless it is lost on upgrade),
+        // one the destination type lists for free or a policy grants is given, and nothing else stays. A promotion that only CvUnit::init's trait grant
+        // gave the new unit is therefore not kept unless the old unit has it: a Japanese unit whose Bushido became a virtue does not get Bushido again.
+        val upgradeLoss = isUpgrade && civ.gameInfo.ruleset.modOptions.constants.promotionLostOnUpgradeLikeVp
+        val traitOnly = HashSet<String>()
+        if (isUpgrade) VpTraitPromotions.forEach(newUnit) { if (it !in newUnit.baseUnit.promotions) traitOnly.add(it) }
+        val grantedAtCreation = if (!upgradeLoss) emptySet() else HashSet(newUnit.promotions.promotions).also { it.removeAll(traitOnly) }
         newUnit.originCityId = originCityId // CvUnit::convert
         newUnit.health = health
         val damage = getMaxHealth() - health
@@ -1089,10 +1096,15 @@ class MapUnit : IsPartOfGameInfoSerialization {
         newUnit.timesAttackedBy = HashMap(timesAttackedBy)
         newUnit.isTransported = isTransported
         for (promotion in newUnit.promotions.promotions)
-            if (promotion !in promotions.promotions)
+            if (promotion !in promotions.promotions && promotion !in traitOnly)
                 promotions.addPromotion(promotion, isFree = true)
 
         newUnit.promotions = promotions.clone(newUnit)
+        if (upgradeLoss) {
+            for (promotion in newUnit.promotions.getPromotions().filter {
+                it.hasUnique(UniqueType.LostWhenUpgraded) && it.name !in grantedAtCreation
+            }.toList()) newUnit.promotions.removePromotion(promotion.name)
+        }
         newUnit.automated = automated
         newUnit.action = action // Needed too for Unit Overview action column
 

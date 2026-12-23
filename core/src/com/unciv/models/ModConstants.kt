@@ -91,6 +91,12 @@ class ModConstants {
     /** Use VP's see-through-based open/rough plot flags for promotion combat effects, including its city attack exclusion. */
     var promotionTerrainCombatLikeVp = false
 
+    /** Grant civilization trait promotions to VP combat classes at unit creation (CvUnit::init, V:CvUnit.cpp:842). */
+    var traitCombatClassPromotionsLikeVp = false
+
+    /** VP UnitPromotions.LostWithUpgrade, applied when a unit upgrades. */
+    var promotionLostOnUpgradeLikeVp = false
+
     /** Apply promotion friendly and outside-friendly land modifiers on VP's melee and ranged combat plots. */
     var promotionTerritoryCombatLikeVp = false
 

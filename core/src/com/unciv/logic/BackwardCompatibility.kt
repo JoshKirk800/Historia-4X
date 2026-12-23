@@ -428,6 +428,44 @@ object BackwardCompatibility {
         }
     }
 
+    /** Replace the former flat terrain and territory effects on these units, once per save. */
+    fun GameInfo.migrateTerrainCarriers() {
+        if (terrainCarriersMigrated) return
+        terrainCarriersMigrated = true
+        val moved = mapOf("Cataphract" to setOf("Open Terrain"), "Iron Chariot" to setOf("Shock Cavalry"),
+            "Foreign Legion" to setOf("Foreign Lands", "Formation I", "Field Works I"))
+        for (civ in civilizations) for (unit in civ.units.getCivUnits()) {
+            val names = moved[unit.baseUnit.name] ?: continue
+            val maximumBefore = unit.getMaxHealth()
+            var changed = false
+            for (name in names) {
+                if (name in unit.baseUnit.promotions && name in ruleset.unitPromotions)
+                    changed = unit.promotions.promotions.add(name) || changed
+            }
+            if (changed) {
+                unit.updateUniques()
+                unit.keepDamageAfterMaxHealthChange(maximumBefore)
+            }
+        }
+    }
+
+    /**
+     *  Existing units receive the class-specific trait promotions ([UniqueType.VpCombatClassesGainPromotion]) of their civilization once, not on every load.
+     *  The flag is the one of the latest set of grants (Woodsman, then Eight Virtues of Bushido, Gå-På, Mobility of the Swedish siege units and Native Tongue),
+     *  so a save that was migrated for an earlier set is migrated again: a unit that has the promotion keeps it, a unit that lacks it gets it.
+     */
+    fun GameInfo.migrateTraitPromotionGrants() {
+        if (traitPromotionGrantsMigrated || !ruleset.modOptions.constants.traitCombatClassPromotionsLikeVp) return
+        traitPromotionGrantsMigrated = true
+        for (civ in civilizations) for (unit in civ.units.getCivUnits()) {
+            var changed = false
+            com.unciv.logic.map.mapunit.VpTraitPromotions.forEach(unit) { name ->
+                if (name in ruleset.unitPromotions) changed = unit.promotions.promotions.add(name) || changed
+            }
+            if (changed) unit.updateUniques()
+        }
+    }
+
     fun GameInfo.migrateToTileHistory() {
         if (historyStartTurn >= 0) return
         for (tile in getCities().flatMap { it.getTiles() }) {

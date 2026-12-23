@@ -800,6 +800,9 @@ class TileMap(initialCapacity: Int = 10) : IsPartOfGameInfoSerialization {
             if (unit.matchesFilter(unique.params[0]))
                 unit.promotions.addPromotion(unique.params[1], true)
         }
+        com.unciv.logic.map.mapunit.VpTraitPromotions.forEach(unit) { promotion ->
+            if (promotion !in unit.promotions.promotions) unit.promotions.addPromotion(promotion, true)
+        }
 
         // And update civ stats, since the new unit changes both unit upkeep and resource consumption
         civInfo.updateStatsForNextTurn()

@@ -46,7 +46,8 @@ class FreePromotionContentTests {
         "Anti-Aircraft Gun" to listOf("Air Supremacy I", "Interceptor I", "Interceptor II"),
         "Fleet Destroyer" to listOf("Interceptor I"), "Sensor Combat Ship" to listOf("Interceptor I", "Interceptor II"),
         "Rocket Artillery" to listOf("Cover I", "Indirect Fire"), "Artillery" to listOf("Cover I", "Indirect Fire"), "Cannon" to listOf("Cover I"), "Trebuchet" to listOf("Cover I"),
-        "Catapult" to listOf("Cover I"), "Cataphract" to listOf("Cover I"), "Field Gun" to listOf("Cover I", "Indirect Fire"), "Licorne" to listOf("Cover I", "Indirect Fire"),
+        "Catapult" to listOf("Cover I"), "Cataphract" to listOf("Cover I", "Open Terrain"), "Field Gun" to listOf("Cover I", "Indirect Fire"), "Licorne" to listOf("Cover I", "Indirect Fire"),
+        "Iron Chariot" to listOf("Shock Cavalry"), "Foreign Legion" to listOf("Field Works I", "Formation I", "Foreign Lands"),
         "Battleship" to listOf("Indirect Fire"), "Dreadnought" to listOf("Indirect Fire"), "Atlatlist" to listOf("Indirect Fire"),
         "Siege Tower" to listOf("Medic I", "Medic II"), "Khan" to listOf("Medic I", "Medic II"),
         "Janissary" to listOf("[Janissary] ability", "March"),
@@ -583,7 +584,7 @@ class FreePromotionContentTests {
 
     @Test
     fun `an upgraded unit keeps its free promotions and the effect once`() {
-        for ((from, to) in listOf("Tank" to "Modern Armor", "Catapult" to "Trebuchet", "Cataphract" to "Lancer", "Cannon" to "Field Gun", "Mohawk Warrior" to "Longswordsman")) {
+        for ((from, to) in listOf("Tank" to "Modern Armor", "Catapult" to "Trebuchet", "Cataphract" to "Lancer", "Iron Chariot" to "Knight", "Cannon" to "Field Gun", "Mohawk Warrior" to "Longswordsman")) {
             val (world, civ) = world(from)
             val unit = created(world, civ, from)
             val promotions = unit.promotions.promotions.toSet()

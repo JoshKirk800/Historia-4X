@@ -88,8 +88,9 @@ class VpPromotionTerrainCombatTests {
         assertEquals(10f, BattleDamage.getAttackingStrength(MapUnitCombatant(a), city, a.getTile(), ignoreFlanking = true), 0.001f)
     }
 
-    @Test fun `Cataphract innate open terrain ability does not apply against a city`() {
-        val rider = game.addUnit("Cataphract", ours, game.getTile(0, 0))
+    @Test fun `Cataphract Open Terrain promotion does not apply against a city`() {
+        val rider = ours.units.placeUnitNearTile(game.getTile(0, 0).position, "Cataphract")!!
+        assertTrue("Open Terrain" in rider.promotions.promotions)
         val city = CityCombatant(game.addCity(theirs, game.getTile(1, 0)))
         val combatant = MapUnitCombatant(rider)
         val live = BattleDamage.getAttackingStrength(combatant, city, rider.getTile(), ignoreFlanking = true)
@@ -97,7 +98,7 @@ class VpPromotionTerrainCombatTests {
         val legacy = BattleDamage.getAttackingStrength(combatant, city, rider.getTile(), ignoreFlanking = true)
         constants.promotionTerrainCombatLikeVp = true
         val vp = BattleDamage.getAttackingStrength(combatant, city, rider.getTile(), ignoreFlanking = true)
-        // Its innate +30% open-ground bonus is suppressed, exactly 30% of base 28.
+        // Its free Open Terrain promotion's +30% melee-attack bonus is suppressed, exactly 30% of base 28.
         assertEquals(8.4f, legacy - vp, 0.001f)
         assertEquals(vp, live, 0.001f)
     }

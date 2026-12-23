@@ -104,14 +104,14 @@ class UnitManager(val civInfo: Civilization) {
      * @param baseUnit [BaseUnit] to create and place
      * @return created [MapUnit] or null if no suitable location was found
      * */
-    fun placeUnitNearTile(location: HexCoord, baseUnit: BaseUnit, unitId: Int? = null, copiedFrom: MapUnit? = null): MapUnit? {
+    fun placeUnitNearTile(location: HexCoord, baseUnit: BaseUnit, unitId: Int? = null, copiedFrom: MapUnit? = null, isUpgrade: Boolean = false): MapUnit? {
         val unit = civInfo.gameInfo.tileMap.placeUnitNearTile(location, baseUnit, civInfo, unitId)
 
         if (unit == null) return unit
         
         // Must happen before the triggers or else things like "[This Unit] loses the [promotionName] promotion"
         //    will trigger *before* the unit actually has the promotion, and then will get the promotion anyway.
-        copiedFrom?.copyStatisticsTo(unit)
+        copiedFrom?.copyStatisticsTo(unit, isUpgrade)
         // CvUnit::init: the city whose territory the unit is created in is its origin city, unless it comes from one that had its own (CvUnit::convert)
         if (unit.originCityId.isEmpty())
             unit.originCityId = unit.getTile().getCity()?.takeIf { it.civ == civInfo }?.id ?: ""

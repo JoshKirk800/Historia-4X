@@ -5,8 +5,7 @@ import com.unciv.models.ruleset.unit.Promotion
 import com.unciv.models.ruleset.unit.VpPromotionIdentity
 
 /**
- * The columns of VP's UnitPromotions that Historia has no effect for (32938-32940 heal on pillage,
- * 33425 recon change, 33526 extra XP on kill, 33534 goody hut yield, 33612-33619 conditional promotions), read from the generator's identity metadata
+ * The columns of VP's UnitPromotions that Historia has no effect for (33425 recon change, 33526 extra XP on kill, 33534 goody hut yield, 33612-33619 conditional promotions), read from the generator's identity metadata
  * ([VpPromotionIdentity]; `python -m rulegen vpidentity`).
  *
  * A promotion, unit or civilization that the generator identified with its Vox Populi types has a zero there exactly when none of its rows has a value; one
@@ -85,15 +84,10 @@ object PromotionVpIdentityProjectors {
     private fun flag(reason: String, read: (VpPromotionIdentity) -> Boolean): PromotionFieldProjector<Boolean> =
         Column(reason, { if (read(it)) 1 else 0 }, false) { it != 0 }
 
-    private const val HEAL_ON_PILLAGE = "Historia has no effect for VP's full heal on pillage (CvUnit::getPillageHealAmount, V:CvUnit.cpp:10388)"
     private const val CONDITIONAL = "Historia has no conditional promotion: VP's minimum effective health and leadership requirement deactivate the promotion " +
         "(CvUnit::arePromotionConditionsFulfilled, V:CvUnit.cpp:27795-27817)"
 
-    private val healOnPillage = flag(HEAL_ON_PILLAGE) { it.healOnPillage != 0 }
-
     val projectors: Map<String, PromotionFieldProjector<*>> = mapOf(
-        "healOnPillage" to healOnPillage,
-        "ownHealOnPillage" to PromotionUnitContextField { healOnPillage.own(it) },
         "reconChange" to int("Historia has no effect for VP's air recon range change (V:CvUnit.cpp:28171)") { it.reconChange },
         "extraXpOnKill" to int("Historia has no effect for VP's extra XP on kill (CvPlayer::DoYieldsFromKill, V:CvPlayer.cpp:18412-18414)") { it.extraXpOnKill },
         "goodyHutYieldBonus" to int("Historia has no effect for VP's goody hut yield bonus (CvPlayer::receiveGoody, V:CvPlayer.cpp:12474)") { it.goodyHutYieldBonus },

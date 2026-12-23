@@ -23,7 +23,6 @@ class PromotionVpIdentityProjectionTests {
 
     /** field -> sets the column of that name on an identity */
     private val columns: Map<String, VpPromotionIdentity.() -> Unit> = mapOf(
-        "healOnPillage" to { healOnPillage = 1 },
         "roughFromPercent" to { roughFromPercent = 10 },
         "reconChange" to { reconChange = 2 },
         "extraXpOnKill" to { extraXpOnKill = 5 },
@@ -32,7 +31,7 @@ class PromotionVpIdentityProjectionTests {
         "minEffectiveHealth" to { minEffectiveHealth = 100 },
         "requiresLeadership" to { requiresLeadership = 1 },
     )
-    private val booleans = setOf("healOnPillage", "requiresLeadership", "isConditionalPromotion")
+    private val booleans = setOf("requiresLeadership", "isConditionalPromotion")
 
     @Before
     fun setUp() {
@@ -66,7 +65,7 @@ class PromotionVpIdentityProjectionTests {
 
     @Test
     fun `a value in a column is unprojectable for that column only and names the type and amount`() {
-        val reasons = mapOf("healOnPillage" to "V:CvUnit.cpp:10388", "roughFromPercent" to "V:CvUnit.cpp:28222", "reconChange" to "V:CvUnit.cpp:28171",
+        val reasons = mapOf("roughFromPercent" to "V:CvUnit.cpp:28222", "reconChange" to "V:CvUnit.cpp:28171",
             "extraXpOnKill" to "V:CvPlayer.cpp:18412", "goodyHutYieldBonus" to "V:CvPlayer.cpp:12474", "rangedDefenseMod" to "opponent's unit type",
             "minEffectiveHealth" to "V:CvUnit.cpp:27795", "requiresLeadership" to "V:CvUnit.cpp:27795")
         for ((column, set) in columns) {
@@ -115,7 +114,6 @@ class PromotionVpIdentityProjectionTests {
     @Test
     fun `own side is zero when every source of the unit is identified with no value`() {
         assertEquals(PromotionProjection.Value(0), own("extraXpOnKill"))
-        assertEquals(PromotionProjection.Value(false), own("healOnPillage"))
         assertEquals(PromotionProjection.Value(0), PromotionProjectionCoverage.projectors.getValue("ownRoughFromPercent").own(unit))
         assertEquals(PromotionProjection.Value(false), PromotionProjectionCoverage.projectors.getValue("ownHealOnPillage").own(unit))
         unit.baseUnit.vpFreePromotions = arrayListOf(identity("PROMOTION_BRUTE_FORCE"))
@@ -132,7 +130,7 @@ class PromotionVpIdentityProjectionTests {
         val fromHeld = own("extraXpOnKill") as PromotionProjection.Unprojectable
         assertTrue(fromHeld.reason, held.name in fromHeld.reason && "PROMOTION_WOODSMAN" in fromHeld.reason)
         // the other columns of the same sources are unaffected
-        assertEquals(PromotionProjection.Value(false), own("healOnPillage"))
+        assertEquals(PromotionProjection.Value(0), own("reconChange"))
         unit.promotions.promotions.clear()
 
         unit.baseUnit.vpFreePromotions = arrayListOf(identity("PROMOTION_WOODSMAN") { extraXpOnKill = 5 })
@@ -199,10 +197,12 @@ class PromotionVpIdentityProjectionTests {
         assertEquals(PromotionProjection.Value(0), rough.own(owned("America", "Warrior")))
         val iroquois = rough.own(owned("Iroquois", "Warrior"))
         assertTrue("$iroquois", iroquois is PromotionProjection.Unprojectable && "differs from VP's 10" in iroquois.reason)
-        assertEquals(PromotionProjection.Value(false), ownOf(owned("Denmark", "Warrior"), "healOnPillage"))
-        val longboat = ownOf(owned("Denmark", "Trireme"), "healOnPillage")
-        assertTrue("$longboat", longboat is PromotionProjection.Unprojectable && "PROMOTION_LONGBOAT" in longboat.reason)
-        assertEquals(PromotionProjection.Value(false), ownOf(owned("America", "Trireme"), "healOnPillage"))
+        // Denmark's Longboat is VP's full heal on pillage for its ships: a ship that was not given the promotion differs from VP.
+        val heal = PromotionProjectionCoverage.projectors.getValue("ownHealOnPillage")
+        assertEquals(PromotionProjection.Value(false), heal.own(owned("Denmark", "Warrior")))
+        val longboat = heal.own(owned("Denmark", "Trireme"))
+        assertTrue("$longboat", longboat is PromotionProjection.Unprojectable && "differs from VP's true" in longboat.reason)
+        assertEquals(PromotionProjection.Value(false), heal.own(owned("America", "Trireme")))
     }
 
     @Test

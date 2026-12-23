@@ -811,7 +811,8 @@
 		// Trait_FreePromotionUnitCombats: free pillage moves for the melee, mounted, recon and armor classes, not gunpowder or ships
 		"uniques": ["[+1] Movement <for [Embarked] units>", "[1] Movement point cost to disembark <for [All] units>",
 			"No movement cost to pillage <for [Sword] units>", "No movement cost to pillage <for [Mounted] units>",
-			"No movement cost to pillage <for [Scout] units>", "No movement cost to pillage <for [Armored] units>"],
+			"No movement cost to pillage <for [Scout] units>", "No movement cost to pillage <for [Armored] units>",
+			"Units of VP combat classes [UNITCOMBAT_NAVALMELEE, UNITCOMBAT_CARGO] gain the [Longboat] promotion"],
 		"cities": ["Copenhagen","Aarhus","Kaupang","Ribe","Viborg","Tunsberg","Roskilde","Hedeby","Oslo","Jelling","Truso",
 			"Bergen","Faeroerne","Reykjavik","Trondheim","Godthab","Helluland","Lillehammer","Markland","Elsinore",
 			"Sarpsborg","Odense","Aalborg","Stavanger","Vorbasse","Schleswig","Kristiansand","Halogaland","Randers",

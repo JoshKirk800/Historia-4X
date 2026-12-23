@@ -263,14 +263,21 @@ class PromotionUnitScalarProjectionTests {
     }
 
     @Test
-    fun `level, base moves and vision are live and air patrol stays undecided`() {
+    fun `level, base moves, vision and air patrol are live`() {
         val s = Setup()
         val warrior = s.unit("Sword", strength = 6)
         assertEquals(PromotionProjection.Value(1), field(warrior, "level"))
         assertEquals(PromotionProjection.Value(warrior.getMaxMovementWhenEmbarked(false, true)), field(warrior, "baseMoves"))
         assertEquals(PromotionProjection.Value(warrior.getVisibilityRange()), field(warrior, "visibilityRange"))
         assertEquals(false, value(warrior, "canAirPatrol"))
-        assertTrue(field(s.unit("Bomber", strength = 45, ranged = 45, range = 8), "canAirPatrol") is PromotionProjection.Unprojectable)
+        // CvUnit::canAirPatrol: an air unit with a non-zero stored intercept chance, which is the sum of its promotions' unique
+        assertEquals(PromotionProjection.Value(false), field(s.unit("Bomber", strength = 45, ranged = 45, range = 8), "canAirPatrol"))
+        val fighter = s.unit("Fighter", strength = 45, ranged = 45, range = 8, "[50]% chance to intercept air attacks")
+        assertEquals(PromotionProjection.Value(true), field(fighter, "canAirPatrol"))
+        s.hold(fighter, "[-50]% chance to intercept air attacks")
+        assertEquals(PromotionProjection.Value(false), field(fighter, "canAirPatrol"))
+        val conditional = s.unit("Fighter", strength = 45, ranged = 45, range = 8, "[50]% chance to intercept air attacks <when defending>")
+        assertTrue(field(conditional, "canAirPatrol") is PromotionProjection.Unprojectable)
     }
 
     @Test

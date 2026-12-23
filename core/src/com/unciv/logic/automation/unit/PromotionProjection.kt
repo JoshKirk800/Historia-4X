@@ -169,10 +169,20 @@ object PromotionContextProjector {
         return PromotionProjection.Value(result)
     }
 
+    /**
+     * CvUnit::canAirPatrol (V:CvUnit.cpp:6696-6710), which the scorer calls with no plot (V:CvUnit.cpp:33037): an air unit that [CvUnit::canAirDefend]
+     * (V:CvUnit.cpp:17633-17655), whose only condition for an air unit is a non-zero intercept chance. That chance is the stored sum of the held
+     * promotions' InterceptChanceChange (CvUnit::setPromotionActive, V:CvUnit.cpp:28183), which is [ownAmount] of `% chance to intercept air attacks`
+     * without civilization effects, the `ownInterceptChance` column.
+     */
     private fun canAirPatrol(unit: MapUnit): PromotionProjection<Boolean> = when (val result = domain(unit)) {
         is PromotionProjection.Unprojectable -> result
         is PromotionProjection.Value ->
-            if (result.value != PromotionValueVpDomain.AIR) PromotionProjection.Value(false) else unavailable("canAirPatrol")
+            if (result.value != PromotionValueVpDomain.AIR) PromotionProjection.Value(false)
+            else when (val chance = ownAmount(unit, UniqueType.ChanceInterceptAirAttacks, includeCivilization = false)) {
+                is PromotionProjection.Value -> PromotionProjection.Value(chance.value != 0)
+                is PromotionProjection.Unprojectable -> chance
+            }
     }
 
     private fun ownAmount(unit: MapUnit, type: UniqueType, includeCivilization: Boolean): PromotionProjection<Int> {
@@ -253,7 +263,6 @@ object PromotionContextProjector {
     fun unavailable(field: String): PromotionProjection.Unprojectable = PromotionProjection.Unprojectable(
         when (field) {
             "level" -> "VP stores level separately; promotion count cannot reconstruct conversion or leader promotion history"
-            "canAirPatrol" -> "VP air patrol eligibility is not current interception action eligibility"
             else -> "No verified context mapping for $field"
         }
     )

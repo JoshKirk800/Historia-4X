@@ -1,5 +1,6 @@
 package com.unciv.logic.map.mapunit.actions
 
+import com.unciv.logic.automation.unit.tactical.PillageRules
 import com.unciv.logic.civilization.InstantYields
 import com.unciv.logic.civilization.NotificationCategory
 import com.unciv.logic.civilization.NotificationIcon
@@ -72,11 +73,14 @@ object UnitActionsPillage {
                 }
 
                 if (pillagingImprovement) { // only Improvements heal HP
-                    var healAmount = 25f
-                    unit.forEachMatchingUnique(UniqueType.PercentHealthFromPillaging, checkCivInfoUniques = true) { unique ->
-                        healAmount *= unique.params[0].toPercent()
+                    if (PillageRules.healsFully(unit)) unit.healBy(unit.getMaxHealth(), applyHealingMultiplier = false) // CvUnit::getPillageHealAmount: GetMaxHitPoints
+                    else {
+                        var healAmount = 25f
+                        unit.forEachMatchingUnique(UniqueType.PercentHealthFromPillaging, checkCivInfoUniques = true) { unique ->
+                            healAmount *= unique.params[0].toPercent()
+                        }
+                        unit.healBy(healAmount.toInt())
                     }
-                    unit.healBy(healAmount.toInt())
                 }
                 
                 if (tile.getImprovementToPillage()?.hasUnique(UniqueType.DestroyedWhenPillaged) == true) {

@@ -293,9 +293,8 @@ class PromotionProjectionTests {
         // Open Terrain, Shock Cavalry, Foreign Lands and Field Works I carry the effects Cataphract, Iron Chariot and Foreign Legion had as unit uniques;
         // each is a fully representable row like the plague rows and adds the same 151 unprojectable fields.
         val addedCarrierRows = 4
-        // Sweden's Gå-På, Japan's Eight Virtues of Bushido and the eight virtues it hands out are trait promotions with an identified VP type;
-        // like the carrier rows each is fully representable and adds the same 151 unprojectable fields.
-        val addedTraitRows = 10
+        // Gå-På, Eight Virtues of Bushido and its eight virtues (Japan and Sweden), and the Longboat are fully representable rows of the same kind.
+        val addedTraitRows = 11
         assertEquals(172 + addedPlagueRows + addedCarrierRows + addedTraitRows, report.size)
         assertEquals(237, PromotionProjectionCoverage.fieldFamilies.size)
         assertEquals(0, report.count { it.admitted })
@@ -326,12 +325,12 @@ class PromotionProjectionTests {
             "adjacent" to 172, "vsUnhappy" to 172, "adjacentEnemySapMovement" to 172, "combatPerLevel" to 172, "adjacentCityDefense" to 172,
             "attackFortified" to 172, "noAdjacentUnit" to 172, "combatChange" to 172, "fortifiedModifier" to 172, "combatPerAlliance" to 172,
             "rangedFlankAttack" to 172, "changeDamageValue" to 172, "tileDamageIfNotMoved" to 172, "influenceFromCombatXpTimes100" to 172)
-        // The generator's explicit VP type provenance identifies 190 of the 193 promotions, including the six plague rows; Rejuvenation, Devout and Unable to pillage tiles are declared Historia-only (no VP column), so their identity columns project as zero.
+        // The generator's explicit VP type provenance identifies 191 of the 194 promotions, including the six plague rows; Rejuvenation, Devout and Unable to pillage tiles are declared Historia-only (no VP column), so their identity columns project as zero.
         // A column projects for an identified promotion whose VP rows have no value there: the one RoughFromMod row (Woodsman) is Historia's `Strength <when fighting from rough ground>`, which projects with the identity value;
         // the RangedDefenseMod rows (Cover I, Cover II, Blockade, Periscope Depth) are Historia's `vs [Ranged] units <when defending>`.
-        val identified = mapOf("healOnPillage" to 193, "roughFromPercent" to 193, "reconChange" to 193, "extraXpOnKill" to 193,
-            "goodyHutYieldBonus" to 193, "rangedDefenseMod" to 193, "minEffectiveHealth" to 193, "requiresLeadership" to 193,
-            "isConditionalPromotion" to 193)
+        val identified = mapOf("healOnPillage" to 194, "roughFromPercent" to 194, "reconChange" to 194, "extraXpOnKill" to 194,
+            "goodyHutYieldBonus" to 194, "rangedDefenseMod" to 194, "minEffectiveHealth" to 194, "requiresLeadership" to 194,
+            "isConditionalPromotion" to 194)
         // The unused feature modifiers and absent origin flags project for every promotion.
         // Besiege's attack-only city bonus, and the embark defense and general stacking effects of War Canoes, [Conquistador] ability and
         // [Hakkapeliitta] ability that VP's scorer never reads, make 18 additional strength fields representable each.
@@ -343,7 +342,7 @@ class PromotionProjectionTests {
             "combatPercent", "defenseMod", "friendlyLandsAttackModifier", "friendlyLandsModifier", "outsideFriendlyLands", "rangedAttackModifier")
         val groundGain = mapOf("openAttack" to 6, "openRangedAttack" to 6, "openDefense" to 3)
         val landsGain = mapOf("friendlyLandsModifier" to 2, "friendlyLandsAttackModifier" to 2, "outsideFriendlyLands" to 1)
-        assertEquals(26218 + (addedCarrierRows + addedPlagueRows + addedTraitRows) * 151 - report.size * 6 - identified.values.sum() - 8 - 158 - improvedStrength.size * 4 + 1 - identified.size,
+        assertEquals(26218 + (addedCarrierRows + addedTraitRows) * 151 + addedPlagueRows * 151 - report.size * 6 - identified.values.sum() - 8 - 158 - improvedStrength.size * 4 + 1 - identified.size,
             report.sumOf { row -> row.fields.count { it.result is PromotionProjection.Unprojectable } })
         for (field in PromotionProjectionCoverage.fieldFamilies.keys) {
             val projected = report.count { row -> row.fields.single { it.field == field }.result is PromotionProjection.Value }

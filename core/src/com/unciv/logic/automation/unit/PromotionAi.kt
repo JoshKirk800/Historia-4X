@@ -81,7 +81,13 @@ object PromotionAi {
         return !ruleset.modOptions.constants.plagueLikeVp || VpPlague.canGain(unit, actual)
     }
 
-    /** VP's selector over Historia's scores, not its scorer; level counts paid Historia promotions. */
+    /**
+     *  VP's selector over Historia's scores, not its scorer; level counts paid Historia promotions.
+     *  Stateless and deterministic: the draw comes from the map seed, turn, tile and promotion name, and the civilization's random stream is not read,
+     *  so the AI, auto play and a human's automatic promotions choose the same promotion for the same unit on the same turn.
+     *  It costs nothing for a unit without the XP for a promotion; otherwise the scores of the ruleset's promotions are computed once per choice.
+     *  When no candidate scores above zero the unit keeps its XP, as in CvUnit::AI_promote; [canAcquire] mirrors every refusal of addPromotion, so the loop always advances.
+     */
     private fun promoteWithVpSelector(unit: MapUnit) {
         val game = unit.civ.gameInfo
         val rules = game.ruleset.ai

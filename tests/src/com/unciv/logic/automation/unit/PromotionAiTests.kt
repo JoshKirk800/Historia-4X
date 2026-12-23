@@ -30,6 +30,8 @@ class PromotionAiTests {
     fun setUp() {
         game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
         game.makeHexagonalMap(5)
+        // These checks read the legacy rating and its fixed roll; the VP selector the ruleset ships is tested in PromotionSelectorVpTests and PromotionSelectorLiveTests
+        game.ruleset.modOptions.constants.promotionChoiceLikeVp = false
         civ = game.addCiv()
         for (flavor in Flavor.entries) civ.ai.setPersonalityFlavor(flavor, 0)
         civ.ai.setPersonalityFlavor(Flavor.Offense, 5)

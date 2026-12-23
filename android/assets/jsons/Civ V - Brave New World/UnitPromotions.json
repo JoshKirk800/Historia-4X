@@ -548,8 +548,7 @@
 			"[+10]% Strength <vs [Water] units> <when attacking>"
 		],
 		"unitTypes": [
-			"Ranged Water",
-			"Submarine"
+			"Ranged Water"
 		],
 		"row": 1,
 		"column": 13
@@ -566,8 +565,7 @@
 			"[+10]% Strength <vs [Water] units> <when attacking>"
 		],
 		"unitTypes": [
-			"Ranged Water",
-			"Submarine"
+			"Ranged Water"
 		],
 		"row": 2,
 		"column": 13
@@ -584,8 +582,7 @@
 			"[+10]% Strength <vs [Water] units> <when attacking>"
 		],
 		"unitTypes": [
-			"Ranged Water",
-			"Submarine"
+			"Ranged Water"
 		],
 		"row": 3,
 		"column": 13
@@ -1006,7 +1003,6 @@
 			"Mounted",
 			"Ranged Water",
 			"Armored",
-			"Submarine",
 			"Aircraft Carrier"
 		],
 		"row": 4,
@@ -2029,5 +2025,10 @@
 		"name": "Self Control",
 		"vpTypes": [{"type": "PROMOTION_SELF_CONTROL"}],
 		"uniques": ["[+15]% Strength <when defending>", "Lost when the unit is gifted", "Stronger when damaged", "Heals [10] damage if it kills a unit"]
+	},
+	{
+		"name": "Longboat",
+		"vpTypes": [{"type": "PROMOTION_LONGBOAT", "healOnPillage": 1}],
+		"uniques": ["Fully heals when pillaging tiles", "No movement cost to pillage", "Lost when the unit is gifted"]
 	}
 ]

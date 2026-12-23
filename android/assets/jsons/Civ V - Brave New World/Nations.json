@@ -808,10 +808,9 @@
 
 		"favoredReligion": "Christianity",
 		"uniqueName": "Viking Fury",
-		// Trait_FreePromotionUnitCombats: free pillage moves for the melee, mounted, recon and armor classes, not gunpowder or ships
+		// Trait_FreePromotionUnitCombats: PROMOTION_VIKING (free pillage moves, 10 HP more heal and 10 damage to adjacent enemies when pillaging) and PROMOTION_LONGBOAT
 		"uniques": ["[+1] Movement <for [Embarked] units>", "[1] Movement point cost to disembark <for [All] units>",
-			"No movement cost to pillage <for [Sword] units>", "No movement cost to pillage <for [Mounted] units>",
-			"No movement cost to pillage <for [Scout] units>", "No movement cost to pillage <for [Armored] units>",
+			"Units of VP combat classes [UNITCOMBAT_RECON, UNITCOMBAT_MOUNTED, UNITCOMBAT_MELEE, UNITCOMBAT_GUN, UNITCOMBAT_ARMOR, UNITCOMBAT_HELICOPTER] gain the [Viking (Land)] promotion",
 			"Units of VP combat classes [UNITCOMBAT_NAVALMELEE, UNITCOMBAT_CARGO] gain the [Longboat] promotion"],
 		"cities": ["Copenhagen","Aarhus","Kaupang","Ribe","Viborg","Tunsberg","Roskilde","Hedeby","Oslo","Jelling","Truso",
 			"Bergen","Faeroerne","Reykjavik","Trondheim","Godthab","Helluland","Lillehammer","Markland","Elsinore",

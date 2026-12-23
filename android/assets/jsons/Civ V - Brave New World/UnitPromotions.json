@@ -2405,6 +2405,11 @@
 	{
 		"name": "Longboat",
 		"vpTypes": [{"type": "PROMOTION_LONGBOAT", "healOnPillage": 1}],
-		"uniques": ["Fully heals when pillaging tiles", "No movement cost to pillage", "Lost when the unit is gifted"]
+		"uniques": ["No movement cost to pillage", "Fully heals when pillaging tiles", "Deals [15] damage to adjacent enemy units when pillaging tiles", "Lost when the unit is gifted"]
+	},
+	{
+		"name": "Viking (Land)",
+		"vpTypes": [{"type": "PROMOTION_VIKING"}],
+		"uniques": ["No movement cost to pillage", "Heals [10] more HP when pillaging tiles", "Deals [10] damage to adjacent enemy units when pillaging tiles", "Lost when the unit is gifted"]
 	}
 ]

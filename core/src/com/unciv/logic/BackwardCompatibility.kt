@@ -323,6 +323,24 @@ object BackwardCompatibility {
     fun GameInfo.addMissingFreePromotions(promotionNames: Set<String> = movedFreePromotions) {
         if (freePromotionsMigrated) return
         freePromotionsMigrated = true
+        grantListedFreePromotions(promotionNames)
+    }
+
+    /** The free promotions the splash and AOE-on-kill content lists on its units: Splash I (Camel Archer), Overrun (Sipahi, Conquistador) and Grenadier (Carolean). */
+    private val splashAoeCarrierPromotions = setOf("Splash I", "Overrun", "Grenadier")
+
+    /**
+     *  Units made before Overrun, Grenadier and Splash I were listed as free promotions of their base units get them once, as [addMissingFreePromotions] does for
+     *  its set, under a flag of its own ([GameInfo.splashAoeCarriersMigrated]) so that a save that was migrated for the earlier set is migrated for this one too and
+     *  a promotion lost after the earlier migration is not given back. Only adds; [promotionNames] is only another set in tests.
+     */
+    fun GameInfo.addMissingSplashAoePromotions(promotionNames: Set<String> = splashAoeCarrierPromotions) {
+        if (splashAoeCarriersMigrated) return
+        splashAoeCarriersMigrated = true
+        grantListedFreePromotions(promotionNames)
+    }
+
+    private fun GameInfo.grantListedFreePromotions(promotionNames: Set<String>) {
         for (civInfo in civilizations) {
             for (unit in civInfo.units.getCivUnits()) {
                 val maximumBefore = unit.getMaxHealth()

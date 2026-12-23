@@ -471,16 +471,15 @@ object BattleDamage {
 
 
             // CvUnit::fortifyModifier: a unit with ranged support fire (the Impi) gets no bonus for being fortified
-            if ((defender.unit.isFortified() || defender.unit.isGuarding())
-                && !(defender.unit.civ.gameInfo.ruleset.modOptions.constants.rangedSupportFireUnitsGetNoFortification
-                    && defender.unit.hasUnique(UniqueType.ExtraRangedAttack)))
-            {
-                var fortification = BattleConstants.FORTIFICATION_BONUS * defender.unit.getFortificationTurns()
-                // CvUnit::fortifyModifier adds FortifiedModifier to the bonus of a fortified unit (V:CvUnit.cpp:18009) - to a unit that has built up fortification here
-                if (VpPromotionColumns.isFortified(defender.unit)) {
-                    val extra = VpPromotionColumns.fortifiedModifier(defender.unit)
-                    if (extra != 0) fortification = max(0, fortification + extra)
-                }
+            val vpFortification = defender.unit.civ.gameInfo.ruleset.modOptions.constants.promotionStrengthColumnsLikeVp
+            val fortified = if (vpFortification) VpPromotionColumns.isFortified(defender.unit)
+                else defender.unit.isFortified() || defender.unit.isGuarding()
+            if (fortified && !(defender.unit.civ.gameInfo.ruleset.modOptions.constants.rangedSupportFireUnitsGetNoFortification
+                    && defender.unit.hasUnique(UniqueType.ExtraRangedAttack))) {
+                // CvUnit::fortifyModifier: VP uses one fixed 20% bonus, not an accumulating per-turn bonus.
+                val fortification = if (vpFortification)
+                    max(0, BattleConstants.FORTIFICATION_BONUS + VpPromotionColumns.fortifiedModifier(defender.unit))
+                else BattleConstants.FORTIFICATION_BONUS * defender.unit.getFortificationTurns()
                 modifiers["Fortification"] = fortification
             }
         }

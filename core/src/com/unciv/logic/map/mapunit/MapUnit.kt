@@ -99,6 +99,8 @@ class MapUnit : IsPartOfGameInfoSerialization {
     /** The civID of the major that gave this unit to the city-state that owns it now (CvUnit::m_eGiftedByPlayer): it gets influence each turn for it with [com.unciv.models.ruleset.unique.UniqueType.CityStateInfluencePerGiftedUnit] */
     var giftedBy: String? = null
     var turnsFortified = 0
+    /** VP's end-turn fortified flag; null in saves made before it was tracked. */
+    var vpFortified: Boolean? = null
 
     // New - track only *how many have been used*, derive max from uniques, left = max - used
     var abilityToTimesUsed: HashMap<String, Int> = hashMapOf()
@@ -265,6 +267,7 @@ class MapUnit : IsPartOfGameInfoSerialization {
         toReturn.damageTakenThisTurn = damageTakenThisTurn
         toReturn.damageTakenLastTurn = damageTakenLastTurn
         toReturn.turnsFortified = turnsFortified
+        toReturn.vpFortified = vpFortified
         toReturn.promotions = promotions.clone(toReturn)
         toReturn.isTransported = isTransported
         toReturn.giftedBy = giftedBy
@@ -1161,6 +1164,7 @@ class MapUnit : IsPartOfGameInfoSerialization {
 
     /** Can accept a negative number to gain movement points */
     fun useMovementPoints(amount: Float) {
+        if (amount > 0) vpFortified = false
         turnsFortified = 0
         currentMovement -= amount
         if (currentMovement < 0) currentMovement = 0f
@@ -1335,6 +1339,7 @@ class MapUnit : IsPartOfGameInfoSerialization {
     }
 
     fun moveThroughTile(tile: Tile) {
+        if (hasTile() && currentTile != tile) vpFortified = false
         // addPromotion requires currentTile to be valid because it accesses ruleset through it.
         // getAncientRuinBonus, if it places a new unit, does too
         currentTile = tile

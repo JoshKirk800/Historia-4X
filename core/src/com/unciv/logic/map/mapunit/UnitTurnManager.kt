@@ -25,6 +25,10 @@ class UnitTurnManager(val unit: MapUnit) {
                 tile.getCity()?.shouldReassignPopulation = true
         }
 
+        // CvPlayer::DoUnitReset: every stationary fortifiable unit becomes fortified, without requiring an order.
+        if (unit.civ.gameInfo.ruleset.modOptions.constants.promotionStrengthColumnsLikeVp)
+            unit.vpFortified = !unit.hasUnitMovedThisTurn() && unit.canFortify(ignoreAlreadyFortified = true)
+
         if (!unit.hasUnitMovedThisTurn()
             && (unit.isFortified() || (unit.isGuarding() && unit.canFortify()))
             && unit.turnsFortified < 2) {

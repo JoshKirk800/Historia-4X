@@ -925,7 +925,7 @@ object Battle {
             // and if it's an air unit, it only has 1 movement anyway, so...
             if (!attacker.unit.baseUnit.isAirUnit() && !(attacker.isMelee() && defender.isDefeated()))
                 unit.useMovementPoints(1f)
-        } else unit.currentMovement = 0f
+        } else unit.useMovementPoints(unit.currentMovement)
         
         if (unit.isFortified() || unit.isSleeping() || unit.isGuarding())
             attacker.unit.action = null // but not, for instance, if it's Set Up - then it should definitely keep the action!

@@ -124,7 +124,7 @@ class SimScoring(private val w: SimWorld) {
                             (max(result.garrisonDamage + aggressionBias, garrison.damageTakenLastTurn.toFloat()) + 1))
                     if (blockaded) remainingTurnsOnCity = max(0f, remainingTurnsOnCity - 1)
                     // Other units around can soak damage
-                    val counterattack = if (city.canBombard()) w.cityStrike(city, mu, attackerTile, attackerHealth) else 0
+                    val counterattack = if (city.canBombard()) w.cityStrike(city, mu, attackerTile, attackerHealth, moved = true) else 0
                     val scaledCounterattack = counterattack / aggressionBias
                     val remainingTurnsOnAttacker = attackerHealth / (damageReceived + scaledCounterattack + 1)
                     // No attack if it is too early yet
@@ -250,7 +250,7 @@ class SimScoring(private val w: SimWorld) {
             }
             // Danger as well: with many enemies around we need our melee units as shields, do not waste hit points on attacks
             val tileAfterAttack = if (result.type == AssignmentType.MeleeKill) enemyTile else attackerTile
-            val danger = w.danger(unit.index, tileAfterAttack, unit.selfDamage + damageReceived, pos.damageWith(result))
+            val danger = w.danger(unit.index, tileAfterAttack, unit.selfDamage + damageReceived, pos.damageWith(result), moved = true)
             // CvTacticalAI.cpp:7616: the danger is compared with the unit's own GetMaxHitPoints()
             var belowHpLimit = danger > mu.getMaxHealth()
             // Self damage of previous attacks is not considered here, as in the original; the limits are absolute hit points (CvTacticalAI.cpp:7272, 7618)
@@ -484,7 +484,9 @@ class SimScoring(private val w: SimWorld) {
             }
         }
 
-        val danger = w.danger(unit.index, tile, unit.selfDamage + selfDamage, overlay)
+        val movesLeft = if (mode == EvalMode.Initial) pos.moves[unit.index] else unit.moves
+        val moved = moving || movesLeft < simUnit.startMoves - SimPosition.EPSILON
+        val danger = w.danger(unit.index, tile, unit.selfDamage + selfDamage, overlay, moved)
         // Many considerations are only relevant if we end the turn here (critical for skirmishers that can move after attacking)
         if (mode != EvalMode.Intermediate) {
             result.type = if (mode == EvalMode.Final) AssignmentType.Finish else AssignmentType.Initial

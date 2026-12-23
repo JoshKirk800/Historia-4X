@@ -52,6 +52,15 @@ object VpPromotionColumns {
     @Readonly
     fun isFortified(unit: MapUnit): Boolean = unit.vpFortified ?: (unit.getFortificationTurns() > 0)
 
+    /** Current defensive fortification modifier, for the unit action display. */
+    @Readonly
+    fun displayedFortificationBonus(unit: MapUnit): Int {
+        if (!enabled(unit.civ)) return unit.getFortificationTurns() * BattleConstants.FORTIFICATION_BONUS
+        if (!isFortified(unit) || unit.isEmbarked() ||
+            (unit.civ.gameInfo.ruleset.modOptions.constants.rangedSupportFireUnitsGetNoFortification && unit.hasUnique(UniqueType.ExtraRangedAttack))) return 0
+        return (BattleConstants.FORTIFICATION_BONUS + fortifiedModifier(unit)).coerceAtLeast(0)
+    }
+
     /** CvPlot::IsFriendlyUnitAdjacent with bCombatUnit (V:CvPlot.cpp:15989-16017): a military unit of the civilization on a tile next to [tile]. */
     @Readonly
     fun friendlyMilitaryUnitAdjacent(civ: Civilization, tile: Tile): Boolean =

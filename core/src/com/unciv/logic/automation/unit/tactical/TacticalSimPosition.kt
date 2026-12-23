@@ -371,7 +371,8 @@ class SimPosition private constructor(val world: SimWorld, val parent: SimPositi
         if (!TacticalSafety.canDefend(simUnit.unit)) return isCombatEndTurn(atPlot)
         // With nowhere to flee to, we can just as well stay
         if (world.safePlotCount[unit.index] == 0) return true
-        var danger = world.danger(unit.index, world.plots[atPlot], unit.selfDamage, overlay)
+        val moved = atPlot != plot[unit.index] || unit.moves < world.units[unit.index].startMoves - EPSILON
+        var danger = world.danger(unit.index, world.plots[atPlot], unit.selfDamage, overlay, moved)
         danger /= max(1, world.aggression.ordinal)
         return scoring.scoreCombatUnitTurnEnd(
             this, unit, type, atPlot, danger, SimDomain.Both, unit.selfDamage, EvalMode.Final, available.size > 1, true

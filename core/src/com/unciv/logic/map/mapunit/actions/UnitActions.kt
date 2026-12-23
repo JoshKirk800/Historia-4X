@@ -5,6 +5,7 @@ import com.unciv.view.GameView
 import com.unciv.GUI
 import com.unciv.UncivGame
 import com.unciv.logic.automation.unit.UnitAutomation
+import com.unciv.logic.battle.VpPromotionColumns
 import com.unciv.logic.map.mapunit.MapUnit
 import com.unciv.logic.map.tile.Tile
 import com.unciv.models.UnitAction
@@ -169,7 +170,7 @@ object UnitActions {
                     UnitActionType.FortifyUntilHealed else
                     UnitActionType.Fortify,
                 isCurrentAction = true,
-                title = "${"Fortification".tr()} ${unit.getFortificationTurns() * 20}%"
+                title = "${"Fortification".tr()} ${VpPromotionColumns.displayedFortificationBonus(unit)}%"
             ))
             return
         }

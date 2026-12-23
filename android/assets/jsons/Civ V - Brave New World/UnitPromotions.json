@@ -699,7 +699,7 @@
 	{
 		"name": "Breacher",
 		"vpTypes": [{"type": "PROMOTION_BREACHER"}],
-		"prerequisites": ["Coastal Raider II"],
+		"prerequisites": ["Hull II"],
 		"uniques": ["[15] AOE damage on kill from VP promotion"],
 		"unitTypes": ["Melee Water"],
 		"vpUnitCombats": ["UNITCOMBAT_NAVALMELEE"]

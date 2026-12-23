@@ -649,6 +649,7 @@ class MapUnit : IsPartOfGameInfoSerialization {
     @Readonly
     fun actualVpHealRate(tile: Tile, moved: Boolean): Int {
         if (isDestroyed || civ.isBarbarian || isEmbarkedAt(tile) || ResourceShortage.cannotHeal(this) ||
+            (tile.getBaseTerrain().isMountain && !tile.isCityCenter()) ||
             hasUnique(UniqueType.HealOnlyByPillaging, checkCivInfoUniques = true) ||
             (tile.isCityCenter() && tile.getCity()?.isVpBlockaded() == true)) return 0
         val normal = healingAmountForTile(tile, noTerrainDamage = true)

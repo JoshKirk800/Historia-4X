@@ -128,7 +128,8 @@ class ModConstants {
 
     /** VP 5.4.8 CvUnitMovement::GetCostsForMove, GetMovementCostMultiplierFromPromotions, GetMovementCostAdderFromPromotions (UnitPromotions_Terrains / _Features IgnoreTerrainCostIn,
      *  HalfMove, ExtraMove, with MOD_BALANCE_SANE_UNIT_MOVEMENT_COST off as in VP): the uniques `Ignores terrain cost in [tileFilter] tiles`, `Half movement in [tileFilter] tiles` and
-     *  `[amount] extra movement cost in [tileFilter] tiles` change the cost of entering a tile, in every movement cost, path search and reach calculation. */
+     *  `[amount] extra movement cost in [tileFilter] tiles` change the cost of entering a tile, in every movement cost, path search and reach calculation.
+     *  `Moves along the same river for half the movement cost` (RiverDoubleMove, V:CvUnitMovement.cpp:340-345) halves the cost of the tile entered along a river. */
     var terrainMovementPromotionsLikeVp = false
 
     /** VP 5.4.8 CvUnit::IsIgnoreZOC: promotion IgnoreZOC bypasses enemy zones of control. */

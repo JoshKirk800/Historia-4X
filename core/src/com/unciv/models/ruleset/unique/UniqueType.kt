@@ -1086,6 +1086,10 @@ enum class UniqueType(
     ExtraMovementCostIn("[amount] extra movement cost in [tileFilter] tiles", UniqueTarget.Unit,
         docDescription = "Entering a matching tile costs this much more, after the unit's other movement cost modifiers. Only the most specific matching kind counts, in VP's order: " +
             "a Mountain, a Hill, the base terrain, a terrain feature. Only read with the ModConstants switch `terrainMovementPromotionsLikeVp`."),
+    /** VP 5.4.8 UnitPromotions.RiverDoubleMove (CvUnit::isRiverDoubleMove; CvUnitMovement::GetCostsForMove, V:CvUnitMovement.cpp:338-346). */
+    RiverDoubleMove("Moves along the same river for half the movement cost", UniqueTarget.Unit,
+        docDescription = "Entering a tile costs half as much (0.5 where the terrain costs 1) when the unit moves between two tiles that touch the same river: each has a river side on the corner they share with " +
+            "a common neighbour. Not in a city, not for a unit with half or double movement in the tile, and not where a road is used. Only read with the ModConstants switch `terrainMovementPromotionsLikeVp`."),
     /** VP 5.4.8 UnitPromotions.GainsXPFromScouting (CvUnit::IsGainsXPFromScouting; CvPlot::setRevealed counts, CvUnit::setXY awards). */
     GainsXpFromScouting("Gains XP from scouting", UniqueTarget.Unit,
         docDescription = "Each tile the unit newly reveals to its civilization is worth 1 point, a visible resource scoutXpRandomValue / 4, ancient ruins scoutXpRandomValue / 3 and a natural wonder " +

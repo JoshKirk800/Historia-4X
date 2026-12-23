@@ -50,6 +50,7 @@ class FreePromotionContentTests {
         "Battleship" to listOf("Indirect Fire"), "Dreadnought" to listOf("Indirect Fire"), "Atlatlist" to listOf("Indirect Fire"),
         "Siege Tower" to listOf("Medic I", "Medic II"), "Khan" to listOf("Medic I", "Medic II"),
         "Janissary" to listOf("[Janissary] ability", "March"),
+        "Mohawk Warrior" to listOf("[Mohawk Warrior] ability", "Woodsman"),
         "Battering Ram" to listOf("Cover I", "Besiege"), "Chu-Ko-Nu" to listOf("Logistics"),
         "Winged Hussar" to listOf("Formation I"), "Great Galleass" to listOf("Bombardment I"), "XCOM Squad" to listOf("Amphibious"),
         "Ship of the Line" to listOf("Splash I", "Splash II"),
@@ -355,6 +356,45 @@ class FreePromotionContentTests {
     }
 
     @Test
+    fun `old Buffalo Chest units retain their damage once and Mohawks gain Woodsman once`() {
+        val (world, civ) = world()
+        val constants = world.ruleset.modOptions.constants
+        val oldMaxHealth = constants.unitMaxHitPointsLikeVp
+        try {
+            constants.unitMaxHitPointsLikeVp = true
+            val full = world.addUnit("Warrior", civ, world.getTile(0, 0))
+            val wounded = world.addUnit("Warrior", civ, world.getTile(1, 0))
+            for (unit in listOf(full, wounded)) unit.promotions.addPromotion("Buffalo Chest", isFree = true)
+            full.health = 100
+            wounded.health = 63
+            val mohawk = created(world, civ, "Mohawk Warrior")
+            mohawk.promotions.promotions.remove("Woodsman")
+            mohawk.updateUniques()
+            world.gameInfo.buffaloChestHealthMigrated = false
+            world.gameInfo.mohawkWoodsmanMigrated = false
+            with(BackwardCompatibility) {
+                world.gameInfo.migrateBuffaloChestHealth()
+                world.gameInfo.migrateMohawkWoodsman()
+            }
+            assertEquals(125, full.health)
+            assertEquals(88, wounded.health)
+            assertTrue("Woodsman" in mohawk.promotions.promotions)
+            assertTrue(world.gameInfo.clone().buffaloChestHealthMigrated)
+            assertTrue(world.gameInfo.clone().mohawkWoodsmanMigrated)
+            mohawk.promotions.promotions.remove("Woodsman")
+            with(BackwardCompatibility) {
+                world.gameInfo.migrateBuffaloChestHealth()
+                world.gameInfo.migrateMohawkWoodsman()
+            }
+            assertEquals(125, full.health)
+            assertEquals(88, wounded.health)
+            assertFalse("Woodsman" in mohawk.promotions.promotions)
+        } finally {
+            constants.unitMaxHitPointsLikeVp = oldMaxHealth
+        }
+    }
+
+    @Test
     fun `a new Siege Tower retains both healing contributions`() {
         val (world, civ) = world()
         val patient = world.addUnit("Warrior", civ, world.getTile(-2, 0))
@@ -543,7 +583,7 @@ class FreePromotionContentTests {
 
     @Test
     fun `an upgraded unit keeps its free promotions and the effect once`() {
-        for ((from, to) in listOf("Tank" to "Modern Armor", "Catapult" to "Trebuchet", "Cataphract" to "Lancer", "Cannon" to "Field Gun")) {
+        for ((from, to) in listOf("Tank" to "Modern Armor", "Catapult" to "Trebuchet", "Cataphract" to "Lancer", "Cannon" to "Field Gun", "Mohawk Warrior" to "Longswordsman")) {
             val (world, civ) = world(from)
             val unit = created(world, civ, from)
             val promotions = unit.promotions.promotions.toSet()

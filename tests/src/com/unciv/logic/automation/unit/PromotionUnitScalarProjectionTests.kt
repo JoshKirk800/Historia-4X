@@ -119,8 +119,20 @@ class PromotionUnitScalarProjectionTests {
         assertTrue(field(fighter, "baseCombatStrength") is PromotionProjection.Unprojectable)
         val unclear = s.unit("Bomber", strength = 20, ranged = 0, range = 8)
         assertTrue(field(unclear, "numAttacks") is PromotionProjection.Unprojectable)
+        fighter.baseUnit.vpBaseCombat = 0
+        unclear.baseUnit.vpBaseCombat = 0
+        assertEquals(0, value(fighter, "baseCombatStrength"))
+        assertEquals(0, value(unclear, "numAttacks"))
+        fun combatRecord(unit: MapUnit) = PromotionContextProjector.ownerRecords(unit)[unit.civ.units.getCivUnits().toList().indexOf(unit)].isCombatUnit
+        assertEquals(PromotionProjection.Value(false), combatRecord(fighter))
+        unclear.baseUnit.vpBaseCombat = 7
+        assertEquals(7, value(unclear, "baseCombatStrength"))
+        assertEquals(1, value(unclear, "numAttacks"))
+        assertEquals(PromotionProjection.Value(true), combatRecord(unclear))
         val none = s.unit("Bomber", strength = 0, ranged = 0, range = 8)
         assertEquals(0, value(none, "numAttacks"))
+        none.baseUnit.vpBaseCombat = 7
+        assertEquals(1, value(none, "numAttacks"))
 
         val warrior = s.unit("Sword", strength = 6)
         s.hold(warrior, "[+10]% Strength")

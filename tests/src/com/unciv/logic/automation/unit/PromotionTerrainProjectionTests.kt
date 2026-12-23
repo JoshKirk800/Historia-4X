@@ -45,8 +45,7 @@ class PromotionTerrainProjectionTests {
         }
         assertEquals(0, value(record(unit, ski, "TERRAIN_GRASS"), "modifierAttack"))
         assertEquals(1, value(record(unit, ski, "TERRAIN_GRASS"), "movementCost"))
-        assertTrue(record(unit, ski, "TERRAIN_HILL").fields.getValue("terrains.movementCost")
-            is PromotionProjection.Unprojectable)
+        assertEquals(game.ruleset.terrains.getValue("Hill").movementCost, value(record(unit, ski, "TERRAIN_HILL"), "movementCost"))
         assertEquals(10, value(record(unit, altitude, "TERRAIN_HILL"), "modifierAttack"))
         assertEquals(10, value(record(unit, altitude, "TERRAIN_HILL"), "modifierDefense"))
         val archer = game.addUnit("Archer", unit.civ, game.getTile(1, 0))
@@ -165,13 +164,13 @@ class PromotionTerrainProjectionTests {
                 val terrain = com.unciv.models.ruleset.tile.Terrain().apply { this.name = name; movementCost = costs[index] }
                 game.ruleset.terrains[name] = terrain
             }
-            val own = PromotionTerrainMovementCost.own(unit) as PromotionProjection.Unprojectable
-            assertTrue(own.reason.contains("TERRAIN_MOUNTAIN"))
+            val own = PromotionTerrainMovementCost.own(unit)
+            assertEquals(PromotionProjection.Value(costs), own)
             val candidate = game.createUnitPromotion("[+1]% Strength")
             assertEquals(own, PromotionTerrainMovementCost.candidate(unit, candidate))
             game.ruleset.terrains.getValue("Lakes").movementCost = 9
             val different = PromotionTerrainMovementCost.own(unit) as PromotionProjection.Unprojectable
-            assertTrue(different.reason.contains("Lakes"))
+            assertTrue(different.reason.contains("TERRAIN_COAST"))
         } finally {
             for ((name, terrain) in originals) game.ruleset.terrains[name] = terrain
         }

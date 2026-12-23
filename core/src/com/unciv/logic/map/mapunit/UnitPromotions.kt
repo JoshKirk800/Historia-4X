@@ -64,6 +64,24 @@ class UnitPromotions : IsPartOfGameInfoSerialization {
     /** The number of times this unit has been promoted using experience, not counting free promotions */
     var numberOfPromotions = 0
 
+    /**
+     *  Dark scorer state: the level counts earned promotions on top of VP's initial one (V:CvUnit.cpp:1310). It is saved as its excess over that one
+     *  ([vpExtraLevels], written only when above zero) and as an unknown flag ([vpLevelUnknown], written only when set), so a fresh unit and one holding
+     *  only free promotions save exactly as they did before the level existed.
+     */
+    var vpExtraLevels = 0
+
+    /** The level of this unit is not known: it was promoted before the level was tracked ([setTransients] infers that on load), or someone set it to null. */
+    var vpLevelUnknown = false
+
+    /** null when unknown (the history of a save from before level tracking cannot be recovered), else VP's level of the unit. */
+    var vpProjectionLevel: Int?
+        get() = if (vpLevelUnknown) null else 1 + vpExtraLevels
+        set(value) {
+            vpLevelUnknown = value == null
+            vpExtraLevels = if (value == null) 0 else (value - 1).coerceAtLeast(0)
+        }
+
     /** Gets this unit's promotions as objects.
      *  @param sorted if `true` return the promotions in json order (`false` gives hashset order) for display.
      *  @return a Sequence of this unit's promotions
@@ -83,6 +101,17 @@ class UnitPromotions : IsPartOfGameInfoSerialization {
 
     fun setTransients(unit: MapUnit) {
         this.unit = unit
+        // A level of one is not saved, and neither is a unit that was never promoted: a save from before level tracking and one holding a first level look alike
+        // unless the unit shows an earned promotion. `addPromotion` raises the extra levels with every earned promotion and the count with every one that is not
+        // free, so a count with no extra levels, or a held promotion that is free by its own unique, can only come from the old saves: their level is unknown.
+        if (vpExtraLevels == 0 && !vpLevelUnknown && (numberOfPromotions > 0 || holdsFreeByUniquePromotion())) vpLevelUnknown = true
+    }
+
+    @Readonly
+    private fun holdsFreeByUniquePromotion(): Boolean {
+        if (promotions.isEmpty()) return false
+        val unitPromotions = unit.civ.gameInfo.ruleset.unitPromotions
+        return promotions.any { unitPromotions[it]?.hasUnique(UniqueType.FreePromotion) == true }
     }
 
     /** @return the XP points needed to "buy" the next promotion. 10, 30, 60, 100, 150,... */
@@ -161,6 +190,9 @@ class UnitPromotions : IsPartOfGameInfoSerialization {
         if (plagueLikeVp && !VpPlague.mayGain(unit, promotion)) return // CvUnit::setHasPromotion: blocked, stronger plague, work rate
 
         if (!isFree) {
+            // VP increments on promote, including instant healing, but not free grants (V:CvUnit.cpp:13790-13796).
+            // No pinned VP promotion has the leader flag. Unknown old-save history stays unknown.
+            vpProjectionLevel = vpProjectionLevel?.plus(1)
             if (!promotion.hasUnique(UniqueType.FreePromotion)) {
                 XP -= xpForNextPromotion()
                 numberOfPromotions++
@@ -290,6 +322,8 @@ class UnitPromotions : IsPartOfGameInfoSerialization {
         toReturn.plagueGainedTurns = HashMap(plagueGainedTurns)
         toReturn.vpBlockedPromotions = HashSet(vpBlockedPromotions)
         toReturn.numberOfPromotions = numberOfPromotions
+        toReturn.vpExtraLevels = vpExtraLevels
+        toReturn.vpLevelUnknown = vpLevelUnknown
         return toReturn
     }
 
@@ -304,6 +338,6 @@ class UnitPromotions : IsPartOfGameInfoSerialization {
     override fun equals(other: Any?): Boolean {
         if (other !is UnitPromotions) return false
         return XP == other.XP && promotions == other.promotions && numberOfPromotions == other.numberOfPromotions && plagueGainedTurns == other.plagueGainedTurns
-            && vpBlockedPromotions == other.vpBlockedPromotions
+            && vpBlockedPromotions == other.vpBlockedPromotions && vpExtraLevels == other.vpExtraLevels && vpLevelUnknown == other.vpLevelUnknown
     }
 }

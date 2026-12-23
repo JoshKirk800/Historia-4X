@@ -6,29 +6,19 @@ import com.unciv.models.ruleset.unit.Promotion
 import com.unciv.models.ruleset.unique.UniqueType
 
 /**
- * Compares live movement costs with the VP 5.4.8 Terrains.Movement column in ID order.
- * A different live cost is not evidence that VP's movement valuation applies to the live terrain.
- * CvUnit::AI_promotionValue reads this metadata before scoring ignore-cost effects
- * (V:CvUnit.cpp:33117-33208). Hill and mountain are plot types, however: movement uses the
- * underlying terrain or feature plus HILLS_EXTRA_MOVEMENT (V:CvUnitMovement.cpp:294-314),
- * not the graphical terrain row. A single live terrain cost cannot establish equivalence.
+ * The scorer reads terrain metadata, not the cost of traversing a particular plot (V:CvUnit.cpp:33117-33208).
+ * Project Historia's mapped metadata in VP index order; merged live names must agree. This does not claim that
+ * hill or mountain traversal, which depends on other plot components, equals this metadata value.
  */
 object PromotionTerrainMovementCost : PromotionFieldProjector<List<Int>> {
-    private val vpMovementCosts = listOf(1, 1, 2, 1, 2, 1, 1, 3, 1)
-
     fun read(ruleset: Ruleset): List<PromotionProjection<Int>> =
-        PromotionTerrainCrosswalk.slots.mapIndexed { index, slot ->
-            val expected = vpMovementCosts[index]
+        PromotionTerrainCrosswalk.slots.map { slot ->
             val missing = slot.historiaNames.firstOrNull { it !in ruleset.terrains }
-            val different = slot.historiaNames.firstOrNull { ruleset.terrains[it]?.movementCost != expected }
-            when {
-                missing != null -> PromotionProjection.Unprojectable("No Historia terrain $missing for ${slot.vpType}")
-                slot.vpType == "TERRAIN_HILL" || slot.vpType == "TERRAIN_MOUNTAIN" -> PromotionProjection.Unprojectable(
-                    "VP ${slot.vpType} is a plot type: its cost depends on underlying terrain or feature, not the graphical terrain row"
-                )
-                different != null -> PromotionProjection.Unprojectable("Movement cost of $different differs from ${slot.vpType}")
-                else -> PromotionProjection.Value(expected)
-            }
+            if (missing != null) return@map PromotionProjection.Unprojectable("No Historia terrain $missing for ${slot.vpType}")
+            val cost = ruleset.terrains.getValue(slot.historiaNames.first()).movementCost
+            if (slot.historiaNames.any { ruleset.terrains.getValue(it).movementCost != cost })
+                PromotionProjection.Unprojectable("Mapped terrain costs disagree for ${slot.vpType}")
+            else PromotionProjection.Value(cost)
         }
 
     override fun candidate(unit: MapUnit, promotion: Promotion) = own(unit)

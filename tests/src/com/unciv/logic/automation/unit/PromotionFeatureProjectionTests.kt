@@ -40,7 +40,7 @@ class PromotionFeatureProjectionTests {
             PromotionFeatureCrosswalk.slots.map { it.movementCost })
         assertEquals(PromotionProjection.Value(2), PromotionFeatureMovementCost.read(game.ruleset)[1])
         assertEquals(PromotionProjection.Value(3), PromotionFeatureMovementCost.read(game.ruleset)[2])
-        assertTrue(PromotionFeatureMovementCost.read(game.ruleset)[17] is PromotionProjection.Unprojectable)
+        assertEquals(PromotionProjection.Value(game.ruleset.terrains.getValue("Atoll").movementCost), PromotionFeatureMovementCost.read(game.ruleset)[17])
         val ice = game.ruleset.terrains.remove("Ice")!!
         try {
             assertTrue(PromotionFeatureMovementCost.read(game.ruleset)[0] is PromotionProjection.Unprojectable)
@@ -51,7 +51,7 @@ class PromotionFeatureProjectionTests {
     }
 
     @Test
-    fun `equal feature movement costs do not hide different passability`() {
+    fun `feature movement metadata is independent of passability`() {
         val ruleset = com.unciv.models.ruleset.Ruleset()
         val crater = com.unciv.models.ruleset.tile.Terrain().apply {
             name = "Barringer Crater"
@@ -59,12 +59,11 @@ class PromotionFeatureProjectionTests {
             impassable = true
         }
         ruleset.terrains[crater.name] = crater
-        val result = PromotionFeatureMovementCost.read(ruleset)[7] as PromotionProjection.Unprojectable
-        assertTrue(result.reason.contains("Passability"))
+        assertEquals(PromotionProjection.Value(2), PromotionFeatureMovementCost.read(ruleset)[7])
         crater.impassable = false
         assertEquals(PromotionProjection.Value(2), PromotionFeatureMovementCost.read(ruleset)[7])
         crater.movementCost = 1
-        assertTrue(PromotionFeatureMovementCost.read(ruleset)[7] is PromotionProjection.Unprojectable)
+        assertEquals(PromotionProjection.Value(1), PromotionFeatureMovementCost.read(ruleset)[7])
     }
 
     @Test

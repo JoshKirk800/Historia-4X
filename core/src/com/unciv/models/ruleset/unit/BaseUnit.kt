@@ -141,6 +141,7 @@ class BaseUnit : RulesetObject(), INonPerpetualConstruction {
     @Readonly @Suppress("purity") // technically DOES increase gameInfo.lastUnitId...
     fun newMapUnit(civInfo: Civilization, unitId: Int? = null): MapUnit {
         @LocalState val unit = MapUnit()
+        unit.promotions.vpProjectionLevel = 1
         unit.name = name
         unit.civ = civInfo
         unit.owner = civInfo.civID

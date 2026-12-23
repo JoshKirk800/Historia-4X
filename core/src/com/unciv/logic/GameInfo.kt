@@ -165,7 +165,7 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
     var mohawkWoodsmanMigrated = false
     /** One-time migration of newly promoted unit and trait effects. */
     var terrainCarriersMigrated = false
-    var traitEffectPromotionsMigrated = false
+    var freePromotionGrantsMigrated = false
 
     /** Old saves may hold Boarding Party II before it acquired its plague-blocking effects. */
     var boardingBlockersMigrated = false
@@ -319,7 +319,7 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
         toReturn.buffaloChestHealthMigrated = buffaloChestHealthMigrated
         toReturn.mohawkWoodsmanMigrated = mohawkWoodsmanMigrated
         toReturn.terrainCarriersMigrated = terrainCarriersMigrated
-        toReturn.traitEffectPromotionsMigrated = traitEffectPromotionsMigrated
+        toReturn.freePromotionGrantsMigrated = freePromotionGrantsMigrated
         toReturn.boardingBlockersMigrated = boardingBlockersMigrated
         toReturn.broadcastTowerQueueMigrated = broadcastTowerQueueMigrated
         toReturn.lastUnitId = lastUnitId

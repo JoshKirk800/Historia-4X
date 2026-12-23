@@ -902,6 +902,14 @@ object UniqueTriggerActivation {
                     true
                 }
             }
+            UniqueType.VpCombatClassesGainPromotion -> {
+                val unitsToPromote = com.unciv.logic.map.mapunit.VpTraitPromotions.existingUnitsToPromote(civInfo, unique)
+                if (unitsToPromote.isEmpty()) return null
+                return {
+                    for (civUnit in unitsToPromote) civUnit.promotions.addPromotion(unique.params[1], isFree = true)
+                    true
+                }
+            }
             UniqueType.UnitsGainPromotion -> {
                 val filter = unique.params[0]
                 val promotionName = unique.params[1]

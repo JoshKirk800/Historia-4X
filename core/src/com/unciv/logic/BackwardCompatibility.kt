@@ -451,12 +451,12 @@ object BackwardCompatibility {
 
     /**
      *  Existing units receive the class-specific trait promotions ([UniqueType.VpCombatClassesGainPromotion]) of their civilization once, not on every load.
-     *  The flag is the one of the latest set of grants (Woodsman, Eight Virtues of Bushido, Gå-På, Mobility of the Swedish siege units and Native Tongue, then Viking (Land), Sun Never Sets, Sewn Canoes and Par le Sang Versé),
+     *  The flag is the one of the latest set of grants (Woodsman, Eight Virtues of Bushido, Gå-På, Mobility of the Swedish siege units and Native Tongue, then Viking (Land), Sun Never Sets, Sewn Canoes and Par le Sang Versé, then the Statue of Zeus promotion of every civilization that has built the wonder),
      *  so a save that was migrated for an earlier set is migrated again: a unit that has the promotion keeps it, a unit that lacks it gets it.
      */
     fun GameInfo.migrateTraitPromotionGrants() {
-        if (traitEffectPromotionsMigrated || !ruleset.modOptions.constants.traitCombatClassPromotionsLikeVp) return
-        traitEffectPromotionsMigrated = true
+        if (freePromotionGrantsMigrated || !ruleset.modOptions.constants.traitCombatClassPromotionsLikeVp) return
+        freePromotionGrantsMigrated = true
         for (civ in civilizations) for (unit in civ.units.getCivUnits()) {
             var changed = false
             com.unciv.logic.map.mapunit.VpTraitPromotions.forEach(unit) { name ->

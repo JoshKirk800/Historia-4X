@@ -1787,7 +1787,8 @@ enum class UniqueType(
     OneTimeRemoveImprovementsFromTile("Remove [improvementFilter] improvements from this tile", UniqueTarget.Triggerable),
 
     VpCombatClassesGainPromotion("Units of VP combat classes [comment] gain the [promotion] promotion", UniqueTarget.Global,
-        docDescription = "With traitCombatClassPromotionsLikeVp, grants this free promotion on creation to units whose verified VP combat class is in the comma-separated list.",
+        docDescription = "With traitCombatClassPromotionsLikeVp, grants this free promotion on creation to units whose verified VP combat class is in the comma-separated list. " +
+            "On a building it also gives the promotion to the units of those classes that exist when the building is constructed (VP's free promotion of a wonder).",
         flags = UniqueFlag.setOfHiddenToUsers),
     UnitsGainPromotion("[mapUnitFilter] units gain the [promotion] promotion", UniqueTarget.Triggerable,
         docDescription = "Works only with promotions that are valid for the unit's type - or for promotions that do not specify any."),  // Not used in Vanilla

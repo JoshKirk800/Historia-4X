@@ -379,6 +379,21 @@ object BackwardCompatibility {
         }
     }
 
+    /** Replace the former flat healing effects on existing Siege Towers and Khans once. */
+    fun GameInfo.migrateMedicCarriers() {
+        if (medicCarriersMigrated) return
+        medicCarriersMigrated = true
+        for (civ in civilizations) for (unit in civ.units.getCivUnits()) {
+            if (unit.baseUnit.name != "Siege Tower" && unit.baseUnit.name != "Khan") continue
+            var changed = false
+            for (name in unit.baseUnit.promotions) {
+                if ((name != "Medic I" && name != "Medic II") || name !in ruleset.unitPromotions) continue
+                changed = unit.promotions.promotions.add(name) || changed
+            }
+            if (changed) unit.updateUniques()
+        }
+    }
+
     fun GameInfo.migrateToTileHistory() {
         if (historyStartTurn >= 0) return
         for (tile in getCities().flatMap { it.getTiles() }) {

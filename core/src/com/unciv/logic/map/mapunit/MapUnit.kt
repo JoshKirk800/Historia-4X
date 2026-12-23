@@ -703,7 +703,8 @@ class MapUnit : IsPartOfGameInfoSerialization {
         @Suppress("KotlinConstantConditions") // Warning is right, but `return healing` reads nicer than `return 0`
         if (!mayHeal) return healing
 
-        healing += getMatchingUniques(UniqueType.Heal, checkCivInfoUniques = true).sumOf { it.params[0].toInt() }
+        healing += getMatchingUniques(UniqueType.Heal, GameContext(civInfo = civ, unit = this, tile = tile),
+            checkCivInfoUniques = true).sumOf { it.params[0].toInt() }
         if (constants.flatHealingLikeVp) {
             val flat = getMatchingUniques(UniqueType.FlatHealingVpPromotion).sumOf { it.params[0].toInt() }
             healing += flat

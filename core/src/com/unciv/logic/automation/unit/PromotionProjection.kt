@@ -102,13 +102,15 @@ object PromotionContextProjector {
      * VP's IsCombatUnit is a positive runtime base combat (V:CvUnit.cpp:31425-31428). It starts at the unit entry's Combat
      * (V:CvUnit.cpp:1571) and only gains from era, pillage, stack and cargo bonuses of that same Combat (V:CvUnit.cpp:10737,
      * 20618-20622, 34201); the pinned database has no era combat rows. The generated ruleset writes Combat as `strength`, except
-     * that an air unit without Combat takes its ranged strength (tools/rulegen/units.py), so only land and sea units are decided.
+     * that an air unit without Combat takes its ranged strength (tools/rulegen/units.py). Verified air entries retain VP Combat separately;
+     * an unidentified air entry remains unknown.
      */
     internal fun isCombatUnit(unit: MapUnit): PromotionProjection<Boolean> = when (val result = domain(unit)) {
         is PromotionProjection.Unprojectable -> result
         is PromotionProjection.Value -> when (result.value) {
             PromotionValueVpDomain.LAND, PromotionValueVpDomain.SEA -> PromotionProjection.Value(unit.baseUnit.strength > 0)
-            else -> PromotionProjection.Unprojectable("Historia air strength does not show whether the VP unit entry has Combat")
+            else -> unit.baseUnit.vpBaseCombat?.let { PromotionProjection.Value(it > 0) }
+                ?: PromotionProjection.Unprojectable("Historia air strength does not show whether the VP unit entry has Combat")
         }
     }
 

@@ -64,10 +64,12 @@ object PromotionUnitScalarProjectors {
 
     private fun baseCombatStrength(unit: MapUnit): PromotionProjection<Int> = when (val domain = PromotionContextProjector.domain(unit)) {
         is PromotionProjection.Unprojectable -> domain
-        is PromotionProjection.Value -> if (domain.value == PromotionValueVpDomain.AIR) PromotionProjection.Unprojectable(
-            "Historia air strength does not show whether the VP unit entry has Combat"
-        ) else sum(unit, UniqueType.BaseCombatChange).map {
-            unit.baseUnit.strength + if (unit.civ.gameInfo.ruleset.modOptions.constants.promotionStrengthColumnsLikeVp) it else 0
+        is PromotionProjection.Value -> {
+            val base = if (domain.value == PromotionValueVpDomain.AIR) unit.baseUnit.vpBaseCombat else unit.baseUnit.strength
+            if (base == null) PromotionProjection.Unprojectable("Historia air strength does not show whether the VP unit entry has Combat")
+            else sum(unit, UniqueType.BaseCombatChange).map {
+                base + if (unit.civ.gameInfo.ruleset.modOptions.constants.promotionStrengthColumnsLikeVp) it else 0
+            }
         }
     }
 
@@ -78,7 +80,8 @@ object PromotionUnitScalarProjectors {
             is PromotionProjection.Value -> when {
                 base.rangedStrength > 0 -> 1
                 domain.value != PromotionValueVpDomain.AIR -> if (base.strength > 0) 1 else 0
-                base.strength > 0 -> return PromotionProjection.Unprojectable("Historia air strength does not show whether the VP unit entry has Combat")
+                base.strength > 0 -> base.vpBaseCombat?.let { if (it > 0) 1 else 0 }
+                    ?: return PromotionProjection.Unprojectable("Historia air strength does not show whether the VP unit entry has Combat")
                 else -> 0
             }
         }

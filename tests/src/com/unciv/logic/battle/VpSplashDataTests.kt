@@ -46,13 +46,13 @@ class VpSplashDataTests {
     }
 
     @Test
-    fun `switches are off by default and the live ruleset plays splash only`() {
+    fun `switches are off by default and the live ruleset plays splash and AOE damage on kill`() {
         val default = ModConstants()
         assertFalse(default.splashDamageLikeVp)
         assertFalse(default.aoeDamageOnKillLikeVp)
         val live = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW).ruleset.modOptions.constants
         assertTrue(live.splashDamageLikeVp)
-        assertFalse(live.aoeDamageOnKillLikeVp)
+        assertTrue(live.aoeDamageOnKillLikeVp)
     }
 
     @Suppress("DEPRECATION")

@@ -94,8 +94,11 @@ class PromotionPairAdmissionTests {
 
     @Test
     fun `fresh American warrior admits the promotions supported by identified types`() = admittedWith { game, unit, admitted ->
-        assertEquals(199, game.ruleset.unitPromotions.size)
-        assertEquals(167, admitted.size)
+        assertEquals(204, game.ruleset.unitPromotions.size)
+        assertEquals(171, admitted.size)
+        // The AOE promotions: Overrun's flank column waits for the strength switch, Breacher and Grenadier have only the AOE column.
+        assertFalse("Overrun" in admitted)
+        for (name in listOf("Breacher", "Grenadier")) assertTrue(name, name in admitted)
         assertTrue("Medic I" in admitted)
         for (name in listOf("Rejuvenation", "Devout", "Unable to pillage tiles")) assertTrue(name, name in admitted)
         assertFalse("Woodsman" in admitted)
@@ -103,19 +106,19 @@ class PromotionPairAdmissionTests {
 
     @Test
     fun `fresh American warrior admission with switched promotion combat`() = admittedWith(strength = true) { _, _, admitted ->
-        assertEquals(178, admitted.size)
+        assertEquals(183, admitted.size)
         // Of the ten trait promotions of Sweden and Japan only the two that read the owner of the tile wait for the territory switch.
         assertEquals(listOf("Honor", "Loyalty"), traitPromotions.filter { it !in admitted })
     }
 
     @Test
     fun `fresh American warrior admission with terrain and strength switches`() = admittedWith(strength = true, terrain = true) { _, _, admitted ->
-        assertEquals(185, admitted.size)
+        assertEquals(190, admitted.size)
     }
 
     @Test
     fun `fresh American warrior admission with strength terrain and territory switches`() =
-        admittedWith(strength = true, terrain = true, territory = true) { _, _, admitted -> assertEquals(191, admitted.size) }
+        admittedWith(strength = true, terrain = true, territory = true) { _, _, admitted -> assertEquals(196, admitted.size) }
 
     @Test
     fun `real pair no longer waits on movement sight level or plot records`() = admittedWith { game, unit, _ ->

@@ -166,6 +166,23 @@ class PromotionAiTests {
     }
 
     @Test
+    fun `AOE damage on kill is rated by the amount and the unit's own strength against wounded units, with the flavors clamped to 1 to 20`() {
+        // CvUnit::AI_promotionValue (V:CvUnit.cpp:32576-32584): (amount + getExtraAttackBelowHealthMod) x (2 offense + mobile). Offense 5, mobile 0 (taken as 1).
+        val swordsman = unit("Swordsman")
+        assertValue(15 * (2 * 5 + 1), value(swordsman, "Grenadier"), "Grenadier")
+        civ.ai.setPersonalityFlavor(Flavor.Mobile, 3)
+        assertValue(15 * (2 * 5 + 3), value(swordsman, "Grenadier"), "offense counts twice, mobile once")
+        val wounded = game.createUnitPromotion("[+10]% Strength <vs units at or below half health>")
+        swordsman.promotions.addPromotion(wounded.name, isFree = true)
+        assertValue((15 + 10) * (2 * 5 + 3), value(swordsman, "Grenadier"), "the unit's own strength against wounded units adds to the amount")
+        civ.ai.setPersonalityFlavor(Flavor.Offense, 30)
+        civ.ai.setPersonalityFlavor(Flavor.Mobile, 40)
+        assertValue((15 + 10) * (2 * 20 + 20), value(swordsman, "Grenadier"), "flavors clamped")
+        game.ruleset.modOptions.constants.aoeDamageOnKillLikeVp = false
+        assertEquals("the switch off: not read", 0, value(swordsman, "Grenadier"))
+    }
+
+    @Test
     fun `an artillery unit with Field II takes Splash I as the best promotion`() {
         val catapult = unit("Catapult")
         for (name in listOf("Field I", "Field II")) catapult.promotions.addPromotion(name, isFree = true)

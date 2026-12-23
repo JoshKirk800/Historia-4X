@@ -85,7 +85,8 @@ class ModConstants {
      *  `[amount] base combat strength` (CombatChange, V:CvUnit.cpp:16816, 16800), `[relativeAmount]% Strength when attacking fortified units` (AttackFortifiedMod, V:CvUnit.cpp:16765, 17455),
      *  `[relativeAmount]% extra fortification bonus` (FortifiedModifier, CvUnit::fortifyModifier, V:CvUnit.cpp:18009), `[relativeAmount]% Strength when no friendly military unit is adjacent`
      *  (NoAdjacentUnitMod, V:CvUnit.cpp:16358-16362, 17106-17110), `[relativeAmount]% Strength per allied City-State` (CombatModPerCSAlliance, V:CvUnit.cpp:16321-16323, 17172-17174)
-     *  and `Ranged attacks get the flanking bonus` (RangedFlankAttack, V:CvUnit.cpp:17208). false: none of these uniques is read. */
+     *  `Ranged attacks get the flanking bonus` (RangedFlankAttack, V:CvUnit.cpp:17208) and `[relativeAmount]% Strength per tile of distance from the capital, limited to [relativeAmount]%`
+     *  (CapitalDefenseFalloff and CapitalDefenseLimit, CvUnit::GetCombatModifierFromCapitalDistance, V:CvUnit.cpp:16247-16263). false: none of these uniques is read. */
     var promotionStrengthColumnsLikeVp = false
 
     /** Use VP's see-through-based open/rough plot flags for promotion combat effects, including its city attack exclusion. */

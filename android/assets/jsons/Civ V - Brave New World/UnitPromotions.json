@@ -2411,5 +2411,10 @@
 		"name": "Viking (Land)",
 		"vpTypes": [{"type": "PROMOTION_VIKING"}],
 		"uniques": ["No movement cost to pillage", "Heals [10] more HP when pillaging tiles", "Deals [10] damage to adjacent enemy units when pillaging tiles", "Lost when the unit is gifted"]
+	},
+	{
+		"name": "Sun Never Sets",
+		"vpTypes": [{"type": "PROMOTION_SUN_NEVER_SETS"}],
+		"uniques": ["[+1] Movement", "[+1]% Strength per tile of distance from the capital, limited to [+30]%", "Lost when the unit is gifted"]
 	}
 ]

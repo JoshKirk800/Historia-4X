@@ -1046,6 +1046,11 @@ enum class UniqueType(
     NoAdjacentUnitStrength("[relativeAmount]% Strength when no friendly military unit is adjacent", UniqueTarget.Unit,
         docDescription = "A strength bonus (or penalty), when attacking or defending, while none of the tiles next to the unit (next to the tile it attacks from, when it attacks) holds a military unit of " +
             "its civilization. Not applied when the unit ignores adjacent units (the tactical simulation). Only read with the ModConstants switch `promotionStrengthColumnsLikeVp`."),
+    /** VP 5.4.8 UnitPromotions.CapitalDefenseFalloff and CapitalDefenseLimit (CvUnit::GetCombatModifierFromCapitalDistance, V:CvUnit.cpp:16247-16263). */
+    StrengthPerCapitalDistance("[relativeAmount]% Strength per tile of distance from the capital, limited to [relativeAmount]%", UniqueTarget.Unit,
+        docDescription = "A strength bonus that grows with the distance, in tiles, of the battle from the unit's civilization's capital, up to the limit (a negative amount per tile shrinks it down to a negative limit instead). " +
+            "The battle is on the attacked tile for a melee attack, on the unit's own tile otherwise. The amounts and limits of several such uniques are added up, as VP's promotions do. " +
+            "Only read with the ModConstants switch `promotionStrengthColumnsLikeVp`."),
     /** VP 5.4.8 UnitPromotions.CombatModPerCSAlliance (V:CvUnit.cpp:16321-16323, 17172-17174). */
     StrengthPerCityStateAlly("[relativeAmount]% Strength per allied City-State", UniqueTarget.Unit,
         docDescription = "A strength bonus for each City-State allied with the unit's civilization, at most the ModConstants `cityStateAllyStrengthCap` (5 in VP) of them. Only a positive amount counts, " +

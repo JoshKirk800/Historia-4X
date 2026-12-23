@@ -163,8 +163,10 @@
 		"innerColor": [255, 255, 255],
 		"favoredReligion": "Protestantism",
 		"uniqueName": "Sun Never Sets",
-		// Traits.ExtraEmbarkMoves 2: embarked units and unarmed ships (CvUnit::baseMoves); PROMOTION_OCEAN_MOVEMENT +2 for naval combat units
-		"uniques": ["[+2] Movement <for [Water] units>", "[+2] Movement <for [Embarked] units>", "Gain an extra spy <upon entering the [Renaissance era]>"],
+		// Trait_FreePromotionUnitCombats of TRAIT_OCEAN_MOVEMENT: PROMOTION_SUN_NEVER_SETS (+1 Movement and a strength bonus far from the capital) for the naval ranged, naval melee, submarine and carrier classes;
+		// VP's Traits.ExtraEmbarkMoves of England is 0, so the Brave New World +2 for embarked units and unarmed ships is gone
+		"uniques": ["Units of VP combat classes [UNITCOMBAT_NAVALRANGED, UNITCOMBAT_NAVALMELEE, UNITCOMBAT_SUBMARINE, UNITCOMBAT_CARRIER] gain the [Sun Never Sets] promotion",
+			"Gain an extra spy <upon entering the [Renaissance era]>"],
 		"cities": ["London","York","Nottingham","Hastings","Canterbury","Coventry","Warwick","Newcastle","Oxford","Liverpool",
 			"Dover","Brighton","Norwich","Leeds","Reading","Birmingham","Exeter","Cambridge","Gloucester","Manchester",
 			"Bristol","Leicester","Carlisle","Ipswich","Portsmouth","Berwick","Bath","Mumbles","Southampton","Sheffield",

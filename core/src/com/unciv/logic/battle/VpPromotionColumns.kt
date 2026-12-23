@@ -44,6 +44,26 @@ object VpPromotionColumns {
     @Readonly
     fun combatPerAlliance(unit: MapUnit): Int = sum(unit, UniqueType.StrengthPerCityStateAlly)
 
+    /**
+     * CvUnit::GetCombatModifierFromCapitalDistance (V:CvUnit.cpp:16247-16263): the unit's civilization's capital, [battleTile] and the sums of CapitalDefenseFalloff and
+     * CapitalDefenseLimit of the unit's uniques (CapitalDefenseModifier, the third column, is `[relativeAmount]% Strength decreasing with distance from the capital`, which keeps its
+     * own rule). Zero without a falloff or a capital.
+     */
+    @Readonly
+    fun capitalDistanceModifier(unit: MapUnit, battleTile: Tile): Int {
+        if (!enabled(unit.civ)) return 0
+        var falloff = 0
+        var limit = 0
+        unit.forEachMatchingUnique(UniqueType.StrengthPerCapitalDistance) {
+            falloff += it.params[0].toInt()
+            limit += it.params[1].toInt()
+        }
+        if (falloff == 0) return 0
+        val capital = unit.civ.getCapital() ?: return 0
+        val distance = battleTile.aerialDistanceTo(capital.getCenterTile())
+        return if (falloff > 0) minOf(limit, distance * falloff) else maxOf(limit, distance * falloff)
+    }
+
     /** CvUnit::IsRangedFlankAttack. */
     @Readonly
     fun rangedFlankAttack(unit: MapUnit): Boolean = enabled(unit.civ) && unit.hasUnique(UniqueType.RangedFlankAttack)

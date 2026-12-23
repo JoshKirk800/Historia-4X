@@ -2029,5 +2029,10 @@
 		"name": "Self Control",
 		"vpTypes": [{"type": "PROMOTION_SELF_CONTROL"}],
 		"uniques": ["[+15]% Strength <when defending>", "Lost when the unit is gifted", "Stronger when damaged", "Heals [10] damage if it kills a unit"]
+	},
+	{
+		"name": "Longboat",
+		"vpTypes": [{"type": "PROMOTION_LONGBOAT", "healOnPillage": 1}],
+		"uniques": ["Fully heals when pillaging tiles"]
 	}
 ]

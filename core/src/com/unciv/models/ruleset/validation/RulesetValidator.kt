@@ -594,6 +594,12 @@ open class RulesetValidator protected constructor(
     protected open fun addUnitNameGroupsErrors(lines: RulesetErrorList) {
         for (unitNameGroup in ruleset.unitNameGroups.values) {
             uniqueValidator.checkUniques(unitNameGroup, lines, reportRulesetSpecificErrors)
+            for ((unitName, era) in unitNameGroup.unitNameEras) {
+                if (unitName !in unitNameGroup.unitNames)
+                    lines.add("Unit name group ${unitNameGroup.name} gives an era to $unitName, which is not one of its names", sourceObject = unitNameGroup)
+                if (era !in ruleset.eras)
+                    lines.add("Unit name group ${unitNameGroup.name} has $unitName born in $era, which is not an era of the ruleset", sourceObject = unitNameGroup)
+            }
         }
     }
 

@@ -16,6 +16,12 @@ class UnitNameGroup : RulesetObject() {
     /** A list of names available for this historical figure group. */
     var unitNames = ArrayList<String>()
 
+    /**
+     * The era a name is born in, for the names that have one (Vox Populi's `Unit_UniqueNames.EraType`): a Great Person of a civilization gets a name of
+     * its own era or an earlier one first, then of the next era, and a name without an era last ([namesToChooseFrom]). Names not listed have no era.
+     */
+    var unitNameEras = HashMap<String, String>()
+
     fun clone(): UnitNameGroup {
         val newUnitNameGroup = UnitNameGroup()
 
@@ -25,7 +31,27 @@ class UnitNameGroup : RulesetObject() {
 
         // UnitNameGroup fields
         newUnitNameGroup.unitNames = unitNames
+        newUnitNameGroup.unitNameEras = unitNameEras
         return newUnitNameGroup
+    }
+
+    /** The number of the era [name] is born in, null for a name without a known era */
+    @Readonly
+    fun getEraNumber(name: String, ruleset: Ruleset): Int? = unitNameEras[name]?.let { ruleset.eras[it]?.eraNumber }
+
+    companion object {
+        /**
+         * The names (with their groups) a unit of a civilization in era [eraNumber] chooses from, in the order of CvUnit::init
+         * (V:CvUnit.cpp:620-680): those born in this era or an earlier one; if there are none, those born in the next era; else all of [candidates],
+         * those without an era too. Without any eras in the groups this is [candidates].
+         */
+        @Readonly
+        fun namesToChooseFrom(candidates: List<Pair<String, UnitNameGroup>>, ruleset: Ruleset, eraNumber: Int): List<Pair<String, UnitNameGroup>> {
+            val eraOf = { pair: Pair<String, UnitNameGroup> -> pair.second.getEraNumber(pair.first, ruleset) }
+            return candidates.filter { eraOf(it).let { era -> era != null && era <= eraNumber } }
+                .ifEmpty { candidates.filter { eraOf(it) == eraNumber + 1 } }
+                .ifEmpty { candidates }
+        }
     }
 
     /**

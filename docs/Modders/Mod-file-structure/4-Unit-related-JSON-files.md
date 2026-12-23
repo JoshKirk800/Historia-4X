@@ -88,5 +88,6 @@ Each Unit Name Group has the following structure:
 |-----------------|----------------|----------|-------|
 | name            | String         | Required | A unique name for the unit name group (example: Scientist) |
 | names           | List of String | Required | A list of names that can be applied to the group (example: Alan Turing) |
+| unitNameEras    | Map of String to String | empty | The era each name is born in (an era name, for the names that have one). A unit takes a name of its civilization's era or an earlier one first, if it has none the next era's, and only then any name, those without an era included. Groups without eras take any unused name |
 | uniques         | List of String | none     | List of [triggerable uniques](../uniques.md#triggerable-uniques) that are applied to the unit on creation |
 | civilopediaText | List           | empty    | See [civilopediaText chapter](5-Miscellaneous-JSON-files.md#civilopedia-text) |

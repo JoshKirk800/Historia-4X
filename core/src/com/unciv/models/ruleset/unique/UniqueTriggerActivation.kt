@@ -23,6 +23,7 @@ import com.unciv.models.ruleset.BeliefType
 import com.unciv.models.ruleset.Event
 import com.unciv.models.ruleset.tile.TerrainType
 import com.unciv.models.ruleset.tile.TileResource
+import com.unciv.models.ruleset.unit.UnitNameGroup
 import com.unciv.models.stats.Stat
 import com.unciv.models.stats.Stats
 import com.unciv.models.translations.fillPlaceholders
@@ -1650,6 +1651,7 @@ object UniqueTriggerActivation {
                         // Make a pair of the name and the group instance
                         .map { it to group }
                     }
+                    .let { UnitNameGroup.namesToChooseFrom(it, ruleset, civInfo.getEraNumber()) }
                     .randomOrNull(rng)
                 if (pair == null) return null
 

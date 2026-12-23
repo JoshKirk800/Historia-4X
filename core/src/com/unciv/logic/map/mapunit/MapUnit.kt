@@ -640,6 +640,8 @@ class MapUnit : IsPartOfGameInfoSerialization {
     fun getHealAmountForCurrentTile() = when {
         isEmbarked() -> 0 // embarked units can't heal
         health >= getMaxHealth() -> 0 // No need to heal if at max health
+        // CvUnit::ActualHealRate without movement: mountains, blockaded cities, ships away from friendly water and barbarians heal nothing
+        civ.gameInfo.ruleset.modOptions.constants.flatHealingLikeVp -> actualVpHealRate(getTile(), moved = false)
         hasUnique(UniqueType.HealOnlyByPillaging, checkCivInfoUniques = true) -> 0
         ResourceShortage.cannotHeal(this) -> 0 // CvUnit::canHeal: short of a resource the unit needs (resourceShortageLikeVp)
         else -> healingAmountForTile(getTile(), noTerrainDamage = true)
@@ -1167,7 +1169,7 @@ class MapUnit : IsPartOfGameInfoSerialization {
 
     /** Can accept a negative number to gain movement points */
     fun useMovementPoints(amount: Float) {
-        if (amount > 0) vpFortified = false
+        if (amount > 0 && vpFortified != null) vpFortified = false
         turnsFortified = 0
         currentMovement -= amount
         if (currentMovement < 0) currentMovement = 0f
@@ -1342,7 +1344,7 @@ class MapUnit : IsPartOfGameInfoSerialization {
     }
 
     fun moveThroughTile(tile: Tile) {
-        if (hasTile() && currentTile != tile) vpFortified = false
+        if (vpFortified != null && hasTile() && currentTile != tile) vpFortified = false
         // addPromotion requires currentTile to be valid because it accesses ruleset through it.
         // getAncientRuinBonus, if it places a new unit, does too
         currentTile = tile

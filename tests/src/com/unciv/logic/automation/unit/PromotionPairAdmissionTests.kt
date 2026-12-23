@@ -76,9 +76,9 @@ class PromotionPairAdmissionTests {
         game.makeHexagonalMap(2)
         val unit = game.addUnit("Warrior", game.addCiv(game.ruleset.nations.getValue("America")), game.getTile(0, 0))
         val promotions = game.ruleset.unitPromotions.values
-        assertEquals(179, promotions.size)
+        assertEquals(178, promotions.size)
         assertEquals(143, promotions.count { PromotionPairAdmission.evaluate(unit, it).admitted })
-        assertTrue(PromotionPairAdmission.evaluate(unit, game.ruleset.unitPromotions.getValue("Medic")).admitted)
+        assertTrue(PromotionPairAdmission.evaluate(unit, game.ruleset.unitPromotions.getValue("Medic I")).admitted)
         assertFalse(PromotionPairAdmission.evaluate(unit, game.ruleset.unitPromotions.getValue("Rejuvenation")).admitted)
         assertFalse(PromotionPairAdmission.evaluate(unit, game.ruleset.unitPromotions.getValue("Unable to pillage tiles")).admitted)
     }

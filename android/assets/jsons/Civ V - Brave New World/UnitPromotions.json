@@ -734,6 +734,30 @@
 		"vpUnitCombats": ["UNITCOMBAT_NAVALRANGED","UNITCOMBAT_SIEGE"]
 	},
 
+	// Overrun (Sipahi, Conquistador), Breacher (the Amazonas, not in the ruleset) and Grenadier (Carolean): PROMOTION_OVERRUN, _BREACHER and _GRENADIER (CvUnit::getAOEDamageOnKill).
+	// Overrun's flank column is FlankAttackModifier 25. Grenadier cannot be chosen, so it has no unit types and no prerequisites, like the Longboat.
+	{
+		"name": "Overrun",
+		"vpTypes": [{"type": "PROMOTION_OVERRUN"}],
+		"prerequisites": ["Shock III", "Buffalo Loins"],
+		"uniques": ["[+25]% to Flank Attack bonuses", "[10] AOE damage on kill from VP promotion"],
+		"unitTypes": ["Sword","Gunpowder","Mounted","Armored"],
+		"vpUnitCombats": ["UNITCOMBAT_ARMOR","UNITCOMBAT_GUN","UNITCOMBAT_MELEE","UNITCOMBAT_MOUNTED"]
+	},
+	{
+		"name": "Breacher",
+		"vpTypes": [{"type": "PROMOTION_BREACHER"}],
+		"prerequisites": ["Coastal Raider II"],
+		"uniques": ["[15] AOE damage on kill from VP promotion"],
+		"unitTypes": ["Melee Water"],
+		"vpUnitCombats": ["UNITCOMBAT_NAVALMELEE"]
+	},
+	{
+		"name": "Grenadier",
+		"vpTypes": [{"type": "PROMOTION_GRENADIER"}],
+		"uniques": ["[15] AOE damage on kill from VP promotion"]
+	},
+
 	// Submarine
 	{
 		"name": "Wolfpack I",

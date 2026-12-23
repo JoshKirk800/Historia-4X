@@ -162,7 +162,15 @@ object BattleDamage {
         val modifiers = Counter<String>()
 
         combatant.unit.forEachMatchingUnique(UniqueType.Strength, conditionalState, checkCivInfoUniques = true) { unique ->
-            modifiers.add(getModifierStringFromUnique(unique), unique.params[0].toInt())
+            // VP's AttackWoundedMod and CityAttack are attack-only (CvUnit::GetMaxAttackStrength,
+            // V:CvUnit.cpp:16597-16803; CvUnit::GetMaxRangedCombatStrength, V:CvUnit.cpp:17038-17630).
+            val condition = unique.modifiers.singleOrNull()
+            val attackOnlyPromotion = unique.sourceObjectType == UniqueTarget.Promotion &&
+                (condition?.type == UniqueType.ConditionalVsCity ||
+                    condition?.type == UniqueType.ConditionalVsUnits && condition.params.singleOrNull() == "Wounded")
+            if (!(civInfo.gameInfo.ruleset.modOptions.constants.promotionStrengthColumnsLikeVp &&
+                    conditionalState.combatAction == CombatAction.Defend && attackOnlyPromotion))
+                modifiers.add(getModifierStringFromUnique(unique), unique.params[0].toInt())
         }
 
         // e.g., Mehal Sefari https://civilization.fandom.com/wiki/Mehal_Sefari_(Civ5)

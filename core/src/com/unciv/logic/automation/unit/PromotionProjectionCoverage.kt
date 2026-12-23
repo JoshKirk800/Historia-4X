@@ -143,17 +143,18 @@ object PromotionProjectionCoverage {
 
 /** The generic strength subtotal: conditional strength is summed by the field that reads its condition (see [PromotionStrengthClassifier]). */
 object PromotionCombatPercentProjector : PromotionFieldProjector<Int> {
+    private fun switched(unit: MapUnit) = unit.civ.gameInfo.ruleset.modOptions.constants.promotionStrengthColumnsLikeVp
     override fun candidate(unit: MapUnit, promotion: Promotion): PromotionProjection<Int> =
-        total(PromotionEffectProvenance.candidate(promotion))
+        total(PromotionEffectProvenance.candidate(promotion), switched(unit))
 
-    override fun own(unit: MapUnit): PromotionProjection<Int> = total(PromotionEffectProvenance.own(unit))
+    override fun own(unit: MapUnit): PromotionProjection<Int> = total(PromotionEffectProvenance.own(unit), switched(unit))
 
     override fun candidateCoverage(promotion: Promotion): PromotionProjection<Unit> =
-        when (val result = total(PromotionEffectProvenance.candidate(promotion))) {
+        when (val result = total(PromotionEffectProvenance.candidate(promotion), true)) {
             is PromotionProjection.Value -> PromotionProjection.Value(Unit)
             is PromotionProjection.Unprojectable -> result
         }
 
-    fun total(effects: List<PromotionEffect>): PromotionProjection<Int> =
-        PromotionStrengthClassifier.total(effects, "combatPercent")
+    fun total(effects: List<PromotionEffect>, attackOnlyPromotion: Boolean = false): PromotionProjection<Int> =
+        PromotionStrengthClassifier.total(effects, "combatPercent", attackOnlyPromotion)
 }

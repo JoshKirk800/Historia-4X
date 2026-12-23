@@ -198,8 +198,8 @@ class PromotionAiTests {
 
     @Test
     fun `a promotion the original rates nothing of is not taken`() {
-        // A submarine that has Wolfpack I may take Wolfpack II or Torpedo I (plain attack bonuses Historia's rating does not read) or Mobility (rated by its extra move; in
-        // Vox Populi's promotions Targeting I is no longer a submarine's)
+        // A submarine that has Wolfpack I may take Wolfpack II or Torpedo I (plain attack bonuses Historia's rating does not read). In Vox Populi's promotions neither
+        // Targeting nor Mobility nor Sentry is a submarine's
         game.setTileTerrain(HexCoord(2, 0), "Ocean")
         val submarine = unit("Submarine", HexCoord(2, 0))
         submarine.promotions.addPromotion("Wolfpack I", isFree = true)
@@ -208,8 +208,7 @@ class PromotionAiTests {
         assertEquals(0, value(submarine, "Torpedo I"))
         submarine.promotions.XP = 1000
         NextTurnAutomation.applyPromotions(GameView(game.gameInfo, civ).getMapUnitView(submarine))
-        assertTrue("Mobility" in submarine.promotions.promotions)
-        assertTrue(submarine.promotions.promotions.none { it.startsWith("Wolfpack") && it != "Wolfpack I" || it.startsWith("Torpedo") })
+        assertTrue(submarine.promotions.promotions.none { it.startsWith("Wolfpack") && it != "Wolfpack I" || it.startsWith("Torpedo") || it == "Mobility" })
     }
 
     @Test

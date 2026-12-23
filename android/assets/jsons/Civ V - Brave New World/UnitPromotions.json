@@ -118,10 +118,10 @@
 	},
 
 	{
-		"name": "Volley",
+		"name": "Volley", // VP PromotionChanges.sql:166
 		"vpTypes": [{"type": "PROMOTION_VOLLEY"}],
-		"prerequisites": ["Accuracy I", "Barrage I"],
-		"uniques": ["[+50]% Strength <vs cities>"],
+		"prerequisites": ["Siege II (Land)"],
+		"uniques": ["[+50]% Strength <vs cities> <when attacking>", "[+50]% Strength when attacking fortified units"],
 		"unitTypes": ["Siege"],
         "column": 3,
         "row": 1
@@ -428,10 +428,10 @@
 		"column": 9
 	},
 	{
-		"name": "Survivalism III",
+		"name": "Survivalism III", // VP PromotionChanges.sql:195
 		"vpTypes": [{"type": "PROMOTION_SURVIVALISM_3"}],
 		"prerequisites": ["Survivalism II"],
-		"uniques": ["Unit will heal every turn, even if it performs an action", "Withdraws before melee combat <with [50]% chance>"], // CIV5UnitPromotions.xml PROMOTION_SURVIVALISM_3 ExtraWithdrawal
+		"uniques": ["No movement cost to pillage", "[10] HP healed per turn from VP promotion"],
 		"unitTypes": ["Scout"],
         "column": 9,
         "row": 3
@@ -864,11 +864,11 @@
         "row": 1
 	},
 	{
-		"name": "Air Repair",
+		"name": "Air Repair", // VP PromotionChanges.sql:70
 		"vpTypes": [{"type": "PROMOTION_AIR_REPAIR"}],
-		"prerequisites": ["Interception II", "Dogfighting II", "Siege II", "Bombardment II", "Mobility II", "Anti-Armor II"],
-		"uniques": ["Unit will heal every turn, even if it performs an action"],
-		"unitTypes": ["Fighter", "Bomber", "Helicopter"],
+		"prerequisites": ["Ace Pilot III", "Dogfighting III"],
+		"uniques": ["[10] HP healed per turn from VP promotion"],
+		"unitTypes": ["Fighter"],
         "column": 21,
         "row": 3
 	},
@@ -956,13 +956,20 @@
 	},
 
 	{
-		"name": "March",
-		"vpTypes": [{"type": "PROMOTION_MARCH"}, {"type": "PROMOTION_SKIRMISHER_MARCH"}],
-		"prerequisites": ["Accuracy II", "Barrage II", "Shock III", "Drill III"],
-		"uniques": ["Unit will heal every turn, even if it performs an action"],
-		"unitTypes": ["Sword", "Gunpowder", "Archery", "Ranged Gunpowder", "Siege", "Mounted"],
+		"name": "March", // VP PromotionChanges.sql:70
+		"vpTypes": [{"type": "PROMOTION_MARCH"}],
+		"prerequisites": ["Shock III", "Buffalo Loins"],
+		"uniques": ["[10] HP healed per turn from VP promotion"],
+		"unitTypes": ["Sword", "Gunpowder", "Mounted", "Armored"],
         "column": 10,
         "row": 3
+	},
+	{
+		"name": "Skirmisher March", // VP NewPromotions.xml PROMOTION_SKIRMISHER_MARCH
+		"vpTypes": [{"type": "PROMOTION_SKIRMISHER_MARCH"}],
+		"prerequisites": ["Barrage III"],
+		"uniques": ["Only for mounted units", "[10] HP healed per turn from VP promotion"],
+		"unitTypes": ["Archery", "Ranged Gunpowder"]
 	},
 	{
 		"name": "Repair", // PROMOTION_REPAIR: March's effect for Armored units (UnitPromotions_UnitCombats UNITCOMBAT_ARMOR)

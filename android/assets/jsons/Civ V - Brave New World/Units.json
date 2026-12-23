@@ -1289,7 +1289,7 @@
 		"requiredTech": "Gunpowder",
 		"upgradesTo": "Rifleman",
 		"obsoleteTech": "Rifling",
-		"promotions": ["[Janissary] ability"],
+		"promotions": ["[Janissary] ability", "March"],
 		"attackSound": "shot",
 		"purchaseCooldown": 1,
 		"uniques": [

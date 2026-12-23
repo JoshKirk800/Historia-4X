@@ -257,6 +257,10 @@ class ModConstants {
     var unitHealingLikeVp = false
     /** VP CvUnit::ActualHealRate and healRate: promotion flat healing survives movement when otherwise eligible. */
     var flatHealingLikeVp = false
+    /** VP CvUnit::canHeal/ActualHealRate/doHeal for barbarians: they heal only through the doHeal branch (stationary combat land units on native land in unowned or barbarian
+     *  territory, 10 plus the neutral extras) and never through ActualHealRate. Needs [flatHealingLikeVp]. Off: barbarian units heal like those of any civilization,
+     *  restricted only by the ruleset's own [com.unciv.models.ruleset.unique.UniqueType.HealOnlyByPillaging]. */
+    var barbarianHealLikeVp = false
     /** VP 5.4.8 CvUnit::healRate with MOD_BALANCE_VP: beliefs heal on own tiles for a civilization with a capital: those of the state religion
      *  (CvPlayerReligions::UpdateStateReligion, [com.unciv.logic.civilization.managers.ReligionManager.getStateReligion]) that CvReligionBeliefs::IsBeliefValid
      *  accepts, the pantheon belief of the second religion of the capital, and the civilization's own pantheon belief that it keeps for good

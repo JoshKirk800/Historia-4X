@@ -39,7 +39,7 @@ class UnitTurnManager(val unit: MapUnit) {
 
         if (unit.civ.gameInfo.ruleset.modOptions.constants.flatHealingLikeVp) {
             val maxHealth = unit.getMaxHealth()
-            if (unit.health < maxHealth && unit.civ.isBarbarian) {
+            if (unit.health < maxHealth && unit.civ.isBarbarian && unit.civ.gameInfo.ruleset.modOptions.constants.barbarianHealLikeVp) {
                 healBarbarian()
             } else if (unit.health < maxHealth) {
                 if (P6Counters.enabled) P6Counters.hit(P6Counters.HEAL_TURN_ENTRIES)

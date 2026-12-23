@@ -650,7 +650,7 @@ class MapUnit : IsPartOfGameInfoSerialization {
     /** VP CvUnit::ActualHealRate: movement excludes normal healing but not the accumulated promotion flat rate. */
     @Readonly
     fun actualVpHealRate(tile: Tile, moved: Boolean): Int {
-        if (isDestroyed || civ.isBarbarian || (isEmbarkedAt(tile) && !(isTransported && tile == getTile())) ||
+        if (isDestroyed || (civ.isBarbarian && civ.gameInfo.ruleset.modOptions.constants.barbarianHealLikeVp) || (isEmbarkedAt(tile) && !(isTransported && tile == getTile())) ||
             ResourceShortage.cannotHeal(this) || (tile.getBaseTerrain().isMountain && !tile.isCityCenter()) ||
             (baseUnit.isWaterUnit && !tile.isFriendlyTerritory(civ) &&
                 !hasUnique(UniqueType.HealsOutsideFriendlyTerritory, checkCivInfoUniques = true)) ||

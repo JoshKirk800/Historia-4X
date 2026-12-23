@@ -162,8 +162,9 @@ object BattleDamage {
         val modifiers = Counter<String>()
 
         combatant.unit.forEachMatchingUnique(UniqueType.Strength, conditionalState, checkCivInfoUniques = true) { unique ->
-            // VP's AttackWoundedMod and CityAttack are attack-only (CvUnit::GetMaxAttackStrength,
-            // V:CvUnit.cpp:16597-16803; CvUnit::GetMaxRangedCombatStrength, V:CvUnit.cpp:17038-17630).
+            // VP's AttackWoundedMod is attack-only: CvUnit::GetMaxAttackStrength (V:CvUnit.cpp:16764-16771) and
+            // CvUnit::GetMaxRangedCombatStrength (V:CvUnit.cpp:17455-17461). CityAttack is also attack-only
+            // in CvUnit::GetMaxAttackStrength (V:CvUnit.cpp:16643-16649) and CvUnit::GetMaxRangedCombatStrength (V:CvUnit.cpp:17547-17556).
             val condition = unique.modifiers.singleOrNull()
             val attackOnlyPromotion = unique.sourceObjectType == UniqueTarget.Promotion &&
                 (condition?.type == UniqueType.ConditionalVsCity ||
@@ -420,9 +421,9 @@ object BattleDamage {
 
     /**
      *  CvUnit::GetGenericMaxStrengthModifier, "Flanking": BONUS_PER_ADJACENT_FRIEND for each combat unit next to the [opponent] that is at war
-     *  with it, is on the same domain, is not embarked and is not the [unit] itself (CvUnit::GetNumEnemyUnitsAdjacent) - ranged units and units
+     *  with it, is on the same domain, is not embarked and is not the [unit] itself (CvPlot::GetNumEnemyUnitsAdjacent) - ranged units and units
      *  of allies count too, and the defender gets the bonus as well. With promotionStrengthColumnsLikeVp, opposing flank power is subtracted
-     *  and the unit's modifier is added to the bonus per unit (CvPlot::GetEffectiveFlankingBonus, V:CvPlot.cpp:3869-3884). Zero against a city.
+     *  for melee, and the unit's modifier is added to the bonus per unit (CvPlot::GetEffectiveFlankingBonus, V:CvPlot.cpp:3869-3884). Zero against a city.
      *  @param opponentTile where the opponent stands
      */
     @Readonly
@@ -431,7 +432,7 @@ object BattleDamage {
         opponentTile: Tile = opponent.getTile(), unitTile: Tile = unit.getTile(),
     ): Int {
         val constants = unit.unit.civ.gameInfo.ruleset.modOptions.constants
-        // CvPlot::GetNumEnemyUnitsAdjacent counts each eligible unit's flank power (V:CvPlot.cpp:3869-3884).
+        // CvPlot::GetNumEnemyUnitsAdjacent counts each eligible unit's flank power (V:CvPlot.cpp:15862-15909).
         fun adjacent(center: Tile, target: MapUnitCombatant, excluded: MapUnitCombatant): Int =
             center.neighbors.sumOf { neighbor ->
                 neighbor.getUnits().sumOf {
@@ -444,8 +445,9 @@ object BattleDamage {
         val friends = adjacent(opponentTile, opponent, unit)
         if (friends <= 0) return 0
         val vp = constants.promotionStrengthColumnsLikeVp
-        // VP subtracts the opposing flank power before applying the unit's additive FlankAttackModifier.
-        val netFriends = if (vp) (friends - adjacent(unitTile, unit, opponent)).coerceAtLeast(0) else friends
+        // CvPlot::GetEffectiveFlankingBonusAtRange does not subtract enemies around the ranged attacker (V:CvPlot.cpp:3886-3897).
+        val netFriends = if (vp && !(action == CombatAction.Attack && unit.isRanged()))
+            (friends - adjacent(unitTile, unit, opponent)).coerceAtLeast(0) else friends
         if (netFriends == 0) return 0
         var flankingBonus = BattleConstants.BASE_FLANKING_BONUS
         unit.unit.forEachMatchingUnique(UniqueType.FlankAttackBonus, checkCivInfoUniques = true,

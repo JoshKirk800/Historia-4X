@@ -395,6 +395,13 @@ object PromotionAi {
             if (MapUnitCombatant(unit).matchesOpponentFilter("Mounted")) term *= 1.5
             value += term
         }
+        // CvUnit::AI_promotionValue: RoughFromMod and the unit's existing rough-from bonus, weighted by offense and defense.
+        if (constants.promotionRoughFromLikeVp) {
+            val roughFrom = strengthVs(uniques, UniqueType.ConditionalFromRoughGround)
+            if (roughFrom != 0)
+                value += (roughFrom + strengthVs(own, UniqueType.ConditionalFromRoughGround)).toDouble() * (offense + 2 * defense) * 0.3
+        }
+
         val fullyHealed = strengthVs(uniques, UniqueType.ConditionalVsFullyHealed)
         if (fullyHealed != 0)
             value += (fullyHealed + strengthVs(own, UniqueType.ConditionalVsFullyHealed)) * (defense + 2 * cityDefense) * (if (isRanged) 0.3 else 0.15)

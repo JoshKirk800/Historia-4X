@@ -360,7 +360,9 @@ object PromotionAi {
      *  - `[amount] air defense` (LandAirDefenseBonus; `airDefenseLikeVp`), doubled while we need air units, and `[amount]% chance to evade interception`
      *    (EvasionChange; `airInterceptionLikeVp`);
      *  - `[amount] splash damage from VP promotion` (GetSplashDamage; `splashDamageLikeVp`): (amount + the unit's own) x (offense + defense + city defense) x 1.5 x range for a
-     *    shooter, else x (2 offense + defense) x 1.5. Not built: the AOE-on-kill term, which no promotion of the ruleset carries yet.
+     *    shooter, else x (2 offense + defense) x 1.5;
+     *  - `[amount] AOE damage on kill from VP promotion` (GetAOEDamageOnKill; `aoeDamageOnKillLikeVp`): (amount + the unit's own strength at or below half health, the
+     *    original's getExtraAttackBelowHealthMod) x (2 offense + mobile).
      *  The original adds up doubles and truncates once; so does this.
      */
     private fun vpUniqueValue(unit: MapUnit, promotion: Promotion): Int {
@@ -466,6 +468,16 @@ object PromotionAi {
         if (constants.airInterceptionLikeVp) {
             val evasion = total(uniques, UniqueType.EvadeInterception)
             if (evasion != 0) value += evasion * (offense + 2 * air) * 0.5
+        }
+
+        if (constants.aoeDamageOnKillLikeVp) {
+            val aoe = total(uniques, UniqueType.AoeDamageOnKillVpPromotion)
+            if (aoe != 0) {
+                // CvUnit::AI_promotionValue, V:CvUnit.cpp:32576-32584: the original adds getExtraAttackBelowHealthMod, not an AOE sum of the unit; flavors clamped to 1..20
+                val aoeOffense = offense.coerceIn(1, 20)
+                val aoeMobile = mobile.coerceIn(1, 20)
+                value += (aoe + strengthVs(own, UniqueType.ConditionalVsHalfHealthOrBelow)) * (2 * aoeOffense + aoeMobile).toDouble()
+            }
         }
 
         if (constants.plagueLikeVp) {

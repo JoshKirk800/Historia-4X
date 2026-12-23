@@ -91,7 +91,7 @@ class PromotionPairAdmissionTests {
 
     @Test
     fun `fresh American warrior admits the promotions supported by identified types`() = admittedWith { game, unit, admitted ->
-        assertEquals(179, game.ruleset.unitPromotions.size)
+        assertEquals(183, game.ruleset.unitPromotions.size)
         assertEquals(153, admitted.size)
         assertTrue("Medic I" in admitted)
         for (name in listOf("Rejuvenation", "Devout", "Unable to pillage tiles")) assertTrue(name, name in admitted)
@@ -105,12 +105,12 @@ class PromotionPairAdmissionTests {
 
     @Test
     fun `fresh American warrior admission with terrain and strength switches`() = admittedWith(strength = true, terrain = true) { _, _, admitted ->
-        assertEquals(169, admitted.size)
+        assertEquals(171, admitted.size)
     }
 
     @Test
     fun `fresh American warrior admission with strength terrain and territory switches`() =
-        admittedWith(strength = true, terrain = true, territory = true) { _, _, admitted -> assertEquals(172, admitted.size) }
+        admittedWith(strength = true, terrain = true, territory = true) { _, _, admitted -> assertEquals(175, admitted.size) }
 
     @Test
     fun `real pair no longer waits on movement sight level or plot records`() = admittedWith { game, unit, _ ->

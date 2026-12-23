@@ -446,6 +446,16 @@ object BackwardCompatibility {
         }
     }
 
+    /** Existing Helicopter Gunships get their newly listed free Hovering Unit once: VP's helicopter Mobility and Anti-Armor need it (V:CvUnit.cpp:27415). */
+    fun GameInfo.migrateHoveringUnit() {
+        if (hoveringUnitMigrated) return
+        hoveringUnitMigrated = true
+        if ("Hovering Unit" !in ruleset.unitPromotions) return
+        for (civ in civilizations) for (unit in civ.units.getCivUnits()) {
+            if ("Hovering Unit" in unit.baseUnit.promotions && unit.promotions.promotions.add("Hovering Unit")) unit.updateUniques()
+        }
+    }
+
     /** Replace the former flat terrain and territory effects on these units, once per save. */
     fun GameInfo.migrateTerrainCarriers() {
         if (terrainCarriersMigrated) return

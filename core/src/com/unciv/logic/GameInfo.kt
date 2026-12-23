@@ -167,6 +167,8 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
     /** Old Buffalo Chest health and Mohawk free promotions require a one-time adjustment. */
     var buffaloChestHealthMigrated = false
     var mohawkWoodsmanMigrated = false
+    /** Existing Helicopter Gunships get the Hovering Unit promotion, the prerequisite of the helicopter promotions, once. */
+    var hoveringUnitMigrated = false
     /** One-time migration of newly promoted unit and trait effects. */
     var terrainCarriersMigrated = false
     var freePromotionGrantsMigrated = false
@@ -323,6 +325,7 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
         toReturn.janissaryMarchMigrated = janissaryMarchMigrated
         toReturn.buffaloChestHealthMigrated = buffaloChestHealthMigrated
         toReturn.mohawkWoodsmanMigrated = mohawkWoodsmanMigrated
+        toReturn.hoveringUnitMigrated = hoveringUnitMigrated
         toReturn.terrainCarriersMigrated = terrainCarriersMigrated
         toReturn.freePromotionGrantsMigrated = freePromotionGrantsMigrated
         toReturn.boardingBlockersMigrated = boardingBlockersMigrated
@@ -938,6 +941,7 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
         BackwardCompatibility.run {
             migrateBuffaloChestHealth()
             migrateMohawkWoodsman()
+            migrateHoveringUnit()
             migrateTerrainCarriers()
             migrateTraitPromotionGrants()
         }

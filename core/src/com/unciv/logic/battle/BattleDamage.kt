@@ -191,7 +191,8 @@ object BattleDamage {
         val roughFromVp = constants.promotionRoughFromLikeVp
         fun overridden(unique: Unique): Boolean {
             if (unique.modifiers.any { it.type == UniqueType.ConditionalFromRoughGround }) return roughFromVp
-            if (unique.sourceObjectType != UniqueTarget.Promotion || unique.modifiers.size !in 1..2) return false
+            // Some VP free-promotion columns are represented as innate unit abilities (e.g. Cataphract and Foreign Legion).
+            if (unique.sourceObjectType != UniqueTarget.Promotion && unique.sourceObjectType != UniqueTarget.Unit || unique.modifiers.size !in 1..2) return false
             val fighting = unique.modifiers.singleOrNull { it.type == UniqueType.ConditionalFightingInTiles } ?: return false
             if (unique.modifiers.any { it !== fighting && it.type != UniqueType.ConditionalAttacking && it.type != UniqueType.ConditionalDefending })
                 return false

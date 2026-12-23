@@ -681,7 +681,10 @@ class MapUnit : IsPartOfGameInfoSerialization {
             when {
                 tile.isCityCenter() -> if (city != null && city.isInResistance() && !city.isBeingRazed)
                     constants.enemyUnitHeal else constants.cityUnitHeal
-                tile.isWater && !(isFriendlyTerritory && (baseUnit.isWaterUnit || isTransported || cache.canMoveOnWater)) -> 0
+                // CvUnit::canHeal permits ships with HealOutsideFriendly in foreign water; healRate then uses its normal territory base.
+                tile.isWater && !(isFriendlyTerritory && (baseUnit.isWaterUnit || isTransported || cache.canMoveOnWater)) &&
+                    !(constants.flatHealingLikeVp && baseUnit.isWaterUnit && hasUnique(UniqueType.HealsOutsideFriendlyTerritory,
+                        checkCivInfoUniques = true)) -> 0
                 isFriendlyTerritory && city?.isBeingRazed == true -> constants.cityUnitHeal
                 isFriendlyTerritory && city?.isInResistance() == true -> constants.enemyUnitHeal
                 isFriendlyTerritory -> constants.friendlyUnitHeal

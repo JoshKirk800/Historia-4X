@@ -293,8 +293,9 @@ class PromotionProjectionTests {
         // Open Terrain, Shock Cavalry, Foreign Lands and Field Works I carry the effects Cataphract, Iron Chariot and Foreign Legion had as unit uniques;
         // each is a fully representable row like the plague rows and adds the same 151 unprojectable fields.
         val addedCarrierRows = 4
-        // Gå-På, Eight Virtues of Bushido and its eight virtues (Japan and Sweden), and the Longboat are fully representable rows of the same kind.
-        val addedTraitRows = 11
+        // Gå-På, Eight Virtues of Bushido and its eight virtues (Japan and Sweden), the Longboat, Viking (Land), Sun Never Sets, Sewn Canoes, Par le Sang Versé
+        // and Conscript are fully representable rows of the same kind.
+        val addedTraitRows = 16
         assertEquals(172 + addedPlagueRows + addedCarrierRows + addedTraitRows, report.size)
         assertEquals(237, PromotionProjectionCoverage.fieldFamilies.size)
         assertEquals(0, report.count { it.admitted })
@@ -325,12 +326,12 @@ class PromotionProjectionTests {
             "adjacent" to 172, "vsUnhappy" to 172, "adjacentEnemySapMovement" to 172, "combatPerLevel" to 172, "adjacentCityDefense" to 172,
             "attackFortified" to 172, "noAdjacentUnit" to 172, "combatChange" to 172, "fortifiedModifier" to 172, "combatPerAlliance" to 172,
             "rangedFlankAttack" to 172, "changeDamageValue" to 172, "tileDamageIfNotMoved" to 172, "influenceFromCombatXpTimes100" to 172)
-        // The generator's explicit VP type provenance identifies 191 of the 194 promotions, including the six plague rows; Rejuvenation, Devout and Unable to pillage tiles are declared Historia-only (no VP column), so their identity columns project as zero.
+        // The generator's explicit VP type provenance identifies 196 of the 199 promotions, including the six plague rows; Rejuvenation, Devout and Unable to pillage tiles are declared Historia-only (no VP column), so their identity columns project as zero.
         // A column projects for an identified promotion whose VP rows have no value there: the one RoughFromMod row (Woodsman) is Historia's `Strength <when fighting from rough ground>`, which projects with the identity value;
         // the RangedDefenseMod rows (Cover I, Cover II, Blockade, Periscope Depth) are Historia's `vs [Ranged] units <when defending>`.
-        val identified = mapOf("healOnPillage" to 194, "roughFromPercent" to 194, "reconChange" to 194, "extraXpOnKill" to 194,
-            "goodyHutYieldBonus" to 194, "rangedDefenseMod" to 194, "minEffectiveHealth" to 194, "requiresLeadership" to 194,
-            "isConditionalPromotion" to 194)
+        val identified = mapOf("healOnPillage" to 199, "roughFromPercent" to 199, "reconChange" to 199, "extraXpOnKill" to 199,
+            "goodyHutYieldBonus" to 199, "rangedDefenseMod" to 199, "minEffectiveHealth" to 199, "requiresLeadership" to 199,
+            "isConditionalPromotion" to 199)
         // The unused feature modifiers and absent origin flags project for every promotion.
         // Besiege's attack-only city bonus, and the embark defense and general stacking effects of War Canoes, [Conquistador] ability and
         // [Hakkapeliitta] ability that VP's scorer never reads, make 18 additional strength fields representable each.

@@ -287,12 +287,12 @@ class PromotionProjectionTests {
         val report = PromotionProjectionCoverage.report(game.ruleset)
         // Six plague promotions and Indomitable add seven rows; replacing the synthetic Chu-Ko-Nu ability with Logistics removes one.
         // The net six rows each project all 83 fields below.
-        val addedPlagueRows = 6
+        val addedPlagueRows = 7
         assertEquals(172 + addedPlagueRows, report.size)
         assertEquals(237, PromotionProjectionCoverage.fieldFamilies.size)
         assertEquals(0, report.count { it.admitted })
-        val counts = mapOf("combatPercent" to 160, "instantHeal" to 172, "attackMod" to 160,
-            "rangedAttackModifier" to 160, "defenseMod" to 160, "damageTakenMod" to 172,
+        val counts = mapOf("combatPercent" to 169, "instantHeal" to 172, "attackMod" to 169,
+            "rangedAttackModifier" to 169, "defenseMod" to 169, "damageTakenMod" to 172,
             "maxHitPointsChange" to 172, "extraFlankPower" to 172,
             "damageReductionCityAssault" to 172, "extraAttacks" to 172, "rangeChange" to 172,
             "sameTileHealChange" to 172, "adjacentTileHealChange" to 172, "alwaysHeal" to 172,
@@ -301,14 +301,14 @@ class PromotionProjectionTests {
             "interceptChanceChange" to 172, "airInterceptRangeChange" to 172, "airSweepCombatModifier" to 172,
             "evasionChange" to 172, "numInterceptionChange" to 172, "interceptionDefenseDamageModifier" to 172,
             "plagueApplyChances" to 172, "blockedPromotionCount" to 172, "splashDamage" to 172, "aoeDamageOnKill" to 172,
-            "attackAboveHealth" to 160, "attackBelowHealth" to 160, "attackWounded" to 160, "cityAttack" to 160,
-            "openAttack" to 155, "openRangedAttack" to 155, "openDefense" to 156, "roughAttack" to 159,
-            "roughRangedAttack" to 159, "roughDefense" to 159, "outsideFriendlyLands" to 159,
-            "hpHealedIfDefeatEnemy" to 172, "extraWithdrawal" to 172, "flankAttack" to 164, "ignoreZoc" to 172,
+            "attackAboveHealth" to 169, "attackBelowHealth" to 169, "attackWounded" to 169, "cityAttack" to 169,
+            "openAttack" to 162, "openRangedAttack" to 162, "openDefense" to 165, "roughAttack" to 168,
+            "roughRangedAttack" to 168, "roughDefense" to 168, "outsideFriendlyLands" to 168,
+            "hpHealedIfDefeatEnemy" to 172, "extraWithdrawal" to 172, "flankAttack" to 172, "ignoreZoc" to 172,
             "friendlyHealChange" to 172, "neutralHealChange" to 172, "enemyHealChange" to 172, "cityAttackPlunder" to 172,
             "rangeAttackIgnoreLos" to 172, "candidateMoveAfterAttacking" to 172, "movesChange" to 172, "visibilityChange" to 172,
-            "cargoChange" to 172, "friendlyLandsModifier" to 158, "friendlyLandsAttackModifier" to 158,
-            "attackFullyHealedMod" to 160, "openFromPercent" to 172, "cityDefensePercent" to 172, "hillsAttackPercent" to 172,
+            "cargoChange" to 172, "friendlyLandsModifier" to 167, "friendlyLandsAttackModifier" to 167,
+            "attackFullyHealedMod" to 169, "openFromPercent" to 172, "cityDefensePercent" to 172, "hillsAttackPercent" to 172,
             "hillsDefensePercent" to 172, "maxHitPointsModifier" to 172, "captureDefeatedEnemyChance" to 172,
             "gainsXpFromSpotting" to 172, "goldenAgeValueFromKills" to 172, "capitalDefenseModifier" to 172,
             "xpFromPillaging" to 172, "noSupply" to 172, "nearbyEnemyCombatMod" to 172, "nearbyEnemyCombatRange" to 172,
@@ -318,22 +318,30 @@ class PromotionProjectionTests {
             "adjacent" to 172, "vsUnhappy" to 172, "adjacentEnemySapMovement" to 172, "combatPerLevel" to 172, "adjacentCityDefense" to 172,
             "attackFortified" to 172, "noAdjacentUnit" to 172, "combatChange" to 172, "fortifiedModifier" to 172, "combatPerAlliance" to 172,
             "rangedFlankAttack" to 172, "changeDamageValue" to 172, "tileDamageIfNotMoved" to 172, "influenceFromCombatXpTimes100" to 172)
-        // The generator's explicit VP type provenance identifies 175 of the 178 promotions, including the six plague rows.
+        // The generator's explicit VP type provenance identifies 176 of the 179 promotions, including the six plague rows and the split Skirmisher March row.
         // A column projects for an identified promotion whose VP rows have no value there: the one RoughFromMod row (Woodsman) and the four RangedDefenseMod
         // rows (Cover I, Cover II, Blockade, Periscope Depth) are values Historia has no effect for and stay unprojectable.
-        val identified = mapOf("healOnPillage" to 175, "roughFromPercent" to 174, "reconChange" to 175, "extraXpOnKill" to 175,
-            "goodyHutYieldBonus" to 175, "rangedDefenseMod" to 171, "minEffectiveHealth" to 175, "requiresLeadership" to 175,
-            "isConditionalPromotion" to 175)
+        val identified = mapOf("healOnPillage" to 176, "roughFromPercent" to 175, "reconChange" to 176, "extraXpOnKill" to 176,
+            "goodyHutYieldBonus" to 176, "rangedDefenseMod" to 172, "minEffectiveHealth" to 176, "requiresLeadership" to 176,
+            "isConditionalPromotion" to 176)
         // The unused feature modifiers and absent origin flags project for every promotion.
         // Besiege's attack-only city bonus makes 18 additional strength fields representable.
         val improvedStrength = setOf("combatPercent", "attackMod", "defenseMod", "rangedAttackModifier", "attackAboveHealth",
             "attackBelowHealth", "attackWounded", "cityAttack", "openAttack", "openRangedAttack", "openDefense", "roughAttack",
             "roughRangedAttack", "roughDefense", "outsideFriendlyLands", "friendlyLandsModifier", "friendlyLandsAttackModifier", "attackFullyHealedMod")
-        assertEquals(26218 + addedPlagueRows * 151 - report.size * 6 - identified.values.sum() - improvedStrength.size,
+        // The integration removes [Chu-Ko-Nu] ability from the strength fields; the identified counts above already include the split Skirmisher March row.
+        val removedAbility = setOf("attackAboveHealth", "attackBelowHealth", "attackFullyHealedMod", "attackMod", "attackWounded", "cityAttack",
+            "combatPercent", "defenseMod", "friendlyLandsAttackModifier", "friendlyLandsModifier", "outsideFriendlyLands", "rangedAttackModifier")
+        val groundGain = mapOf("openAttack" to 6, "openRangedAttack" to 6, "openDefense" to 3)
+        val landsGain = mapOf("friendlyLandsModifier" to 2, "friendlyLandsAttackModifier" to 2, "outsideFriendlyLands" to 1)
+        assertEquals(26218 + addedPlagueRows * 151 - report.size * 6 - identified.values.sum() - 8 - 158 - improvedStrength.size + 1 - identified.size,
             report.sumOf { row -> row.fields.count { it.result is PromotionProjection.Unprojectable } })
         for (field in PromotionProjectionCoverage.fieldFamilies.keys) {
             val projected = report.count { row -> row.fields.single { it.field == field }.result is PromotionProjection.Value }
-            assertEquals(field, (counts[field]?.plus(addedPlagueRows) ?: identified[field] ?: 0) + if (field in improvedStrength) 1 else 0, projected)
+            val expected = (counts[field]?.plus(addedPlagueRows) ?: identified[field] ?: 0) +
+                (if (field in improvedStrength) 1 else 0) - (if (field in removedAbility) 1 else 0) +
+                (groundGain[field] ?: 0) + (landsGain[field] ?: 0)
+            assertEquals(field, expected, projected)
         }
     }
 

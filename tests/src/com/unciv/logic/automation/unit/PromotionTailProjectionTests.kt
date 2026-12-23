@@ -185,12 +185,17 @@ class PromotionTailProjectionTests {
     }
 
     @Test
-    fun `friendly lands strength is a VP column Historia cannot reproduce`() {
+    fun `friendly lands strength is a VP column Historia reproduces only behind the territory switch`() {
         val text = "[+15]% Strength <when fighting in [Friendly Land] tiles>"
+        val defenseOnly = "[+15]% Strength <when defending> <when fighting in [Friendly Land] tiles>"
         for (field in listOf("friendlyLandsModifier", "friendlyLandsAttackModifier")) {
             assertEquals(0, value(field, "[+15]% Strength"))
-            rejected(field, text)
-            rejected(field, "[+15]% Strength <when attacking> <when fighting in [Friendly Land] tiles>")
+            // Switch off: the candidate value is unprojectable. Coverage (switch on) knows the shape.
+            val promotion = game.createUnitPromotion(text)
+            assertTrue(field, projector(field).candidate(unit, promotion) is PromotionProjection.Unprojectable)
+            assertTrue(field, projector(field).candidateCoverage(promotion) is PromotionProjection.Value)
+            // VP has no stored defense-only friendly column.
+            rejected(field, defenseOnly)
         }
         // The effect belongs to those columns alone: every other strength column is unaffected.
         assertEquals(0, value("combatPercent", text))

@@ -76,11 +76,67 @@ class PromotionPairAdmissionTests {
         game.makeHexagonalMap(2)
         val unit = game.addUnit("Warrior", game.addCiv(game.ruleset.nations.getValue("America")), game.getTile(0, 0))
         val promotions = game.ruleset.unitPromotions.values
-        assertEquals(178, promotions.size)
-        assertEquals(143, promotions.count { PromotionPairAdmission.evaluate(unit, it).admitted })
+        assertEquals(179, promotions.size)
+        assertEquals(145, promotions.count { PromotionPairAdmission.evaluate(unit, it).admitted })
         assertTrue(PromotionPairAdmission.evaluate(unit, game.ruleset.unitPromotions.getValue("Medic I")).admitted)
         assertFalse(PromotionPairAdmission.evaluate(unit, game.ruleset.unitPromotions.getValue("Rejuvenation")).admitted)
         assertFalse(PromotionPairAdmission.evaluate(unit, game.ruleset.unitPromotions.getValue("Unable to pillage tiles")).admitted)
+    }
+
+    @Test
+    fun `fresh American warrior admission with switched promotion combat`() {
+        val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
+        game.makeHexagonalMap(2)
+        val constants = game.ruleset.modOptions.constants
+        val old = constants.promotionStrengthColumnsLikeVp
+        try {
+            constants.promotionStrengthColumnsLikeVp = true
+            val unit = game.addUnit("Warrior", game.addCiv(game.ruleset.nations.getValue("America")), game.getTile(0, 0))
+            val promotions = game.ruleset.unitPromotions.values
+            assertEquals(179, promotions.size)
+            assertEquals(155, promotions.count { PromotionPairAdmission.evaluate(unit, it).admitted })
+        } finally {
+            constants.promotionStrengthColumnsLikeVp = old
+        }
+    }
+
+    @Test
+    fun `fresh American warrior admission with terrain and strength switches`() {
+        val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
+        game.makeHexagonalMap(2)
+        val constants = game.ruleset.modOptions.constants
+        val oldStrength = constants.promotionStrengthColumnsLikeVp
+        val oldTerrain = constants.promotionTerrainCombatLikeVp
+        try {
+            constants.promotionStrengthColumnsLikeVp = true
+            constants.promotionTerrainCombatLikeVp = true
+            val unit = game.addUnit("Warrior", game.addCiv(game.ruleset.nations.getValue("America")), game.getTile(0, 0))
+            assertEquals(160, game.ruleset.unitPromotions.values.count { PromotionPairAdmission.evaluate(unit, it).admitted })
+        } finally {
+            constants.promotionStrengthColumnsLikeVp = oldStrength
+            constants.promotionTerrainCombatLikeVp = oldTerrain
+        }
+    }
+
+    @Test
+    fun `fresh American warrior admission with strength terrain and territory switches`() {
+        val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
+        game.makeHexagonalMap(2)
+        val constants = game.ruleset.modOptions.constants
+        val oldStrength = constants.promotionStrengthColumnsLikeVp
+        val oldTerrain = constants.promotionTerrainCombatLikeVp
+        val oldTerritory = constants.promotionTerritoryCombatLikeVp
+        try {
+            constants.promotionStrengthColumnsLikeVp = true
+            constants.promotionTerrainCombatLikeVp = true
+            constants.promotionTerritoryCombatLikeVp = true
+            val unit = game.addUnit("Warrior", game.addCiv(game.ruleset.nations.getValue("America")), game.getTile(0, 0))
+            assertEquals(163, game.ruleset.unitPromotions.values.count { PromotionPairAdmission.evaluate(unit, it).admitted })
+        } finally {
+            constants.promotionStrengthColumnsLikeVp = oldStrength
+            constants.promotionTerrainCombatLikeVp = oldTerrain
+            constants.promotionTerritoryCombatLikeVp = oldTerritory
+        }
     }
 
     @Test

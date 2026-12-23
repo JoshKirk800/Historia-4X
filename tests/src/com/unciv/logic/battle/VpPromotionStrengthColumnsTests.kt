@@ -5,6 +5,7 @@ import com.unciv.logic.automation.unit.PromotionProjection
 import com.unciv.logic.automation.unit.PromotionProjectionCoverage
 import com.unciv.logic.civilization.Civilization
 import com.unciv.logic.map.mapunit.MapUnit
+import com.unciv.logic.map.mapunit.UnitTurnManager
 import com.unciv.logic.map.tile.Tile
 import com.unciv.models.metadata.BaseRuleset
 import com.unciv.testing.GdxTestRunner
@@ -123,6 +124,50 @@ class VpPromotionStrengthColumnsTests {
     }
 
     @Test
+    fun `stationary units fortify without an order and movement clears it`() {
+        val duel = Duel(true)
+        val volley = duel.unit(duel.ours, duel.tile(0, 0), uniques = arrayOf("[+50]% Strength when attacking fortified units"))
+        val target = duel.unit(duel.theirs, duel.tile(1, 0))
+        assertEquals(null, target.action)
+        assertEquals(8f, duel.attack(volley, target, ignoreFlanking = true), 0.001f)
+        UnitTurnManager(target).endTurn()
+        assertEquals(12f, duel.attack(volley, target, ignoreFlanking = true), 0.001f)
+        assertEquals(9.6f, duel.defend(volley, target, ignoreFlanking = true), 0.001f)
+        assertEquals(true, target.clone().vpFortified)
+        UnitTurnManager(target).endTurn()
+        assertEquals(9.6f, duel.defend(volley, target, ignoreFlanking = true), 0.001f)
+        target.useMovementPoints(1f)
+        assertEquals(8f, duel.attack(volley, target, ignoreFlanking = true), 0.001f)
+        assertEquals(8f, duel.defend(volley, target, ignoreFlanking = true), 0.001f)
+    }
+
+    @Test
+    fun `moving to another tile or ending the turn after moving clears the fortified state`() {
+        val duel = Duel(true)
+        val unit = duel.unit(duel.theirs, duel.tile(1, 0))
+        UnitTurnManager(unit).endTurn()
+        assertEquals(true, unit.vpFortified)
+        unit.moveThroughTile(duel.tile(2, 0))
+        assertEquals(false, unit.vpFortified)
+        UnitTurnManager(unit).endTurn()
+        assertEquals(true, unit.vpFortified)
+        unit.currentMovement = 0f // moved this turn without any movement call clearing the flag
+        UnitTurnManager(unit).endTurn()
+        assertEquals(false, unit.vpFortified)
+    }
+
+    @Test
+    fun `the fortified state is never written with the switch off`() {
+        val duel = Duel(false)
+        val unit = duel.unit(duel.theirs, duel.tile(1, 0))
+        unit.useMovementPoints(1f)
+        unit.moveThroughTile(duel.tile(2, 0))
+        UnitTurnManager(unit).endTurn()
+        assertEquals(null, unit.vpFortified)
+        assertEquals(null, unit.clone().vpFortified)
+    }
+
+    @Test
     fun `attack fortified is not read with the switch off`() {
         val duel = Duel(false)
         val volley = duel.unit(duel.ours, duel.tile(0, 0), uniques = arrayOf("[+50]% Strength when attacking fortified units"))
@@ -141,9 +186,9 @@ class VpPromotionStrengthColumnsTests {
         // 1 turn of fortification is 20%, plus the 20% of the promotion: 8 x 1.4
         duel.fortified(horse, 1)
         assertEquals(11.2f, duel.defend(attacker, horse, ignoreFlanking = true), 0.001f)
-        // 2 turns are 40%, plus 20%: 8 x 1.6
+        // VP fortification remains 20% after the second turn: 8 x (1 + .20 + .20).
         horse.turnsFortified = 2
-        assertEquals(12.8f, duel.defend(attacker, horse, ignoreFlanking = true), 0.001f)
+        assertEquals(11.2f, duel.defend(attacker, horse, ignoreFlanking = true), 0.001f)
         // just begun to fortify: 0 turns, and the promotion adds nothing yet
         horse.turnsFortified = 0
         assertEquals(8f, duel.defend(attacker, horse, ignoreFlanking = true), 0.001f)
@@ -255,6 +300,73 @@ class VpPromotionStrengthColumnsTests {
         assertEquals(8f, on.attack(stateUnit, on.unit(on.theirs, on.tile(1, 0)), ignoreFlanking = true), 0.001f)
     }
 
+    // ---------------------------------------------------------------- AttackWoundedModifier
+
+    @Test
+    fun `wounded target promotion applies on attack but not on defense with VP strength enabled`() {
+        val duel = Duel(true)
+        val charge = duel.unit(duel.ours, duel.tile(0, 0))
+        val target = duel.unit(duel.theirs, duel.tile(1, 0))
+        val promotion = duel.game.createUnitPromotion("[+50]% Strength <vs [Wounded] units>")
+        charge.promotions.addPromotion(promotion.name, isFree = true)
+        target.health = 90
+        // 8 * 1.5 = 12 when the enemy is wounded and charge attacks.
+        assertEquals(12f, duel.attack(charge, target, ignoreFlanking = true), 0.001f)
+        // Defending against the same wounded enemy does not use AttackWoundedModifier.
+        assertEquals(8f, duel.defend(target, charge, ignoreFlanking = true), 0.001f)
+    }
+
+    @Test
+    fun `wounded target promotion retains defense bonus with VP strength disabled`() {
+        val duel = Duel(false)
+        val charge = duel.unit(duel.ours, duel.tile(0, 0))
+        val target = duel.unit(duel.theirs, duel.tile(1, 0))
+        val promotion = duel.game.createUnitPromotion("[+50]% Strength <vs [Wounded] units>")
+        charge.promotions.addPromotion(promotion.name, isFree = true)
+        target.health = 90
+        assertEquals(12f, duel.defend(target, charge, ignoreFlanking = true), 0.001f)
+    }
+
+    @Test
+    fun `city attack promotion does not defend against a city strike`() {
+        val duel = Duel(true)
+        val siege = duel.unit(duel.ours, duel.tile(0, 0))
+        val promotion = duel.game.createUnitPromotion("[+50]% Strength <vs cities>")
+        siege.promotions.addPromotion(promotion.name, isFree = true)
+        val city = CityCombatant(duel.game.addCity(duel.theirs, duel.tile(2, 0)))
+        val unit = MapUnitCombatant(siege)
+        assertEquals(12f, BattleDamage.getAttackingStrength(unit, city, siege.getTile(), ignoreFlanking = true), 0.001f)
+        assertEquals(8f, BattleDamage.getDefendingStrength(city, unit, city.getTile(), ignoreFlanking = true), 0.001f)
+    }
+
+    // ---------------------------------------------------------------- FlankAttackModifier
+
+    @Test
+    fun `VP flanking adds promotion amounts and subtracts opposing flank power`() {
+        val duel = Duel(true)
+        val attacker = duel.unit(duel.ours, duel.tile(0, 0), uniques = arrayOf("[+5]% to Flank Attack bonuses"))
+        val target = duel.unit(duel.theirs, duel.tile(1, 0))
+        duel.unit(duel.ours, duel.tile(2, 0))
+        // One friend: 8 * (100 + 10 + 5) / 100 = 9.2.
+        assertEquals(9.2f, duel.attack(attacker, target), 0.001f)
+        duel.unit(duel.ours, duel.tile(1, 1))
+        // Two friends: 8 * (100 + 2 * 15) / 100 = 10.4.
+        assertEquals(10.4f, duel.attack(attacker, target), 0.001f)
+        duel.unit(duel.theirs, duel.tile(-1, 0))
+        // One opposing flanker reduces the count from two to one.
+        assertEquals(9.2f, duel.attack(attacker, target), 0.001f)
+    }
+
+    @Test
+    fun `flanking retains the old multiplier when VP strength columns are off`() {
+        val duel = Duel(false)
+        val attacker = duel.unit(duel.ours, duel.tile(0, 0), uniques = arrayOf("[+50]% to Flank Attack bonuses"))
+        val target = duel.unit(duel.theirs, duel.tile(1, 0))
+        duel.unit(duel.ours, duel.tile(2, 0))
+        // Old arithmetic multiplies the 10% base by 1.5: 8 * 1.15 = 9.2.
+        assertEquals(9.2f, duel.attack(attacker, target), 0.001f)
+    }
+
     // ---------------------------------------------------------------- RangedFlankAttack
 
     @Test
@@ -273,6 +385,19 @@ class VpPromotionStrengthColumnsTests {
         // the tactical simulation asks without unit adjacency
         assertEquals(10f, duel.attack(envelopment, target, quickAndDirty = true), 0.001f)
         assertEquals(10f, duel.attack(envelopment, target, ignoreFlanking = true), 0.001f)
+    }
+
+    @Test
+    fun `VP ranged flank adds flat points per friend without subtracting opposing flankers`() {
+        val duel = Duel(true)
+        val archer = duel.unit(duel.ours, duel.tile(-1, 0), ranged = true,
+            "Ranged attacks get the flanking bonus", "[+5]% to Flank Attack bonuses")
+        val target = duel.unit(duel.theirs, duel.tile(1, 0))
+        duel.unit(duel.ours, duel.tile(2, 0))
+        assertEquals(11.5f, duel.attack(archer, target), 0.001f)
+        duel.unit(duel.ours, duel.tile(1, 1))
+        duel.unit(duel.theirs, duel.tile(-2, 0))
+        assertEquals(13f, duel.attack(archer, target), 0.001f)
     }
 
     @Test

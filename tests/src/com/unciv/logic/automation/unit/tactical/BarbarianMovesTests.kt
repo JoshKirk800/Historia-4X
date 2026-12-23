@@ -276,10 +276,12 @@ class BarbarianMovesTests {
         camp.setImprovementBasic(Constants.barbarianEncampment)
         val defender = game.addUnit("Swordsman", barbarians, camp)
         val victim = game.addUnit("Warrior", civ, tile(1))
+        // The victim is already hurt, making the adjacent attack attractive to the camp defender.
+        victim.health = 50
         val ctx = context(defender)
         BarbarianMoves.plotCampDefenseMoves(ctx)
         assertSame(defender, camp.militaryUnit)
-        assertTrue(victim.isDestroyed || victim.health < 100)
+        assertTrue(victim.isDestroyed || victim.health < 50)
         assertTrue(defender in ctx.cache.processedUnits)
     }
 

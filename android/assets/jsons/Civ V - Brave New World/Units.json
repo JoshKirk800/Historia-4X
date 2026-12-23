@@ -2384,6 +2384,7 @@
 		"cost": 2250,
 		"requiredTech": "Computers",
 		"requiredResource": "Aluminum",
+		"promotions": ["Hovering Unit"],
 		"uniques": ["Is a mounted unit", "[+100]% Strength <vs [Armored] units>", "No defensive terrain bonus",
 			"All tiles cost 1 movement", "Unable to capture cities", "Never appears as a Barbarian unit",
 			"Can only be purchased in cities with [Military Base]",

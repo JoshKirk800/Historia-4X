@@ -1,7 +1,9 @@
 package com.unciv.models.ruleset
 
+import com.unciv.logic.BackwardCompatibility
 import com.unciv.logic.automation.unit.PromotionProjection
 import com.unciv.logic.automation.unit.PromotionProjectionCoverage
+import com.unciv.logic.automation.unit.tactical.PillageRules
 import com.unciv.models.metadata.BaseRuleset
 import com.unciv.testing.BaseTestRunner
 import com.unciv.testing.TestGame
@@ -31,6 +33,42 @@ class VpCarrierSwitchLiveTests {
             assertTrue(name, "Woodsman" in iroquois.units.placeUnitNearTile(position, name)!!.promotions.promotions)
         assertFalse("Woodsman" in iroquois.units.placeUnitNearTile(position, "Worker")!!.promotions.promotions)
         assertFalse("Woodsman" in america.units.placeUnitNearTile(position, "Warrior")!!.promotions.promotions)
+    }
+
+    @Test fun `Danish naval melee and cargo ships have the Longboat, foreign ones do not, and a loaded Danish save gets it once`() {
+        val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW).apply {
+            makeHexagonalMap(4)
+            for (tile in tileMap.values.toList()) setTileTerrain(tile.position, "Coast")
+        }
+        val sea = game.getTile(0, 0).position
+        val denmark = game.addCiv(game.ruleset.nations.getValue("Denmark"))
+        val america = game.addCiv(game.ruleset.nations.getValue("America"))
+        for (name in listOf("Caravel", "Privateer"))
+            assertTrue(name, "Longboat" in denmark.units.placeUnitNearTile(sea, name)!!.promotions.promotions)
+        assertFalse("Longboat" in america.units.placeUnitNearTile(sea, "Caravel")!!.promotions.promotions)
+        val ship = denmark.units.placeUnitNearTile(sea, "Caravel")!!
+        ship.promotions.removePromotion("Longboat")
+        game.gameInfo.traitPromotionGrantsMigrated = false
+        with(BackwardCompatibility) { game.gameInfo.migrateTraitPromotionGrants() }
+        assertTrue("Longboat" in ship.promotions.promotions)
+    }
+
+    @Test fun `a Danish ship heals to full when it pillages an improvement and a foreign one heals 25`() {
+        val game = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW).apply {
+            makeHexagonalMap(4)
+            for (tile in tileMap.values.toList()) if (tile.position != getTile(2, 0).position) setTileTerrain(tile.position, "Coast")
+        }
+        val farm = game.getTile(2, 0).apply { setImprovementBasic("Farm") }
+        val sea = game.getTile(0, 0).position
+        assertTrue(game.ruleset.modOptions.constants.pillageFullHealLikeVp)
+        fun healOf(nation: String): Int {
+            val ship = game.addCiv(game.ruleset.nations.getValue(nation)).units.placeUnitNearTile(sea, "Caravel")!!
+            ship.health = 10
+            assertEquals(nation, nation == "Denmark", PillageRules.hasFreePillageMove(ship))
+            return PillageRules.pillageHealAmount(ship, farm)
+        }
+        assertEquals(90, healOf("Denmark"))
+        assertEquals(25, healOf("America"))
     }
 
     @Test fun `the Iroquois description names the grant in words and not the VP class list`() {

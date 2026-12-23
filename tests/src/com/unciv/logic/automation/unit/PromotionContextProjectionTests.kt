@@ -1,6 +1,7 @@
 package com.unciv.logic.automation.unit
 
 import com.unciv.models.metadata.BaseRuleset
+import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.testing.GdxTestRunner
 import com.unciv.testing.TestGame
 import org.junit.Assert.assertEquals
@@ -42,7 +43,9 @@ class PromotionContextProjectionTests {
         assertEquals(listOf(false, true, false), domains.map { (it["seaDomain"] as PromotionProjection.Value<*>).value })
         assertEquals(listOf(false, false, true), domains.map { (it["airDomain"] as PromotionProjection.Value<*>).value })
         assertEquals(false, (domains[0]["canAirPatrol"] as PromotionProjection.Value<*>).value)
-        assertTrue(domains[2]["canAirPatrol"] is PromotionProjection.Unprojectable)
+        // an air unit patrols when its stored intercept chance is not zero (CvUnit::canAirDefend), a land unit never does
+        assertEquals(air.getMatchingUniques(UniqueType.ChanceInterceptAirAttacks).sumOf { it.params[0].toInt() } != 0,
+            (domains[2]["canAirPatrol"] as PromotionProjection.Value<*>).value)
         assertEquals(true, (domains[0]["everFortifiable"] as PromotionProjection.Value<*>).value)
         assertEquals(false, (domains[1]["everFortifiable"] as PromotionProjection.Value<*>).value)
         assertEquals(false, (domains[2]["everFortifiable"] as PromotionProjection.Value<*>).value)

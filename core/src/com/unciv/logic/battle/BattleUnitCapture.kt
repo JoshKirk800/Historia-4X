@@ -84,6 +84,7 @@ object BattleUnitCapture {
     /**
      *  CvUnitCombat (V:CvUnitCombat.cpp:251-258) with CvUnit::GetCaptureChance in the MOD_BALANCE_VP branch (V:CvUnit.cpp:6790-6840): the melee attacker with CaptureDefeatedEnemy captures the unit
      *  it kills, of its domain (the CvPlot::isCity() exclusion needs no code: a melee attack on a city tile is a fight against the city), when the killed unit's enemies fill at least half the tiles around it that it could enter (a roll against 100, so always).
+     *  The enemies are counted as CvPlot::GetNumEnemyUnitsAdjacent does (V:CvPlot.cpp:15897-15910): military units at war with the defender, not embarked, of its domain (never aircraft, which stand in a city or on a carrier and so are never the unit a melee attack defeats; Historia has no hovering units).
      *  The fixed CaptureDefeatedEnemyChance column of VP has no promotion in the ruleset and is not read.
      */
     @Readonly
@@ -98,7 +99,7 @@ object BattleUnitCapture {
         for (neighbor in attackedTile.neighbors) {
             if (canEnterTerrain(defender.unit, neighbor)) enterable++
             for (unit in neighbor.getUnits())
-                if (unit.isMilitary() && !unit.isEmbarked() && unit.baseUnit.isWaterUnit == domainIsWater && unit.civ.isAtWarWith(defender.getCivInfo())) enemies++
+                if (unit.isMilitary() && !unit.isEmbarked() && !unit.baseUnit.isAirUnit() && unit.baseUnit.isWaterUnit == domainIsWater && unit.civ.isAtWarWith(defender.getCivInfo())) enemies++
         }
         return enemies * 2 >= enterable
     }

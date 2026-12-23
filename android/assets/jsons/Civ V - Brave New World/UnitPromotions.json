@@ -2,6 +2,7 @@
 
 	{
 		"name": "Heal Instantly",
+		"vpTypes": [{"type": "PROMOTION_INSTA_HEAL"}],
 		"uniques": ["[This Unit] heals [50] HP", "Doing so will consume this opportunity to choose a Promotion"],
 		"unitTypes": ["Sword","Gunpowder","Mounted","Scout","Siege","Archery","Ranged Gunpowder","Armored","Melee Water","Ranged Water","Submarine",
 			"Aircraft Carrier","Fighter","Bomber","Helicopter"],
@@ -14,6 +15,7 @@
 	// Ranged+Siege
 	{
 		"name": "Accuracy I",
+		"vpTypes": [{"type": "PROMOTION_ACCURACY_1"}],
 		"uniques": [
 			"[+10]% Strength <when making a ranged attack>",
 			"[+10]% Strength <vs units at or below half health>"
@@ -28,6 +30,7 @@
 	},
 	{
 		"name": "Accuracy II",
+		"vpTypes": [{"type": "PROMOTION_ACCURACY_2"}],
 		"prerequisites": [
 			"Accuracy I"
 		],
@@ -45,6 +48,7 @@
 	},
 	{
 		"name": "Accuracy III",
+		"vpTypes": [{"type": "PROMOTION_ACCURACY_3"}],
 		"prerequisites": [
 			"Accuracy II"
 		],
@@ -63,6 +67,7 @@
 
 	{
 		"name": "Barrage I",
+		"vpTypes": [{"type": "PROMOTION_BARRAGE_1"}],
 		"uniques": [
 			"[+10]% Strength <when making a ranged attack>",
 			"[+10]% Strength <vs units above half health>"
@@ -77,6 +82,7 @@
 	},
 	{
 		"name": "Barrage II",
+		"vpTypes": [{"type": "PROMOTION_BARRAGE_2"}],
 		"prerequisites": [
 			"Barrage I"
 		],
@@ -94,6 +100,7 @@
 	},
 	{
 		"name": "Barrage III",
+		"vpTypes": [{"type": "PROMOTION_BARRAGE_3"}],
 		"prerequisites": [
 			"Barrage II"
 		],
@@ -112,6 +119,7 @@
 
 	{
 		"name": "Volley",
+		"vpTypes": [{"type": "PROMOTION_VOLLEY"}],
 		"prerequisites": ["Accuracy I","Barrage I"],
 		"uniques": ["[+50]% Strength <vs cities>"],
 		"unitTypes": ["Siege"],
@@ -120,6 +128,7 @@
 	},
 	{
 		"name": "Extended Range",
+		"vpTypes": [{"type": "PROMOTION_RANGE"}],
 		"prerequisites": [
 			"Barrage III",
 			"Siege III (Land)"
@@ -139,6 +148,7 @@
 	},
 	{
 		"name": "Indirect Fire",
+		"vpTypes": [{"type": "PROMOTION_INDIRECT_FIRE"}],
 		"prerequisites": ["Accuracy III", "Barrage III", "Bombardment II", "Targeting II"],
 		"uniques": ["Ranged attacks may be performed over obstacles"],
 		"unitTypes": ["Archery","Ranged Gunpowder","Siege","Ranged Water"],
@@ -149,6 +159,7 @@
 	// Melee, Mounted+Armor
 	{
 		"name": "Shock I",
+		"vpTypes": [{"type": "PROMOTION_SHOCK_1"}],
 		"uniques": [
 			"[+10]% Strength",
 			"[+5]% to Flank Attack bonuses"
@@ -164,6 +175,7 @@
 	},
 	{
 		"name": "Shock II",
+		"vpTypes": [{"type": "PROMOTION_SHOCK_2"}],
 		"prerequisites": [
 			"Shock I"
 		],
@@ -182,6 +194,7 @@
 	},
 	{
 		"name": "Shock III",
+		"vpTypes": [{"type": "PROMOTION_SHOCK_3"}],
 		"prerequisites": [
 			"Shock II"
 		],
@@ -201,6 +214,7 @@
 
 	{
 		"name": "Drill I",
+		"vpTypes": [{"type": "PROMOTION_DRILL_1"}],
 		"uniques": [
 			"[+10]% Strength",
 			"[15]% less damage from cities"
@@ -216,6 +230,7 @@
 	},
 	{
 		"name": "Drill II",
+		"vpTypes": [{"type": "PROMOTION_DRILL_2"}],
 		"prerequisites": [
 			"Drill I"
 		],
@@ -234,6 +249,7 @@
 	},
 	{
 		"name": "Drill III",
+		"vpTypes": [{"type": "PROMOTION_DRILL_3"}],
 		"prerequisites": [
 			"Drill II"
 		],
@@ -260,6 +276,7 @@
 	},
 	{
 		"name": "Besiege", // Not called "Siege" in order to not conflict with siege type units for translations
+		"vpTypes": [{"type": "PROMOTION_SIEGE"}],
 		"prerequisites": ["Shock II","Drill II"],
 		"uniques": ["[+50]% Strength <vs cities>"],
 		"unitTypes": ["Sword","Gunpowder"],
@@ -268,6 +285,7 @@
 	},
 	{
 		"name": "Formation I",
+		"vpTypes": [{"type": "PROMOTION_FORMATION_1"}],
 		"prerequisites": [
 			"Drill II"
 		],
@@ -287,6 +305,7 @@
 
 	{
 		"name": "Blitz",
+		"vpTypes": [{"type": "PROMOTION_BLITZ"}],
 		"prerequisites": ["Shock III","Drill III"],
 		"uniques": ["[1] additional attacks per turn", "Can move after attacking"],
 		"unitTypes": ["Sword","Gunpowder","Mounted","Armored"],
@@ -295,6 +314,7 @@
 	},
 	{
 		"name": "Woodsman",
+		"vpTypes": [{"type": "PROMOTION_WOODSMAN", "roughFromPercent": 10}],
 		"prerequisites": ["Shock III","Drill III"],
 		"uniques": ["Double movement in [Forest]","Double movement in [Jungle]"],
 		"unitTypes": ["Sword","Gunpowder"],
@@ -303,6 +323,7 @@
 	},
 	{
 		"name": "Amphibious",
+		"vpTypes": [{"type": "PROMOTION_AMPHIBIOUS"}],
 		"prerequisites": [
 			"Shock I",
 			"Drill II"
@@ -329,6 +350,7 @@
 	},
 	{
 		"name": "Medic II",
+		"vpTypes": [{"type": "PROMOTION_MEDIC_II"}],
 		"prerequisites": ["Medic"],
 		"uniques": ["[+5] HP when healing <in [Foreign Land] tiles>", "All adjacent units heal [+5] HP when healing"],
 		"unitTypes": ["Sword","Gunpowder","Mounted","Scout"],
@@ -339,6 +361,7 @@
 	// Scout
 	{
 		"name": "Scouting I",
+		"vpTypes": [{"type": "PROMOTION_SCOUTING_1"}],
 		"prerequisites": [
 			"Trailblazer II",
 			"Survivalism II"
@@ -355,6 +378,7 @@
 	},
 	{
 		"name": "Scouting II",
+		"vpTypes": [{"type": "PROMOTION_SCOUTING_2"}],
 		"prerequisites": [
 			"Scouting I"
 		],
@@ -369,6 +393,7 @@
 	},
 	{
 		"name": "Scouting III",
+		"vpTypes": [{"type": "PROMOTION_SCOUTING_3"}],
 		"prerequisites": ["Scouting II"],
 		"uniques": ["[+1] Movement"],
 		"unitTypes": ["Scout"],
@@ -377,6 +402,7 @@
 	},
 	{
 		"name": "Survivalism I",
+		"vpTypes": [{"type": "PROMOTION_SURVIVALISM_1"}],
 		"uniques": [
 			"[+25]% Strength <when defending>",
 			"[+5] HP when healing <in [Foreign Land] tiles>"
@@ -389,6 +415,7 @@
 	},
 	{
 		"name": "Survivalism II",
+		"vpTypes": [{"type": "PROMOTION_SURVIVALISM_2"}],
 		"prerequisites": [
 			"Survivalism I"
 		],
@@ -404,6 +431,7 @@
 	},
 	{
 		"name": "Survivalism III",
+		"vpTypes": [{"type": "PROMOTION_SURVIVALISM_3"}],
 		"prerequisites": ["Survivalism II"],
 		"uniques": ["Unit will heal every turn, even if it performs an action", "Withdraws before melee combat <with [50]% chance>"], // CIV5UnitPromotions.xml PROMOTION_SURVIVALISM_3 ExtraWithdrawal
 		"unitTypes": ["Scout"],
@@ -439,12 +467,14 @@
 	},
 	{
 		"name": "Indomitable",
+		"vpTypes": [{"type": "PROMOTION_INDOMITABLE"}],
 		"prerequisites": ["Targeting III", "Torpedo III"],
 		"uniques": ["[+25]% Strength <when defending>", "Blocks VP promotion [Boarded I]", "Blocks VP promotion [Boarded II]"],
 		"unitTypes": ["Ranged Water", "Submarine"]
 	},
 	{
 		"name": "Boarding Party I",
+		"vpTypes": [{"type": "PROMOTION_BOARDING_PARTY_1"}],
 		"uniques": ["[+15]% Strength", "Inflicts VP plague [Boarded I] on [Water] units with a [100]% chance"],
 		"unitTypes": ["Melee Water"],
         "column": 11,
@@ -452,6 +482,7 @@
 	},
 	{
 		"name": "Boarding Party II",
+		"vpTypes": [{"type": "PROMOTION_BOARDING_PARTY_2"}],
 		"prerequisites": ["Boarding Party I"],
 		"uniques": ["[+15]% Strength", "Blocks VP promotion [Boarded I]", "Blocks VP promotion [Boarded II]"],
 		"unitTypes": ["Melee Water"],
@@ -460,6 +491,7 @@
 	},
 	{
 		"name": "Boarding Party III",
+		"vpTypes": [{"type": "PROMOTION_BOARDING_PARTY_3"}],
 		"prerequisites": ["Boarding Party II"],
 		"uniques": ["[+15]% Strength", "Inflicts VP plague [Boarded II] on [Water] units with a [100]% chance"],
 		"unitTypes": ["Melee Water"],
@@ -501,6 +533,7 @@
 	// Water Ranged
 	{
 		"name": "Targeting I",
+		"vpTypes": [{"type": "PROMOTION_TARGETING_1"}],
 		"uniques": [
 			"[+10]% Strength <vs units at or below half health>",
 			"[+10]% Strength <vs [Land] units> <when attacking>",
@@ -515,6 +548,7 @@
 	},
 	{
 		"name": "Targeting II",
+		"vpTypes": [{"type": "PROMOTION_TARGETING_2"}],
 		"prerequisites": [
 			"Targeting I"
 		],
@@ -532,6 +566,7 @@
 	},
 	{
 		"name": "Targeting III",
+		"vpTypes": [{"type": "PROMOTION_TARGETING_3"}],
 		"prerequisites": [
 			"Targeting II"
 		],
@@ -551,12 +586,14 @@
 	// Splash I and II: PROMOTION_SPLASH_1/_2 (Vox Populi, CvPromotionEntry::GetSplashDamage). No row or column: the picker puts them after the placed promotions.
 	{
 		"name": "Splash I",
+		"vpTypes": [{"type": "PROMOTION_SPLASH_1"}],
 		"prerequisites": ["Field II", "Targeting III"],
 		"uniques": ["[5] splash damage from VP promotion"],
 		"unitTypes": ["Ranged Water", "Siege"]
 	},
 	{
 		"name": "Splash II",
+		"vpTypes": [{"type": "PROMOTION_SPLASH_2"}],
 		"prerequisites": ["Splash I"],
 		"uniques": ["[5] splash damage from VP promotion"],
 		"unitTypes": ["Ranged Water", "Siege"]
@@ -590,6 +627,7 @@
 	// Aircraft Carrier
 	{
 		"name": "Armor Plating I",
+		"vpTypes": [{"type": "PROMOTION_ARMOR_PLATING_1"}],
 		"uniques": ["[+25]% Strength <when defending>"],
 		"unitTypes": ["Aircraft Carrier"],
         "column": 15,
@@ -597,6 +635,7 @@
 	},
 	{
 		"name": "Armor Plating II",
+		"vpTypes": [{"type": "PROMOTION_ARMOR_PLATING_2"}],
 		"prerequisites": ["Armor Plating I"],
 		"uniques": ["[+25]% Strength <when defending>"],
 		"unitTypes": ["Aircraft Carrier"],
@@ -605,6 +644,7 @@
 	},
 	{
 		"name": "Armor Plating III",
+		"vpTypes": [{"type": "PROMOTION_ARMOR_PLATING_3"}],
 		"prerequisites": ["Armor Plating II"],
 		"uniques": ["[+25]% Strength <when defending>"],
 		"unitTypes": ["Aircraft Carrier"],
@@ -613,6 +653,7 @@
 	},
 	{
 		"name": "Flight Deck I",
+		"vpTypes": [{"type": "PROMOTION_FLIGHT_DECK_1"}],
 		"uniques": ["Can carry [1] extra [Aircraft] units"],
 		"unitTypes": ["Aircraft Carrier"],
         "column": 16,
@@ -620,6 +661,7 @@
 	},
 	{
 		"name": "Flight Deck II",
+		"vpTypes": [{"type": "PROMOTION_FLIGHT_DECK_2"}],
 		"prerequisites": ["Flight Deck I"],
 		"uniques": ["Can carry [1] extra [Aircraft] units"],
 		"unitTypes": ["Aircraft Carrier"],
@@ -628,6 +670,7 @@
 	},
 	{
 		"name": "Flight Deck III",
+		"vpTypes": [{"type": "PROMOTION_FLIGHT_DECK_3"}],
 		"prerequisites": ["Flight Deck II"],
 		"uniques": ["Can carry [1] extra [Aircraft] units"],
 		"unitTypes": ["Aircraft Carrier"],
@@ -638,6 +681,7 @@
 	// Mixed Water
 	{
 		"name" : "Supply",
+		"vpTypes": [{"type": "PROMOTION_SUPPLY"}],
 		"prerequisites": ["Bombardment II", "Targeting II", "Boarding Party II", "Coastal Raider II", "Wolfpack II", "Flight Deck II", "Armor Plating II"],
 		"uniques": ["May heal outside of friendly territory", "[+15] HP when healing <in [Foreign Land] tiles>"],
 		"unitTypes": ["Melee Water", "Ranged Water", "Submarine", "Aircraft Carrier"],
@@ -648,6 +692,7 @@
 	// Bomber
 	{
 		"name": "Siege I",
+		"vpTypes": [{"type": "PROMOTION_AIR_SIEGE_1"}],
 		"uniques": [
 			"[+50]% Strength <vs cities> <when attacking>"
 		],
@@ -659,6 +704,7 @@
 	},
 	{
 		"name": "Siege II",
+		"vpTypes": [{"type": "PROMOTION_AIR_SIEGE_2"}],
 		"prerequisites": [
 			"Siege I"
 		],
@@ -673,6 +719,7 @@
 	},
 	{
 		"name": "Siege III",
+		"vpTypes": [{"type": "PROMOTION_AIR_SIEGE_3"}],
 		"prerequisites": [
 			"Siege II"
 		],
@@ -687,6 +734,7 @@
 	},
 	{
 		"name": "Evasion",
+		"vpTypes": [{"type": "PROMOTION_EVASION"}],
 		"prerequisites": [
 			"Siege II"
 		],
@@ -726,6 +774,7 @@
 	},
 	{
 		"name": "Dogfighting I",
+		"vpTypes": [{"type": "PROMOTION_DOGFIGHTING_1"}],
 		"uniques": ["[+33]% Strength when performing Air Sweep"],
 		"unitTypes": ["Fighter"],
         "column": 19,
@@ -733,6 +782,7 @@
 	},
 	{
 		"name": "Dogfighting II",
+		"vpTypes": [{"type": "PROMOTION_DOGFIGHTING_2"}],
 		"prerequisites": ["Dogfighting I"],
 		"uniques": ["[+33]% Strength when performing Air Sweep"],
 		"unitTypes": ["Fighter"],
@@ -741,6 +791,7 @@
 	},
 	{
 		"name": "Dogfighting III",
+		"vpTypes": [{"type": "PROMOTION_DOGFIGHTING_3"}],
 		"prerequisites": ["Dogfighting II"],
 		"uniques": ["[+34]% Strength when performing Air Sweep"],
 		"unitTypes": ["Fighter"],
@@ -749,6 +800,7 @@
 	},
 	{
 		"name": "Air Targeting I",
+		"vpTypes": [{"type": "PROMOTION_AIR_TARGETING_1"}],
 		"uniques": [
 			"[+15]% Strength <vs [Land] units> <when attacking>",
 			"[+15]% Strength <vs [Water] units> <when attacking>"
@@ -762,6 +814,7 @@
 	},
 	{
 		"name": "Air Targeting II",
+		"vpTypes": [{"type": "PROMOTION_AIR_TARGETING_2"}],
 		"prerequisites": [
 			"Air Targeting I"
 		],
@@ -788,6 +841,7 @@
 
 	{
 		"name": "Operational Range",
+		"vpTypes": [{"type": "PROMOTION_AIR_RANGE"}],
 		"prerequisites": ["Interception I", "Dogfighting I", "Siege I", "Bombardment I"],
 		"uniques": ["[+2] Range", "[-90]% weight to this choice for AI decisions"],
 		"unitTypes": ["Fighter","Bomber"],
@@ -796,6 +850,7 @@
 	},
 	{
 		"name": "Air Repair",
+		"vpTypes": [{"type": "PROMOTION_AIR_REPAIR"}],
 		"prerequisites": ["Interception II", "Dogfighting II", "Siege II", "Bombardment II", "Mobility II", "Anti-Armor II"],
 		"uniques": ["Unit will heal every turn, even if it performs an action"],
 		"unitTypes": ["Fighter", "Bomber", "Helicopter"],
@@ -806,6 +861,7 @@
 	// Helicopter
 	{
 		"name": "Mobility I",
+		"vpTypes": [{"type": "PROMOTION_HELI_MOBILITY_1"}],
 		"uniques": ["[+1] Movement"],
 		"unitTypes": ["Helicopter"],
         "column": 22,
@@ -813,6 +869,7 @@
 	},
 	{
 		"name": "Mobility II",
+		"vpTypes": [{"type": "PROMOTION_HELI_MOBILITY_2"}],
 		"prerequisites": ["Mobility I"],
 		"uniques": ["[+1] Movement"],
 		"unitTypes": ["Helicopter"],
@@ -821,6 +878,7 @@
 	},
 	{
 		"name": "Anti-Armor I",
+		"vpTypes": [{"type": "PROMOTION_HELI_AMBUSH_1"}],
 		"uniques": ["[+25]% Strength <vs [Armored] units>"],
 		"unitTypes": ["Helicopter"],
         "column": 23,
@@ -828,6 +886,7 @@
 	},
 	{
 		"name": "Anti-Armor II",
+		"vpTypes": [{"type": "PROMOTION_HELI_AMBUSH_2"}],
 		"prerequisites": ["Anti-Armor I"],
 		"uniques": ["[+25]% Strength <vs [Armored] units>"],
 		"unitTypes": ["Helicopter"],
@@ -838,6 +897,7 @@
 	// Mixed
 	{
 		"name": "Cover I",
+		"vpTypes": [{"type": "PROMOTION_COVER_1", "rangedDefenseMod": 25}],
 		"prerequisites": [
 			"Shock II",
 			"Drill I",
@@ -861,6 +921,7 @@
 	},
 	{
 		"name": "Cover II",
+		"vpTypes": [{"type": "PROMOTION_COVER_2", "rangedDefenseMod": 25}],
 		"prerequisites": [
 			"Cover I"
 		],
@@ -881,6 +942,7 @@
 
 	{
 		"name": "March",
+		"vpTypes": [{"type": "PROMOTION_MARCH"}, {"type": "PROMOTION_SKIRMISHER_MARCH"}],
 		"prerequisites": ["Accuracy II","Barrage II","Shock III","Drill III"],
 		"uniques": ["Unit will heal every turn, even if it performs an action"],
 		"unitTypes": ["Sword","Gunpowder","Archery","Ranged Gunpowder","Siege","Mounted"],
@@ -889,6 +951,7 @@
 	},
 	{
 		"name": "Repair", // PROMOTION_REPAIR: March's effect for Armored units (UnitPromotions_UnitCombats UNITCOMBAT_ARMOR)
+		"vpTypes": [{"type": "PROMOTION_REPAIR"}, {"type": "PROMOTION_HELI_REPAIR"}],
 		"prerequisites": ["Shock III","Drill III"],
 		"uniques": ["Unit will heal every turn, even if it performs an action"],
 		"unitTypes": ["Armored"],
@@ -897,6 +960,7 @@
 	},
 	{
 		"name": "Mobility",
+		"vpTypes": [{"type": "PROMOTION_MOBILITY"}],
 		"prerequisites": ["Shock III","Drill III","Targeting I",
 			"Bombardment I","Boarding Party I", "Coastal Raider I", "Wolfpack I", "Flight Deck I", "Armor Plating I"],
 		"uniques": ["[+1] Movement"],
@@ -906,6 +970,7 @@
 	},
 	{
 		"name": "Sentry",
+		"vpTypes": [{"type": "PROMOTION_SENTRY"}],
 		"prerequisites": [
 			"Shock II",
 			"Drill I",
@@ -929,6 +994,7 @@
 	},
 	{
 		"name": "Logistics",
+		"vpTypes": [{"type": "PROMOTION_LOGISTICS"}],
 		"prerequisites": ["Accuracy III","Barrage III","Targeting III", "Wolfpack III",
 			"Bombardment III", "Coastal Raider III","Boarding Party III","Siege III", "Mobility II", "Anti-Armor II"],
 		"uniques": ["[1] additional attacks per turn", "Can move after attacking"],
@@ -939,6 +1005,7 @@
 
 	{
 		"name": "Ambush I",
+		"vpTypes": [{"type": "PROMOTION_AMBUSH_1"}],
 		"prerequisites": ["Shock II","Drill II"],
 		"uniques": ["[+33]% Strength <vs [Armored] units>", "[-100]% weight to this choice for AI decisions"],
 		"unitTypes": ["Sword","Gunpowder"],
@@ -947,6 +1014,7 @@
 	},
 	{
 		"name": "Air Ambush I",
+		"vpTypes": [{"type": "PROMOTION_AIR_AMBUSH_1"}],
 		"prerequisites": [
 			"Siege II"
 		],
@@ -961,6 +1029,7 @@
 	},
 	{
 		"name": "Air Ambush II",
+		"vpTypes": [{"type": "PROMOTION_AIR_AMBUSH_2"}],
 		"prerequisites": [
 			"Air Ambush I"
 		],
@@ -978,6 +1047,7 @@
 	// Water ranged and air units
 	{
 		"name": "Bombardment I",
+		"vpTypes": [{"type": "PROMOTION_BOMBARDMENT_1"}],
 		"uniques": [
 			"[+10]% Strength <when making a ranged attack>",
 			"[+30]% Strength <vs cities> <when attacking>"
@@ -991,6 +1061,7 @@
 	},
 	{
 		"name": "Bombardment II",
+		"vpTypes": [{"type": "PROMOTION_BOMBARDMENT_2"}],
 		"prerequisites": [
 			"Bombardment I"
 		],
@@ -1007,6 +1078,7 @@
 	},
 	{
 		"name": "Bombardment III",
+		"vpTypes": [{"type": "PROMOTION_BOMBARDMENT_3"}],
 		"prerequisites": [
 			"Bombardment II"
 		],
@@ -1025,22 +1097,27 @@
 	// Uniques that should be kept on upgrades
 	{
 		"name": "Morale", // Heroic Epic
+		"vpTypes": [{"type": "PROMOTION_MORALE"}],
 		"uniques": ["[+15]% Strength"]
 	},
 	{
 		"name": "Great Generals I", // only for Companion Cavalry, Keshik and their subsequent upgrades
+		"vpTypes": [{"type": "PROMOTION_SPAWN_GENERALS_I"}],
 		"uniques": ["[Great General] is earned [50]% faster"]
 	},
 	{
 		"name": "Great Generals II", // only for Samurai and subsequent upgrades
+		"vpTypes": [{"type": "PROMOTION_SPAWN_GENERALS_II"}],
 		"uniques": ["[Great General] is earned [100]% faster"]
 	},
 	{
 		"name": "Quick Study", // only for Keshik and subsequent upgrades
+		"vpTypes": [{"type": "PROMOTION_GAIN_EXPERIENCE"}],
 		"uniques": ["[+50]% XP gained from combat"]
 	},
 	{
 		"name": "Haka War Dance", // only for Maori Warrior and subsequent upgrades
+		"vpTypes": [{"type": "PROMOTION_HAKA_WAR_DANCE"}],
 		"uniques": ["[-10]% Strength for enemy [Military] units in adjacent [All] tiles"]
 	},
 	{
@@ -1126,22 +1203,27 @@
 	},
 	{
 		"name": "Native Tongue",
+		"vpTypes": [{"type": "PROMOTION_GOODY_HUT_PICKER"}],
 		"uniques": ["May choose the reward when entering Ancient Ruins"]
 	},
 	{
 		"name": "Mystic Blade",
+		"vpTypes": [{"type": "PROMOTION_MYSTIC_BLADE"}],
 		"uniques": ["Replaced by a random promotion from [Invulnerability, Sneak Attack, Heroism, Ambition, Restlessness, Recruitment, Enemy Blade, Evil Spirits] after combat"]
 	},
 	{
 		"name": "Invulnerability",
+		"vpTypes": [{"type": "PROMOTION_INVULNERABIILITY"}],
 		"uniques": ["[+30]% Strength <when defending>", "[+20] HP when healing"]
 	},
 	{
 		"name": "Sneak Attack",
+		"vpTypes": [{"type": "PROMOTION_SNEAK_ATTACK"}],
 		"uniques": ["[+50]% to Flank Attack bonuses"]
 	},
 	{
 		"name": "Heroism",
+		"vpTypes": [{"type": "PROMOTION_HEROISM"}],
 		"uniques": ["[+15]% Strength bonus for [Military] units within [2] tiles"]
 	},
 	{
@@ -1154,10 +1236,12 @@
 	},
 	{
 		"name": "Recruitment",
+		"vpTypes": [{"type": "PROMOTION_RECRUITMENT"}],
 		"uniques": ["Heals [50] damage if it kills a non-Barbarian unit"]
 	},
 	{
 		"name": "Enemy Blade",
+		"vpTypes": [{"type": "PROMOTION_ENEMY_BLADE"}],
 		"uniques": ["Takes [20] damage at turn end in enemy territory"]
 	},
 	{
@@ -1166,14 +1250,17 @@
 	},
 	{
 		"name": "Altitude Training",
+		"vpTypes": [{"type": "PROMOTION_ALTITUDE_TRAINING"}],
 		"uniques": ["Double movement in [Hill]", "[+10]% Strength <when fighting in [Hill] tiles>"]
 	},
 	{
 		"name": "Buffalo Horns",
+		"vpTypes": [{"type": "PROMOTION_BUFFALO_HORNS"}],
 		"uniques": ["[+1] Movement", "[+25]% to Flank Attack bonuses", "[+10]% Strength <vs [Ranged] units> <when defending>"]
 	},
 	{
 		"name": "Buffalo Chest",
+		"vpTypes": [{"type": "PROMOTION_BUFFALO_CHEST"}],
 		"prerequisites": ["Buffalo Horns"],
 		"uniques": ["[+10]% Strength <when fighting in [Open terrain] tiles>", "[+25]% to Flank Attack bonuses", "[+10]% Strength <vs [Ranged] units> <when defending>"],
 		"unitTypes": ["Sword"],
@@ -1182,6 +1269,7 @@
 	},
 	{
 		"name": "Buffalo Loins",
+		"vpTypes": [{"type": "PROMOTION_BUFFALO_LOINS"}],
 		"prerequisites": ["Buffalo Chest"],
 		"uniques": ["[+10]% Strength <when fighting in [Open terrain] tiles>", "[+10]% Strength <when fighting in [Rough terrain] tiles>", "[+25]% to Flank Attack bonuses", "[+10]% Strength <vs [Ranged] units> <when defending>"],
 		"unitTypes": ["Sword"],
@@ -1190,18 +1278,22 @@
 	},
 	{
 		"name": "Homeland Guardian",
+		"vpTypes": [{"type": "PROMOTION_HOMELAND_GUARDIAN"}],
 		"uniques": ["[+25]% Strength <when fighting in [Friendly Land] tiles>"]
 	},
 	{
 		"name": "Pride of the Ancestors",
+		"vpTypes": [{"type": "PROMOTION_HOMELAND_GUARDIAN_BOOGALOO"}],
 		"uniques": ["[+15]% Strength <when fighting in [Friendly Land] tiles>"]
 	},
 	{
 		"name": "Prize Ships",
+		"vpTypes": [{"type": "PROMOTION_PRIZE_SHIPS"}],
 		"uniques": ["May capture killed [Water] units"]
 	},
 	{
 		"name": "War Canoes",
+		"vpTypes": [{"type": "PROMOTION_WAR_CANOES"}],
 		"uniques": ["[+100]% Strength <when defending> <when [Embarked]>", "[+2] Sight <when [Embarked]>"]
 	},
 	{	// For barbarian water units
@@ -1212,6 +1304,7 @@
 	// Vox Populi promotions (P6 M4, `rulegen applymilitary`)
 	{
 		"name": "Charge I",
+		"vpTypes": [{"type": "PROMOTION_CHARGE"}],
 		"prerequisites": [
 			"Shock II"
 		],
@@ -1226,6 +1319,7 @@
 	},
 	{
 		"name": "Formation II",
+		"vpTypes": [{"type": "PROMOTION_FORMATION_2"}],
 		"prerequisites": [
 			"Formation I"
 		],
@@ -1242,6 +1336,7 @@
 	},
 	{
 		"name": "Ace Pilot I",
+		"vpTypes": [{"type": "PROMOTION_INTERCEPTION_1"}],
 		"uniques": [
 			"[33]% chance to intercept air attacks"
 		],
@@ -1251,6 +1346,7 @@
 	},
 	{
 		"name": "Ace Pilot II",
+		"vpTypes": [{"type": "PROMOTION_INTERCEPTION_2"}],
 		"prerequisites": [
 			"Ace Pilot I"
 		],
@@ -1264,6 +1360,7 @@
 	},
 	{
 		"name": "Ace Pilot III",
+		"vpTypes": [{"type": "PROMOTION_INTERCEPTION_3"}],
 		"prerequisites": [
 			"Ace Pilot II"
 		],
@@ -1278,6 +1375,7 @@
 	},
 	{
 		"name": "Ace Pilot IV",
+		"vpTypes": [{"type": "PROMOTION_SORTIE"}],
 		"prerequisites": [
 			"Ace Pilot III"
 		],
@@ -1292,6 +1390,7 @@
 	},
 	{
 		"name": "Air Logistics",
+		"vpTypes": [{"type": "PROMOTION_AIR_LOGISTICS"}],
 		"prerequisites": [
 			"Siege III",
 			"Air Targeting III"
@@ -1305,6 +1404,7 @@
 	},
 	{
 		"name": "Hull I",
+		"vpTypes": [{"type": "PROMOTION_COASTAL_RAIDER_1"}],
 		"uniques": [
 			"[+10]% Strength",
 			"[+10] maximum hit points"
@@ -1315,6 +1415,7 @@
 	},
 	{
 		"name": "Hull II",
+		"vpTypes": [{"type": "PROMOTION_COASTAL_RAIDER_2"}],
 		"prerequisites": [
 			"Hull I"
 		],
@@ -1328,6 +1429,7 @@
 	},
 	{
 		"name": "Hull III",
+		"vpTypes": [{"type": "PROMOTION_COASTAL_RAIDER_3"}],
 		"prerequisites": [
 			"Hull II"
 		],
@@ -1341,6 +1443,7 @@
 	},
 	{
 		"name": "Torpedo I",
+		"vpTypes": [{"type": "PROMOTION_WOLFPACK_1"}],
 		"uniques": [
 			"[+30]% Strength <vs [Land] units> <when attacking>",
 			"[+30]% Strength <vs [Water] units> <when attacking>"
@@ -1351,6 +1454,7 @@
 	},
 	{
 		"name": "Torpedo II",
+		"vpTypes": [{"type": "PROMOTION_WOLFPACK_2"}],
 		"prerequisites": [
 			"Torpedo I"
 		],
@@ -1364,6 +1468,7 @@
 	},
 	{
 		"name": "Torpedo III",
+		"vpTypes": [{"type": "PROMOTION_WOLFPACK_3"}],
 		"prerequisites": [
 			"Torpedo II"
 		],
@@ -1377,6 +1482,7 @@
 	},
 	{
 		"name": "Air Penetration I",
+		"vpTypes": [{"type": "PROMOTION_EVASION_I"}],
 		"prerequisites": [
 			"Air Targeting II"
 		],
@@ -1389,6 +1495,7 @@
 	},
 	{
 		"name": "Air Penetration II",
+		"vpTypes": [{"type": "PROMOTION_EVASION_II"}],
 		"prerequisites": [
 			"Air Penetration I"
 		],
@@ -1401,6 +1508,7 @@
 	},
 	{
 		"name": "Interceptor I",
+		"vpTypes": [{"type": "PROMOTION_INTERCEPTION_I"}],
 		"uniques": [
 			"[15]% chance to intercept air attacks"
 		],
@@ -1412,6 +1520,7 @@
 	},
 	{
 		"name": "Interceptor II",
+		"vpTypes": [{"type": "PROMOTION_INTERCEPTION_II"}],
 		"prerequisites": [
 			"Interceptor I"
 		],
@@ -1426,6 +1535,7 @@
 	},
 	{
 		"name": "Interceptor III",
+		"vpTypes": [{"type": "PROMOTION_INTERCEPTION_III"}],
 		"prerequisites": [
 			"Interceptor II"
 		],
@@ -1440,6 +1550,7 @@
 	},
 	{
 		"name": "Interceptor IV",
+		"vpTypes": [{"type": "PROMOTION_INTERCEPTION_IV"}],
 		"prerequisites": [
 			"Interceptor III"
 		],
@@ -1454,6 +1565,7 @@
 	},
 	{
 		"name": "Air Supremacy I",
+		"vpTypes": [{"type": "PROMOTION_ANTI_AIR"}],
 		"uniques": [
 			"[+100]% Strength <vs [Air] units>"
 		],
@@ -1463,6 +1575,7 @@
 	},
 	{
 		"name": "Air Supremacy II",
+		"vpTypes": [{"type": "PROMOTION_ANTI_AIR_II"}],
 		"prerequisites": [
 			"Air Supremacy I"
 		],
@@ -1475,6 +1588,7 @@
 	},
 	{
 		"name": "Eagle Hunter",
+		"vpTypes": [{"type": "PROMOTION_ANTI_FIGHTER"}],
 		"prerequisites": [
 			"Dogfighting I"
 		],
@@ -1487,6 +1601,7 @@
 	},
 	{
 		"name": "Siege I (Land)",
+		"vpTypes": [{"type": "PROMOTION_SIEGE_1"}],
 		"uniques": [
 			"[+10]% Strength <when making a ranged attack>",
 			"[+15]% Strength <vs cities> <when attacking>"
@@ -1497,6 +1612,7 @@
 	},
 	{
 		"name": "Siege II (Land)",
+		"vpTypes": [{"type": "PROMOTION_SIEGE_2"}],
 		"prerequisites": [
 			"Siege I (Land)"
 		],
@@ -1510,6 +1626,7 @@
 	},
 	{
 		"name": "Siege III (Land)",
+		"vpTypes": [{"type": "PROMOTION_SIEGE_3"}],
 		"prerequisites": [
 			"Siege II (Land)"
 		],
@@ -1523,6 +1640,7 @@
 	},
 	{
 		"name": "Field I",
+		"vpTypes": [{"type": "PROMOTION_FIELD_1"}],
 		"uniques": [
 			"[+10]% Strength <when making a ranged attack>",
 			"[+10]% Strength <when fighting in [Open terrain] tiles> <when attacking>"
@@ -1533,6 +1651,7 @@
 	},
 	{
 		"name": "Field II",
+		"vpTypes": [{"type": "PROMOTION_FIELD_2"}],
 		"prerequisites": [
 			"Field I"
 		],
@@ -1546,6 +1665,7 @@
 	},
 	{
 		"name": "Field III",
+		"vpTypes": [{"type": "PROMOTION_FIELD_3"}],
 		"prerequisites": [
 			"Field II"
 		],
@@ -1559,6 +1679,7 @@
 	},
 	{
 		"name": "Trailblazer I",
+		"vpTypes": [{"type": "PROMOTION_TRAILBLAZER_1"}],
 		"uniques": [
 			"[+1] Sight",
 			"[+1] Sight <when [Embarked]>",
@@ -1572,6 +1693,7 @@
 	},
 	{
 		"name": "Trailblazer II",
+		"vpTypes": [{"type": "PROMOTION_TRAILBLAZER_2"}],
 		"prerequisites": [
 			"Trailblazer I"
 		],
@@ -1588,6 +1710,7 @@
 	},
 	{
 		"name": "Coastal Artillery",
+		"vpTypes": [{"type": "PROMOTION_COASTAL_ARTILLERY"}],
 		"prerequisites": [
 			"Field I"
 		],
@@ -1602,6 +1725,7 @@
 	},
 	{
 		"name": "Charge II",
+		"vpTypes": [{"type": "PROMOTION_CHARGE_2"}],
 		"prerequisites": [
 			"Charge I"
 		],
@@ -1616,6 +1740,7 @@
 	},
 	{
 		"name": "Air Targeting III",
+		"vpTypes": [{"type": "PROMOTION_AIR_TARGETING_3"}],
 		"prerequisites": [
 			"Air Targeting II"
 		],
@@ -1629,6 +1754,7 @@
 	},
 	{
 		"name": "Firing Doctrine",
+		"vpTypes": [{"type": "PROMOTION_FIRING_DOCTRINE"}],
 		"prerequisites": [
 			"Barrage III",
 			"Field III"
@@ -1644,6 +1770,7 @@
 	},
 	{
 		"name": "Broadside",
+		"vpTypes": [{"type": "PROMOTION_BROADSIDE"}],
 		"prerequisites": [
 			"Bombardment III"
 		],
@@ -1656,6 +1783,7 @@
 	},
 	{
 		"name": "Blockade",
+		"vpTypes": [{"type": "PROMOTION_BLOCKADE", "rangedDefenseMod": 25}],
 		"prerequisites": [
 			"Hull III"
 		],
@@ -1669,6 +1797,7 @@
 	},
 	{
 		"name": "Coup de Grace",
+		"vpTypes": [{"type": "PROMOTION_COUP_DE_GRACE"}],
 		"prerequisites": [
 			"Accuracy III"
 		],
@@ -1683,6 +1812,7 @@
 	},
 	{
 		"name": "Sentry (Archer)",
+		"vpTypes": [{"type": "PROMOTION_SKIRMISHER_SENTRY"}],
 		"prerequisites": [
 			"Accuracy III"
 		],
@@ -1697,6 +1827,7 @@
 	},
 	{
 		"name": "Shrapnel Rounds I",
+		"vpTypes": [{"type": "PROMOTION_SHRAPNEL_ROUNDS_1"}],
 		"prerequisites": [
 			"Bombardment III"
 		],
@@ -1709,6 +1840,7 @@
 	},
 	{
 		"name": "Shrapnel Rounds II",
+		"vpTypes": [{"type": "PROMOTION_SHRAPNEL_ROUNDS_2"}],
 		"prerequisites": [
 			"Shrapnel Rounds I"
 		],
@@ -1721,6 +1853,7 @@
 	},
 	{
 		"name": "Vanguard",
+		"vpTypes": [{"type": "PROMOTION_VANGUARD"}],
 		"prerequisites": [
 			"Hull III"
 		],
@@ -1734,6 +1867,7 @@
 	},
 	{
 		"name": "Naval Siege",
+		"vpTypes": [{"type": "PROMOTION_NAVAL_SIEGE"}],
 		"prerequisites": [
 			"Hull II"
 		],
@@ -1747,6 +1881,7 @@
 	},
 	{
 		"name": "Aerial Torpedo",
+		"vpTypes": [{"type": "PROMOTION_AERIAL_TORPEDO"}],
 		"prerequisites": [
 			"Ace Pilot III"
 		],
@@ -1759,6 +1894,7 @@
 	},
 	{
 		"name": "Hunter Killer",
+		"vpTypes": [{"type": "PROMOTION_HUNTER_KILLER"}],
 		"prerequisites": [
 			"Torpedo II"
 		],
@@ -1772,6 +1908,7 @@
 	},
 	{
 		"name": "Periscope Depth",
+		"vpTypes": [{"type": "PROMOTION_PERISCOPE_DEPTH", "rangedDefenseMod": 40}],
 		"prerequisites": [
 			"Torpedo III"
 		],

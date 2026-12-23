@@ -31,6 +31,9 @@ class Promotion : RulesetObject() {
      */
     var column = 0
 
+    /** Generator metadata: the Vox Populi promotion types this promotion stands for. null means not identified (the VP columns Historia has no effect for are unknown). */
+    var vpTypes: ArrayList<VpPromotionIdentity>? = null
+
     fun clone(): Promotion {
         val newPromotion = Promotion()
 
@@ -43,6 +46,7 @@ class Promotion : RulesetObject() {
         newPromotion.unitTypes = unitTypes
         newPromotion.row = row
         newPromotion.column = column
+        newPromotion.vpTypes = vpTypes
         return newPromotion
     }
 

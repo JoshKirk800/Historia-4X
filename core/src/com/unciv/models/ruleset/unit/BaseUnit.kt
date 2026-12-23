@@ -58,6 +58,8 @@ class BaseUnit : RulesetObject(), INonPerpetualConstruction {
     var unitType: String = ""
     /** Pinned VP Units.CombatClass. NO_VP_COMBAT_CLASS marks a classless VP unit; NO_VP_COUNTERPART or null means unverified. */
     var vpCombatClass: String? = null
+    /** Generator metadata: the Vox Populi promotions the unit has free (Unit_FreePromotions). An empty list is verified to have none; null means not identified. */
+    var vpFreePromotions: ArrayList<VpPromotionIdentity>? = null
 
     val type by lazy { ruleset.unitTypes[unitType]
         ?: throw Exception("Unit $name has unit type $unitType which is not present in ruleset!") }

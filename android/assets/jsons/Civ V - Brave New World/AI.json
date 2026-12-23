@@ -13786,7 +13786,7 @@
       "attackFortifiedMod": 50
     },
     {
-      "name": "Medic",
+      "name": "Medic I",
       "type": "PROMOTION_MEDIC",
       "adjacentTileHealChange": 5
     },

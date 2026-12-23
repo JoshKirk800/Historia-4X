@@ -203,6 +203,8 @@
         "mountedClassMatchupLikeVp": true,
         // CvUnit::GetMaxDefenseStrength: ranged-defense promotion bonuses also apply against a city's bombardment.
         "promotionRangedDefenseLikeVp": true,
+        // CvUnit combat strength, fortification, isolated-unit, city-state ally and ranged-flanking promotion columns.
+        "promotionStrengthColumnsLikeVp": true,
         // CvUnit::GetGenericMeleeStrengthModifier and GetMaxRangedCombatStrength: RoughFromMod uses the battle or shooting plot.
         "promotionRoughFromLikeVp": true,
         // CvUnit::GetGenericMeleeStrengthModifier: open and rough combat bonuses use VP plot visibility and do not attack cities.

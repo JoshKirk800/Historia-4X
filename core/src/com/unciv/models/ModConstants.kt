@@ -76,6 +76,12 @@ class ModConstants {
      *  With barbarians involved (owner or capturer) the unit stays as it is; a city-state destroys a resulting settler. Units without the unique follow the old rules. false: Settlers become Workers. */
     var captureClassLikeVp = false
 
+    /** VP 5.4.8 CvUnit::GetCaptureChance, CvUnitCombat (V:CvUnit.cpp:6790-6840; V:CvUnitCombat.cpp:251-258, 454-461), MOD_BALANCE_VP: a melee unit with `May capture a surrounded defeated enemy of its domain`
+     *  (CaptureDefeatedEnemy) takes the unit it kills for itself when more than half of the tiles around it that it could enter hold enemy combat units of its domain (at least as many
+     *  enemies as half of the tiles); not in a city. `Units it captures gain the [promotion] promotion` (CapturedUnitsConscripted) gives the unit it captures its promotion.
+     *  false: neither unique is read. */
+    var captureDefeatedEnemyLikeVp = false
+
     // ---- StageForms2: promotion and unit columns of Vox Populi, each off (the uniques are not read) until the military flip ----
     /** VP 5.4.8 CvUnit::GetFlankPower (UnitPromotions.ExtraFlankPower), read by CvPlot::GetNumEnemyUnitsAdjacent with bConsiderFlanking in CvPlot::GetEffectiveFlankingBonus:
      *  a unit that supports a flank counts as 1 plus the sum of its `[amount] extra flanking power` instead of always 1. */

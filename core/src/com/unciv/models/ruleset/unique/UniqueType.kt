@@ -1015,6 +1015,15 @@ enum class UniqueType(
         docDescription = "Percentage points added to the share of its lost health that a wounded unit loses in strength and damage dealt (33 by default), " +
             "so `[-25]` leaves 8. The sum is not reduced below 0. Does not apply to cities, and `No damage penalty for wounded units` still removes the penalty entirely."),
     Uncapturable("Uncapturable", UniqueTarget.Unit),
+    /** VP 5.4.8 UnitPromotions.CaptureDefeatedEnemy (CvUnit::IsCaptureDefeatedEnemy, GetCaptureChance; V:CvUnit.cpp:6773-6840, V:CvUnitCombat.cpp:251-258). */
+    CaptureSurroundedEnemy("May capture a surrounded defeated enemy of its domain", UniqueTarget.Unit,
+        docDescription = "A melee attack that kills a unit of the attacker's domain takes the unit for the attacker's civilization when the killed unit stood outside a city and the combat units at war with it, of its domain, " +
+            "next to it are at least half as many as the tiles next to it that it could enter (terrain only); VP's `GetCaptureChance` is 100 then, 0 otherwise. " +
+            "The captured unit is a new one of the same type. Only read with the ModConstants switch `captureDefeatedEnemyLikeVp`."),
+    /** VP 5.4.8 UnitPromotions.CapturedUnitsConscripted (CvUnitCombat.cpp:458, CvUnit::createCaptureUnit: PROMOTION_CONSCRIPT, V:CvUnit.cpp:2759-2761). */
+    CapturedUnitsGainPromotion("Units it captures gain the [promotion] promotion", UniqueTarget.Unit,
+        docDescription = "A military unit this unit captures in combat (with `May capture killed [mapUnitFilter] units` or `May capture a surrounded defeated enemy of its domain`) starts with the promotion. " +
+            "Only read with the ModConstants switch `captureDefeatedEnemyLikeVp`."),
     // Capture class block (VP 5.4.8 CvUnit::getCaptureUnitType, UnitInfo Capture)
     /** VP 5.4.8 CvUnit::getCaptureUnitType: the capturer gets `GetSpecificUnitType(Units.Capture)`, its own unit of the captured unit's capture class. */
     BecomesWhenCaptured("Becomes [baseUnitFilter] when captured", UniqueTarget.Unit,

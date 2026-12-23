@@ -10,6 +10,7 @@ import com.unciv.logic.civilization.PopupAlert
 import com.unciv.logic.map.HexCoord
 import com.unciv.logic.map.mapunit.MapUnit
 import com.unciv.logic.map.mapunit.VpPlague
+import com.unciv.logic.map.mapunit.movement.UnitMovement
 import com.unciv.logic.map.tile.Tile
 import com.unciv.models.ModConstants
 import com.unciv.models.ruleset.unique.GameContext
@@ -37,7 +38,8 @@ object BattleUnitCapture {
         // Therefore we run all functions before checking if one is true.
         val wasUnitCaptured = listOf(
             unitCapturedPrizeShipsUnique(attacker, defender),
-            unitGainFromDefeatingUnit(attacker, defender)
+            unitGainFromDefeatingUnit(attacker, defender),
+            unitCapturedSurroundedEnemy(attacker, defender, attackedTile)
         ).any { it }
 
         if (!wasUnitCaptured) return false
@@ -80,6 +82,39 @@ object BattleUnitCapture {
     }
 
     /**
+     *  CvUnitCombat (V:CvUnitCombat.cpp:251-258) with CvUnit::GetCaptureChance in the MOD_BALANCE_VP branch (V:CvUnit.cpp:6790-6840): the melee attacker with CaptureDefeatedEnemy captures the unit
+     *  it kills, of its domain and outside a city, when the killed unit's enemies fill at least half the tiles around it that it could enter (a roll against 100, so always).
+     *  The fixed CaptureDefeatedEnemyChance column of VP has no promotion in the ruleset and is not read.
+     */
+    @Readonly
+    private fun unitCapturedSurroundedEnemy(attacker: MapUnitCombatant, defender: MapUnitCombatant, attackedTile: Tile): Boolean {
+        if (!attacker.getCivInfo().gameInfo.ruleset.modOptions.constants.captureDefeatedEnemyLikeVp) return false
+        if (!attacker.isMelee() || !attacker.unit.hasUnique(UniqueType.CaptureSurroundedEnemy)) return false
+        val domainIsWater = defender.unit.baseUnit.isWaterUnit
+        if (attacker.unit.baseUnit.isWaterUnit != domainIsWater) return false
+        if (attackedTile.isCityCenter()) return false
+
+        var enterable = 0
+        var enemies = 0
+        for (neighbor in attackedTile.neighbors) {
+            if (canEnterTerrain(defender.unit, neighbor)) enterable++
+            for (unit in neighbor.getUnits())
+                if (unit.isMilitary() && !unit.isEmbarked() && unit.baseUnit.isWaterUnit == domainIsWater && unit.civ.isAtWarWith(defender.getCivInfo())) enemies++
+        }
+        return enemies * 2 >= enterable
+    }
+
+    /** CvUnit::canEnterTerrain with MOVEFLAG_NO_EMBARK (V:CvUnit.cpp:4678-4770): the terrain alone decides, not the units or the borders on [tile]. */
+    @Readonly
+    private fun canEnterTerrain(unit: MapUnit, tile: Tile): Boolean {
+        if (tile.isWater && unit.baseUnit.isLandUnit && !unit.cache.canMoveOnWater) return false
+        return when (unit.movement.cannotPassThroughReason(tile)) {
+            null, UnitMovement.CannotMoveToReason.CannotEnterForeignLand, UnitMovement.CannotMoveToReason.TileIsNotEmpty -> true
+            else -> false
+        }
+    }
+
+    /**
      *  The health a captured military unit has with `conquestLikeVp` (CvUnit::createCaptureUnit): `maxHitPoints * COMBAT_CAPTURE_HEALTH / 100`, rounded down,
      *  is passed to CvUnit::setDamage (which limits it to 0 until the maximum): VP's source makes it the unit's damage, so it keeps what is left of its hit points
      *  ([ModConstants.ConquestConstants.combatCaptureHealthIsDamage]; with 75: a quarter of them). With the constant false it is the health.
@@ -106,6 +141,9 @@ object BattleUnitCapture {
                 addedUnit.attacksThisTurn = addedUnit.maxAttacksPerTurn()
             }
         }
+        // CvUnit::createCaptureUnit (V:CvUnit.cpp:2759-2761): a captured combat unit of a capturer with CapturedUnitsConscripted is a conscript
+        if (constants.captureDefeatedEnemyLikeVp && addedUnit.isMilitary())
+            attacker.unit.forEachMatchingUnique(UniqueType.CapturedUnitsGainPromotion) { addedUnit.promotions.addPromotion(it.params[0], true) }
         attacker.getCivInfo().addNotification("An enemy [${defender.getName()}] has joined us!", MapUnitAction(addedUnit), NotificationCategory.War, defender.getName())
 
         defender.getCivInfo().addNotification(

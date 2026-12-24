@@ -372,12 +372,14 @@ object PromotionAi {
         val civ = unit.civ
         val constants = civ.gameInfo.ruleset.modOptions.constants
         val ai = civ.ai
-        val offense = ai.personality(Flavor.Offense)
-        val defense = ai.personality(Flavor.Defense)
-        val cityDefense = ai.personality(Flavor.CityDefense)
-        val recon = ai.personality(Flavor.Recon)
-        val mobile = ai.personality(Flavor.Mobile)
-        val air = ai.personality(Flavor.Air)
+        // CvUnit::AI_promotionValue, V:CvUnit.cpp:32156-32165: every flavor is clamped to 1..20 before any term
+        fun flavor(flavor: Flavor) = ai.personality(flavor).coerceIn(1, 20)
+        val offense = flavor(Flavor.Offense)
+        val defense = flavor(Flavor.Defense)
+        val cityDefense = flavor(Flavor.CityDefense)
+        val recon = flavor(Flavor.Recon)
+        val mobile = flavor(Flavor.Mobile)
+        val air = flavor(Flavor.Air)
         val isRanged = unit.baseUnit.isRanged()
         val baseMoves = unit.getMaxMovementWhenEmbarked(false, ignoreOtherUnit = true)
         val scouts = unit.cache.gainsXpFromScouting
@@ -463,7 +465,7 @@ object PromotionAi {
             var amount = total(uniques, UniqueType.AirDefense)
             if (amount != 0) {
                 if (ai.isMilitaryStrategyActive("MILITARYAISTRATEGY_NEED_AIR")) amount *= 2
-                value += amount * (3 * ai.personality(Flavor.Antiair)) * 0.4
+                value += amount * (3 * flavor(Flavor.Antiair)) * 0.4
             }
         }
         if (constants.airInterceptionLikeVp) {
@@ -474,31 +476,25 @@ object PromotionAi {
         if (constants.aoeDamageOnKillLikeVp) {
             val aoe = total(uniques, UniqueType.AoeDamageOnKillVpPromotion)
             if (aoe != 0) {
-                // CvUnit::AI_promotionValue, V:CvUnit.cpp:32576-32584: the original adds getExtraAttackBelowHealthMod, not an AOE sum of the unit; flavors clamped to 1..20
-                val aoeOffense = offense.coerceIn(1, 20)
-                val aoeMobile = mobile.coerceIn(1, 20)
-                value += (aoe + strengthVs(own, UniqueType.ConditionalVsHalfHealthOrBelow)) * (2 * aoeOffense + aoeMobile).toDouble()
+                // CvUnit::AI_promotionValue, V:CvUnit.cpp:32576-32584: the original adds getExtraAttackBelowHealthMod, not an AOE sum of the unit
+                value += (aoe + strengthVs(own, UniqueType.ConditionalVsHalfHealthOrBelow)) * (2 * offense + mobile).toDouble()
             }
         }
 
         if (constants.plagueLikeVp) {
             // CvUnit::AI_promotionValue, V:CvUnit.cpp:32600-32622; each transfer row and blocked promotion counts.
-            val plagueOffense = offense.coerceIn(1, 20)
-            val plagueDefense = defense.coerceIn(1, 20)
             val chances = uniques.filter { it.type == UniqueType.PlagueTransferVp }.sumOf { it.params[2].toInt() }
-            value += chances * (plagueOffense + plagueDefense + cityDefense.coerceIn(1, 20)) * 0.08
+            value += chances * (offense + defense + cityDefense) * 0.08
             val blocked = uniques.count { it.type == UniqueType.BlocksVpPromotion }
-            value += (2 * plagueOffense + plagueDefense) * blocked * 4.0
+            value += (2 * offense + defense) * blocked * 4.0
         }
 
         if (constants.splashDamageLikeVp) {
             val splash = total(uniques, UniqueType.SplashDamageVpPromotion)
             if (splash != 0) {
-                // CvUnit::AI_promotionValue, V:CvUnit.cpp:32752-32770: the original's flavors are clamped to 1..20 here
-                val splashOffense = offense.coerceIn(1, 20)
-                val splashDefense = defense.coerceIn(1, 20)
+                // CvUnit::AI_promotionValue, V:CvUnit.cpp:32752-32770
                 val sum = splash + vpSplashAmount(unit)
-                var extra = (if (isRanged) sum * (splashOffense + splashDefense + cityDefense.coerceIn(1, 20)) else sum * (2 * splashOffense + splashDefense)).toDouble()
+                var extra = (if (isRanged) sum * (offense + defense + cityDefense) else sum * (2 * offense + defense)).toDouble()
                 extra *= 1.5
                 if (isRanged) extra *= unit.getRange()
                 value += extra

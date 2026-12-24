@@ -176,7 +176,7 @@ object PromotionAi {
     private fun rawValue(unit: MapUnit, def: PromotionAiDef?, effects: UnitEffects?, promotion: Promotion): Int {
         var value = 0
         if (def != null && effects != null) value = rowValue(unit, effects, def)
-        value += vpUniqueValue(unit, promotion)
+        value += vpUniqueValue(unit, def, promotion)
         return value
     }
 
@@ -363,9 +363,10 @@ object PromotionAi {
      *    shooter, else x (2 offense + defense) x 1.5;
      *  - `[amount] AOE damage on kill from VP promotion` (GetAOEDamageOnKill; `aoeDamageOnKillLikeVp`): (amount + the unit's own strength at or below half health, the
      *    original's getExtraAttackBelowHealthMod) x (2 offense + mobile).
+     *  - everything else the original scores and a live promotion carries, from the projection of the promotion's effects: [PromotionAiVpTerms].
      *  The original adds up doubles and truncates once; so does this.
      */
-    private fun vpUniqueValue(unit: MapUnit, promotion: Promotion): Int {
+    private fun vpUniqueValue(unit: MapUnit, def: PromotionAiDef?, promotion: Promotion): Int {
         val uniques = promotion.uniqueObjects
         if (uniques.isEmpty()) return 0
         val civ = unit.civ
@@ -503,6 +504,9 @@ object PromotionAi {
                 value += extra
             }
         }
+
+        // every other term of the original whose effect a promotion of the ruleset carries (flank attack, strength, ...), see PromotionAiVpTerms
+        value += PromotionAiVpTerms.value(unit, promotion, def)
         return value.toInt()
     }
 

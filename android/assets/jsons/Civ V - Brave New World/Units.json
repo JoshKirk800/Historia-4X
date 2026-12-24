@@ -409,7 +409,7 @@
 		"uniques": ["Is a mounted unit", "No defensive terrain bonus",
 			"Can only be purchased in cities with [Barracks]"
 		],
-		"promotions": [],
+		"promotions": ["Accuracy I"],
 		"attackSound": "arrow",
 		"purchaseCooldown": 1
 	},
@@ -591,7 +591,7 @@
 		"requiredTech": "Trade",
 		"upgradesTo": "Knight",
 		"obsoleteTech": "Chivalry",
-		"promotions": [],
+		"promotions": ["Great Generals II"],
 		"uniques": ["Can move after attacking", "No defensive terrain bonus", "[-33]% Strength <vs cities> <when attacking>",
 			"[-10]% Strength for enemy [Military] units in adjacent [All] tiles"],
 		"hurryCostModifier": 20,
@@ -1024,7 +1024,7 @@
 		"upgradesTo": "Cavalry",
 		"obsoleteTech": "Military Science",
 		"uniques": ["Is a mounted unit", "Can move after attacking","No defensive terrain bonus"],
-		"promotions": [],
+		"promotions": ["Great Generals I", "Quick Study"],
 		"attackSound": "arrow"
 		// Keshik should have no penalty attacking cities
 	},
@@ -1082,7 +1082,7 @@
 		"requiredTech": "Machinery",
 		"upgradesTo": "Gatling Gun",
 		"obsoleteTech": "Industrialization",
-		"promotions": [],
+		"promotions": ["Extended Range"],
 		"attackSound": "arrow",
 		"purchaseCooldown": 1,
 		"uniques": [
@@ -1323,7 +1323,7 @@
 		"uniques": ["Ignores terrain cost", "Earn [100]% of killed [Military] unit's [Strength] as [Golden Age points]",
 			"Can only be purchased in cities with [Armory]"
 		],
-		"promotions": ["Barrage I"],
+		"promotions": ["Drill I", "Barrage I"],
 		"attackSound": "shot",
 		"purchaseCooldown": 1
 	},
@@ -1862,8 +1862,7 @@
 		"requiredResource": "Oil",
 		"upgradesTo": "Fighter",
 		"obsoleteTech": "Radar",
-		"uniques": ["[50]% chance to intercept air attacks", "[+150]% Strength <vs [Bomber] units>", "[+150]% Strength <vs [Helicopter] units>",
-			"Does not use unit supply",
+		"uniques": ["[50]% chance to intercept air attacks", "Does not use unit supply",
 			"Can only be purchased in cities with [Military Academy]"
 		],
 		"attackSound": "machinegun",
@@ -2100,8 +2099,7 @@
 		"requiredTech": "Radar",
 		"requiredResource": "Oil",
 		"upgradesTo": "Jet Fighter",
-		"uniques": ["[100]% chance to intercept air attacks", "[+150]% Strength <vs [Bomber] units>", "[+150]% Strength <vs [Helicopter] units>",
-			"Does not use unit supply",
+		"uniques": ["[100]% chance to intercept air attacks", "Does not use unit supply",
 			"Can only be purchased in cities with [Airport]",
 			"Can only be purchased in cities with [Military Academy]"
 		],
@@ -2124,8 +2122,7 @@
 		"cost": 1400,
 		"requiredTech": "Radar",
 		"upgradesTo": "Jet Fighter",
-		"uniques": ["[100]% chance to intercept air attacks", "[+150]% Strength <vs [Bomber] units>", "[+150]% Strength <vs [Helicopter] units>",
-			"Does not use unit supply",
+		"uniques": ["[100]% chance to intercept air attacks", "Does not use unit supply",
 			"Can only be purchased in cities with [Airport]",
 			"Can only be purchased in cities with [Military Academy]"
 		],
@@ -2249,7 +2246,7 @@
 		"promotions": ["Armor Plating I", "Mobility"],
 		"uniqueTo": "Germany",
 		"replaces": "Tank",
-		"movement": 6,
+		"movement": 5,
 		"strength": 80,
 		"cost": 375,
 		"requiredTech": "Combined Arms",
@@ -2521,7 +2518,7 @@
 		"cost": 2100,
 		"requiredTech": "Lasers",
 		"requiredResource": "Aluminum",
-		"uniques": ["[100]% chance to intercept air attacks", "[+150]% Strength <vs [Bomber] units>", "[+150]% Strength <vs [Helicopter] units>",
+		"uniques": ["[100]% chance to intercept air attacks", "[+150]% Strength <vs [Helicopter] units>",
 			"Does not use unit supply",
 			"Can only be purchased in cities with [Airport]",
 			"Can only be purchased in cities with [Military Base]"

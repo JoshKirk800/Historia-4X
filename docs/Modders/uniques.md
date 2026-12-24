@@ -4348,6 +4348,13 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 
 	Applicable to: Unit
 
+??? example  "Can pass through impassable [terrainName] tiles"
+	Example: "Can pass through impassable [Forest] tiles"
+
+	Due to performance considerations, this unique is cached, thus conditionals that may change within a turn may not work.
+
+	Applicable to: Unit
+
 ??? example  "Ignores terrain cost"
 	Due to performance considerations, this unique is cached, thus conditionals that may change within a turn may not work.
 

@@ -34,7 +34,7 @@ class AoeContentTests {
         assertEquals(listOf("[+25]% to Flank Attack bonuses", overrun), overrunPromotion.uniques)
         assertEquals(listOf("Sword", "Gunpowder", "Mounted", "Armored"), overrunPromotion.unitTypes)
         val breacher = ruleset.unitPromotions["Breacher"]!!
-        assertEquals(listOf("Coastal Raider II"), breacher.prerequisites)
+        assertEquals(listOf("Hull II"), breacher.prerequisites)
         assertEquals(listOf(grenadier), breacher.uniques)
         assertEquals(listOf("Melee Water"), breacher.unitTypes)
         val grenadierPromotion = ruleset.unitPromotions["Grenadier"]!!
@@ -66,7 +66,7 @@ class AoeContentTests {
         val galley = world.addUnit("Trireme", civ, world.getTile(-1, 0))
         assertEquals("Melee Water", galley.baseUnit.unitType)
         assertFalse("Breacher" in available(galley))
-        for (name in listOf("Coastal Raider I", "Coastal Raider II")) galley.promotions.addPromotion(name, isFree = true)
+        for (name in listOf("Hull I", "Hull II")) galley.promotions.addPromotion(name, isFree = true)
         assertTrue("Breacher" in available(galley))
         galley.promotions.addPromotion("Breacher", isFree = true)
         assertEquals(15, vpAoeOnKillAmount(galley))

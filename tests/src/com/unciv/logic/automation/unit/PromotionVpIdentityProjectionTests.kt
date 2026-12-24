@@ -224,9 +224,9 @@ class PromotionVpIdentityProjectionTests {
         } finally {
             constants.promotionRoughFromLikeVp = oldRough
         }
-        // BNW UnitPromotions.Type identifies Charge even though VP renamed that row.
-        assertEquals(listOf("PROMOTION_CHARGE"), promotions.getValue("Charge").vpTypes!!.map { it.type })
-        assertEquals(PromotionProjection.Value(0), candidate("extraXpOnKill", promotions.getValue("Charge")))
+        // VP has no promotion named Charge: UnitPromotions.Type PROMOTION_CHARGE is Charge I.
+        assertEquals(listOf("PROMOTION_CHARGE"), promotions.getValue("Charge I").vpTypes!!.map { it.type })
+        assertEquals(PromotionProjection.Value(0), candidate("extraXpOnKill", promotions.getValue("Charge I")))
         assertEquals(listOf("PROMOTION_BOARDED_1"), promotions.getValue("Boarded I").vpTypes!!.map { it.type })
         assertEquals(listOf("PROMOTION_FOREIGN_LANDS", "PROMOTION_FREE_PILLAGE_MOVES"),
             promotions.getValue("Pictish Courage").vpTypes!!.map { it.type })

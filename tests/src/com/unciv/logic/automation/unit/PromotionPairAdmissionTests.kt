@@ -94,8 +94,8 @@ class PromotionPairAdmissionTests {
 
     @Test
     fun `fresh American warrior admits the promotions supported by identified types`() = admittedWith { game, unit, admitted ->
-        assertEquals(204, game.ruleset.unitPromotions.size)
-        assertEquals(171, admitted.size)
+        assertEquals(191, game.ruleset.unitPromotions.size)
+        assertEquals(162, admitted.size)
         // The AOE promotions: Overrun's flank column waits for the strength switch, Breacher and Grenadier have only the AOE column.
         assertFalse("Overrun" in admitted)
         for (name in listOf("Breacher", "Grenadier")) assertTrue(name, name in admitted)
@@ -106,19 +106,19 @@ class PromotionPairAdmissionTests {
 
     @Test
     fun `fresh American warrior admission with switched promotion combat`() = admittedWith(strength = true) { _, _, admitted ->
-        assertEquals(183, admitted.size)
+        assertEquals(170, admitted.size)
         // Of the ten trait promotions of Sweden and Japan only the two that read the owner of the tile wait for the territory switch.
         assertEquals(listOf("Honor", "Loyalty"), traitPromotions.filter { it !in admitted })
     }
 
     @Test
     fun `fresh American warrior admission with terrain and strength switches`() = admittedWith(strength = true, terrain = true) { _, _, admitted ->
-        assertEquals(190, admitted.size)
+        assertEquals(177, admitted.size)
     }
 
     @Test
     fun `fresh American warrior admission with strength terrain and territory switches`() =
-        admittedWith(strength = true, terrain = true, territory = true) { _, _, admitted -> assertEquals(196, admitted.size) }
+        admittedWith(strength = true, terrain = true, territory = true) { _, _, admitted -> assertEquals(183, admitted.size) }
 
     @Test
     fun `real pair no longer waits on movement sight level or plot records`() = admittedWith { game, unit, _ ->

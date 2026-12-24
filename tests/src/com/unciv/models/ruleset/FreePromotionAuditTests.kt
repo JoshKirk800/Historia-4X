@@ -32,6 +32,7 @@ class FreePromotionAuditTests {
         "Minuteman" to setOf("Ignore terrain cost"), "Berber Cavalry" to setOf("Ignore terrain cost"), "Hakkapeliitta" to setOf("Sentry"),
         "Comanche Riders" to setOf("[Sipahi] ability", "Slinger Withdraw"), "Paratrooper" to setOf("[Sipahi] ability"),
         "Triplane" to setOf("Ace Pilot I"), "Fighter" to setOf("Ace Pilot I"), "Zero" to setOf("Ace Pilot I"), "Jet Fighter" to setOf("Ace Pilot I"),
+        "Great Musician" to setOf("Can Enter Rival Territory"), "Great Prophet" to setOf("Can Enter Rival Territory"),
     )
 
     /** The promotions of unique units that their rows do not give and the ruleset keeps: it has no VP promotion for what they do yet, and a unique unit loses no ability without one */

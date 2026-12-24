@@ -7,6 +7,7 @@ import com.unciv.logic.battle.MapUnitCombatant
 import com.unciv.logic.civilization.Civilization
 import com.unciv.logic.map.mapunit.MapUnit
 import com.unciv.models.metadata.BaseRuleset
+import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.testing.BaseTestRunner
 import com.unciv.testing.TestGame
 import org.junit.Assert.assertEquals
@@ -79,17 +80,47 @@ class TraitPromotionGrantTests {
         val worker = placed(japan, "Worker")
         for ((unit, promotion) in listOf(warrior to bushido, swedish to "Gå-På", catapult to "Mobility", scout to "Native Tongue")) unit.promotions.removePromotion(promotion)
         swedish.promotions.addPromotion("Courage", isFree = true)
-        game.gameInfo.freePromotionGrantsMigrated = false
+        game.gameInfo.unitClassPromotionGrantsMigrated = false
         with(BackwardCompatibility) { game.gameInfo.migrateTraitPromotionGrants() }
         assertTrue(bushido in warrior.promotions.promotions)
         assertEquals(setOf("Gå-På", "Courage"), swedish.promotions.promotions)
         assertTrue("Mobility" in catapult.promotions.promotions)
         assertTrue("Native Tongue" in scout.promotions.promotions)
-        assertTrue(foreign.promotions.promotions.isEmpty())
+        // America has a grant of its own (Sentry), and none of Japan, Sweden or the Shoshone leaks to it
+        assertEquals(setOf("Sentry"), foreign.promotions.promotions)
         assertTrue(worker.promotions.promotions.isEmpty())
         warrior.promotions.removePromotion(bushido)
         with(BackwardCompatibility) { game.gameInfo.migrateTraitPromotionGrants() }
         assertFalse(bushido in warrior.promotions.promotions)
+    }
+
+    @Test fun `units made before the grants by unit filter get them once when the save is migrated`() {
+        val mongolia = nation("Mongolia")
+        val england = nation("England")
+        val other = nation("America")
+        // addUnit makes a unit without the free promotions of its civilization, as a save of before the grants holds it
+        fun old(name: String, civ: Civilization, x: Int) = game.addUnit(name, civ, game.getTile(x, 0))
+        val cavalry = old("Cavalry", mongolia, -3)
+        val cossack = old("Cossack", mongolia, -2)
+        val knight = old("Knight", mongolia, -1)
+        val archaeologist = old("Archaeologist", england, 0)
+        val settler = old("Settler", england, 1)
+        val foreignCavalry = old("Cavalry", other, 2)
+        val keshik = old("Keshik", mongolia, 3)
+        assertTrue(cavalry.promotions.promotions.isEmpty())
+        game.gameInfo.unitClassPromotionGrantsMigrated = false
+        with(BackwardCompatibility) { game.gameInfo.migrateTraitPromotionGrants() }
+        for (unit in listOf(cavalry, cossack, keshik)) assertTrue(unit.name, "Logistics" in unit.promotions.promotions && "Great Generals I" in unit.promotions.promotions)
+        assertFalse("Logistics" in knight.promotions.promotions)
+        assertEquals(setOf("Can Enter Rival Territory"), archaeologist.promotions.promotions)
+        assertTrue(archaeologist.hasUnique(UniqueType.CanEnterForeignTiles))
+        assertTrue(settler.promotions.promotions.isEmpty())
+        // America's only grant is Sentry, by combat class
+        assertEquals(setOf("Sentry"), foreignCavalry.promotions.promotions)
+        // once: a promotion taken away afterwards is not given back
+        cavalry.promotions.removePromotion("Logistics")
+        with(BackwardCompatibility) { game.gameInfo.migrateTraitPromotionGrants() }
+        assertFalse("Logistics" in cavalry.promotions.promotions)
     }
 
     @Test fun `Bushido is replaced by one virtue at the first combat and the virtue stays`() {

@@ -321,7 +321,7 @@
 
         "favoredReligion": "Protestantism",
 		"uniqueName": "Manifest Destiny",
-		"uniques": ["[+1] Sight <for [{Military} {Land}] units>", "[-50]% Gold cost of acquiring tiles [in all cities]", "Units of VP combat classes [UNITCOMBAT_MELEE, UNITCOMBAT_ARCHER, UNITCOMBAT_RECON, UNITCOMBAT_MOUNTED, UNITCOMBAT_SIEGE, UNITCOMBAT_GUN, UNITCOMBAT_ARMOR] gain the [Sentry] promotion"],
+		"uniques": ["[-25]% Gold cost of acquiring tiles [in all cities]", "Units of VP combat classes [UNITCOMBAT_MELEE, UNITCOMBAT_ARCHER, UNITCOMBAT_RECON, UNITCOMBAT_MOUNTED, UNITCOMBAT_SIEGE, UNITCOMBAT_GUN, UNITCOMBAT_ARMOR] gain the [Sentry] promotion"],
 		"cities": ["Washington","New York","Boston","Philadelphia","Atlanta","Chicago","Seattle","San Francisco","Los Angeles","Houston",
 			"Portland","St. Louis","Miami","Buffalo","Detroit","New Orleans","Baltimore","Denver","Cincinnati","Dallas",
 			"Cleveland","Kansas City","San Diego","Richmond","Las Vegas","Phoenix","Albuquerque","Minneapolis","Pittsburgh","Oakland",

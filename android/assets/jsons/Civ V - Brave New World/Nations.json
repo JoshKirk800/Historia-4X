@@ -165,8 +165,7 @@
 		"uniqueName": "Sun Never Sets",
 		// Trait_FreePromotionUnitCombats of TRAIT_OCEAN_MOVEMENT: PROMOTION_SUN_NEVER_SETS (+1 Movement and a strength bonus far from the capital) for the naval ranged, naval melee, submarine and carrier classes;
 		// VP's Traits.ExtraEmbarkMoves of England is 0, so the Brave New World +2 for embarked units and unarmed ships is gone
-		"uniques": ["Units of VP combat classes [UNITCOMBAT_NAVALRANGED, UNITCOMBAT_NAVALMELEE, UNITCOMBAT_SUBMARINE, UNITCOMBAT_CARRIER] gain the [Sun Never Sets] promotion",
-			"Gain an extra spy <upon entering the [Renaissance era]>"],
+		"uniques": ["Units of VP combat classes [UNITCOMBAT_NAVALRANGED, UNITCOMBAT_NAVALMELEE, UNITCOMBAT_SUBMARINE, UNITCOMBAT_CARRIER] gain the [Sun Never Sets] promotion", "Gain an extra spy <upon entering the [Renaissance era]>", "Units of VP combat classes [UNITCOMBAT_DIPLOMACY] gain the [Can Enter Rival Territory] promotion", "[Archaeologist] units gain the [Can Enter Rival Territory] promotion"],
 		"cities": ["London","York","Nottingham","Hastings","Canterbury","Coventry","Warwick","Newcastle","Oxford","Liverpool",
 			"Dover","Brighton","Norwich","Leeds","Reading","Birmingham","Exeter","Cambridge","Gloucester","Manchester",
 			"Bristol","Leicester","Carlisle","Ipswich","Portsmouth","Berwick","Bath","Mumbles","Southampton","Sheffield",
@@ -322,7 +321,7 @@
 
         "favoredReligion": "Protestantism",
 		"uniqueName": "Manifest Destiny",
-		"uniques": ["[+1] Sight <for [{Military} {Land}] units>", "[-50]% Gold cost of acquiring tiles [in all cities]"],
+		"uniques": ["[-25]% Gold cost of acquiring tiles [in all cities]", "Units of VP combat classes [UNITCOMBAT_MELEE, UNITCOMBAT_ARCHER, UNITCOMBAT_RECON, UNITCOMBAT_MOUNTED, UNITCOMBAT_SIEGE, UNITCOMBAT_GUN, UNITCOMBAT_ARMOR] gain the [Sentry] promotion"],
 		"cities": ["Washington","New York","Boston","Philadelphia","Atlanta","Chicago","Seattle","San Francisco","Los Angeles","Houston",
 			"Portland","St. Louis","Miami","Buffalo","Detroit","New Orleans","Baltimore","Denver","Cincinnati","Dallas",
 			"Cleveland","Kansas City","San Diego","Richmond","Las Vegas","Phoenix","Albuquerque","Minneapolis","Pittsburgh","Oakland",
@@ -711,7 +710,7 @@
 		"innerColor": [255,120,0],
 		"favoredReligion": "Tengriism",
 		"uniqueName": "Mongol Terror",
-		"uniques": ["[+30]% Strength <vs [City-States]>", "[+1] Movement <for [Mounted] units>"],
+		"uniques": ["[+30]% Strength <vs [City-States]>", "[+1] Movement <for [Mounted] units>", "[Chariot Archer] units gain the [Logistics] promotion", "[Cavalry] units gain the [Logistics] promotion", "[Anti-Tank Gun] units gain the [Logistics] promotion", "[Helicopter Gunship] units gain the [Logistics] promotion", "[Keshik] units gain the [Logistics] promotion", "[Camel Archer] units gain the [Logistics] promotion", "[Hakkapeliitta] units gain the [Logistics] promotion", "[Chariot Archer] units gain the [Great Generals I] promotion", "[Cavalry] units gain the [Great Generals I] promotion", "[Anti-Tank Gun] units gain the [Great Generals I] promotion", "[Helicopter Gunship] units gain the [Great Generals I] promotion", "[Keshik] units gain the [Great Generals I] promotion", "[Camel Archer] units gain the [Great Generals I] promotion", "[Hakkapeliitta] units gain the [Great Generals I] promotion"],
 		"cities": ["Karakorum","Beshbalik","Turfan","Hsia","Old Sarai","New Sarai","Tabriz","Tiflis","Otrar","Sanchu",
 			"Kazan","Almarikh","Ulaanbaatar","Hovd","Darhan","Dalandzadgad","Mandalgovi","Choybalsan","Erdenet","Tsetserieg",
 			"Baruun-Urt","Ereen","Batshireet","Choyr","Ulaangom","Tosontsengel","Uliastay","Bayanhongor","Har-Ayrag","Nalayh",
@@ -777,9 +776,7 @@
 
 		"favoredReligion": "Christianity",
 		"uniqueName": "Great Andean Road",
-		"uniques": ["Units ignore terrain costs when moving into any tile with Hills",
-			"[-50]% maintenance on road & railroads",
-			"No Maintenance costs for improvements in [Hill] tiles"],
+		"uniques": ["Units ignore terrain costs when moving into any tile with Hills", "[-50]% maintenance on road & railroads", "No Maintenance costs for improvements in [Hill] tiles", "Units of VP combat classes [UNITCOMBAT_SETTLER, UNITCOMBAT_WORKER, UNITCOMBAT_WORKBOAT, UNITCOMBAT_CARAVAN, UNITCOMBAT_CARGO, UNITCOMBAT_MISSIONARY, UNITCOMBAT_INQUISITOR, UNITCOMBAT_DIPLOMACY, UNITCOMBAT_ARCHAEOLOGIST, UNITCOMBAT_SPECIAL_PEOPLE, UNITCOMBAT_SPACESHIP, UNITCOMBAT_RECON] gain the [Chasqui Training] promotion"],
 		// Civilization_CityNames order (DLC_02): Cusco is the capital
 		"cities": ["Cusco","Tiwanaku","Machu","Ollantaytambo","Corihuayrachina","Huamanga","Vilcas","Vilcabamba","Vitcos","Andahuaylas","Ica","Arequipa",
 			"Nasca","Atico","Juli","Chuito","Chuquiapo","Huanuco Pampa","Tamboccocha","Huaras","Riobamba","Caxamalca",

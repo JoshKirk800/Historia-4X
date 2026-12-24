@@ -26,6 +26,9 @@ class MapUnitCache(private val mapUnit: MapUnit) {
     var canPassThroughImpassableTiles = false
         private set
 
+    /** The terrains whose impassable tiles this unit may enter ([UniqueType.CanPassImpassableTerrain]) */
+    val passableImpassableTerrains = HashSet<String>()
+
     var roughTerrainPenalty = false
         private set
 
@@ -99,6 +102,8 @@ class MapUnitCache(private val mapUnit: MapUnit) {
         state = GameContext(mapUnit)
         allTilesCosts1 = mapUnit.hasUnique(UniqueType.AllTilesCost1Move)
         canPassThroughImpassableTiles = mapUnit.hasUnique(UniqueType.CanPassImpassable)
+        passableImpassableTerrains.clear()
+        mapUnit.forEachMatchingUnique(UniqueType.CanPassImpassableTerrain) { passableImpassableTerrains += it.params[0] }
         ignoresTerrainCost = mapUnit.hasUnique(UniqueType.IgnoresTerrainCost)
         ignoresZoneOfControl = mapUnit.hasUnique(UniqueType.IgnoresZOC, checkCivInfoUniques = true) ||
             (mapUnit.civ.gameInfo.ruleset.modOptions.constants.ignoreZocPromotionMappingLikeVp &&
@@ -169,6 +174,7 @@ class MapUnitCache(private val mapUnit: MapUnit) {
         val UnitMovementUniques = setOf(
             UniqueType.AllTilesCost1Move,
             UniqueType.CanPassImpassable,
+            UniqueType.CanPassImpassableTerrain,
             UniqueType.IgnoresTerrainCost,
             UniqueType.IgnoresZOC,
             UniqueType.IgnoresZocVpPromotion,

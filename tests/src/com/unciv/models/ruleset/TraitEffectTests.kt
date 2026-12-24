@@ -537,7 +537,7 @@ class TraitEffectTests {
             placed(songhai, "Worker", game.getTile(1, 0)) to "Sewn Canoes",
             placed(france, "Warrior", game.getTile(0, 1)) to "Par le Sang Versé")
         for ((unit, promotion) in units) unit.promotions.removePromotion(promotion)
-        game.gameInfo.freePromotionGrantsMigrated = false
+        game.gameInfo.unitClassPromotionGrantsMigrated = false
         with(BackwardCompatibility) { game.gameInfo.migrateTraitPromotionGrants() }
         for ((unit, promotion) in units) assertTrue(promotion, has(unit, promotion))
         // a unit that lost it afterwards does not get it again

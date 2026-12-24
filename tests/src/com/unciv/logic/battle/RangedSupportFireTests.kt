@@ -41,6 +41,8 @@ class RangedSupportFireTests {
     @Test
     fun `the Spear Throw has the unit's bonus against mounted units`() {
         val impi = game.addUnit("Impi", zulu, game.getTile(0, 0))
+        // The +50% against Mounted moved from the unit to its Formation I promotion, which a created unit holds (game.addUnit does not give a unit its promotions)
+        impi.promotions.addPromotion("Formation I", isFree = true)
         val mounted = defenderOfType("Mounted")
         val maxAgainstMounted = BattleDamage.getExtraRangedAttackBonusDamage(MapUnitCombatant(impi), mounted, mounted.getTile()).first
         mounted.unit.destroy()

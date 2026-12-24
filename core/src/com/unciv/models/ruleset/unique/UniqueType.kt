@@ -1257,6 +1257,8 @@ enum class UniqueType(
     AllTilesCost1Move("All tiles cost 1 movement", UniqueTarget.Unit),
     CanMoveOnWater("May travel on Water tiles without embarking", UniqueTarget.Unit),
     CanPassImpassable("Can pass through impassable tiles", UniqueTarget.Unit),
+    /** CvUnit::canCrossMountains (V:CvUnit.cpp:18725, read at V:CvUnit.cpp:4751) of PROMOTION_CHASQUI_TRAINING's CanCrossMountains: the unit may enter the impassable tiles of that terrain */
+    CanPassImpassableTerrain("Can pass through impassable [terrainName] tiles", UniqueTarget.Unit),
     IgnoresTerrainCost("Ignores terrain cost", UniqueTarget.Unit),
     IgnoresZOC("Ignores Zone of Control", UniqueTarget.Unit, UniqueTarget.Global),
     IgnoresZocVpPromotion("Ignores Zone of Control from VP promotion", UniqueTarget.Unit,

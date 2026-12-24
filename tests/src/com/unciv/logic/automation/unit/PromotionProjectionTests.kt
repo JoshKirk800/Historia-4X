@@ -296,8 +296,9 @@ class PromotionProjectionTests {
         // Gå-På, Eight Virtues of Bushido and its eight virtues (Japan and Sweden), the Longboat, Viking (Land), Sun Never Sets, Sewn Canoes, Par le Sang Versé
         // and Conscript, and the AOE-on-kill promotions Overrun, Breacher and Grenadier, are fully representable rows of the same kind, and so is the Hovering Unit marker (a promotion without effects).
         val addedTraitRows = 20
-        // Greek Fire (the Dromon's plague inflicter) and the Statue of Zeus promotion (+25% against cities, blocks Prisoners of War) are fully representable rows of the same kind.
-        val addedPlagueHolderRows = 2
+        // Greek Fire (the Dromon's plague inflicter), the Statue of Zeus promotion (+25% against cities, blocks Prisoners of War), Can Enter Rival Territory (England's trait promotion)
+        // and Chasqui Training (the Inca's, enters Mountains) are fully representable rows of the same kind.
+        val addedPlagueHolderRows = 4
         // VP has one promotion for each type, so the 14 Brave New World promotions that stood beside VP's (Charge, Landing Party, the Coastal Raiders, Wolfpacks and
         // Interceptions, Sortie, [Zero] ability, [Privateer] ability) are gone from every count below, each with the 142 unprojectable fields it had.
         val removedDuplicates = 14
@@ -334,9 +335,9 @@ class PromotionProjectionTests {
         // The generator's explicit VP type provenance identifies 202 of the 205 promotions, including the six plague rows; Rejuvenation, Devout and Unable to pillage tiles are declared Historia-only (no VP column), so their identity columns project as zero.
         // A column projects for an identified promotion whose VP rows have no value there: the one RoughFromMod row (Woodsman) is Historia's `Strength <when fighting from rough ground>`, which projects with the identity value;
         // the RangedDefenseMod rows (Cover I, Cover II, Blockade, Periscope Depth) are Historia's `vs [Ranged] units <when defending>`.
-        val identified = mapOf("healOnPillage" to 205, "roughFromPercent" to 205, "reconChange" to 205, "extraXpOnKill" to 205,
-            "goodyHutYieldBonus" to 205, "rangedDefenseMod" to 205, "minEffectiveHealth" to 205, "requiresLeadership" to 205,
-            "isConditionalPromotion" to 205)
+        val identified = mapOf("healOnPillage" to 207, "roughFromPercent" to 207, "reconChange" to 207, "extraXpOnKill" to 207,
+            "goodyHutYieldBonus" to 207, "rangedDefenseMod" to 207, "minEffectiveHealth" to 207, "requiresLeadership" to 207,
+            "isConditionalPromotion" to 207)
         // The unused feature modifiers and absent origin flags project for every promotion.
         // Besiege's attack-only city bonus, and the embark defense and general stacking effects of War Canoes, [Conquistador] ability and
         // [Hakkapeliitta] ability that VP's scorer never reads, make 18 additional strength fields representable each.

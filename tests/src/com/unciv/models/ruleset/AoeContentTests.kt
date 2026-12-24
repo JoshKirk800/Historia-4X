@@ -85,13 +85,13 @@ class AoeContentTests {
         val civ = world.addCiv()
         val sipahi = created(civ, "Sipahi", world.getTile(0, 0))
         assertTrue("Overrun" in sipahi.promotions.promotions)
-        assertTrue("the ability and Formation I stay", sipahi.promotions.promotions.containsAll(listOf("[Sipahi] ability", "Formation I")))
+        assertEquals(setOf("[Sipahi] ability", "Overrun"), sipahi.promotions.promotions)
         assertEquals(10, vpAoeOnKillAmount(sipahi))
         val conquistador = created(civ, "Conquistador", world.getTile(1, 0))
         assertEquals(setOf("[Conquistador] ability", "Overrun"), conquistador.promotions.promotions)
         assertEquals(10, vpAoeOnKillAmount(conquistador))
         val carolean = created(civ, "Carolean", world.getTile(-1, 0))
-        assertEquals(setOf("March", "Grenadier"), carolean.promotions.promotions)
+        assertEquals(setOf("March", "Grenadier", "Field Works I", "Formation I"), carolean.promotions.promotions)
         assertEquals(15, vpAoeOnKillAmount(carolean))
         assertTrue("Grenadier is not offered a second time", carolean.promotions.getAvailablePromotions().none { it.name == "Grenadier" })
         val camel = created(civ, "Camel Archer", world.getTile(0, 1))
@@ -138,10 +138,10 @@ class AoeContentTests {
 
         with(com.unciv.logic.BackwardCompatibility) { world.gameInfo.addMissingSplashAoePromotions() }
 
-        assertEquals(setOf("[Sipahi] ability", "Formation I", "Overrun"), sipahi.promotions.promotions)
+        assertEquals(setOf("[Sipahi] ability", "Overrun"), sipahi.promotions.promotions)
         assertEquals(10, vpAoeOnKillAmount(sipahi))
         assertEquals(setOf("[Conquistador] ability", "Overrun"), conquistador.promotions.promotions)
-        assertEquals(setOf("March", "Grenadier"), carolean.promotions.promotions)
+        assertEquals(setOf("March", "Grenadier", "Field Works I", "Formation I"), carolean.promotions.promotions)
         assertEquals(15, vpAoeOnKillAmount(carolean))
         assertEquals(setOf("Splash I"), camel.promotions.promotions)
         assertEquals(5, vpSplashAmount(camel))

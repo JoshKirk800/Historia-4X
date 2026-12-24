@@ -36,6 +36,13 @@ class VpMountedFlagTests {
         return Setup(game, ours, theirs)
     }
 
+    /** A Spearman with a promotion of +50% against Mounted of its own (the ruleset's Spearman has Formation I for its bonus against Mounted) */
+    private fun Setup.spearman(tile: com.unciv.logic.map.tile.Tile): MapUnitCombatant {
+        val unit = game.addUnit("Spearman", ours, tile)
+        unit.promotions.addPromotion(game.createUnitPromotion("[+50]% Strength <vs [Mounted] units>").name, true)
+        return MapUnitCombatant(unit)
+    }
+
     /** A Sword-type unit of strength 10 that is flagged `Is a mounted unit`, so its own combat class is not Mounted */
     private fun Setup.flaggedUnit(tile: com.unciv.logic.map.tile.Tile): com.unciv.logic.map.mapunit.MapUnit {
         val base = game.createBaseUnit("Sword", "Is a mounted unit")
@@ -47,7 +54,7 @@ class VpMountedFlagTests {
     @Test
     fun `flagged unit takes the bonus against Mounted when attacked and when attacking`() {
         val s = setup(true)
-        val spearman = MapUnitCombatant(s.game.addUnit("Spearman", s.ours, s.game.getTile(0, 0)))
+        val spearman = s.spearman(s.game.getTile(0, 0))
         val flagged = MapUnitCombatant(s.flaggedUnit(s.game.getTile(1, 0)))
         // GetMaxAttackStrength: 11 x (100 + 50) / 100, the +50% vs the Mounted class also against the flagged unit
         assertEquals(16.5f, BattleDamage.getAttackingStrength(spearman, flagged, spearman.getTile()), 0.001f)
@@ -58,7 +65,7 @@ class VpMountedFlagTests {
     @Test
     fun `flagged unit does not take the bonus with the switch off`() {
         val s = setup(false)
-        val spearman = MapUnitCombatant(s.game.addUnit("Spearman", s.ours, s.game.getTile(0, 0)))
+        val spearman = s.spearman(s.game.getTile(0, 0))
         val flagged = MapUnitCombatant(s.flaggedUnit(s.game.getTile(1, 0)))
         assertEquals(11f, BattleDamage.getAttackingStrength(spearman, flagged, spearman.getTile()), 0.001f)
         assertEquals(11f, BattleDamage.getDefendingStrength(flagged, spearman, flagged.getTile()), 0.001f)
@@ -67,7 +74,7 @@ class VpMountedFlagTests {
     @Test
     fun `unflagged unit of another class and a real Mounted unit are matched as before`() {
         val s = setup(true)
-        val spearman = MapUnitCombatant(s.game.addUnit("Spearman", s.ours, s.game.getTile(0, 0)))
+        val spearman = s.spearman(s.game.getTile(0, 0))
         val warrior = MapUnitCombatant(s.game.addUnit("Warrior", s.theirs, s.game.getTile(1, 0)))
         assertEquals(11f, BattleDamage.getAttackingStrength(spearman, warrior, spearman.getTile()), 0.001f)
         val horseman = MapUnitCombatant(s.game.addUnit("Horseman", s.theirs, s.game.getTile(0, 1)))

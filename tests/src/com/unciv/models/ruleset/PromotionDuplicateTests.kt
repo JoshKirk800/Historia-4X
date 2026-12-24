@@ -74,8 +74,8 @@ class PromotionDuplicateTests {
     fun `the Privateer and the Zero are made with VP's promotions`() {
         civ.tech.addTechnology("Navigation")
         val privateer = civ.units.placeUnitNearTile(HexCoord(0, 0), "Privateer")!!
-        assertEquals(setOf("Hull I", "Prize Ships"), privateer.promotions.promotions)
-        assertEquals(setOf("Eagle Hunter"), ruleset.units.getValue("Zero").promotions)
+        assertEquals(emptySet<String>(), privateer.promotions.promotions)   // UNIT_PRIVATEER has no Unit_FreePromotions row
+        assertEquals(setOf("Eagle Hunter", "Air Supremacy I", "Dogfighting I"), ruleset.units.getValue("Zero").promotions.toSet())
     }
 
     @Test

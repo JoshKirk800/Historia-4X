@@ -341,6 +341,27 @@ object BackwardCompatibility {
         grantListedFreePromotions(promotionNames)
     }
 
+    /**
+     *  The promotions the audit of the free promotions (tools/rulegen/freepromotions.py) added to units' lists: Vox Populi's Unit_FreePromotions rows of the Spearman and its line
+     *  (Formation I, which replaced the +50% against Mounted the ruleset wrote as a unique of the unit), the Rifleman, the Mehal Sefari, the Hwach'a, the Panzer and others.
+     *  The audit also took promotions off lists (the Privateer's Hull I and Prize Ships, the Sea Beggar's Hull I and II, ...): a unit made earlier keeps what it holds.
+     */
+    private val auditedFreePromotions = setOf(
+        "Formation I", "Formation II", "Cover I", "Field Works I", "Armor Plating I", "Barrage I", "Survivalism I", "Homeland Guardian", "Coup de Grace",
+        "Quick Study", "Splash I", "Air Supremacy I", "Interceptor I", "Dogfighting I", "Mobility", "Vanguard",
+    )
+
+    /**
+     *  Units made before the audit get the promotions of [auditedFreePromotions] that their base unit lists now and they lack, once, as [addMissingFreePromotions] does for
+     *  its set, under a flag of its own ([GameInfo.freePromotionsAuditMigrated]) so that a save migrated for the earlier sets is migrated for this one too and a promotion lost
+     *  after it is not given back. Only adds; [promotionNames] is only another set in tests.
+     */
+    fun GameInfo.addMissingAuditedFreePromotions(promotionNames: Set<String> = auditedFreePromotions) {
+        if (freePromotionsAuditMigrated) return
+        freePromotionsAuditMigrated = true
+        grantListedFreePromotions(promotionNames)
+    }
+
     private fun GameInfo.grantListedFreePromotions(promotionNames: Set<String>) {
         for (civInfo in civilizations) {
             for (unit in civInfo.units.getCivUnits()) {
@@ -503,18 +524,29 @@ object BackwardCompatibility {
 
     /**
      *  Existing units receive the class-specific trait promotions ([UniqueType.VpCombatClassesGainPromotion]) of their civilization once, not on every load.
-     *  The flag is the one of the latest set of grants (Woodsman, Eight Virtues of Bushido, Gå-På, Mobility of the Swedish siege units and Native Tongue, then Viking (Land), Sun Never Sets, Sewn Canoes and Par le Sang Versé, then the Statue of Zeus promotion of every civilization that has built the wonder),
+     *  The flag is the one of the latest set of grants (Woodsman, Eight Virtues of Bushido, Gå-På, Mobility of the Swedish siege units and Native Tongue, then Viking (Land), Sun Never Sets, Sewn Canoes and Par le Sang Versé, then the Statue of Zeus promotion of every civilization that has built the wonder, then the grants by unit filter of America, England, Mongolia and the Inca),
      *  so a save that was migrated for an earlier set is migrated again: a unit that has the promotion keeps it, a unit that lacks it gets it.
      */
     fun GameInfo.migrateTraitPromotionGrants() {
-        if (freePromotionGrantsMigrated || !ruleset.modOptions.constants.traitCombatClassPromotionsLikeVp) return
-        freePromotionGrantsMigrated = true
+        if (unitClassPromotionGrantsMigrated || !ruleset.modOptions.constants.traitCombatClassPromotionsLikeVp) return
+        unitClassPromotionGrantsMigrated = true
         for (civ in civilizations) for (unit in civ.units.getCivUnits()) {
             var changed = false
             com.unciv.logic.map.mapunit.VpTraitPromotions.forEach(unit) { name ->
                 if (name in ruleset.unitPromotions) changed = unit.promotions.promotions.add(name) || changed
             }
             if (changed) unit.updateUniques()
+        }
+        // The grants by unit filter ([UniqueType.UnitsGainPromotion], Mongolia's Logistics and Great Generals I, England's Archaeologist) are given to a unit when it is made,
+        // as TileMap.placeUnitNearTile does, so the units that existed before them get them here.
+        for (civ in civilizations) civ.forEachMatchingUnique(UniqueType.UnitsGainPromotion) { unique ->
+            val name = unique.params[1]
+            if (name !in ruleset.unitPromotions) return@forEachMatchingUnique
+            for (unit in civ.units.getCivUnits()) {
+                if (name in unit.promotions.promotions || !unit.matchesFilter(unique.params[0])) continue
+                unit.promotions.promotions.add(name)
+                unit.updateUniques()
+            }
         }
     }
 

@@ -2354,5 +2354,15 @@
 		"name": "Hovering Unit",
 		"vpTypes": [{"type": "PROMOTION_HOVERING_UNIT"}],
 		"uniques": []
+	},
+	{
+		"name": "Can Enter Rival Territory",
+		"vpTypes": [{"type": "PROMOTION_RIVAL_TERRITORY"}],
+		"uniques": ["May enter foreign tiles without open borders"]
+	},
+	{
+		"name": "Chasqui Training",
+		"vpTypes": [{"type": "PROMOTION_CHASQUI_TRAINING"}],
+		"uniques": ["Lost when the unit is gifted", "Can pass through impassable [Mountain] tiles"]
 	}
 ]

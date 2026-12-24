@@ -537,7 +537,7 @@ class TraitEffectTests {
             placed(songhai, "Worker", game.getTile(1, 0)) to "Sewn Canoes",
             placed(france, "Warrior", game.getTile(0, 1)) to "Par le Sang Versé")
         for ((unit, promotion) in units) unit.promotions.removePromotion(promotion)
-        game.gameInfo.traitEffectPromotionsMigrated = false
+        game.gameInfo.freePromotionGrantsMigrated = false
         with(BackwardCompatibility) { game.gameInfo.migrateTraitPromotionGrants() }
         for ((unit, promotion) in units) assertTrue(promotion, has(unit, promotion))
         // a unit that lost it afterwards does not get it again
@@ -551,7 +551,7 @@ class TraitEffectTests {
     @Test fun `the new promotions leave no column unprojectable that an identified promotion without their effects projects`() {
         val report = PromotionProjectionCoverage.report(game.ruleset).associateBy { it.identity.historiaName }
         fun gaps(name: String) = report.getValue(name).fields.filter { it.result !is PromotionProjection.Value }.map { it.field }.toSet()
-        val baseline = gaps("Charge")
+        val baseline = gaps("Charge I")
         assertTrue(baseline.isNotEmpty()) // the context and own-side columns have no candidate form
         for (name in listOf("Viking (Land)", "Longboat", "Sun Never Sets", "Sewn Canoes", "Par le Sang Versé", "Conscript"))
             assertEquals(name, baseline, gaps(name))

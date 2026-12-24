@@ -59,9 +59,9 @@ class VpPlagueTransferTests {
                 listOf(
                     listOf(boarded2, "Water", true, true, 100),
                     listOf(boarded1, "Water", true, true, 100),
-                    listOf(dazed, "Land", true, false, 100),
                     listOf(onFire, "Land", true, false, 100),
                     listOf(onFire, "Water", true, false, 100),
+                    listOf(dazed, "Land", true, false, 100),
                 ),
                 rowsOf(source)
             )

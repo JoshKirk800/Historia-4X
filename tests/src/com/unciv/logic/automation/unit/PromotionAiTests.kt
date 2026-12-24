@@ -166,6 +166,23 @@ class PromotionAiTests {
     }
 
     @Test
+    fun `AOE damage on kill is rated by the amount and the unit's own strength against wounded units, with the flavors clamped to 1 to 20`() {
+        // CvUnit::AI_promotionValue (V:CvUnit.cpp:32576-32584): (amount + getExtraAttackBelowHealthMod) x (2 offense + mobile). Offense 5, mobile 0 (taken as 1).
+        val swordsman = unit("Swordsman")
+        assertValue(15 * (2 * 5 + 1), value(swordsman, "Grenadier"), "Grenadier")
+        civ.ai.setPersonalityFlavor(Flavor.Mobile, 3)
+        assertValue(15 * (2 * 5 + 3), value(swordsman, "Grenadier"), "offense counts twice, mobile once")
+        val wounded = game.createUnitPromotion("[+10]% Strength <vs units at or below half health>")
+        swordsman.promotions.addPromotion(wounded.name, isFree = true)
+        assertValue((15 + 10) * (2 * 5 + 3), value(swordsman, "Grenadier"), "the unit's own strength against wounded units adds to the amount")
+        civ.ai.setPersonalityFlavor(Flavor.Offense, 30)
+        civ.ai.setPersonalityFlavor(Flavor.Mobile, 40)
+        assertValue((15 + 10) * (2 * 20 + 20), value(swordsman, "Grenadier"), "flavors clamped")
+        game.ruleset.modOptions.constants.aoeDamageOnKillLikeVp = false
+        assertEquals("the switch off: not read", 0, value(swordsman, "Grenadier"))
+    }
+
+    @Test
     fun `an artillery unit with Field II takes Splash I as the best promotion`() {
         val catapult = unit("Catapult")
         for (name in listOf("Field I", "Field II")) catapult.promotions.addPromotion(name, isFree = true)
@@ -198,17 +215,17 @@ class PromotionAiTests {
 
     @Test
     fun `a promotion the original rates nothing of is not taken`() {
-        // A submarine that has Wolfpack I may take Wolfpack II or Torpedo I (plain attack bonuses Historia's rating does not read). In Vox Populi's promotions neither
+        // A submarine that has Torpedo I may take Torpedo II or III (plain attack bonuses Historia's rating does not read). In Vox Populi's promotions neither
         // Targeting nor Mobility nor Sentry is a submarine's
         game.setTileTerrain(HexCoord(2, 0), "Ocean")
         val submarine = unit("Submarine", HexCoord(2, 0))
-        submarine.promotions.addPromotion("Wolfpack I", isFree = true)
-        assertEquals(0, value(submarine, "Wolfpack I"))
-        assertEquals(0, value(submarine, "Wolfpack II"))
+        submarine.promotions.addPromotion("Torpedo I", isFree = true)
         assertEquals(0, value(submarine, "Torpedo I"))
+        assertEquals(0, value(submarine, "Torpedo II"))
+        assertEquals(0, value(submarine, "Torpedo III"))
         submarine.promotions.XP = 1000
         NextTurnAutomation.applyPromotions(GameView(game.gameInfo, civ).getMapUnitView(submarine))
-        assertTrue(submarine.promotions.promotions.none { it.startsWith("Wolfpack") && it != "Wolfpack I" || it.startsWith("Torpedo") || it == "Mobility" })
+        assertTrue(submarine.promotions.promotions.none { it.startsWith("Torpedo") && it != "Torpedo I" || it == "Mobility" })
     }
 
     @Test
@@ -229,10 +246,11 @@ class PromotionAiTests {
     }
 
     @Test
-    fun `interception is rated for a unit that can intercept`() {
+    fun `interception chance is not rated and dogfighting is`() {
         val fighter = unit("Fighter", HexCoord(0, 0))
-        // 33 x 100 / 100 + air flavor x 2; the interception chance of the fighter itself is not what the rating adds to
-        assertValue(33 + 2 * 2, value(fighter, "Interception I"), "Interception I")
+        // Ace Pilot I is VP's PROMOTION_INTERCEPTION_1 (InterceptChanceChange 33 only): CvUnit::AI_promotionValue (CvUnit.cpp:32133) reads no interception column of it
+        assertEquals(0, value(fighter, "Ace Pilot I"))
+        // 33 x 100 / 100 + air flavor x 2
         assertValue(33 + 2 * 2, value(fighter, "Dogfighting I"), "Dogfighting I")
     }
 }

@@ -321,6 +321,7 @@
 	},
 	{
 		"name": "Dromon",
+		"promotions": ["Greek Fire"],
 		"vpFreePromotions": [{"type": "PROMOTION_ONLY_DEFENSIVE"}, {"type": "PROMOTION_CAN_MOVE_AFTER_ATTACKING"}, {"type": "PROMOTION_NAVAL_INACCURACY"}, {"type": "PROMOTION_OCEAN_IMPASSABLE"}, {"type": "PROMOTION_SHALLOW_DRAFT"}, {"type": "PROMOTION_GREEK_FIRE"}],
 		"vpCombatClass": "UNITCOMBAT_NAVALRANGED",
 		"unitType": "Ranged Water",
@@ -922,6 +923,7 @@
 		"requiredResource": "Horses",
 		"upgradesTo": "Cavalry",
 		"obsoleteTech": "Military Science",
+		"promotions": ["Splash I"],
 		"uniques": ["Is a mounted unit", "Can move after attacking","No defensive terrain bonus",
 			"Can only be purchased in cities with [Barracks]"
 		],
@@ -946,7 +948,7 @@
 		"uniques": ["Can move after attacking","No defensive terrain bonus", "Founds a new city <on foreign continents>", "Can only be purchased in cities with [Harbor]",
 			"[+1] Sight"
 		],
-		"promotions": ["[Conquistador] ability"],
+		"promotions": ["[Conquistador] ability", "Overrun"],
 		"attackSound": "horse",
 		"purchaseCooldown": 1
 		//Conquistador should have no penalty attacking cities
@@ -1345,7 +1347,7 @@
 		"cost": 150,
 		"requiredTech": "Navigation",
 		"upgradesTo": "Destroyer",
-		"promotions": ["Coastal Raider I", "[Privateer] ability"],
+		"promotions": ["Hull I", "Prize Ships"],
 		"obsoleteTech": "Radio",
 		"hurryCostModifier": 20,
 		"attackSound": "cannon"
@@ -1362,7 +1364,7 @@
 		"cost": 350,
 		"requiredTech": "Navigation",
 		"upgradesTo": "Destroyer",
-		"promotions": ["Coastal Raider I", "Coastal Raider II", "Supply", "[Privateer] ability"],
+		"promotions": ["Hull I", "Hull II", "Supply", "Prize Ships"],
 		"obsoleteTech": "Radio",
 		"attackSound": "cannon",
 		"purchaseCooldown": 1,
@@ -1472,7 +1474,7 @@
 		"requiredTech": "Metallurgy",
 		"requiredResource": "Horses",
 		"uniques": ["Can move after attacking","No defensive terrain bonus","[-33]% Strength <vs cities> <when attacking>"],
-		"promotions": ["[Sipahi] ability","Formation I"],
+		"promotions": ["[Sipahi] ability","Formation I", "Overrun"],
 		"upgradesTo": "Anti-Tank Gun",
 		"obsoleteTech": "Combined Arms",
 		"attackSound": "horse",
@@ -1596,7 +1598,7 @@
 		"requiredTech": "Rifling",
 		"obsoleteTech": "Replaceable Parts",
 		"upgradesTo": "Great War Infantry",
-		"promotions": ["March"],
+		"promotions": ["March", "Grenadier"],
 		"attackSound": "shot",
 		"purchaseCooldown": 1,
 		"uniques": [
@@ -2113,7 +2115,7 @@
 			"Can only be purchased in cities with [Airport]",
 			"Can only be purchased in cities with [Military Academy]"
 		],
-		"promotions": ["[Zero] ability"],
+		"promotions": ["Eagle Hunter"],
 		"attackSound": "machinegun",
 		"purchaseCooldown": 1
 	},
@@ -2382,6 +2384,7 @@
 		"cost": 2250,
 		"requiredTech": "Computers",
 		"requiredResource": "Aluminum",
+		"promotions": ["Hovering Unit"],
 		"uniques": ["Is a mounted unit", "[+100]% Strength <vs [Armored] units>", "No defensive terrain bonus",
 			"All tiles cost 1 movement", "Unable to capture cities", "Never appears as a Barbarian unit",
 			"Can only be purchased in cities with [Military Base]",

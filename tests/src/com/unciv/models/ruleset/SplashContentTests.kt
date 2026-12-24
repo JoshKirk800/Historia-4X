@@ -27,12 +27,14 @@ class SplashContentTests {
     private val splash = "[5] splash damage from VP promotion"
 
     @Test
-    fun `the ruleset plays splash damage and leaves the AOE on kill switch off`() {
+    fun `the ruleset plays splash damage and AOE damage on kill through promotions, not unit uniques`() {
         val constants = ruleset.modOptions.constants
         assertTrue(constants.splashDamageLikeVp)
-        assertFalse("no promotion or unit of the ruleset carries an AOE on kill effect", constants.aoeDamageOnKillLikeVp)
-        assertTrue(ruleset.unitPromotions.values.none { promotion -> promotion.uniqueObjects.any { it.type == UniqueType.AoeDamageOnKillVpPromotion } })
-        assertTrue(ruleset.units.values.none { unit -> unit.uniqueObjects.any { it.type == UniqueType.AoeDamageOnKillVpPromotion } })
+        assertTrue(constants.aoeDamageOnKillLikeVp)
+        for (type in listOf(UniqueType.SplashDamageVpPromotion, UniqueType.AoeDamageOnKillVpPromotion))
+            assertTrue("$type is a promotion effect", ruleset.units.values.none { unit -> unit.uniqueObjects.any { it.type == type } })
+        assertEquals(setOf("Overrun", "Breacher", "Grenadier"),
+            ruleset.unitPromotions.values.filter { promotion -> promotion.uniqueObjects.any { it.type == UniqueType.AoeDamageOnKillVpPromotion } }.map { it.name }.toSet())
     }
 
     @Test
@@ -82,7 +84,7 @@ class SplashContentTests {
         return unit
     }
 
-    private fun scenario(shipName: String, block: (neighbours: List<Tile>, damaged: (Tile) -> Int) -> Unit) {
+    private fun scenario(shipName: String, terrain: String = "Coast", block: (neighbours: List<Tile>, damaged: (Tile) -> Int) -> Unit) {
         val world = TestGame(baseRuleset = BaseRuleset.Civ_V_BNW)
         world.makeHexagonalMap(6)
         world.gameInfo.turns = 42
@@ -92,7 +94,7 @@ class SplashContentTests {
         attackerCiv.getDiplomacyManager(defenderCiv)!!.declareWar()
         val target = world.getTile(0, 0)
         val shipTile = target.neighbors.first()
-        world.setTileTerrain(shipTile.position, "Coast")
+        world.setTileTerrain(shipTile.position, terrain)
         val ship = created(attackerCiv, shipName, shipTile)
         attackerCiv.viewableTiles = attackerCiv.viewableTiles + target.neighbors + target
         val primary = world.addUnit("Warrior", defenderCiv, target)
@@ -112,6 +114,13 @@ class SplashContentTests {
         }
         scenario("Frigate") { neighbours, damaged ->
             for (tile in neighbours) assertEquals(0, damaged(tile))
+        }
+    }
+
+    @Test
+    fun `a Camel Archer splashes five damage, as its single free Splash I`() {
+        scenario("Camel Archer", terrain = "Plains") { neighbours, damaged ->
+            for (tile in neighbours) assertEquals(5, damaged(tile))
         }
     }
 

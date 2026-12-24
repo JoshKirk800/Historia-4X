@@ -53,7 +53,7 @@ class PromotionEligibilityTests {
         assertTrue(ranged.canTake("Targeting I"))
         assertFalse(melee.canTake("Targeting I"))
         assertTrue(melee.canTake("Blitz"))
-        assertFalse(melee.canTake("Landing Party"))
+        assertFalse(melee.canTake("Amphibious"))
     }
 
     @Test fun `a naval melee ship that has Boarding Party III is offered Blitz`() {

@@ -225,11 +225,14 @@ object VpPlague {
     /**
      *  CvUnit::createCaptureUnit (V:CvUnit.cpp:2834-2847) for a civilian [unit] now owned by [capturer]: with the ModConstants `prisonersOfWarPromotion` set (empty or a name the ruleset lacks is NO_PROMOTION: [UnitPromotions.addPromotion] ignores it), a held one is removed,
      *  and it is added again only if the unit's [originalOwner] (a civ ID; `null` is none, so not [capturer]) is not [capturer]. Combat units are left alone.
+     *  VP makes the captive with `initUnit` first (V:CvUnit.cpp:2823), which gives it the capturer's free promotions: a unit that Historia keeps gets them here, before the
+     *  Prisoners of War promotion is looked at, so that the capturer's Statue of Zeus blocks it.
      */
     fun applyPrisonersOfWar(unit: MapUnit, capturer: Civilization, originalOwner: String?) {
         val ruleset = capturer.gameInfo.ruleset
         val constants = ruleset.modOptions.constants
         if (!constants.plagueLikeVp || !unit.isCivilian()) return
+        VpTraitPromotions.forEach(unit) { if (it !in unit.promotions.promotions && it in ruleset.unitPromotions) unit.promotions.addPromotion(it, isFree = true) }
         val name = constants.prisonersOfWarPromotion
         if (name in unit.promotions.promotions) unit.promotions.removePromotion(name)
         if (originalOwner != capturer.civID) unit.promotions.addPromotion(name, isFree = true)

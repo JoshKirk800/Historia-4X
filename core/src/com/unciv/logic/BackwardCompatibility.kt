@@ -29,6 +29,7 @@ object BackwardCompatibility {
         migrateBroadcastTowerQueues()
         migrateRenamedResourcesAndImprovements() // before anything is removed for not being in the ruleset
         renameCompletedPromotions() // old promotion names must survive missing-reference cleanup
+        renameVpDuplicatePromotions()
         tileMap.removeMissingTerrainModReferences(ruleset)
 
         removeUnitsAndPromotions()
@@ -323,6 +324,24 @@ object BackwardCompatibility {
     fun GameInfo.addMissingFreePromotions(promotionNames: Set<String> = movedFreePromotions) {
         if (freePromotionsMigrated) return
         freePromotionsMigrated = true
+        grantListedFreePromotions(promotionNames)
+    }
+
+    /** The free promotions the splash and AOE-on-kill content lists on its units: Splash I (Camel Archer), Overrun (Sipahi, Conquistador) and Grenadier (Carolean). */
+    private val splashAoeCarrierPromotions = setOf("Splash I", "Overrun", "Grenadier")
+
+    /**
+     *  Units made before Overrun, Grenadier and Splash I were listed as free promotions of their base units get them once, as [addMissingFreePromotions] does for
+     *  its set, under a flag of its own ([GameInfo.splashAoeCarriersMigrated]) so that a save that was migrated for the earlier set is migrated for this one too and
+     *  a promotion lost after the earlier migration is not given back. Only adds; [promotionNames] is only another set in tests.
+     */
+    fun GameInfo.addMissingSplashAoePromotions(promotionNames: Set<String> = splashAoeCarrierPromotions) {
+        if (splashAoeCarriersMigrated) return
+        splashAoeCarriersMigrated = true
+        grantListedFreePromotions(promotionNames)
+    }
+
+    private fun GameInfo.grantListedFreePromotions(promotionNames: Set<String>) {
         for (civInfo in civilizations) {
             for (unit in civInfo.units.getCivUnits()) {
                 val maximumBefore = unit.getMaxHealth()
@@ -338,6 +357,29 @@ object BackwardCompatibility {
                 unit.updateUniques()
                 unit.keepDamageAfterMaxHealthChange(maximumBefore)
             }
+        }
+    }
+
+    /**
+     *  VP has one promotion per `UnitPromotions.Type`; the Brave New World ruleset also had a promotion of its own beside several of them (VP's Hull I is
+     *  PROMOTION_COASTAL_RAIDER_1, its Torpedo I is PROMOTION_WOLFPACK_1, its Ace Pilot I-IV are PROMOTION_INTERCEPTION_1-3 and PROMOTION_SORTIE, ...).
+     *  The ruleset keeps VP's, and a unit that holds the removed one holds VP's instead; a unit that holds both holds VP's once.
+     */
+    private val vpDuplicatePromotions = mapOf(
+        "Charge" to "Charge I", "Landing Party" to "Amphibious",
+        "Coastal Raider I" to "Hull I", "Coastal Raider II" to "Hull II", "Coastal Raider III" to "Hull III",
+        "Wolfpack I" to "Torpedo I", "Wolfpack II" to "Torpedo II", "Wolfpack III" to "Torpedo III",
+        "Interception I" to "Ace Pilot I", "Interception II" to "Ace Pilot II", "Interception III" to "Ace Pilot III", "Sortie" to "Ace Pilot IV",
+        "[Zero] ability" to "Eagle Hunter", "[Privateer] ability" to "Prize Ships",
+    )
+
+    /** Run before missing-reference cleanup, before the units have transients. Only for a ruleset that has the kept promotion and not the removed one. */
+    private fun GameInfo.renameVpDuplicatePromotions() {
+        val renames = vpDuplicatePromotions.filter { (old, kept) -> old !in ruleset.unitPromotions && kept in ruleset.unitPromotions }
+        if (renames.isEmpty()) return
+        for (tile in tileMap.values) for (unit in tile.getUnits()) {
+            val names = unit.promotions.promotions
+            for ((old, kept) in renames) if (names.remove(old)) names.add(kept)
         }
     }
 
@@ -428,6 +470,16 @@ object BackwardCompatibility {
         }
     }
 
+    /** Existing Helicopter Gunships get their newly listed free Hovering Unit once: VP's helicopter Mobility and Anti-Armor need it (V:CvUnit.cpp:27415). */
+    fun GameInfo.migrateHoveringUnit() {
+        if (hoveringUnitMigrated) return
+        hoveringUnitMigrated = true
+        if ("Hovering Unit" !in ruleset.unitPromotions) return
+        for (civ in civilizations) for (unit in civ.units.getCivUnits()) {
+            if ("Hovering Unit" in unit.baseUnit.promotions && unit.promotions.promotions.add("Hovering Unit")) unit.updateUniques()
+        }
+    }
+
     /** Replace the former flat terrain and territory effects on these units, once per save. */
     fun GameInfo.migrateTerrainCarriers() {
         if (terrainCarriersMigrated) return
@@ -451,12 +503,12 @@ object BackwardCompatibility {
 
     /**
      *  Existing units receive the class-specific trait promotions ([UniqueType.VpCombatClassesGainPromotion]) of their civilization once, not on every load.
-     *  The flag is the one of the latest set of grants (Woodsman, Eight Virtues of Bushido, Gå-På, Mobility of the Swedish siege units and Native Tongue, then Viking (Land), Sun Never Sets, Sewn Canoes and Par le Sang Versé),
+     *  The flag is the one of the latest set of grants (Woodsman, Eight Virtues of Bushido, Gå-På, Mobility of the Swedish siege units and Native Tongue, then Viking (Land), Sun Never Sets, Sewn Canoes and Par le Sang Versé, then the Statue of Zeus promotion of every civilization that has built the wonder),
      *  so a save that was migrated for an earlier set is migrated again: a unit that has the promotion keeps it, a unit that lacks it gets it.
      */
     fun GameInfo.migrateTraitPromotionGrants() {
-        if (traitEffectPromotionsMigrated || !ruleset.modOptions.constants.traitCombatClassPromotionsLikeVp) return
-        traitEffectPromotionsMigrated = true
+        if (freePromotionGrantsMigrated || !ruleset.modOptions.constants.traitCombatClassPromotionsLikeVp) return
+        freePromotionGrantsMigrated = true
         for (civ in civilizations) for (unit in civ.units.getCivUnits()) {
             var changed = false
             com.unciv.logic.map.mapunit.VpTraitPromotions.forEach(unit) { name ->

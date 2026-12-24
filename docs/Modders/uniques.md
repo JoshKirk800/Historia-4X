@@ -2108,7 +2108,7 @@ Simple unique parameters are explained by mouseover. Complex parameters are expl
 	Applicable to: Global, Unit
 
 ??? example  "Units of VP combat classes [comment] gain the [promotion] promotion"
-	With traitCombatClassPromotionsLikeVp, grants this free promotion on creation to units whose verified VP combat class is in the comma-separated list.
+	With traitCombatClassPromotionsLikeVp, grants this free promotion on creation to units whose verified VP combat class is in the comma-separated list. On a building it also gives the promotion to the units of those classes that exist when the building is constructed (VP's free promotion of a wonder).
 
 	Example: "Units of VP combat classes [comment] gain the [Shock I] promotion"
 

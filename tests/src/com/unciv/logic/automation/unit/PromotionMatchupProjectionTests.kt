@@ -88,7 +88,7 @@ class PromotionMatchupProjectionTests {
         val whole = (PromotionProjectionCoverage.project(unit, ambush).getValue("unitCombatClasses") as PromotionProjection.Value<*>).value as List<*>
         assertEquals(33, (whole[6] as PromotionValueVpClassEntry).unitCombatModifierPercent)
         assertEquals(0, (whole[2] as PromotionValueVpClassEntry).unitCombatModifierPercent)
-        val fighter = game.ruleset.unitPromotions.getValue("[Zero] ability")
+        val fighter = game.ruleset.unitPromotions.getValue("Eagle Hunter")
         assertEquals(33, classValue(klass(unit, fighter, "UNITCOMBAT_FIGHTER"), "unitCombatModifierPercent"))
         val entry = PromotionValueVpClassEntry(unitCombatModifierPercent = classValue(klass(unit, ambush, "UNITCOMBAT_ARMOR"), "unitCombatModifierPercent") as Int)
         val input = PromotionValueVpInput(offense = 2, defense = 3, canAttackRanged = true, seaDomain = true, airInterceptRange = 1)

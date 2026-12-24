@@ -305,12 +305,7 @@
 		"culture": 1,
 		"faith": 1,
 		"quote": "'He spoke, the son of Kronos, and nodded his head with the dark brows, and the immortally anointed hair of the great god swept from his divine head, and all Olympos was shaken' - The Iliad",
-		"uniques": [
-			"Requires [2] adopted Policies",
-			"Reduces [Distress] by [1] [in this city]",
-			"Gain a free [Barracks] [in this city]",
-			"[+25]% Strength <for [All] units> <vs cities> <when attacking>"
-		]
+		"uniques": ["Requires [2] adopted Policies", "Reduces [Distress] by [1] [in this city]", "Gain a free [Barracks] [in this city]", "Units of VP combat classes [UNITCOMBAT_ARCHER, UNITCOMBAT_ARMOR, UNITCOMBAT_BOMBER, UNITCOMBAT_CARRIER, UNITCOMBAT_FIGHTER, UNITCOMBAT_GUN, UNITCOMBAT_HELICOPTER, UNITCOMBAT_MELEE, UNITCOMBAT_MISSILE, UNITCOMBAT_MOUNTED, UNITCOMBAT_NAVALMELEE, UNITCOMBAT_NAVALRANGED, UNITCOMBAT_NUKE, UNITCOMBAT_RECON, UNITCOMBAT_SIEGE, UNITCOMBAT_SUBMARINE, UNITCOMBAT_WORKER] gain the [Statue of Zeus] promotion"]
 	},
 	{
 		"name": "Lighthouse",

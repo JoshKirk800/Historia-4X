@@ -6,6 +6,7 @@ import com.unciv.GUI
 import com.unciv.UncivGame
 import com.unciv.json.json
 import com.unciv.logic.BackwardCompatibility.addMissingFreePromotions
+import com.unciv.logic.BackwardCompatibility.addMissingSplashAoePromotions
 import com.unciv.logic.BackwardCompatibility.convertFortify
 import com.unciv.logic.BackwardCompatibility.ensureUnitIds
 import com.unciv.logic.BackwardCompatibility.migrateGreatGeneralPools
@@ -151,6 +152,9 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
     /** `false` in a game saved before the free promotions of the units were listed as promotions of their base units, see [BackwardCompatibility.addMissingFreePromotions]. */
     var freePromotionsMigrated = false
 
+    /** `false` in a game saved before Overrun, Grenadier and Splash I were free promotions of their units, see [BackwardCompatibility.addMissingSplashAoePromotions]. */
+    var splashAoeCarriersMigrated = false
+
     /** Old saves need the renamed Medic and newly listed free promotions once. */
     var completedPromotionsMigrated = false
 
@@ -163,9 +167,11 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
     /** Old Buffalo Chest health and Mohawk free promotions require a one-time adjustment. */
     var buffaloChestHealthMigrated = false
     var mohawkWoodsmanMigrated = false
+    /** Existing Helicopter Gunships get the Hovering Unit promotion, the prerequisite of the helicopter promotions, once. */
+    var hoveringUnitMigrated = false
     /** One-time migration of newly promoted unit and trait effects. */
     var terrainCarriersMigrated = false
-    var traitEffectPromotionsMigrated = false
+    var freePromotionGrantsMigrated = false
 
     /** Old saves may hold Boarding Party II before it acquired its plague-blocking effects. */
     var boardingBlockersMigrated = false
@@ -313,13 +319,15 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
         toReturn.victoryData = victoryData?.copy()
         toReturn.historyStartTurn = historyStartTurn
         toReturn.freePromotionsMigrated = freePromotionsMigrated
+        toReturn.splashAoeCarriersMigrated = splashAoeCarriersMigrated
         toReturn.completedPromotionsMigrated = completedPromotionsMigrated
         toReturn.medicCarriersMigrated = medicCarriersMigrated
         toReturn.janissaryMarchMigrated = janissaryMarchMigrated
         toReturn.buffaloChestHealthMigrated = buffaloChestHealthMigrated
         toReturn.mohawkWoodsmanMigrated = mohawkWoodsmanMigrated
+        toReturn.hoveringUnitMigrated = hoveringUnitMigrated
         toReturn.terrainCarriersMigrated = terrainCarriersMigrated
-        toReturn.traitEffectPromotionsMigrated = traitEffectPromotionsMigrated
+        toReturn.freePromotionGrantsMigrated = freePromotionGrantsMigrated
         toReturn.boardingBlockersMigrated = boardingBlockersMigrated
         toReturn.broadcastTowerQueueMigrated = broadcastTowerQueueMigrated
         toReturn.lastUnitId = lastUnitId
@@ -926,12 +934,14 @@ class GameInfo : IsPartOfGameInfoSerialization, HasGameInfoSerializationVersion 
 
         convertFortify()
         addMissingFreePromotions()
+        addMissingSplashAoePromotions()
         migrateCompletedPromotions()
         migrateMedicCarriers()
         migrateJanissaryMarch()
         BackwardCompatibility.run {
             migrateBuffaloChestHealth()
             migrateMohawkWoodsman()
+            migrateHoveringUnit()
             migrateTerrainCarriers()
             migrateTraitPromotionGrants()
         }
